@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.17.0 - 2026-12-07
+
+### New: ISK/h tab
+
+**Log in again once after updating.** The app now asks EVE for one more
+permission, `esi-location.read_online.v1`, to see whether your characters are
+logged in to the game. Until you log in again everything else in the tab
+works; only the online dots and automatic start/stop wait for it.
+
+A new **Journal → ISK/h** tab measures what a play session actually earns,
+across one character or all of them.
+
+- **Sessions count loot, not just the wallet.** Start a session before you
+  undock. The rate is the wallet change plus the market value of items gained
+  (loot, salvage) minus items used up (ammo, drones, a lost ship). Selling loot
+  mid-session nets out. Transfers between your own characters are ignored.
+- **Without a session** it falls back to the wallet journal over the last 1h,
+  2h, 4h or 24h: bounties, ESS, missions and sales, broken down by type.
+- **Online dots and auto start/stop.** A dot per character shows who is in
+  game. With auto on, a session starts when every character shown is online
+  and stops after they have all logged off, timed to the last logout. The stop
+  waits until ESI has refreshed the asset lists (up to an hour) so the last
+  loot is counted. Works while EVE Flipper is open in a browser.
+- **Past sessions** are kept with their duration, net ISK and ISK/h.
+
+Items are valued at CCP's average market price; blueprint copies are left
+out. ESI updates assets up to an hour late, so loot appears in a running
+session with that delay; the tab shows how fresh the asset data is.
+
 ## v1.16.0 - 2026-09-24
 
 ### New: LP Store tab
