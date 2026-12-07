@@ -92,9 +92,19 @@
   --eve-scrollbar-track: #0e1013;
   --eve-scrollbar-thumb: #2c323a;
   --eve-scrollbar-thumb-hover: #3d454f;
+  /* Categorical chart slots (dataviz reference palette, dark steps; checked
+     with validate_palette.js against the card surface). Use in this order. */
+  --cat-1: #338ced;
+  --cat-2: #e76624;
+  --cat-3: #00a888;
+  --cat-4: #9887ef;
 }
 
 [data-mode="light"] {
+  --cat-1: #257de0;
+  --cat-2: #f47230;
+  --cat-3: #00b894;
+  --cat-4: #6a4ce2;
   --eve-dark: 246 247 249;
   --eve-panel: 255 255 255;
   --eve-panel-hover: 240 242 245;
@@ -136,9 +146,9 @@
 
 :root {
   /* --- Semantic state -------------------------------------------- */
-  --sem-profit: 74 222 128;
+  --sem-profit: 60 207 142;
   --sem-profit-dim: 34 150 84;
-  --sem-loss: 248 113 113;
+  --sem-loss: 255 107 107;
   --sem-loss-dim: 176 62 62;
   --sem-warn: 251 191 36;
   --sem-warn-dim: 180 130 20;

@@ -4074,4 +4074,13 @@ export const en = {
   fhPartial: "partial",
   fhCorpHint: "Untick a corporation to leave it out of net worth, for example a public corp you only joined.",
   fhTopAssets: "Largest assets",
+  fhIskHour: "ISK/h · last hour",
+  fhIskHourSession: "ISK/h · this session",
+  fhWalletChange: "Wallet change",
+  fhItemsNet: "Items gained, net",
+  fhNetGain: "Net gain",
+  fhLoss: "Loss",
+  fhRealised: "realised in the last {n} days",
+  fhTrendEstimated: "Estimated from realised profit until daily snapshots build up.",
+  fhAttnIdle: "{isk} in wallets",
 } as const;

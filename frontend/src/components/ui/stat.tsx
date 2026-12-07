@@ -19,7 +19,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-lg bg-surface-1 p-4", className)}>
+    <section className={cn("rounded-[10px] bg-surface-1 p-4", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="text-sm font-semibold text-fg">{title}</h2>}

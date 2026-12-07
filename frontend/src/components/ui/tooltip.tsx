@@ -25,8 +25,8 @@ export const TooltipContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 max-w-xs rounded-sm border border-eve-border bg-surface-1 px-2 py-1.5",
-        "font-ui text-t-caption leading-relaxed text-fg-secondary shadow-lg",
+        "z-50 max-w-xs rounded-lg border border-eve-border-light bg-surface-2 px-3 py-2",
+        "font-ui text-xs leading-relaxed text-fg-secondary shadow-[0_8px_24px_rgba(0,0,0,0.5)]",
         "animate-in fade-in-0 zoom-in-95",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
         className,

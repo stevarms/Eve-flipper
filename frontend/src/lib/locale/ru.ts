@@ -4072,4 +4072,13 @@ export const ru = {
   fhPartial: "частично",
   fhCorpHint: "Снимите отметку, чтобы не учитывать корпорацию, например публичную, в которую вы просто вступили.",
   fhTopAssets: "Крупнейшие активы",
+  fhIskHour: "ISK/ч · последний час",
+  fhIskHourSession: "ISK/ч · текущая сессия",
+  fhWalletChange: "Изменение кошелька",
+  fhItemsNet: "Предметы, нетто",
+  fhNetGain: "Чистый прирост",
+  fhLoss: "Убыток",
+  fhRealised: "реализовано за последние {n} дн.",
+  fhTrendEstimated: "Оценка по реализованной прибыли, пока не накопятся ежедневные снимки.",
+  fhAttnIdle: "{isk} в кошельках",
 } as const;
