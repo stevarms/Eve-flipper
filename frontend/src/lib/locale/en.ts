@@ -2214,6 +2214,14 @@ export const en = {
     incomeHistoryStarted: "Started",
     incomeHistoryDuration: "Duration",
     incomeSuperseded: "replaced",
+    incomeAuto: "Auto start/stop",
+    incomeAutoHint: "Starts a session when every character shown is logged in to the game, and stops it after they have all logged off, timed to the last logout. Works while EVE Flipper is open in a browser.",
+    incomeOnlineMissingScope: "Online status needs a newer sign-in: log this character in again.",
+    incomeOnlineUnknown: "Online status unavailable right now.",
+    incomeOnlineSince: "Online since {time}",
+    incomeOfflineSince: "Offline since {time}",
+    incomeWaitingAssets: "All characters logged off at {logout}. Waiting for ESI to refresh assets so the last loot counts (by about {by}); the session will be timed to {logout}.",
+    incomeAssetsAsOf: "Assets as of {time}.",
     // Assets → Positions
     positionsSubtitle:
       "Everything you're holding that you paid for. Auto-derived FIFO from your transactions, plus anything you added by hand. Prices are best sell at Jita 4-4; profit is net of broker fee and sales tax.",

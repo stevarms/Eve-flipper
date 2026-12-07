@@ -2212,6 +2212,14 @@ export const ru = {
     incomeHistoryStarted: "Начало",
     incomeHistoryDuration: "Длительность",
     incomeSuperseded: "заменена",
+    incomeAuto: "Авто старт/стоп",
+    incomeAutoHint: "Начинает сессию, когда все показанные персонажи в игре, и завершает её после выхода всех, по времени последнего выхода. Работает, пока EVE Flipper открыт в браузере.",
+    incomeOnlineMissingScope: "Для статуса онлайн нужен повторный вход этим персонажем.",
+    incomeOnlineUnknown: "Статус онлайн сейчас недоступен.",
+    incomeOnlineSince: "В игре с {time}",
+    incomeOfflineSince: "Не в игре с {time}",
+    incomeWaitingAssets: "Все персонажи вышли в {logout}. Ждём обновления ассетов в ESI, чтобы учесть последний лут (примерно до {by}); сессия будет засчитана до {logout}.",
+    incomeAssetsAsOf: "Ассеты на {time}.",
     // Активы → Позиции
     positionsSubtitle:
       "Всё, что вы держите и за что заплатили. FIFO по вашим транзакциям плюс позиции, добавленные вручную. Цена — лучший sell в Jita 4-4; прибыль — за вычетом брокерской комиссии и налога.",

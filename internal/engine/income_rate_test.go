@@ -80,6 +80,27 @@ func TestComputeIncomeRateJournalWindow(t *testing.T) {
 	}
 }
 
+func TestComputeIncomeRateElapsedEndsAtLogout(t *testing.T) {
+	start := time.Date(2026, 12, 7, 1, 0, 0, 0, time.UTC)
+	got := ComputeIncomeRate(IncomeRateInput{
+		Baseline:         &IncomeBaseline{StartedAt: start},
+		Now:              start.Add(90 * time.Minute),
+		ElapsedEnd:       start.Add(30 * time.Minute),
+		CurrentWalletISK: 1_000_000,
+		HasCurrentWallet: true,
+		Journal: []esi.WalletJournalEntry{
+			// Paid out after logout but before the stop: still this session's.
+			{ID: 1, Date: "2026-12-07T02:10:00Z", RefType: "bounty_prizes", Amount: 1_000_000},
+		},
+	})
+	if got.ElapsedHours != 0.5 || got.ISKPerHour != 2_000_000 {
+		t.Errorf("elapsed=%v isk/h=%v, want 0.5h and 2M", got.ElapsedHours, got.ISKPerHour)
+	}
+	if got.JournalIncome != 1_000_000 {
+		t.Errorf("journal income = %v, want the post-logout payout counted", got.JournalIncome)
+	}
+}
+
 func TestComputeIncomeRateEarlySessionIsBounded(t *testing.T) {
 	start := time.Date(2026, 12, 7, 1, 0, 0, 0, time.UTC)
 	got := ComputeIncomeRate(IncomeRateInput{

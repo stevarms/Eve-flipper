@@ -4732,5 +4732,15 @@ export interface IncomeSession {
 export interface IncomeRateResponse {
   session: IncomeSession | null;
   rate: IncomeRate | null;
+  /** When ESI last rebuilt the oldest asset list read; loot after this is not counted yet. */
+  assets_as_of?: string;
   warnings?: string[];
+}
+
+export interface IncomeOnlineCharacter {
+  character_id: number;
+  character_name: string;
+  status: "online" | "offline" | "missing_scope" | "unknown";
+  last_login?: string;
+  last_logout?: string;
 }

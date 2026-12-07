@@ -36,6 +36,10 @@ type IncomeRateInput struct {
 	// WindowStart starts the journal window when Baseline is nil.
 	WindowStart time.Time
 	Now         time.Time
+	// ElapsedEnd, when set, ends the timed part of the session earlier than
+	// Now: the moment the characters logged off. Balances and items are still
+	// read as of Now, so payouts and asset updates that land after logout count.
+	ElapsedEnd time.Time
 
 	CurrentWalletISK float64
 	HasCurrentWallet bool
@@ -116,7 +120,11 @@ func ComputeIncomeRate(in IncomeRateInput) IncomeRate {
 	}
 	out.StartedAt = start.UTC().Format(time.RFC3339)
 	out.AsOf = now.UTC().Format(time.RFC3339)
-	out.ElapsedHours = math.Max(now.Sub(start).Hours(), 0)
+	elapsedEnd := now
+	if !in.ElapsedEnd.IsZero() && in.ElapsedEnd.Before(now) {
+		elapsedEnd = in.ElapsedEnd
+	}
+	out.ElapsedHours = math.Max(elapsedEnd.Sub(start).Hours(), 0)
 
 	own := make(map[int64]bool, len(in.OwnCharacterIDs))
 	for _, id := range in.OwnCharacterIDs {

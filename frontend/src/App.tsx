@@ -2627,7 +2627,8 @@ function App() {
           <TabPanel active={tab === "wallet"}>
             <WalletWorkspaceTab onOpenPaperTradeJournal={() => setShowPaperTradeJournal(true)} />
           </TabPanel>
-          <TabPanel active={tab === "income"}>
+          {/* keepAlive: the automatic start/stop keeps watching after the user switches tabs. */}
+          <TabPanel active={tab === "income"} keepAlive>
             <IncomeWorkspaceTab />
           </TabPanel>
           <TabPanel active={tab === "risk"}>

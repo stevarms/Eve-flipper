@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 // CharacterOrder represents a character's market order.
@@ -229,6 +230,25 @@ func (c *Client) GetWalletBalance(characterID int64, accessToken string) (float6
 	return balance, nil
 }
 
+// CharacterOnline is /characters/{id}/online/ (scope esi-location.read_online.v1).
+type CharacterOnline struct {
+	Online     bool   `json:"online"`
+	LastLogin  string `json:"last_login,omitempty"`
+	LastLogout string `json:"last_logout,omitempty"`
+	Logins     int    `json:"logins,omitempty"`
+}
+
+// GetCharacterOnline reports whether a character is logged in to the game.
+// ESI caches it for about a minute.
+func (c *Client) GetCharacterOnline(characterID int64, accessToken string) (*CharacterOnline, error) {
+	url := fmt.Sprintf("%s/characters/%d/online/?datasource=tranquility", baseURL, characterID)
+	var out CharacterOnline
+	if err := c.AuthGetJSON(url, accessToken, &out); err != nil {
+		return nil, fmt.Errorf("online: %w", err)
+	}
+	return &out, nil
+}
+
 // GetSkills fetches a character's trained skills.
 func (c *Client) GetSkills(characterID int64, accessToken string) (*SkillSheet, error) {
 	url := fmt.Sprintf("%s/characters/%d/skills/?datasource=tranquility", baseURL, characterID)
@@ -409,6 +429,15 @@ func (c *Client) GetWalletJournal(characterID int64, accessToken string) ([]Wall
 
 // GetCharacterAssets fetches all pages of character assets.
 func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]CharacterAsset, error) {
+	assets, _, err := c.GetCharacterAssetsWithAge(characterID, accessToken)
+	return assets, err
+}
+
+// GetCharacterAssetsWithAge is GetCharacterAssets plus the time ESI last
+// rebuilt the list (its Last-Modified header; zero when absent). ESI caches
+// assets for up to an hour, so a caller comparing inventories over time needs
+// to know how old the snapshot is.
+func (c *Client) GetCharacterAssetsWithAge(characterID int64, accessToken string) ([]CharacterAsset, time.Time, error) {
 	assetsURL := fmt.Sprintf("%s/characters/%d/assets/?datasource=tranquility", baseURL, characterID)
 
 	// Fetch page 1 to discover total pages.
@@ -417,7 +446,7 @@ func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]Ch
 	req, err := http.NewRequest("GET", assetsURL+"&page=1", nil)
 	if err != nil {
 		<-c.sem
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	req.Header.Set("Authorization", "Bearer "+accessToken)
 	req.Header.Set("Accept", "application/json")
@@ -426,7 +455,14 @@ func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]Ch
 	resp, err := c.http.Do(req)
 	if err != nil {
 		<-c.sem
-		return nil, fmt.Errorf("assets page 1: %w", err)
+		return nil, time.Time{}, fmt.Errorf("assets page 1: %w", err)
+	}
+
+	var lastModified time.Time
+	if lm := resp.Header.Get("Last-Modified"); lm != "" {
+		if t, parseErr := http.ParseTime(lm); parseErr == nil {
+			lastModified = t.UTC()
+		}
 	}
 
 	totalPages := 1
@@ -440,7 +476,7 @@ func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]Ch
 		body, _ := io.ReadAll(resp.Body)
 		resp.Body.Close()
 		<-c.sem
-		return nil, fmt.Errorf("assets: ESI %d: %s", resp.StatusCode, string(body))
+		return nil, time.Time{}, fmt.Errorf("assets: ESI %d: %s", resp.StatusCode, string(body))
 	}
 
 	var page1 []CharacterAsset
@@ -448,11 +484,11 @@ func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]Ch
 	resp.Body.Close()
 	<-c.sem
 	if decErr != nil {
-		return nil, fmt.Errorf("assets decode: %w", decErr)
+		return nil, time.Time{}, fmt.Errorf("assets decode: %w", decErr)
 	}
 
 	if totalPages <= 1 {
-		return page1, nil
+		return page1, lastModified, nil
 	}
 
 	type pageResult struct {
@@ -482,7 +518,7 @@ func (c *Client) GetCharacterAssets(characterID int64, accessToken string) ([]Ch
 		}
 		all = append(all, r.data...)
 	}
-	return all, nil
+	return all, lastModified, nil
 }
 
 // GetCharacterBlueprints fetches all pages of character blueprints.

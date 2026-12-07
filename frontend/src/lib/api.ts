@@ -18,6 +18,7 @@ import type {
   ExecutionQuote,
   ExecutionPlanResult,
   EveLedgerDashboard,
+  IncomeOnlineCharacter,
   IncomeRateResponse,
   IncomeSession,
   FlipBacktestResult,
@@ -2596,9 +2597,19 @@ export async function startIncomeSession(characterId?: CharacterScope): Promise<
   return handleResponse<IncomeRateResponse>(res);
 }
 
-export async function stopIncomeSession(): Promise<IncomeRateResponse> {
-  const res = await apiFetch(`${BASE}/api/auth/income/stop`, { method: "POST" });
+/** endedAt times the session to that moment (the logout) instead of now. */
+export async function stopIncomeSession(endedAt?: string): Promise<IncomeRateResponse> {
+  const qp = new URLSearchParams();
+  if (endedAt) qp.set("ended_at", endedAt);
+  const res = await apiFetch(`${BASE}/api/auth/income/stop?${qp.toString()}`, { method: "POST" });
   return handleResponse<IncomeRateResponse>(res);
+}
+
+export async function getIncomeOnline(characterId?: CharacterScope): Promise<IncomeOnlineCharacter[]> {
+  const qp = new URLSearchParams();
+  appendCharacterScope(qp, characterId);
+  const res = await apiFetch(`${BASE}/api/auth/income/online?${qp.toString()}`);
+  return handleResponse<IncomeOnlineCharacter[]>(res);
 }
 
 export async function getIncomeHistory(): Promise<IncomeSession[]> {

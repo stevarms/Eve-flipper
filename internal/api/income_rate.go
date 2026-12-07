@@ -21,14 +21,19 @@ import (
 //   POST /api/auth/income/start    record a baseline for the scope and start a session
 //   POST /api/auth/income/stop     freeze the running session's result and end it
 //   GET  /api/auth/income/history  ended sessions, newest first
+//   GET  /api/auth/income/online   whether each character is logged in to the game
+//                                  (needs esi-location.read_online.v1)
 //
 // ESI caches character assets for up to an hour, so loot shows up in the item
 // side of the rate with that delay; the wallet balance refreshes in minutes.
 
 type incomeRateResponse struct {
-	Session  *db.IncomeSession  `json:"session"`
-	Rate     *engine.IncomeRate `json:"rate"`
-	Warnings []string           `json:"warnings,omitempty"`
+	Session *db.IncomeSession  `json:"session"`
+	Rate    *engine.IncomeRate `json:"rate"`
+	// AssetsAsOf is when ESI last rebuilt the oldest asset list read, empty
+	// when unknown. Loot picked up after it is not in the item side yet.
+	AssetsAsOf string   `json:"assets_as_of,omitempty"`
+	Warnings   []string `json:"warnings,omitempty"`
 }
 
 // incomeState is what one fetch of the characters in scope returns.
@@ -38,6 +43,7 @@ type incomeState struct {
 	walletOK     bool
 	items        map[int32]int64
 	itemsOK      bool
+	assetsAsOf   time.Time // oldest Last-Modified across characters
 	journal      []esi.WalletJournalEntry
 	warnings     []string
 }
@@ -81,8 +87,11 @@ func (s *Server) fetchIncomeState(userID string, sessions []*auth.Session, wantJ
 			}
 		}
 		if wantItems {
-			if assets, err := s.esi.GetCharacterAssets(sess.CharacterID, token); err == nil {
+			if assets, asOf, err := s.esi.GetCharacterAssetsWithAge(sess.CharacterID, token); err == nil {
 				addIncomeItemCounts(st.items, assets)
+				if !asOf.IsZero() && (st.assetsAsOf.IsZero() || asOf.Before(st.assetsAsOf)) {
+					st.assetsAsOf = asOf
+				}
 			} else {
 				log.Printf("[AUTH] Income assets error (%s): %v", sess.CharacterName, err)
 				st.warnings = append(st.warnings, fmt.Sprintf("%s: assets unavailable", sess.CharacterName))
@@ -171,8 +180,16 @@ func (s *Server) incomeTypeNames(ids map[int32]int64, more map[int32]int64) map[
 	return names
 }
 
+func formatOptionalTime(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.UTC().Format(time.RFC3339)
+}
+
 // computeActiveIncome measures the running session against its baseline.
-func (s *Server) computeActiveIncome(userID string, active *db.IncomeSession, now time.Time) (engine.IncomeRate, []string) {
+// elapsedEnd, when non-zero, ends the timed part early (see IncomeRateInput).
+func (s *Server) computeActiveIncome(userID string, active *db.IncomeSession, now, elapsedEnd time.Time) (engine.IncomeRate, time.Time, []string) {
 	sessions, warnings := s.sessionsForIncomeCharacters(userID, active.CharacterIDs)
 	st := s.fetchIncomeState(userID, sessions, true, true)
 	warnings = append(warnings, st.warnings...)
@@ -198,6 +215,7 @@ func (s *Server) computeActiveIncome(userID string, active *db.IncomeSession, no
 			Items:     active.Baseline.Items,
 		},
 		Now:              now,
+		ElapsedEnd:       elapsedEnd,
 		CurrentWalletISK: st.walletISK,
 		HasCurrentWallet: st.walletOK,
 		CurrentItems:     st.items,
@@ -207,7 +225,7 @@ func (s *Server) computeActiveIncome(userID string, active *db.IncomeSession, no
 		Prices:           prices,
 		TypeNames:        s.incomeTypeNames(active.Baseline.Items, st.items),
 	})
-	return rate, warnings
+	return rate, st.assetsAsOf, warnings
 }
 
 func (s *Server) handleAuthIncome(w http.ResponseWriter, r *http.Request) {
@@ -224,8 +242,8 @@ func (s *Server) handleAuthIncome(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if active != nil {
-			rate, warnings := s.computeActiveIncome(userID, active, now)
-			writeJSON(w, incomeRateResponse{Session: active, Rate: &rate, Warnings: warnings})
+			rate, asOf, warnings := s.computeActiveIncome(userID, active, now, time.Time{})
+			writeJSON(w, incomeRateResponse{Session: active, Rate: &rate, AssetsAsOf: formatOptionalTime(asOf), Warnings: warnings})
 			return
 		}
 	}
@@ -281,7 +299,7 @@ func (s *Server) handleAuthIncomeStart(w http.ResponseWriter, r *http.Request) {
 		Now:      now, CurrentWalletISK: st.walletISK, HasCurrentWallet: true,
 		CurrentItems: st.items, HasCurrentItems: true,
 	})
-	writeJSON(w, incomeRateResponse{Session: &session, Rate: &rate})
+	writeJSON(w, incomeRateResponse{Session: &session, Rate: &rate, AssetsAsOf: formatOptionalTime(st.assetsAsOf)})
 }
 
 func (s *Server) handleAuthIncomeStop(w http.ResponseWriter, r *http.Request) {
@@ -304,7 +322,24 @@ func (s *Server) handleAuthIncomeStop(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UTC()
-	rate, warnings := s.computeActiveIncome(userID, active, now)
+	// ended_at lets an automatic stop time the session to the logout, even
+	// though it fires later, once ESI has caught up on assets.
+	var elapsedEnd time.Time
+	if v := strings.TrimSpace(r.URL.Query().Get("ended_at")); v != "" {
+		t, err := time.Parse(time.RFC3339, v)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "invalid ended_at")
+			return
+		}
+		started, _ := time.Parse(time.RFC3339, active.StartedAt)
+		if t.Before(started) {
+			t = started
+		}
+		if t.Before(now) {
+			elapsedEnd = t.UTC()
+		}
+	}
+	rate, asOf, warnings := s.computeActiveIncome(userID, active, now, elapsedEnd)
 	summary := &db.IncomeSessionSummary{
 		ElapsedHours: rate.ElapsedHours,
 		WalletDelta:  rate.WalletDelta,
@@ -312,13 +347,17 @@ func (s *Server) handleAuthIncomeStop(w http.ResponseWriter, r *http.Request) {
 		NetISK:       rate.NetISK,
 		ISKPerHour:   rate.ISKPerHour,
 	}
-	if err := s.db.EndIncomeSession(userID, active.ID, now, summary); err != nil {
+	endedAt := now
+	if !elapsedEnd.IsZero() {
+		endedAt = elapsedEnd
+	}
+	if err := s.db.EndIncomeSession(userID, active.ID, endedAt, summary); err != nil {
 		writeError(w, http.StatusConflict, err.Error())
 		return
 	}
-	active.EndedAt = now.Format(time.RFC3339)
+	active.EndedAt = endedAt.Format(time.RFC3339)
 	active.Summary = summary
-	writeJSON(w, incomeRateResponse{Session: active, Rate: &rate, Warnings: warnings})
+	writeJSON(w, incomeRateResponse{Session: active, Rate: &rate, AssetsAsOf: formatOptionalTime(asOf), Warnings: warnings})
 }
 
 func (s *Server) handleAuthIncomeHistory(w http.ResponseWriter, r *http.Request) {
@@ -333,4 +372,62 @@ func (s *Server) handleAuthIncomeHistory(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	writeJSON(w, list)
+}
+
+// incomeOnlineCharacter is one row of GET /api/auth/income/online.
+type incomeOnlineCharacter struct {
+	CharacterID   int64  `json:"character_id"`
+	CharacterName string `json:"character_name"`
+	// Status is "online", "offline", "missing_scope" (logged in to the app
+	// before the online scope was added: sign in again) or "unknown".
+	Status     string `json:"status"`
+	LastLogin  string `json:"last_login,omitempty"`
+	LastLogout string `json:"last_logout,omitempty"`
+}
+
+// handleAuthIncomeOnline reports which characters are logged in to the game:
+// the running session's characters, or the requested scope when none runs.
+func (s *Server) handleAuthIncomeOnline(w http.ResponseWriter, r *http.Request) {
+	userID := userIDFromRequest(r)
+	if s.sessions == nil || s.sessions.GetForUser(userID) == nil {
+		writeError(w, http.StatusUnauthorized, "not logged in")
+		return
+	}
+	var sessions []*auth.Session
+	if s.db != nil {
+		if active, err := s.db.GetActiveIncomeSession(userID); err == nil && active != nil {
+			sessions, _ = s.sessionsForIncomeCharacters(userID, active.CharacterIDs)
+		}
+	}
+	if sessions == nil {
+		var ok bool
+		if sessions, _, ok = s.incomeAuthSessions(w, r, userID); !ok {
+			return
+		}
+	}
+	out := make([]incomeOnlineCharacter, 0, len(sessions))
+	for _, sess := range sessions {
+		row := incomeOnlineCharacter{CharacterID: sess.CharacterID, CharacterName: sess.CharacterName, Status: "unknown"}
+		token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
+		if err == nil {
+			var on *esi.CharacterOnline
+			on, err = s.esi.GetCharacterOnline(sess.CharacterID, token)
+			if err == nil {
+				row.Status = "offline"
+				if on.Online {
+					row.Status = "online"
+				}
+				row.LastLogin, row.LastLogout = on.LastLogin, on.LastLogout
+			}
+		}
+		if err != nil {
+			if strings.Contains(err.Error(), "ESI 403") {
+				row.Status = "missing_scope"
+			} else {
+				log.Printf("[AUTH] Income online error (%s): %v", sess.CharacterName, err)
+			}
+		}
+		out = append(out, row)
+	}
+	writeJSON(w, out)
 }

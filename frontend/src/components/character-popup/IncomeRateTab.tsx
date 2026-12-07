@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import {
   getIncomeHistory,
+  getIncomeOnline,
   getIncomeRate,
   startIncomeSession,
   stopIncomeSession,
   type CharacterScope,
 } from "../../lib/api";
 import type { TranslationKey } from "../../lib/i18n";
-import type { IncomeRateResponse, IncomeSession } from "../../lib/types";
+import type { IncomeOnlineCharacter, IncomeRateResponse, IncomeSession } from "../../lib/types";
 import { StatCard } from "./shared";
 
 /* ISK/h: income per hour for a play session.
@@ -17,13 +18,37 @@ import { StatCard } from "./shared";
  * With a session running, the rate is the wallet change plus the market value
  * of items gained (loot, salvage) minus items used up, against the baseline
  * taken at Start. Without one, it falls back to the wallet journal over a
- * window, which misses anything not paid straight into the wallet. */
+ * window, which misses anything not paid straight into the wallet.
+ *
+ * Auto mode watches whether the characters are logged in to the game. It
+ * starts a session when all of them are online and stops it once all have
+ * logged off, timed to the last logout. The stop waits until ESI has rebuilt
+ * the asset lists after that logout (up to an hour), or the last loot picked
+ * up would be missing from the result. */
 
 type Window = 60 | 120 | 240 | 1440;
 const WINDOWS: Window[] = [60, 120, 240, 1440];
 // ESI refreshes the wallet balance every couple of minutes; polling faster
 // only repeats the same numbers.
 const REFRESH_MS = 120_000;
+// ESI caches online status for about a minute.
+const ONLINE_POLL_MS = 60_000;
+const AUTO_STORAGE_KEY = "eve-flipper-income-auto:v1";
+// ESI rebuilds asset lists at most an hour apart. Used when it sends no
+// Last-Modified, and to estimate when the wait for one ends.
+const ASSET_CACHE_MS = 60 * 60_000;
+
+function readAuto(): boolean {
+  try {
+    return localStorage.getItem(AUTO_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function formatClock(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
 
 interface IncomeRateTabProps {
   characterScope: CharacterScope;
@@ -57,6 +82,12 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [auto, setAuto] = useState(readAuto);
+  const [online, setOnline] = useState<IncomeOnlineCharacter[]>([]);
+  // Auto start fires when "everyone online" becomes true, not while it stays
+  // true, so a manual Stop mid-play is not undone by the next poll.
+  const prevAllOnline = useRef(false);
+  const autoBusy = useRef(false);
 
   const session = data?.session && !data.session.ended_at ? data.session : null;
 
@@ -78,6 +109,20 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
     void load();
   }, [load]);
 
+  const loadOnline = useCallback(async () => {
+    try {
+      setOnline(await getIncomeOnline(characterScope));
+    } catch {
+      // Keep the last known state; the next poll tries again.
+    }
+  }, [characterScope]);
+
+  useEffect(() => {
+    void loadOnline();
+    const id = window.setInterval(() => void loadOnline(), ONLINE_POLL_MS);
+    return () => window.clearInterval(id);
+  }, [loadOnline]);
+
   useEffect(() => {
     if (!session) return;
     const poll = window.setInterval(() => void load(), REFRESH_MS);
@@ -88,19 +133,68 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
     };
   }, [session, load]);
 
-  const run = async (fn: () => Promise<IncomeRateResponse>) => {
-    setBusy(true);
+  const run = useCallback(
+    async (fn: () => Promise<IncomeRateResponse>) => {
+      setBusy(true);
+      autoBusy.current = true;
+      try {
+        const next = await fn();
+        setData(next);
+        setError(null);
+        setHistory(await getIncomeHistory());
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        autoBusy.current = false;
+        setBusy(false);
+        void loadOnline();
+      }
+    },
+    [loadOnline],
+  );
+
+  const toggleAuto = (next: boolean) => {
+    setAuto(next);
     try {
-      const next = await fn();
-      setData(next);
-      setError(null);
-      setHistory(await getIncomeHistory());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
+      localStorage.setItem(AUTO_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      // ignore
     }
   };
+
+  const allOnline = online.length > 0 && online.every((c) => c.status === "online");
+  const allOffline = online.length > 0 && online.every((c) => c.status === "offline");
+  const sessionStart = session ? Date.parse(session.started_at) : 0;
+  const lastLogoutMs = allOffline
+    ? Math.max(...online.map((c) => (c.last_logout ? Date.parse(c.last_logout) : 0)))
+    : 0;
+  // Only a logout during the session ends it; a session started while
+  // everyone was already offline keeps running.
+  const loggedOffDuringSession = session != null && lastLogoutMs > sessionStart;
+  const assetsAsOfMs = data?.assets_as_of ? Date.parse(data.assets_as_of) : 0;
+  const assetsCaughtUp = assetsAsOfMs
+    ? assetsAsOfMs >= lastLogoutMs
+    : now >= lastLogoutMs + ASSET_CACHE_MS;
+  const assetsExpectedBy = assetsAsOfMs ? assetsAsOfMs + ASSET_CACHE_MS : lastLogoutMs + ASSET_CACHE_MS;
+
+  // Auto start: everyone just came online and nothing is running. Wait for
+  // the first load so an existing session is never replaced unseen.
+  useEffect(() => {
+    if (data === null || autoBusy.current) return;
+    if (auto && !session && allOnline && !prevAllOnline.current) {
+      void run(() => startIncomeSession(characterScope));
+    }
+    prevAllOnline.current = allOnline;
+  }, [auto, allOnline, session, data, characterScope, run]);
+
+  // Auto stop: everyone logged off during the session and ESI has rebuilt
+  // the asset lists since, so the result includes the last loot.
+  useEffect(() => {
+    if (!auto || !session || autoBusy.current) return;
+    if (loggedOffDuringSession && assetsCaughtUp) {
+      void run(() => stopIncomeSession(new Date(lastLogoutMs).toISOString()));
+    }
+  }, [auto, session, loggedOffDuringSession, assetsCaughtUp, lastLogoutMs, run]);
 
   const rate = data?.rate ?? null;
   const elapsedLive = session ? (now - Date.parse(session.started_at)) / 3_600_000 : rate?.elapsed_hours ?? 0;
@@ -117,7 +211,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
             <button
               type="button"
               disabled={busy}
-              onClick={() => void run(stopIncomeSession)}
+              onClick={() => void run(() => stopIncomeSession())}
               className="px-3 py-1 text-xs rounded-sm border border-eve-error/60 text-eve-error hover:bg-eve-error/10 disabled:opacity-50"
             >
               {t("incomeStop")}
@@ -160,7 +254,49 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
         </button>
       </div>
 
-      <p className="text-xs text-eve-dim">{session ? t("incomeSessionHint") : t("incomeJournalHint")}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+        <label className="inline-flex items-center gap-2 text-eve-text cursor-pointer" title={t("incomeAutoHint")}>
+          <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
+          {t("incomeAuto")}
+        </label>
+        {online.map((c) => {
+          const dot =
+            c.status === "online"
+              ? "bg-eve-success"
+              : c.status === "offline"
+                ? "bg-eve-dim/60"
+                : c.status === "missing_scope"
+                  ? "bg-eve-warning"
+                  : "bg-eve-border";
+          const title =
+            c.status === "missing_scope"
+              ? t("incomeOnlineMissingScope")
+              : c.status === "unknown"
+                ? t("incomeOnlineUnknown")
+                : c.status === "online" && c.last_login
+                  ? t("incomeOnlineSince", { time: new Date(c.last_login).toLocaleString() })
+                  : c.last_logout
+                    ? t("incomeOfflineSince", { time: new Date(c.last_logout).toLocaleString() })
+                    : "";
+          return (
+            <span key={c.character_id} className="inline-flex items-center gap-1.5 text-eve-text" title={title}>
+              <span className={`h-2 w-2 rounded-full ${dot}`} />
+              {c.character_name}
+            </span>
+          );
+        })}
+      </div>
+
+      {auto && session && loggedOffDuringSession && !assetsCaughtUp && (
+        <div className="text-xs text-eve-warning">
+          {t("incomeWaitingAssets", { logout: formatClock(lastLogoutMs), by: formatClock(assetsExpectedBy) })}
+        </div>
+      )}
+
+      <p className="text-xs text-eve-dim">
+        {session ? t("incomeSessionHint") : t("incomeJournalHint")}
+        {session && assetsAsOfMs > 0 && <> {t("incomeAssetsAsOf", { time: formatClock(assetsAsOfMs) })}</>}
+      </p>
 
       {error && <div className="text-sm text-eve-error">{error}</div>}
       {data?.warnings?.map((w) => (

@@ -1067,6 +1067,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/income/start", s.handleAuthIncomeStart)
 	mux.HandleFunc("POST /api/auth/income/stop", s.handleAuthIncomeStop)
 	mux.HandleFunc("GET /api/auth/income/history", s.handleAuthIncomeHistory)
+	mux.HandleFunc("GET /api/auth/income/online", s.handleAuthIncomeOnline)
 	mux.HandleFunc("GET /api/auth/portfolio", s.handleAuthPortfolio)
 	mux.HandleFunc("GET /api/auth/portfolio/optimize", s.handleAuthPortfolioOptimize)
 	mux.HandleFunc("GET /api/auth/structures", s.handleAuthStructures)
