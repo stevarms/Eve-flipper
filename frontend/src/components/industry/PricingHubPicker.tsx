@@ -86,7 +86,7 @@ export function PricingHubPicker({ systemName, stationID: _stationID, onChange, 
   return (
     <div className="flex flex-wrap gap-3">
       <div className="flex flex-col gap-1 w-fit min-w-44">
-        <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium">
+        <label className="text-[11px] text-eve-dim font-medium">
           {t("industryScannerPricingSystemLabel")}
         </label>
         <div className="w-72">
@@ -100,7 +100,7 @@ export function PricingHubPicker({ systemName, stationID: _stationID, onChange, 
         </div>
       </div>
       <div className="flex flex-col gap-1 w-fit min-w-44">
-        <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium">
+        <label className="text-[11px] text-eve-dim font-medium">
           {t("industryScannerPricingHubsLabel")}
         </label>
         {hubChips}

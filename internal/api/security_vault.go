@@ -2,9 +2,40 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
+	"sync"
 )
+
+// vaultAutoSetupMu serializes ensureStandardVault: SetupStandardForUser
+// overwrites an existing vault row, so two concurrent first requests must not
+// both run it.
+var vaultAutoSetupMu sync.Mutex
+
+// ensureStandardVault sets up the standard (machine-protected) vault for a
+// user who has none, so nobody is asked to choose a vault mode. The fork only
+// uses the standard vault; an existing private vault is left alone and still
+// has to be unlocked.
+func (s *Server) ensureStandardVault(userID string) {
+	if s == nil || s.sessions == nil || s.sessions.Vault() == nil {
+		return
+	}
+	vault := s.sessions.Vault()
+	if !vault.TableReady() {
+		return
+	}
+	vaultAutoSetupMu.Lock()
+	defer vaultAutoSetupMu.Unlock()
+	if vault.StatusForUser(userID).Configured {
+		return
+	}
+	if err := vault.SetupStandardForUser(userID); err != nil {
+		log.Printf("[VAULT] standard vault setup failed: %v", err)
+		return
+	}
+	s.bumpAuthRevision(userID)
+}
 
 type vaultSetupRequest struct {
 	Mode       string `json:"mode"`

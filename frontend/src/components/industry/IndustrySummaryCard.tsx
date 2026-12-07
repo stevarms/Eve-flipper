@@ -21,7 +21,7 @@ export function IndustrySummaryCard({
       className={`bg-eve-panel border border-eve-border rounded-sm p-3 ${tooltip ? "cursor-help" : ""}`}
       title={tooltip}
     >
-      <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1">{label}</div>
+      <div className="text-[10px] text-eve-dim mb-1">{label}</div>
       <div className={`text-lg font-mono font-semibold ${color}`}>{value}</div>
       {subtext && <div className="text-xs text-eve-dim">{subtext}</div>}
     </div>

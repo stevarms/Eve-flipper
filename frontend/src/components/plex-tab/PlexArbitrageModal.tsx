@@ -74,14 +74,14 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
         <div className="flex items-center justify-between p-4 border-b border-eve-border">
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${arb.viable ? "bg-eve-success" : "bg-eve-error"}`} />
-            <h2 className="text-sm font-semibold text-eve-text uppercase tracking-wider">{arb.name}</h2>
+            <h2 className="text-sm font-semibold text-eve-text">{arb.name}</h2>
           </div>
           <button onClick={onClose} className="text-eve-dim hover:text-eve-text transition-colors text-lg leading-none px-1">&times;</button>
         </div>
 
         {/* Flow diagram */}
         <div className="p-4">
-          <h3 className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-3">{t("plexArbFlow")}</h3>
+          <h3 className="text-[10px] text-eve-dim font-medium mb-3">{t("plexArbFlow")}</h3>
           <div className="flex items-stretch gap-0 overflow-x-auto pb-2">
             {steps.map((step, i) => (
               <div key={i} className="flex items-center shrink-0">
@@ -105,11 +105,11 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
 
         {/* Financial breakdown */}
         <div className="px-4 pb-4">
-          <h3 className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-3">{t("plexArbBreakdown")}</h3>
+          <h3 className="text-[10px] text-eve-dim font-medium mb-3">{t("plexArbBreakdown")}</h3>
           <div className="grid grid-cols-2 gap-3">
             {/* Cost side */}
             <div className="border border-eve-error/20 bg-eve-error/5 rounded-sm p-3">
-              <div className="text-[10px] text-eve-error uppercase tracking-wider font-medium mb-2">{t("plexCost")}</div>
+              <div className="text-[10px] text-eve-error font-medium mb-2">{t("plexCost")}</div>
               <div className="space-y-1.5 text-xs">
                 {arb.type === "spread" ? (
                   <>
@@ -141,7 +141,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
 
             {/* Revenue side */}
             <div className="border border-eve-success/20 bg-eve-success/5 rounded-sm p-3">
-              <div className="text-[10px] text-eve-success uppercase tracking-wider font-medium mb-2">{t("plexRevenue")}</div>
+              <div className="text-[10px] text-eve-success font-medium mb-2">{t("plexRevenue")}</div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
                   <span className="text-eve-dim">{t("plexArbSellPriceJita")}</span>
@@ -159,7 +159,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
           <div className={`mt-3 border rounded-sm p-3 ${arb.viable ? "border-eve-success/30 bg-eve-success/5" : "border-eve-error/30 bg-eve-error/5"}`}>
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-1">{t("plexProfit")}</div>
+                <div className="text-[10px] text-eve-dim font-medium mb-1">{t("plexProfit")}</div>
                 <div className={`text-xl font-mono font-bold ${arb.viable ? "text-eve-success" : "text-eve-error"}`}>
                   {arb.profit_isk >= 0 ? "+" : ""}{formatISK(arb.profit_isk)}
                 </div>
@@ -171,7 +171,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
                 )}
               </div>
               <div className="text-right">
-                <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-1">ROI</div>
+                <div className="text-[10px] text-eve-dim font-medium mb-1">ROI</div>
                 <div className={`text-xl font-mono font-bold ${arb.viable ? "text-eve-success" : "text-eve-error"}`}>
                   {arb.roi >= 0 ? "+" : ""}{arb.roi.toFixed(1)}%
                 </div>
@@ -186,7 +186,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
 
           {/* Tips */}
           <div className="mt-3 text-[11px] text-eve-dim leading-relaxed space-y-1">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-1">{t("plexArbTips")}</div>
+            <div className="text-[10px] text-eve-dim font-medium mb-1">{t("plexArbTips")}</div>
             {arb.type === "nes_sell" && arb.name.includes("Extractor") && (
               <>
                 <p>• {t("plexTipExtractor1")}</p>

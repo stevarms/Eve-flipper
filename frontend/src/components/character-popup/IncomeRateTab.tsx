@@ -341,7 +341,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
 
           <div className="grid gap-4 lg:grid-cols-2">
             <section className="bg-eve-panel border border-eve-border rounded-sm">
-              <h3 className="px-3 py-2 text-[10px] uppercase tracking-wider text-eve-dim border-b border-eve-border">
+              <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
                 {t("incomeJournalTitle")}
               </h3>
               {rate.categories.length === 0 ? (
@@ -363,7 +363,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
 
             {rate.mode === "session" && (
               <section className="bg-eve-panel border border-eve-border rounded-sm">
-                <h3 className="px-3 py-2 text-[10px] uppercase tracking-wider text-eve-dim border-b border-eve-border">
+                <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
                   {t("incomeItemsTitle")}
                   {rate.unpriced_types > 0 && (
                     <span className="ml-2 normal-case tracking-normal text-eve-warning">
@@ -406,7 +406,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
 
       {history.length > 0 && (
         <section className="bg-eve-panel border border-eve-border rounded-sm">
-          <h3 className="px-3 py-2 text-[10px] uppercase tracking-wider text-eve-dim border-b border-eve-border">
+          <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
             {t("incomeHistoryTitle")}
           </h3>
           <table className="w-full text-xs">

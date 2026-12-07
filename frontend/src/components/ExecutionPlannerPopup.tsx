@@ -60,7 +60,7 @@ function PlanBlock({
   if (!plan) return null;
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent uppercase tracking-wider">
+      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent">
         {title}
       </div>
       <table className="w-full text-sm">
@@ -248,7 +248,7 @@ export function ExecutionPlannerPopup({
         {/* Итого: смогу ли продать то что купил, какая прибыль/убыток */}
         {planBuy && planSell && (
           <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-            <div className="text-xs text-eve-dim uppercase tracking-wider mb-2">
+            <div className="text-xs text-eve-dim mb-2">
               {t("execPlanCanSellWhatBought")}
             </div>
             <div className="flex flex-col gap-1 text-sm">

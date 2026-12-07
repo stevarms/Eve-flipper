@@ -11,7 +11,7 @@
 // browser memory for the duration of the click. The refresh token stays
 // server-side, so the exposure window is bounded to the token's ~20 minute
 // lifetime. Users who need to close this hole can opt out via the
-// SecurityVaultModal — the frontend then falls back to the server-side
+// "Keep ESI tokens out of the browser" setting — the frontend then falls back to the server-side
 // POST path (which works locally but not for remote Docker deployments).
 
 const BASE = import.meta.env.VITE_API_URL || "";

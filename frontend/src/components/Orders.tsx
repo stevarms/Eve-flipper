@@ -662,7 +662,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-eve-dim uppercase tracking-wider">
+          <span className="text-xs text-eve-dim">
             {t("ordersActionFilterLabel")}
           </span>
           {(["all", "needs_action", "hold"] as OrdersActionFilter[]).map((a) => (
@@ -828,7 +828,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       {/* Character filter chips */}
       {authCharacters.length > 1 && (
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] text-eve-dim uppercase tracking-wider">
+          <span className="text-[10px] text-eve-dim">
             {t("ordersCharacterFilter")}
           </span>
           {authCharacters.map((c) => {
@@ -925,7 +925,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
           alongside the headers it describes. */}
       {!firstLoad && data && data.orders.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-          <span className="text-eve-dim uppercase tracking-wider">
+          <span className="text-eve-dim">
             {t("ordersSortStackLabel")}
           </span>
           {prefs.sort.map((layer, i) => (
@@ -1179,7 +1179,7 @@ function OrderSection({
             className="w-full flex items-center gap-2 px-2 py-1.5 text-left hover:bg-eve-accent/5 transition-colors"
           >
             <span className="w-3 text-eve-dim text-[10px]">{collapsed ? "▶" : "▼"}</span>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-eve-text">
+            <span className="text-[11px] font-semibold text-eve-text">
               {title}
             </span>
             <span className="text-[11px] text-eve-dim">
@@ -1229,7 +1229,7 @@ function KPITile({
     <div
       className={`rounded-sm border ${emphasis ? "border-amber-500/50 bg-amber-500/5" : "border-eve-border bg-eve-panel"} p-2`}
     >
-      <div className="text-[10px] text-eve-dim uppercase tracking-wider">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div
         className={`font-mono ${emphasis ? "text-amber-400" : "text-eve-text"} text-lg font-semibold`}
       >
@@ -1522,7 +1522,7 @@ function OrderRow({
       <td className="px-2 py-1">
         <div className="flex items-center gap-1">
           <span
-            className={`inline-flex px-1.5 py-0.5 rounded-sm text-[10px] font-medium uppercase tracking-wide ${badgeClass} cursor-help`}
+            className={`inline-flex px-1.5 py-0.5 rounded-sm text-[10px] font-medium ${badgeClass} cursor-help`}
             title={row.reason}
           >
             {row.recommendation}
@@ -1716,7 +1716,7 @@ function DispositionPanel({
       ) : (
         <table className="text-[11px] w-full">
           <thead>
-            <tr className="text-eve-dim uppercase tracking-wide text-[10px]">
+            <tr className="text-eve-dim text-[10px]">
               <th className="text-left font-medium px-1 py-0.5">{t("ordersDispositionColPlan")}</th>
               <th className="text-left font-medium px-1 py-0.5">{t("ordersDispositionColVenue")}</th>
               <th className="text-right font-medium px-1 py-0.5">{t("ordersDispositionColExit")}</th>
@@ -1781,13 +1781,13 @@ function DispositionRow({
       <td className="px-1 py-0.5">
         <span className="inline-flex items-center gap-1">
           <span
-            className={`font-medium uppercase tracking-wide cursor-help ${plan.recommended ? "text-eve-accent" : ""}`}
+            className={`font-medium cursor-help ${plan.recommended ? "text-eve-accent" : ""}`}
             title={hintKey ? t(hintKey) : undefined}
           >
             {kindKey ? t(kindKey) : plan.kind}
           </span>
           {plan.recommended && (
-            <span className="px-1 rounded-sm bg-eve-accent/20 text-eve-accent text-[9px] uppercase">
+            <span className="px-1 rounded-sm bg-eve-accent/20 text-eve-accent text-[9px]">
               {t("ordersDispositionBest")}
             </span>
           )}

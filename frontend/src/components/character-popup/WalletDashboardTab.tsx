@@ -127,7 +127,7 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs text-eve-dim uppercase tracking-wider">Wallet / cashflow ledger</div>
+          <div className="text-xs text-eve-dim">Wallet / cashflow ledger</div>
           <div className="text-[10px] text-eve-dim/80">
             Journal categories, trading P&L, inventory mark-to-market and capital curve.
           </div>
@@ -137,7 +137,7 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
             <button
               type="button"
               onClick={onOpenPaperTradeJournal}
-              className="h-7 px-3 border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent hover:text-black transition-colors text-[10px] uppercase tracking-wider font-semibold"
+              className="h-7 px-3 border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent hover:text-black transition-colors text-[10px] font-semibold"
               title="Open saved Mission Control trades"
             >
               Paper Trade Journal
@@ -186,12 +186,12 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
         <section className="border border-eve-border rounded-sm bg-eve-panel/70 p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("walletArchiveTitle")}</div>
+              <div className="text-[10px] text-eve-dim">{t("walletArchiveTitle")}</div>
               <div className="text-[10px] text-eve-dim/80">
                 {t("walletArchiveDescription")}
               </div>
             </div>
-            <div className={`text-xs uppercase tracking-wider ${archiveTone}`}>
+            <div className={`text-xs ${archiveTone}`}>
               {archive.source.replace("+", " + ")}
             </div>
           </div>
@@ -214,7 +214,7 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
       <section className="border border-eve-border rounded-sm bg-eve-panel p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim">
+            <div className="text-[10px] text-eve-dim">
               {chartMode === "capital" ? "Capital curve" : chartMode === "cashflow" ? "Income / outgoing" : "Trading P&L vs other income"}
             </div>
             <div className="text-[10px] text-eve-dim/80">
@@ -233,14 +233,14 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         <section className="border border-eve-border rounded-sm overflow-hidden">
-          <div className="px-3 py-2 bg-eve-panel text-[10px] uppercase tracking-wider text-eve-dim">
+          <div className="px-3 py-2 bg-eve-panel text-[10px] text-eve-dim">
             Wallet journal categories
           </div>
           <CategoryTable categories={data.categories ?? []} formatIsk={formatIsk} />
         </section>
 
         <section className="border border-eve-border rounded-sm overflow-hidden">
-          <div className="px-3 py-2 bg-eve-panel text-[10px] uppercase tracking-wider text-eve-dim">
+          <div className="px-3 py-2 bg-eve-panel text-[10px] text-eve-dim">
             Inventory mark-to-market
           </div>
           <InventoryTable items={data.inventory ?? []} formatIsk={formatIsk} />
@@ -264,7 +264,7 @@ function shortDate(value?: string, fallback = "never") {
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-eve-border/70 bg-eve-dark/60 px-2 py-1.5 rounded-sm">
-      <div className="text-[9px] uppercase tracking-wider text-eve-dim">{label}</div>
+      <div className="text-[9px] text-eve-dim">{label}</div>
       <div className="text-xs text-eve-text font-mono">{value}</div>
     </div>
   );
@@ -505,7 +505,7 @@ function LedgerCurveChart({
         >
           <div className="mb-1 flex items-start justify-between gap-3">
             <div className="font-mono text-[11px] text-eve-text">{tooltip.period}</div>
-            <div className="text-right text-[9px] uppercase tracking-wider text-eve-accent">
+            <div className="text-right text-[9px] text-eve-accent">
               {mode === "pnl" ? "P&L" : mode}
             </div>
           </div>

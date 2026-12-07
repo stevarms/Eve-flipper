@@ -622,7 +622,7 @@ export function WatchlistTab({
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 border-b border-eve-border px-3 py-2 flex-wrap">
-        <span className="shrink-0 text-[10px] uppercase tracking-wider text-eve-dim font-medium">
+        <span className="shrink-0 text-[10px] text-eve-dim font-medium">
           ⭐ {t("tabWatchlist")} ({items.length})
         </span>
 
@@ -697,12 +697,12 @@ export function WatchlistTab({
       {showColumnPanel && items.length > 0 && (
         <div className="border-b border-eve-border bg-eve-panel/80 px-3 py-2 text-xs">
           <div className="mb-2 flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-eve-dim">Watchlist columns</span>
+            <span className="text-[10px] text-eve-dim">Watchlist columns</span>
             <div className="flex-1" />
-            <button type="button" onClick={() => setHiddenColumns(new Set())} className="border border-eve-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text">
+            <button type="button" onClick={() => setHiddenColumns(new Set())} className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text">
               Show all
             </button>
-            <button type="button" onClick={resetColumns} className="border border-eve-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text">
+            <button type="button" onClick={resetColumns} className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text">
               Reset
             </button>
           </div>
@@ -739,7 +739,7 @@ export function WatchlistTab({
                     <button
                       type="button"
                       onClick={() => toggleColumnPin(col.key)}
-                      className={`border px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${
+                      className={`border px-1.5 py-0.5 text-[10px] ${
                         pinned ? "border-eve-accent text-eve-accent" : "border-eve-border text-eve-dim"
                       }`}
                     >
@@ -771,7 +771,7 @@ export function WatchlistTab({
         ) : (
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-eve-panel z-10">
-              <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                 {columns.map((col) => (
                   <th
                     key={col.key}
@@ -928,7 +928,7 @@ export function WatchlistTab({
               <span>{t("watchlistAlertEnable")}</span>
             </label>
             <div>
-              <div className="mb-1 text-[11px] uppercase tracking-wider text-eve-dim">
+              <div className="mb-1 text-[11px] text-eve-dim">
                 {t("watchlistAlertMetric")}
               </div>
               <select
@@ -944,7 +944,7 @@ export function WatchlistTab({
               </select>
             </div>
             <div>
-              <div className="mb-1 text-[11px] uppercase tracking-wider text-eve-dim">
+              <div className="mb-1 text-[11px] text-eve-dim">
                 {t("watchlistAlertThreshold")}
               </div>
               <div className="flex items-center gap-2">

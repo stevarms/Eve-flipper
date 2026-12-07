@@ -122,7 +122,7 @@ export function IndustrySection({
 
       {/* Jobs table */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpIndustry")} ({filtered.length})</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpIndustry")} ({filtered.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
@@ -157,7 +157,7 @@ export function IndustrySection({
                     <td className="px-2 py-1.5 text-eve-dim capitalize">{j.activity.replace(/_/g, " ")}</td>
                     <td className="px-2 py-1.5 text-eve-accent text-right">{j.runs}</td>
                     <td className="px-2 py-1.5">
-                      <span className={`px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-sm border ${statusColor(j.status)}`}>{j.status}</span>
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm border ${statusColor(j.status)}`}>{j.status}</span>
                     </td>
                     <td className="px-2 py-1.5 text-eve-dim max-w-[140px] truncate" title={j.location_name}>{j.location_name}</td>
                     <td className="px-2 py-1.5 text-eve-dim whitespace-nowrap">{j.end_date?.slice(0, 10)}</td>
@@ -172,7 +172,7 @@ export function IndustrySection({
       {/* Top Products */}
       {ind.top_products && ind.top_products.length > 0 && (
         <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpTopProducts")}</div>
+          <div className="text-[10px] text-eve-dim mb-3">{t("corpTopProducts")}</div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {ind.top_products.slice(0, 10).map((p) => (
               <div key={p.type_id} className="group bg-eve-dark/50 border border-eve-border/50 rounded-sm p-3">

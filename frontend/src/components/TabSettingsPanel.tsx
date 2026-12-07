@@ -127,7 +127,7 @@ export function SettingsSubsection({
       <button
         type="button"
         onClick={toggle}
-        className="w-full flex items-center gap-2 text-left mb-2 text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text transition-colors"
+        className="w-full flex items-center gap-2 text-left mb-2 text-[10px] text-eve-dim hover:text-eve-text transition-colors"
       >
         <span className="text-[9px]">{expanded ? "▼" : "▶"}</span>
         <span>{title}</span>
@@ -158,7 +158,7 @@ export function SettingsField({ label, children, hint, belowChildren }: FieldPro
     // aren't wider than their inputs. w-fit lets fields with wider content
     // (autocompletes, longer selects) expand naturally beyond the floor.
     <div className="flex flex-col gap-1 w-fit min-w-44">
-      <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium inline-flex items-center gap-1">
+      <label className="text-[11px] text-eve-dim font-medium inline-flex items-center gap-1">
         <span>{label}</span>
         {hint && (
           <span

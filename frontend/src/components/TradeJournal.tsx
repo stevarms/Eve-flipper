@@ -547,7 +547,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
               {t(VIEW_LABEL_KEY[v])}
             </button>
           ))}
-          <span className="ml-3 text-[11px] text-eve-dim uppercase tracking-wider">
+          <span className="ml-3 text-[11px] text-eve-dim">
             {t("journalSourceLabel")}
           </span>
           {(
@@ -579,7 +579,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-eve-dim uppercase tracking-wider">
+          <span className="text-xs text-eve-dim">
             {t("journalPeriodLabel")}
           </span>
           {([7, 30, 90, "all"] as PeriodPreset[]).map((p) => (
@@ -819,7 +819,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           return (
             <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
               <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
-                <div className="text-[10px] text-eve-dim uppercase tracking-wider">
+                <div className="text-[10px] text-eve-dim">
                   {t("journalChartTitle")}
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
@@ -882,7 +882,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-eve-border px-2 py-1.5">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">
+          <span className="text-[10px] text-eve-dim">
             {t("journalPerItemTitle")}
           </span>
           <label
@@ -1073,7 +1073,7 @@ function WalletScopePicker({
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 text-xs w-full text-left"
       >
-        <span className="text-eve-dim uppercase tracking-wider">
+        <span className="text-eve-dim">
           {t("journalScopeLabel")}
         </span>
         <span className="text-eve-text">{summary}</span>
@@ -1092,7 +1092,7 @@ function WalletScopePicker({
           )}
           {authCharacters.length > 0 && (
             <div>
-              <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">
+              <div className="text-[10px] text-eve-dim mb-1">
                 {t("journalScopeCharacters")}
               </div>
               <div className="flex flex-wrap gap-1">
@@ -1119,7 +1119,7 @@ function WalletScopePicker({
           )}
           {knownCorpDivs.length > 0 && (
             <div>
-              <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">
+              <div className="text-[10px] text-eve-dim mb-1">
                 {t("journalScopeCorpDivisions")}
               </div>
               <div className="flex flex-wrap gap-1">
@@ -1154,7 +1154,7 @@ function KPITile({ label, value, emphasis }: { label: string; value: number; emp
   const tone = value >= 0 ? "text-eve-profit" : "text-eve-error";
   return (
     <div className={`rounded-sm border ${emphasis ? "border-eve-accent bg-eve-accent/5" : "border-eve-border bg-eve-panel"} p-3`}>
-      <div className="text-[10px] text-eve-dim uppercase tracking-wider">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`font-mono ${tone} ${emphasis ? "text-2xl font-bold" : "text-lg font-semibold"}`}>
         {formatIskSigned(value)} ISK
       </div>
@@ -1269,7 +1269,7 @@ function LotsDrawer({
           ) : (
             <>
               <div>
-                <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">
+                <div className="text-[10px] text-eve-dim mb-1">
                   {t("journalDrawerLotsSection")} ({lots.length})
                 </div>
                 <table className="w-full text-[11px]">
@@ -1295,7 +1295,7 @@ function LotsDrawer({
                         <tr key={i} className="border-t border-eve-border/50">
                           <td className="px-2 py-1">
                             <span
-                              className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] uppercase tracking-wider border ${
+                              className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border ${
                                 l.source === "trade"
                                   ? "border-sky-500/50 bg-sky-500/10 text-sky-300"
                                   : l.source === "manufacture"
@@ -1326,7 +1326,7 @@ function LotsDrawer({
 
               {mfgLots.length > 0 && (
                 <div>
-                  <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">
+                  <div className="text-[10px] text-eve-dim mb-1">
                     {t("journalDrawerMfgSection")} ({mfgLots.length})
                   </div>
                   <div className="space-y-2">
@@ -1343,7 +1343,7 @@ function LotsDrawer({
                           </div>
                           <div className="flex items-center gap-1">
                             <span
-                              className="inline-flex px-1.5 py-0.5 rounded-sm text-[9px] uppercase border border-eve-border bg-eve-panel text-eve-dim"
+                              className="inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border border-eve-border bg-eve-panel text-eve-dim"
                               title={t("journalMEAssumedHint")}
                             >
                               ME {m.me} ({m.me_tag})
@@ -1352,7 +1352,7 @@ function LotsDrawer({
                               <button
                                 type="button"
                                 onClick={() => void openLinkPicker(m.job_id)}
-                                className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm border border-eve-accent/50 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20"
+                                className="text-[9px] px-1.5 py-0.5 rounded-sm border border-eve-accent/50 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20"
                               >
                                 {t("journalLinkToPlanner")}
                               </button>

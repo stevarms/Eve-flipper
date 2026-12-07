@@ -192,19 +192,19 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
         <div className="flex-1 overflow-auto p-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
             <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim uppercase">{t("historyResults")}</div>
+              <div className="text-xs text-eve-dim">{t("historyResults")}</div>
               <div className="text-xl font-mono text-eve-text">{viewingResults.scan.count}</div>
             </div>
             <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim uppercase">{t("historyTopProfit")}</div>
+              <div className="text-xs text-eve-dim">{t("historyTopProfit")}</div>
               <div className="text-xl font-mono text-eve-success">{formatISK(viewingResults.scan.top_profit)}</div>
             </div>
             <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim uppercase">{t("historyTotalProfit")}</div>
+              <div className="text-xs text-eve-dim">{t("historyTotalProfit")}</div>
               <div className="text-xl font-mono text-eve-success">{formatISK(viewingResults.scan.total_profit)}</div>
             </div>
             <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim uppercase">{t("historyDuration")}</div>
+              <div className="text-xs text-eve-dim">{t("historyDuration")}</div>
               <div className="text-xl font-mono text-eve-text">{formatDuration(viewingResults.scan.duration_ms)}</div>
             </div>
           </div>

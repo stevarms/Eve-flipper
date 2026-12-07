@@ -69,7 +69,7 @@ export function Modal({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-eve-border bg-eve-panel shrink-0">
-          <h2 id={titleId} className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-eve-accent">
+          <h2 id={titleId} className="text-xs sm:text-sm font-semibold text-eve-accent">
             {title}
           </h2>
           <div className="flex items-center gap-1">

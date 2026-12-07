@@ -232,7 +232,7 @@ function WarningList({ title, items, tone = "warning" }: { title: string; items:
   const text = tone === "danger" ? "text-eve-danger" : "text-eve-warning";
   return (
     <div className={`rounded-sm border ${border} bg-eve-panel/40 px-3 py-2`}>
-      <div className={`text-[11px] uppercase tracking-wider ${text}`}>{title}</div>
+      <div className={`text-[11px] ${text}`}>{title}</div>
       <ul className="mt-1 space-y-0.5">
         {items.map((w, i) => (
           <li key={i} className="text-[11px] text-eve-text leading-relaxed">
@@ -247,7 +247,7 @@ function WarningList({ title, items, tone = "warning" }: { title: string; items:
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div className="px-3 py-2 rounded-sm border border-eve-border/60 bg-eve-panel/60 min-w-[7rem]">
-      <div className="text-[10px] uppercase tracking-wider text-eve-dim">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`text-sm font-mono ${tone ?? "text-eve-text"}`}>{value}</div>
     </div>
   );
@@ -729,7 +729,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
               gate, because what the stock is asking is not what it cost. */}
           <div className="flex flex-wrap items-stretch gap-2">
             <div className="px-3 py-2 rounded-sm border border-eve-border/60 bg-eve-panel/60">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwBudget")}</div>
+              <div className="text-[10px] text-eve-dim">{t("fwBudget")}</div>
               <input
                 className={`${INPUT} w-36 mt-0.5`}
                 type="number"
@@ -766,7 +766,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
             <div className="flex flex-wrap gap-3 text-[11px] text-eve-dim">
               {(budget?.by_owner ?? []).length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="uppercase tracking-wider">{t("fwByOwner")}</span>
+                  <span className="">{t("fwByOwner")}</span>
                   {(budget?.by_owner ?? []).map((o) => (
                     <span key={`${o.owner_kind}-${o.owner_id}`} className="px-2 py-0.5 rounded-sm border border-eve-border/60">
                       {o.owner_name || `${o.owner_kind} ${o.owner_id}`}: <span className="font-mono text-eve-text">{formatISK(o.committed_isk)}</span>
@@ -776,7 +776,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
               )}
               {(budget?.by_state ?? []).length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="uppercase tracking-wider">{t("fwByState")}</span>
+                  <span className="">{t("fwByState")}</span>
                   {(budget?.by_state ?? []).map((s) => (
                     <span key={s.state} className="px-2 py-0.5 rounded-sm border border-eve-border/60">
                       {s.state}: <span className="font-mono text-eve-text">{formatISK(s.committed_isk)}</span>
@@ -1014,7 +1014,7 @@ function SettingsPanel({
   const { t } = useI18n();
   const num = (key: keyof FWCampaignPatch, label: string, step = 1, disabled = false, hint?: string) => (
     <label className={`flex flex-col gap-1 ${disabled ? "opacity-40" : ""}`} title={hint}>
-      <span className="text-[10px] uppercase tracking-wider text-eve-dim">{label}</span>
+      <span className="text-[10px] text-eve-dim">{label}</span>
       <input
         className={`${INPUT} w-28`}
         type="number"
@@ -1056,7 +1056,7 @@ function SettingsPanel({
     <div className={`${PANEL} p-3 flex flex-col gap-3`}>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwName")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwName")}</span>
           <input
             className={`${INPUT} w-48`}
             value={draft.name ?? campaign.name}
@@ -1071,7 +1071,7 @@ function SettingsPanel({
         {num("max_jumps_from_front", t("fwRadius"), 1, false, t("fwRadiusSettingHint"))}
         {num("max_trips", t("fwMaxTrips"), 1, noHaulerLimit, t("fwMaxTripsHint"))}
         <label className={`flex flex-col gap-1 ${noHaulerLimit ? "opacity-40" : ""}`} title={t("fwShipProfileHint")}>
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwShipProfile")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwShipProfile")}</span>
           <select
             className={`${INPUT} w-44`}
             disabled={noHaulerLimit}
@@ -1108,7 +1108,7 @@ function SettingsPanel({
           reason this is not simply always on. */}
       <div className="flex flex-wrap gap-3 items-end">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwLongWindow")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwLongWindow")}</span>
           <select
             className={`${INPUT} w-56`}
             value={String(longWindow)}
@@ -1120,7 +1120,7 @@ function SettingsPanel({
           </select>
         </label>
         <label className={`flex flex-col gap-1 ${longWindow > 0 ? "" : "opacity-40"}`}>
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwSizeAgainst")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwSizeAgainst")}</span>
           <div className="flex items-center gap-3 py-1">
             {(["short", "long"] as const).map((v) => (
               <label key={v} className="flex items-center gap-1 text-[11px] text-eve-text">
@@ -1144,7 +1144,7 @@ function SettingsPanel({
           never disagree about which rates are in play. */}
       <div className="flex flex-wrap gap-3 items-end">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwSellUnder")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwSellUnder")}</span>
           <select
             className={`${INPUT} w-56`}
             value={String(sellerCharacterID)}
@@ -1170,7 +1170,7 @@ function SettingsPanel({
           the moment of the toggle, so removing a chip needs no lookup. */}
       {(campaign.included_types ?? []).length > 0 && (
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwAlwaysShipList")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwAlwaysShipList")}</span>
           {(campaign.included_types ?? []).map((o) => (
             <span
               key={o.type_id}
@@ -1190,7 +1190,7 @@ function SettingsPanel({
       )}
       {(campaign.excluded_types ?? []).length > 0 && (
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwNeverShipList")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwNeverShipList")}</span>
           {(campaign.excluded_types ?? []).map((o) => (
             <span
               key={o.type_id}
@@ -1212,7 +1212,7 @@ function SettingsPanel({
       {/* The ceilings are the non-gouging guard, and they are yours to move:
           the derived ladder is clamped by them, never the other way round. */}
       <div className="flex flex-wrap gap-3 items-end">
-        <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwCeilings")}</span>
+        <span className="text-[10px] text-eve-dim">{t("fwCeilings")}</span>
         {CEILING_CATEGORIES.map((cat) => (
           <label key={cat} className="flex flex-col gap-1">
             <span className="text-[10px] text-eve-dim">{cat}</span>
@@ -1276,7 +1276,7 @@ function RingPanel({
       <div className="px-3 py-2 text-[11px] text-eve-dim border-b border-eve-border/60">{t("fwRingHint")}</div>
       <table className="w-full text-xs">
         <thead className="sticky top-0 bg-eve-dark z-10">
-          <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+          <tr className="text-eve-dim text-[10px] border-b border-eve-border">
             <th className={TH}>{t("fwColStation")}</th>
             <th className={THR}>{t("fwColSec")}</th>
             <th className={THR}>{t("fwColJumpsFront")}</th>
@@ -1765,7 +1765,7 @@ export function GapsPanel({
         <div className="px-3 py-1.5 text-[11px] text-eve-dim border-b border-eve-border/60">{ladderNote}</div>
         <table className="w-full text-xs">
           <thead className="sticky top-0 bg-eve-dark z-10">
-            <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+            <tr className="text-eve-dim text-[10px] border-b border-eve-border">
               <th className={TH}>
                 <input
                   type="checkbox"
@@ -2287,7 +2287,7 @@ export function LotsPanel({
         </span>
 
         <span className="flex items-center gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwSelectByState")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwSelectByState")}</span>
           {byState.map((g) => (
             <button
               key={g.state}
@@ -2302,7 +2302,7 @@ export function LotsPanel({
         </span>
 
         <span className="flex items-center gap-1 ml-auto">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">{t("fwMoveAllTo")}</span>
+          <span className="text-[10px] text-eve-dim">{t("fwMoveAllTo")}</span>
           {LOT_STATES.map((s) => (
             <button
               key={s}
@@ -2326,7 +2326,7 @@ export function LotsPanel({
       <div className={`${PANEL} overflow-auto`}>
         <table className="w-full text-xs">
           <thead className="sticky top-0 bg-eve-dark z-10">
-            <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+            <tr className="text-eve-dim text-[10px] border-b border-eve-border">
               <th className="px-2 py-1.5 w-6">
                 <input
                   type="checkbox"
@@ -2518,7 +2518,7 @@ function OrdersPanel({
         {!loading && (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border/60">
+              <tr className="text-eve-dim text-[10px] border-b border-eve-border/60">
                 <th className={TH}>{t("fwColItem")}</th>
                 <th className={TH}>{t("fwColStatus")}</th>
                 <th className={THR}>{t("fwColRemaining")}</th>

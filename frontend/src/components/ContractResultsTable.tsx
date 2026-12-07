@@ -1072,7 +1072,7 @@ export function ContractResultsTable({
       {showColumnPanel && (
         <div className="mx-2 mb-2 border border-eve-border bg-eve-panel/80 p-2 text-xs">
           <div className="mb-2 flex items-center gap-2">
-            <span className="text-[10px] uppercase tracking-widest text-eve-dim">Contract columns</span>
+            <span className="text-[10px] text-eve-dim">Contract columns</span>
             <div className="flex-1" />
             <button
               type="button"
@@ -1080,14 +1080,14 @@ export function ContractResultsTable({
                 columnsUserTouchedRef.current = true;
                 setHiddenColumns(new Set());
               }}
-              className="border border-eve-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text"
+              className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text"
             >
               Show all
             </button>
             <button
               type="button"
               onClick={resetColumns}
-              className="border border-eve-border px-2 py-0.5 text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text"
+              className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text"
             >
               Reset
             </button>
@@ -1125,7 +1125,7 @@ export function ContractResultsTable({
                     <button
                       type="button"
                       onClick={() => toggleColumnPin(col.key)}
-                      className={`border px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${
+                      className={`border px-1.5 py-0.5 text-[10px] ${
                         pinned ? "border-eve-accent text-eve-accent" : "border-eve-border text-eve-dim"
                       }`}
                     >
@@ -1156,7 +1156,7 @@ export function ContractResultsTable({
                   key={col.key}
                   onClick={() => toggleSort(col.key)}
                   style={contractColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                  className={`relative px-3 py-2 text-left text-[11px] uppercase tracking-wider
+                  className={`relative px-3 py-2 text-left text-[11px]
                              text-eve-dim font-medium cursor-pointer select-none
                              hover:text-eve-accent transition-colors ${
                                col.pinned ? "sticky z-20 bg-eve-dark shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""
@@ -1225,7 +1225,7 @@ export function ContractResultsTable({
                         {row.HasContraband && (
                           <span
                             title={`Contraband item(s) in contract${row.ContrabandQty ? `: ${row.ContrabandQty.toLocaleString()} units` : ""}. Check hauling route before accepting.`}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium uppercase"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
                           >
                             CONTRA
                           </span>
@@ -1357,7 +1357,7 @@ export function ContractResultsTable({
           <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-eve-text font-semibold">
+                <h3 className="text-sm text-eve-text font-semibold">
                   {t("hiddenContractsTitle")}
                 </h3>
                 <p className="text-[11px] text-eve-dim mt-0.5">
@@ -1390,7 +1390,7 @@ export function ContractResultsTable({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs uppercase tracking-wide transition-colors ${
+                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
                       ignoredTab === tab
                         ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                         : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
@@ -1463,19 +1463,19 @@ export function ContractResultsTable({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("colTitle")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("colStation")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("colType")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("updated")}
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-right text-eve-dim">
                         {t("orderDeskAction")}
                       </th>
                     </tr>
@@ -1507,7 +1507,7 @@ export function ContractResultsTable({
                         <td className="px-2 py-1 text-eve-dim">{entry.stationName}</td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
                               entry.mode === "ignored"
                                 ? "border-red-500/40 text-red-300 bg-red-950/30"
                                 : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"

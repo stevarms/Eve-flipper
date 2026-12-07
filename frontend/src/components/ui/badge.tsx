@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva(
   cn(
     "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5",
-    "font-ui text-t-caption font-medium uppercase tracking-wide leading-none",
+    "font-ui text-t-caption font-medium leading-none",
   ),
   {
     variants: {

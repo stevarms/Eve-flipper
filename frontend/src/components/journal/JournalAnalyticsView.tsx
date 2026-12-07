@@ -276,7 +276,7 @@ export function JournalAnalyticsView({
       {/* Chart. Drawdown is the mode the Summary view has no answer for. */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider">
+          <div className="text-[10px] text-eve-dim">
             {chartMode === "daily"
               ? t("pnlDailyChart")
               : chartMode === "cumulative"
@@ -335,7 +335,7 @@ export function JournalAnalyticsView({
       </div>
 
       <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">
+        <div className="text-[10px] text-eve-dim mb-2">
           {t("pnlRealizedLedger")} ({data.ledger?.length ?? 0})
         </div>
         <PnLLedgerTable ledger={data.ledger ?? []} formatIsk={formatIsk} t={t} />
@@ -346,7 +346,7 @@ export function JournalAnalyticsView({
           confusing part; this one is the pointer. */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-eve-border bg-eve-panel p-3">
         <div className="min-w-0">
-          <div className="mb-1 text-[10px] uppercase tracking-wider text-eve-dim">
+          <div className="mb-1 text-[10px] text-eve-dim">
             {t("pnlOpenPositions")} ({data.open_positions?.length ?? 0})
           </div>
           <p className="text-xs text-eve-dim">{t("pnlOpenPositionsMoved")}</p>

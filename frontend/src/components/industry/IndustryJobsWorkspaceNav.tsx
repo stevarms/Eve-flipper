@@ -52,7 +52,7 @@ export function IndustryJobsWorkspaceNav({
               key={tab.id}
               type="button"
               onClick={() => onChange(tab.id)}
-              className={`px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
+              className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === tab.id
                   ? `bg-eve-accent/20 text-eve-accent ${tabTone[tab.id]}`
                   : "bg-eve-panel text-eve-dim hover:text-eve-text"

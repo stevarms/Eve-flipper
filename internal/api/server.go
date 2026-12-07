@@ -1063,6 +1063,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/station/ai/chat/stream", s.handleAuthStationAIChatStream)
 	mux.HandleFunc("POST /api/auth/station/ai/models", s.handleAuthStationAIModels)
 	mux.HandleFunc("GET /api/auth/ledger", s.handleAuthLedger)
+	mux.HandleFunc("GET /api/auth/networth", s.handleAuthNetWorth)
+	mux.HandleFunc("PUT /api/auth/networth/settings", s.handleAuthNetWorthSettings)
 	mux.HandleFunc("GET /api/auth/income", s.handleAuthIncome)
 	mux.HandleFunc("POST /api/auth/income/start", s.handleAuthIncomeStart)
 	mux.HandleFunc("POST /api/auth/income/stop", s.handleAuthIncomeStop)
@@ -5424,6 +5426,7 @@ func (s *Server) requireIndustryAuthUser(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) authStatusPayload(userID string) map[string]interface{} {
+	s.ensureStandardVault(userID)
 	revision := s.authRevisionForUser(userID)
 	vaultPayload := s.securityVaultPayload(userID)
 	if s.sessions == nil {
@@ -5477,20 +5480,12 @@ func (s *Server) handleAuthLogin(w http.ResponseWriter, r *http.Request) {
 	userID := userIDFromRequest(r)
 	s.trackAuthEvent(r, "auth_started", nil, "", map[string]interface{}{"desktop": desktop, "mode": strings.TrimSpace(r.URL.Query().Get("mode"))})
 	if s.sessions != nil && s.sessions.Vault() != nil && s.sessions.Vault().TableReady() {
+		s.ensureStandardVault(userID)
 		vaultStatus := s.sessions.Vault().StatusForUser(userID)
 		if !vaultStatus.Configured {
-			if s.isHostedDeployment() {
-				if err := s.sessions.Vault().SetupStandardForUser(userID); err != nil {
-					s.trackAuthEvent(r, "auth_callback_failed", nil, "vault_setup_failed", map[string]interface{}{"stage": "login"})
-					writeError(w, http.StatusInternalServerError, "security vault setup failed")
-					return
-				}
-				s.bumpAuthRevision(userID)
-			} else {
-				s.trackAuthEvent(r, "auth_callback_failed", nil, "vault_not_configured", map[string]interface{}{"stage": "login"})
-				writeError(w, http.StatusConflict, "security vault not configured")
-				return
-			}
+			s.trackAuthEvent(r, "auth_callback_failed", nil, "vault_setup_failed", map[string]interface{}{"stage": "login"})
+			writeError(w, http.StatusInternalServerError, "security vault setup failed")
+			return
 		}
 		if vaultStatus.Locked && !s.isHostedDeployment() {
 			s.trackAuthEvent(r, "auth_callback_failed", nil, "vault_locked", map[string]interface{}{"stage": "login"})

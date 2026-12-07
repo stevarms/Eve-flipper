@@ -666,7 +666,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
               key={item}
               type="button"
               onClick={() => setFilter(item)}
-              className={`px-2 py-1 rounded-sm border uppercase tracking-wide transition-colors ${
+              className={`px-2 py-1 rounded-sm border transition-colors ${
                 filter === item
                   ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                   : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-text"
@@ -686,7 +686,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
           <button
             type="button"
             onClick={() => setNewTradeOpen((v) => !v)}
-            className={`px-2 py-1 rounded-sm border uppercase tracking-wide ${
+            className={`px-2 py-1 rounded-sm border ${
               newTradeOpen
                 ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                 : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
@@ -729,7 +729,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
           <div className="border border-eve-border rounded-sm bg-eve-dark/50 p-3 space-y-3">
             {liveDrafts.length > 0 && (
               <div className="border border-eve-border/70 rounded-sm overflow-hidden">
-                <div className="px-2 py-1 bg-eve-panel text-[10px] uppercase tracking-wide text-eve-dim">
+                <div className="px-2 py-1 bg-eve-panel text-[10px] text-eve-dim">
                   Live candidates
                 </div>
                 <div className="max-h-36 overflow-auto eve-scrollbar divide-y divide-eve-border/40">
@@ -742,7 +742,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-eve-text truncate">{item.label}</span>
-                        <span className="text-[10px] text-eve-accent uppercase">{liveDraftSourceLabel(item.source)}</span>
+                        <span className="text-[10px] text-eve-accent">{liveDraftSourceLabel(item.source)}</span>
                       </div>
                       <div className="text-[10px] text-eve-dim truncate">{item.detail}</div>
                     </button>
@@ -824,7 +824,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
 
         <div className="border border-eve-border rounded-sm overflow-auto max-h-[62vh] eve-scrollbar">
           <table className="w-full min-w-[1440px]">
-            <thead className="sticky top-0 bg-eve-panel text-eve-dim uppercase tracking-wide text-[10px]">
+            <thead className="sticky top-0 bg-eve-panel text-eve-dim text-[10px]">
               <tr>
                 <th className="px-2 py-1 text-left">Status</th>
                 <th className="px-2 py-1 text-left">Item / route</th>
@@ -847,7 +847,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                 return (
                   <tr key={trade.id} className="group border-t border-eve-border/40 align-top">
                     <td className="px-2 py-2">
-                      <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${statusTone(trade.status)}`}>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] ${statusTone(trade.status)}`}>
                         {statusLabel(trade.status)}
                       </span>
                       <div className="mt-1 text-[10px] text-eve-dim font-mono">{shortDate(trade.updated_at)}</div>
@@ -972,11 +972,11 @@ function LiveReconcileCell({ row }: { row: PaperTradeReconcileRow }) {
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-1">
-        <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${tone}`}>
+        <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] ${tone}`}>
           {row.confidence === "none" ? "No match" : row.confidence}
         </span>
         {row.suggested_status && row.confidence !== "none" && (
-          <span className="text-[10px] text-eve-dim uppercase">{statusLabel(row.suggested_status)}</span>
+          <span className="text-[10px] text-eve-dim">{statusLabel(row.suggested_status)}</span>
         )}
       </div>
       <div className="font-mono text-[10px] text-eve-dim">
@@ -1046,7 +1046,7 @@ function ActionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`px-2 py-1 rounded-sm border text-[10px] uppercase tracking-wide transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+      className={`px-2 py-1 rounded-sm border text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
         danger
           ? "border-red-500/50 text-red-300 hover:bg-red-500/10"
           : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
@@ -1070,7 +1070,7 @@ function TextInput({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-[10px] uppercase tracking-wide text-eve-dim mb-1">{label}</span>
+      <span className="block text-[10px] text-eve-dim mb-1">{label}</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -1093,7 +1093,7 @@ function SelectInput({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] uppercase tracking-wide text-eve-dim mb-1">{label}</span>
+      <span className="block text-[10px] text-eve-dim mb-1">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -1122,7 +1122,7 @@ function Metric({
     tone === "profit" ? "text-green-400" : tone === "loss" ? "text-red-300" : "text-eve-text";
   return (
     <div className="border border-eve-border rounded-sm bg-eve-dark/60 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-wide text-eve-dim">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`mt-1 font-mono text-sm ${color}`}>{value}</div>
     </div>
   );

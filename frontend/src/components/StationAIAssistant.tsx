@@ -776,7 +776,7 @@ function renderCodeBlock(block: MarkdownCodeBlock, key: string): ReactNode {
   return (
     <div key={key} className="rounded-sm border border-eve-border/60 bg-eve-dark/80 my-2 overflow-hidden">
       {block.lang ? (
-        <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] uppercase tracking-wide text-eve-dim">
+        <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] text-eve-dim">
           {block.lang}
         </div>
       ) : null}
@@ -865,7 +865,7 @@ function renderStandaloneJSONToNode(value: unknown): ReactNode {
   const pretty = JSON.stringify(value, null, 2);
   return (
     <div className="my-2 overflow-hidden rounded-sm border border-eve-border/60 bg-eve-dark/80">
-      <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] uppercase tracking-wide text-eve-dim">
+      <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] text-eve-dim">
         JSON
       </div>
       <pre className="p-2 overflow-x-auto text-[11px] leading-5 text-eve-text">
@@ -1767,11 +1767,11 @@ export function StationAIAssistant({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-[55] px-3 py-1.5 rounded-sm border border-eve-accent/60 bg-eve-dark/95 text-eve-accent hover:bg-eve-accent/10 hover:border-eve-accent transition-colors shadow-eve-glow text-xs uppercase tracking-wide leading-tight"
+        className="fixed right-4 bottom-4 z-[55] px-3 py-1.5 rounded-sm border border-eve-accent/60 bg-eve-dark/95 text-eve-accent hover:bg-eve-accent/10 hover:border-eve-accent transition-colors shadow-eve-glow text-xs leading-tight"
         title={t("aiOpen")}
       >
         <span className="block">{AI_ASSISTANT_NAME}</span>
-        <span className="block text-[9px] text-eve-dim tracking-widest">{AI_RELEASE_STAGE}</span>
+        <span className="block text-[9px] text-eve-dim">{AI_RELEASE_STAGE}</span>
       </button>
     );
   }
@@ -1794,7 +1794,7 @@ export function StationAIAssistant({
           <div className="min-w-0 flex items-center gap-2">
             <IvyAIMascot thinking={thinking} />
             <div className="min-w-0">
-              <h4 className="text-xs uppercase tracking-wider text-eve-accent font-semibold truncate">
+              <h4 className="text-xs text-eve-accent font-semibold truncate">
                 {AI_ASSISTANT_NAME}
               </h4>
               <p className="text-[10px] text-eve-dim truncate">{t("aiStationCopilot")}</p>
@@ -1841,7 +1841,7 @@ export function StationAIAssistant({
             <div className="w-[min(620px,100%)] rounded-sm border border-eve-accent/50 bg-eve-panel/95 p-4 shadow-eve-glow">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-[0.22em] text-eve-accent">
+                  <p className="text-[10px] text-eve-accent">
                     {hostedStationAIAccessPending ? "Checking access" : "Hosted plan limit"}
                   </p>
                   <h3 className="mt-2 text-base font-semibold text-eve-text">
@@ -1858,22 +1858,22 @@ export function StationAIAssistant({
                     )}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-sm border border-eve-accent/50 px-2 py-1 text-[10px] uppercase tracking-wider text-eve-accent">
+                <span className="shrink-0 rounded-sm border border-eve-accent/50 px-2 py-1 text-[10px] text-eve-accent">
                   station_ai
                 </span>
               </div>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-eve-dim">Current</p>
+                  <p className="text-[10px] text-eve-dim">Current</p>
                   <p className="mt-1 font-mono text-eve-text">{hostedPlanName}</p>
                 </div>
                 <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-eve-dim">Required</p>
+                  <p className="text-[10px] text-eve-dim">Required</p>
                   <p className="mt-1 font-mono text-eve-accent">Pro or higher</p>
                 </div>
                 <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] uppercase tracking-wider text-eve-dim">Status</p>
+                  <p className="text-[10px] text-eve-dim">Status</p>
                   <p className="mt-1 font-mono text-eve-text">
                     {hostedAccessLoading ? "checking" : hostedAccess?.status ?? "free"}
                   </p>
@@ -1891,7 +1891,7 @@ export function StationAIAssistant({
                   type="button"
                   onClick={refreshHostedAccess}
                   disabled={hostedAccessLoading}
-                  className="rounded-sm border border-eve-accent/70 bg-eve-accent/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-eve-accent hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="rounded-sm border border-eve-accent/70 bg-eve-accent/15 px-3 py-1.5 text-xs font-semibold text-eve-accent hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {hostedAccessLoading ? "Checking..." : "Refresh access"}
                 </button>
@@ -1911,7 +1911,7 @@ export function StationAIAssistant({
           >
             <div className="px-2 py-2 border-b border-eve-border/40 flex items-center gap-1.5">
               {!sessionsCollapsed && (
-                <span className="text-[11px] uppercase tracking-wider text-eve-dim flex-1 truncate">
+                <span className="text-[11px] text-eve-dim flex-1 truncate">
                   {t("aiChats")}
                 </span>
               )}
@@ -2119,7 +2119,7 @@ export function StationAIAssistant({
                       type="button"
                       onClick={() => setPromptToolsOpen((prev) => !prev)}
                       disabled={disabled || thinking}
-                      className={`h-8 px-2 rounded-sm border text-[10px] uppercase tracking-wide transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                      className={`h-8 px-2 rounded-sm border text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                         promptToolsOpen
                           ? "border-eve-accent/80 text-eve-accent bg-eve-accent/10"
                           : "border-eve-border/70 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50"
@@ -2142,7 +2142,7 @@ export function StationAIAssistant({
                     {promptToolsOpen && (
                       <div className="ai-chat-tools-popover absolute right-0 bottom-[calc(100%+8px)] w-[min(300px,90vw)] rounded-sm border p-2 z-[56]">
                         <div className="flex items-center justify-between gap-2 mb-2">
-                          <p className="text-[10px] uppercase tracking-wider text-eve-accent">
+                          <p className="text-[10px] text-eve-accent">
                             {t("aiPromptTools")}
                           </p>
                           <button
@@ -2229,7 +2229,7 @@ export function StationAIAssistant({
           <div className="fixed inset-0 z-[59] bg-black/70" onClick={() => setConfigOpen(false)} />
           <div className="fixed z-[60] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(560px,92vw)] rounded-sm border border-eve-border bg-eve-panel p-3 shadow-eve-glow-strong">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm uppercase tracking-wider text-eve-text font-semibold">{t("aiConfig")}</h3>
+              <h3 className="text-sm text-eve-text font-semibold">{t("aiConfig")}</h3>
               <button
                 type="button"
                 onClick={() => setConfigOpen(false)}

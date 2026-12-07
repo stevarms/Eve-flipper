@@ -119,7 +119,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs uppercase tracking-[0.16em] text-eve-accent">
+          <div className="text-xs text-eve-accent">
             PI planets
           </div>
           <div className="mt-1 text-[11px] text-eve-dim">
@@ -207,7 +207,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
       {planets.length > 0 && (
         <div className="overflow-auto border border-eve-border">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-eve-panel text-[10px] uppercase tracking-[0.12em] text-eve-dim">
+            <thead className="sticky top-0 bg-eve-panel text-[10px] text-eve-dim">
               <tr>
                 <th className="px-3 py-2 text-left font-medium">{t("piPlanetsColPlanet")}</th>
                 <th className="px-3 py-2 text-left font-medium">{t("piPlanetsColCharacter")}</th>
@@ -313,7 +313,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
                   </td>
                   <td className="px-3 py-2">
                     <span
-                      className={`inline-flex px-2 py-0.5 border text-[10px] uppercase tracking-wide ${statusClass(planet.status)}`}
+                      className={`inline-flex px-2 py-0.5 border text-[10px] ${statusClass(planet.status)}`}
                     >
                       {planet.status.replace(/_/g, " ")}
                     </span>
@@ -358,7 +358,7 @@ function Stat({
 }) {
   return (
     <div className="border border-eve-border bg-eve-panel/40 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-[0.14em] text-eve-dim">
+      <div className="text-[10px] text-eve-dim">
         {label}
       </div>
       <div className={`mt-1 font-mono text-sm ${tone}`}>{value}</div>

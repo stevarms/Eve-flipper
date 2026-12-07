@@ -47,3 +47,4 @@ Written when phase 1 (Station Trade) needed them — not speculatively.
 | `CopyPrice.tsx` | Copies a **plain** `toFixed(2)` (EVE's price field rejects formatted numbers); confirms in place, not via toast. `value` stays `number` on purpose — widening it to `number \| string` is what would let `formatIsk(p)` type-check. Pass `step` for EVE's 4-significant-digit grid |
 | `ItemRef.tsx` | `TypeIcon` + name + the two actions. Renders a flex `<span>`, never a `<div>`, so it works in a `<td>`, a flex row and a Radix `Dialog.Title`. Caller owns width; `ItemRef` owns `min-w-0`/`truncate` |
 | `LoadingBlock.tsx` | The one spinner. `role="status"`, three sizes, row/column/fill layouts |
+| `stat.tsx` | `Card` (a surface step, no outline), `Stat` (label over figure; `breakdown` shows on hover), `Breakdown` (rows adding up to a total) and `Segmented` (one control for a few modes, such as the period switch). The house pattern for numbers since the UI overhaul |

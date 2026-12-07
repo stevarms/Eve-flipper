@@ -131,7 +131,7 @@ export function OpsSellFloorPanel({
   return (
     <div className="mt-2 border border-eve-border/40 rounded-sm bg-eve-dark/20">
       <div className="flex items-center flex-wrap gap-2 px-2 py-1.5 border-b border-eve-border/40">
-        <span className="text-[10px] uppercase tracking-wider text-eve-dim">Sell floor</span>
+        <span className="text-[10px] text-eve-dim">Sell floor</span>
         <span className="text-[11px] text-eve-dim">
           {rows.length} product{rows.length === 1 ? "" : "s"}
           {stationName ? ` · priced at ${stationName}` : ""}
@@ -142,7 +142,7 @@ export function OpsSellFloorPanel({
           type="button"
           onClick={() => { void check(); }}
           disabled={loading}
-          className="px-2 py-0.5 text-[10px] uppercase tracking-wider border border-eve-accent/50 text-eve-accent rounded-sm hover:bg-eve-accent/10 disabled:opacity-50"
+          className="px-2 py-0.5 text-[10px] border border-eve-accent/50 text-eve-accent rounded-sm hover:bg-eve-accent/10 disabled:opacity-50"
         >
           {loading ? "Checking…" : quotes ? "Re-check market" : "Check market"}
         </button>
@@ -151,7 +151,7 @@ export function OpsSellFloorPanel({
       <div className="overflow-x-auto">
         <table className="w-full text-[11px]">
           <thead>
-            <tr className="text-eve-dim uppercase tracking-wider border-b border-eve-border/60 text-[10px]">
+            <tr className="text-eve-dim border-b border-eve-border/60 text-[10px]">
               <th className="px-1.5 py-1 text-left">Product</th>
               <th className="px-1.5 py-1 text-right w-16">Qty</th>
               <th
@@ -241,7 +241,7 @@ export function OpsSellFloorPanel({
                   >
                     {haveQuote ? `${deltaPct >= 0 ? "+" : ""}${(deltaPct * 100).toFixed(1)}%` : "—"}
                   </td>
-                  <td className={`px-1.5 py-1 text-[10px] uppercase tracking-wider ${verdictClass}`}>{verdict}</td>
+                  <td className={`px-1.5 py-1 text-[10px] ${verdictClass}`}>{verdict}</td>
                 </tr>
               );
             })}

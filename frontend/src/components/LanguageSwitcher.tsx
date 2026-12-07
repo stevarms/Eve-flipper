@@ -45,7 +45,7 @@ export function LanguageSwitcher() {
       title={locale === "ru" ? "Switch to English" : "Switch to Russian"}
     >
       <LanguageFlag locale={locale} />
-      <span className="text-eve-dim uppercase font-medium">{locale}</span>
+      <span className="text-eve-dim font-medium">{locale}</span>
     </button>
   );
 }

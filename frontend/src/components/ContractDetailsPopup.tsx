@@ -164,11 +164,11 @@ export function ContractDetailsPopup({
           </div>
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div>
-              <div className="text-eve-dim uppercase tracking-wider">{t("contractPickupPoint")}</div>
+              <div className="text-eve-dim">{t("contractPickupPoint")}</div>
               <div className="text-eve-text mt-1">{pickupLocation}</div>
             </div>
             <div>
-              <div className="text-eve-dim uppercase tracking-wider">{t("contractLiquidationPoint")}</div>
+              <div className="text-eve-dim">{t("contractLiquidationPoint")}</div>
               <div className={`mt-1 ${hasLiquidationPoint ? "text-eve-success" : "text-eve-dim"}`}>
                 {liquidationLocation}
               </div>
@@ -220,7 +220,7 @@ export function ContractDetailsPopup({
           <>
             {excludeRigPriceIfShip && (
               <div className="border border-yellow-700/50 bg-yellow-950/20 rounded-sm p-3">
-                <div className="text-xs font-semibold uppercase tracking-wider text-yellow-300">
+                <div className="text-xs font-semibold text-yellow-300">
                   {t("contractRigCheckoutTitle")}
                 </div>
                 <div className="text-xs text-yellow-200/90 mt-1">
@@ -228,11 +228,11 @@ export function ContractDetailsPopup({
                 </div>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-eve-dim">{t("iskPrice")}</div>
+                    <div className="text-[11px] text-eve-dim">{t("iskPrice")}</div>
                     <div className="mt-1 text-sm font-mono text-eve-accent">{formatISK(contractPrice)}</div>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-eve-dim">
+                    <div className="text-[11px] text-eve-dim">
                       {t("contractRigCheckoutRawValueLabel")}
                     </div>
                     <div className="mt-1 text-sm font-mono text-eve-dim">
@@ -240,7 +240,7 @@ export function ContractDetailsPopup({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-eve-dim">
+                    <div className="text-[11px] text-eve-dim">
                       {t("contractRigCheckoutValueLabel")}
                     </div>
                     <div className="mt-1 text-sm font-mono text-eve-success">
@@ -248,7 +248,7 @@ export function ContractDetailsPopup({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] uppercase tracking-wider text-eve-dim">
+                    <div className="text-[11px] text-eve-dim">
                       {t("contractRigCheckoutSpreadLabel")}
                     </div>
                     <div className={`mt-1 text-sm font-mono ${scanSpread != null && scanSpread >= 0 ? "text-eve-success" : "text-eve-error"}`}>
@@ -272,15 +272,15 @@ export function ContractDetailsPopup({
             {/* Items included (seller provides) */}
             {includedItems.length > 0 && (
               <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-green-400 uppercase tracking-wider">
+                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-green-400">
                   ✓ {t("itemsIncluded")} ({includedItems.length})
                 </div>
                 <table className="w-full text-sm">
                   <thead className="bg-eve-panel border-b border-eve-border">
                     <tr>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("colItem")}</th>
-                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("execPlanQuantity")}</th>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("colType")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colItem")}</th>
+                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim">{t("execPlanQuantity")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colType")}</th>
                     </tr>
                   </thead>
                   <tbody className="text-eve-text">
@@ -299,15 +299,15 @@ export function ContractDetailsPopup({
             {/* Items requested (buyer must provide) */}
             {requestedItems.length > 0 && (
               <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-yellow-400 uppercase tracking-wider">
+                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-yellow-400">
                   ⚠ {t("itemsRequested")} ({requestedItems.length})
                 </div>
                 <table className="w-full text-sm">
                   <thead className="bg-eve-panel border-b border-eve-border">
                     <tr>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("colItem")}</th>
-                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("execPlanQuantity")}</th>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim uppercase tracking-wider">{t("colType")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colItem")}</th>
+                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim">{t("execPlanQuantity")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colType")}</th>
                     </tr>
                   </thead>
                   <tbody className="text-eve-text">
@@ -360,14 +360,14 @@ function ItemRow({ item, highlightRig = false }: { item: ContractItem; highlight
                 <CopyButton text={item.type_name} label={t("copyItem")} reveal="hover" />
               )}
               {highlightRig && (
-                <span className="px-1.5 py-0.5 rounded-sm border border-yellow-600/70 text-[10px] uppercase tracking-wider text-yellow-300">
+                <span className="px-1.5 py-0.5 rounded-sm border border-yellow-600/70 text-[10px] text-yellow-300">
                   {t("contractRigExcludedTag")}
                 </span>
               )}
               {item.is_contraband && (
                 <span
                   title="Contraband item: hauling through empire space can trigger faction/security penalties."
-                  className="px-1.5 py-0.5 rounded-sm border border-red-500/60 bg-red-500/10 text-[10px] uppercase tracking-wider text-red-300"
+                  className="px-1.5 py-0.5 rounded-sm border border-red-500/60 bg-red-500/10 text-[10px] text-red-300"
                 >
                   Contraband
                 </span>

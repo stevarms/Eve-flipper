@@ -305,7 +305,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
     <div className="flex flex-col gap-3 h-full overflow-y-auto pr-1 scrollbar-thin">
       {/* Top bar: controls */}
       <div className="flex items-center gap-3 flex-wrap shrink-0">
-        <h2 className="text-sm font-semibold text-eve-accent uppercase tracking-wider">{t("plexTitle")}</h2>
+        <h2 className="text-sm font-semibold text-eve-accent">{t("plexTitle")}</h2>
         <div className="flex items-center gap-2 text-xs">
           <label className="text-eve-dim">{t("paramsTax")}</label>
           <input
@@ -343,14 +343,14 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
         </div>
         <button
           onClick={() => setShowNES((v) => !v)}
-          className={`px-2 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-wider border transition-all ${showNES ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
+          className={`px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${showNES ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
         >
           NES ▾
         </button>
         <button
           onClick={fetchData}
           disabled={loading}
-          className="px-3 py-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="px-3 py-1.5 rounded-sm text-xs font-semibold bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow disabled:opacity-50 disabled:cursor-not-allowed transition-all"
         >
           {loading ? t("plexLoading") : t("plexRefresh")}
         </button>
@@ -358,7 +358,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setAutoRefresh(v => !v)}
-            className={`px-2 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-wider border transition-all ${autoRefresh ? "border-eve-success/50 bg-eve-success/10 text-eve-success" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
+            className={`px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${autoRefresh ? "border-eve-success/50 bg-eve-success/10 text-eve-success" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
             title={t("plexAutoRefreshHint")}
           >
             {autoRefresh ? `⟳ ${formatCountdown(countdown)}` : t("plexAutoRefresh")}
@@ -402,7 +402,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
       {/* NES price overrides (collapsible) */}
       {showNES && (
         <div className="flex items-center gap-3 flex-wrap shrink-0 px-2 py-1.5 bg-eve-panel/50 border border-eve-border/50 rounded-sm">
-          <span className="text-[10px] text-eve-dim uppercase tracking-wider font-medium">{t("plexNESPrices")}</span>
+          <span className="text-[10px] text-eve-dim font-medium">{t("plexNESPrices")}</span>
           <div className="flex items-center gap-1.5 text-xs">
             <label className="text-eve-dim">Extractor</label>
             <input type="number" min="1" value={nesExtractor} onChange={(e) => setNesExtractor(parseInt(e.target.value) || 0)}
@@ -437,7 +437,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
                 <button
                   key={st}
                   onClick={() => setSubTab(st)}
-                  className={`px-4 py-2 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors ${subTab === st ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
+                  className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${subTab === st ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
                 >
                   {labels[st]}
                 </button>
@@ -456,7 +456,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
 
               {/* Price Chart */}
               <div className="bg-eve-dark border border-eve-border rounded-sm p-3 shrink-0">
-                <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexPriceChart")}</h3>
+                <h3 className="text-xs font-semibold text-eve-dim mb-2">{t("plexPriceChart")}</h3>
                 <PLEXChart history={dashboard.history} overlays={dashboard.chart_overlays} themeKey={themeKey} />
               </div>
 
@@ -467,7 +467,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
                     <button
                       key={tab}
                       onClick={() => setArbTab(tab)}
-                      className={`px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider border-b-2 transition-colors ${arbTab === tab ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
+                      className={`px-3 py-1.5 text-[10px] font-semibold border-b-2 transition-colors ${arbTab === tab ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
                     >
                       {t(ARB_TAB_LABEL[tab])}
                       <span className="ml-1.5 font-normal opacity-60">{arbGroups[tab].length}</span>
@@ -522,7 +522,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
 
                 {arbTab === "spread" && (
                   <div className="mt-3 border-t border-eve-border/30 pt-2.5">
-                    <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider mb-1.5">
+                    <h4 className="text-[10px] font-semibold text-eve-dim mb-1.5">
                       {t("mmTipsTitle")}
                     </h4>
                     <div className="space-y-1 text-[11px] text-eve-dim leading-relaxed">

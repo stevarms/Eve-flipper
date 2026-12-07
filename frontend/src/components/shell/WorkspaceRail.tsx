@@ -1,7 +1,7 @@
 import {
   BookOpen,
   Factory,
-  ListChecks,
+  House,
   Package,
   Radar,
   TrendingUp,
@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
  */
 
 const ICONS: Record<WorkspaceMeta["icon"], LucideIcon> = {
-  ListChecks,
+  House,
   TrendingUp,
   Factory,
   Package,

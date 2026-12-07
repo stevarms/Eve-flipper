@@ -81,7 +81,7 @@ export function ArbHistoryChart({ data, themeKey }: { data: ArbHistoryData; them
 
   return (
     <div className="bg-eve-dark border border-eve-border rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-1">{t("plexArbHistory")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-1">{t("plexArbHistory")}</h3>
       <p className="text-[10px] text-eve-dim mb-2">{t("plexArbHistoryHint")}</p>
       {/* Legend */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">

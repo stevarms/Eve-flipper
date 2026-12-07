@@ -220,7 +220,7 @@ export function AddHoldingSheet({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">
+      <span className="mb-1 block font-ui text-t-caption text-fg-tertiary">
         {label}
       </span>
       {children}

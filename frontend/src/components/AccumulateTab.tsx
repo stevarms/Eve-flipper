@@ -172,7 +172,7 @@ export function AccumulateTab() {
             <section className="overflow-x-auto rounded-sm border border-eve-border bg-surface-1">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-eve-border text-left font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">
+                  <tr className="border-b border-eve-border text-left font-ui text-t-caption text-fg-tertiary">
                     <th className="px-2 py-1.5 font-medium">{t("accumColItem")}</th>
                     <th className="px-2 py-1.5 text-right font-medium">{t("accumColNow")}</th>
                     <th className="px-2 py-1.5 text-right font-medium">{t("accumColYear")}</th>

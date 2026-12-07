@@ -28,7 +28,7 @@ export function TabHelp({ stepKeys, wikiSlug }: TabHelpProps) {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
           <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow p-3">
-            <div className="text-[11px] uppercase tracking-wider text-eve-dim mb-2">{t("helpTitle")}</div>
+            <div className="text-[11px] text-eve-dim mb-2">{t("helpTitle")}</div>
             <ol className="list-decimal list-inside space-y-1 text-sm text-eve-text mb-3">
               {stepKeys.map((key, i) => (
                 <li key={i}>{t(key as "helpFlipperStep1")}</li>

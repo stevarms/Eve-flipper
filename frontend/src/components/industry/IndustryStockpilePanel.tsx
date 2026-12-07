@@ -698,7 +698,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                             className="bg-eve-panel/50 border-t border-eve-border cursor-pointer"
                             onClick={() => toggleGroup(group)}
                           >
-                            <td colSpan={4} className="py-1 pr-3 text-xs font-semibold uppercase tracking-wide text-eve-accent">
+                            <td colSpan={4} className="py-1 pr-3 text-xs font-semibold text-eve-accent">
                               <span className="inline-block w-3 text-eve-dim">{collapsed ? "▸" : "▾"}</span>{" "}
                               {group}{" "}
                               <span className="text-eve-dim font-normal normal-case ml-1">
@@ -895,7 +895,7 @@ function SortHeader({
   return (
     <button
       type="button"
-      className={`w-full ${align === "right" ? "text-right" : "text-left"} text-xs font-semibold uppercase tracking-wide ${
+      className={`w-full ${align === "right" ? "text-right" : "text-left"} text-xs font-semibold ${
         active ? "text-eve-accent" : "text-eve-dim"
       } hover:text-eve-text`}
       onClick={() => onToggle(col)}
@@ -919,12 +919,12 @@ function StockpileSummaryTiles({
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
       {tiles.map((t) => (
         <div key={t.label} className="border border-eve-border rounded p-2">
-          <div className="text-[10px] uppercase text-eve-dim tracking-wide">{t.label}</div>
+          <div className="text-[10px] text-eve-dim">{t.label}</div>
           <div className={`text-lg font-semibold ${t.color}`}>{formatISK(t.value)}</div>
         </div>
       ))}
       <div className="border border-eve-border rounded p-2">
-        <div className="text-[10px] uppercase text-eve-dim tracking-wide">Rows short</div>
+        <div className="text-[10px] text-eve-dim">Rows short</div>
         <div className="text-lg font-semibold">
           {summary.rows_short}
           <span className="text-eve-dim text-sm"> / {summary.row_count}</span>
@@ -957,7 +957,7 @@ function RefillByGroupChart({ data }: { data: Record<string, number> }) {
 
   return (
     <div className="border border-eve-border rounded p-2">
-      <div className="text-[10px] uppercase text-eve-dim tracking-wide mb-1">
+      <div className="text-[10px] text-eve-dim mb-1">
         Refill cost by group
       </div>
       <svg width="100%" height={chartH} viewBox={`0 0 500 ${chartH}`} preserveAspectRatio="none">
@@ -1247,7 +1247,7 @@ function CreateStockpileModal({
           <button
             key={s}
             type="button"
-            className={`px-2 py-1 text-xs uppercase tracking-wide ${
+            className={`px-2 py-1 text-xs ${
               source === s ? "bg-eve-accent/20 text-eve-accent" : "bg-eve-panel text-eve-dim"
             }`}
             onClick={() => setSource(s)}

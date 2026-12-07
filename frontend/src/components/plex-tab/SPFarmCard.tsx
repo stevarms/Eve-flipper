@@ -368,7 +368,7 @@ function InjectorDestinationRow({
         type="button"
         onClick={onRemove}
         disabled={!canRemove}
-        className="px-3 py-1 rounded-sm border border-eve-border text-xs uppercase tracking-wider text-eve-dim hover:text-eve-text disabled:opacity-40"
+        className="px-3 py-1 rounded-sm border border-eve-border text-xs text-eve-dim hover:text-eve-text disabled:opacity-40"
       >
         {t("plexSpfarmRemove")}
       </button>
@@ -594,7 +594,7 @@ export function SPFarmCard({
     <div className={`border rounded-sm p-3 ${positiveFleet ? "border-eve-success/30 bg-eve-success/5" : "border-eve-error/30 bg-eve-error/5"}`}>
       <div className="flex items-center justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider">{t("plexSpfarmWorkbench")}</h3>
+          <h3 className="text-xs font-semibold text-eve-dim">{t("plexSpfarmWorkbench")}</h3>
           <p className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmWorkbenchHint")}</p>
         </div>
         <div className="text-right text-[11px] text-eve-dim">
@@ -607,7 +607,7 @@ export function SPFarmCard({
 
       <div className="space-y-3">
         <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-2">{t("plexSpfarmScenario")}</div>
+          <div className="text-[10px] text-eve-dim font-medium mb-2">{t("plexSpfarmScenario")}</div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <label className="flex flex-col gap-1">
               <span className="text-eve-dim">{t("plexSpfarmTrainingProfile")}</span>
@@ -671,7 +671,7 @@ export function SPFarmCard({
             <div className="mt-3 border-t border-eve-border/40 pt-3">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div>
-                  <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium">{t("plexSpfarmInjectorOutputPanel")}</div>
+                  <div className="text-[10px] text-eve-dim font-medium">{t("plexSpfarmInjectorOutputPanel")}</div>
                   <div className="text-[11px] text-eve-dim" title={t("plexSpfarmInjectorOutputPanelHint")}>
                     {t("plexSpfarmInjectorOutputPanelDescription")}
                   </div>
@@ -679,7 +679,7 @@ export function SPFarmCard({
                 <button
                   type="button"
                   onClick={() => setInjectorDestinations((prev) => [...prev, createInjectorDestination(false)])}
-                  className="px-2 py-1 rounded-sm border border-eve-border text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-text"
+                  className="px-2 py-1 rounded-sm border border-eve-border text-[10px] text-eve-dim hover:text-eve-text"
                 >
                   {t("plexSpfarmAddDestination")}
                 </button>
@@ -707,7 +707,7 @@ export function SPFarmCard({
 
         <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
           <div className="flex items-center justify-between gap-2 mb-2" title={t("plexSpfarmNesControlsHint")}>
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium">{t("plexSpfarmNesControls")}</div>
+            <div className="text-[10px] text-eve-dim font-medium">{t("plexSpfarmNesControls")}</div>
             <div className="text-[10px] text-eve-dim">{t("plexSpfarmNesControlsResetHint")}</div>
           </div>
           <div className="space-y-2 text-xs">
@@ -783,7 +783,7 @@ export function SPFarmCard({
         </div>
 
         <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexSpfarmFleetPanel")}</h4>
+          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmFleetPanel")}</h4>
           <div className="text-[11px] text-eve-dim mb-2">{t("plexSpfarmFleetPanelHint")}</div>
           <div className="max-h-72 overflow-y-auto border border-eve-border/40 rounded-sm">
             <table className="w-full text-xs">
@@ -825,7 +825,7 @@ export function SPFarmCard({
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
           <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("plexSpfarmMonthlyProfitability")}</div>
+            <div className="text-[10px] text-eve-dim">{t("plexSpfarmMonthlyProfitability")}</div>
             <div className={`mt-1 text-lg font-semibold font-mono ${fleetProfit >= 0 ? "text-eve-success" : "text-eve-error"}`}>{fleetProfit >= 0 ? "+" : ""}{formatISK(fleetProfit)}</div>
             <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmFleetProfitPerMonth")}</div>
             <div className="text-[11px] text-eve-dim">{t("plexSpfarmPerChar")}: {perCharProfit >= 0 ? "+" : ""}{formatISK(perCharProfit)}</div>
@@ -833,7 +833,7 @@ export function SPFarmCard({
             <div className={`text-[11px] ${fleetROI >= 0 ? "text-eve-success" : "text-eve-error"}`}>{fleetROI >= 0 ? "+" : ""}{fleetROI.toFixed(1)}% ROI</div>
           </div>
           <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("plexSpfarmMonthlyAcquisitionCost")}</div>
+            <div className="text-[10px] text-eve-dim">{t("plexSpfarmMonthlyAcquisitionCost")}</div>
             <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{formatISK(fleetCost)}</div>
             <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmTotalAcquisitionCost")}</div>
             <div className="text-[11px] text-eve-dim">{t("plexSpfarmOmegaUpfront")}: {formatISK(fleetOmegaCost)}</div>
@@ -841,7 +841,7 @@ export function SPFarmCard({
             <div className="text-[11px] text-eve-dim">{t("plexExtractors")}: {formatISK(fleetExtractorCost)}</div>
           </div>
           <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("plexStartupCost")}</div>
+            <div className="text-[10px] text-eve-dim">{t("plexStartupCost")}</div>
             <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{loadingImplantQuotes ? t("plexLoading") : formatISK(startupImplantCost)}</div>
             <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmImplantSetCostPerCharacter", { implants: profile.implants === "None" ? t("plexSpfarmNone") : profile.implants })}</div>
             {profile.implantBonus === 0 ? (
@@ -857,7 +857,7 @@ export function SPFarmCard({
             <div className="text-[11px] text-eve-dim mt-2">{t("plexSpfarmTrainingTimeToExtractable", { days: daysToExtractable.toFixed(0), months: monthsToExtractable.toFixed(1) })}</div>
           </div>
           <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("plexSpfarmInitialCapitalRequired")}</div>
+            <div className="text-[10px] text-eve-dim">{t("plexSpfarmInitialCapitalRequired")}</div>
             <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{loadingImplantQuotes ? t("plexLoading") : formatISK(initialCapitalPerAccount)}</div>
             <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmInitialCapitalPerAccount")}</div>
             <div className="text-[11px] text-eve-dim">{t("plexSpfarmOmegaUpfront")}: {formatISK(omegaInitialCostPerAccount)}</div>
@@ -871,7 +871,7 @@ export function SPFarmCard({
             <div className="text-[11px] text-eve-dim">{t("plexSpfarmMctCoverageFleet", { required: mctUnitsRequiredFleet, bought: mctUnitsBoughtFleet, extra: mctUnitsExtraFleet })}</div>
           </div>
           <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("plexBreakEven")}</div>
+            <div className="text-[10px] text-eve-dim">{t("plexBreakEven")}</div>
             <div className="mt-1 text-sm font-semibold font-mono text-eve-text">{formatISK(breakEvenInjectorGross)}</div>
             <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmInjectorSellPrice")}</div>
             <div className="text-[11px] text-eve-dim">{breakEvenPlex > 0 ? `${formatISK(breakEvenPlex)} / PLEX` : t("plexSpfarmPlexBreakEvenNa")}</div>
@@ -879,7 +879,7 @@ export function SPFarmCard({
         </div>
 
         <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexSpfarmCurrentAssumptions")}</h4>
+          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmCurrentAssumptions")}</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-xs">
             <Row label={t("plexPath")} value={formatProfileLabel(profile.attrs, profile.implants)} />
             <Row label={t("plexSpfarmSpPerMinute")} value={profile.spPerMinute.toFixed(2)} />
@@ -939,7 +939,7 @@ export function SPFarmCard({
         </div>
 
         <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexSpfarmProfileComparison")}</h4>
+          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmProfileComparison")}</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>

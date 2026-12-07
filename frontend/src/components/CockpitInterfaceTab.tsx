@@ -1,39 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  COCKPIT_MARKETPLACE_URL,
   buildShareableCockpitCode,
   buildWorkspacePack,
   buildWorkspaceSnapshot,
   COCKPIT_COLUMN_PRESETS,
   COCKPIT_FILTER_PRESETS,
-  COCKPIT_PROFILE_PRESETS,
   COCKPIT_QUICK_ACTIONS,
-  COCKPIT_WORKSPACE_TEMPLATES,
   defaultCockpitPreferences,
-  fetchCockpitMarketplaceCatalog,
-  fetchCockpitMarketplaceLayout,
-  getCockpitAdaptiveSuggestions,
-  buildCockpitBehaviorModel,
   getCockpitTabLayout,
   getVisibleMainTabs,
-  loadCockpitActivityStats,
   MAIN_TAB_IDS,
   MAIN_TAB_META,
   parseWorkspaceText,
-  resetCockpitActivityStats,
   sanitizeCockpitPreferences,
-  type CockpitContextTask,
   type CockpitDensity,
   type CockpitColumnPreset,
   type CockpitFilterPreset,
   type CockpitLoadout,
-  type CockpitMarketplaceEntry,
   type CockpitPreferences,
-  type CockpitProfilePreset,
-  type CockpitProfilePresetID,
   type CockpitQuickAction,
-  type CockpitActivityStats,
   type MainTabId,
   type WorkspaceImportResult,
   type WorkspaceThemeSnapshot,
@@ -55,7 +41,6 @@ interface CockpitInterfaceTabProps {
   onDeleteLoadout: (loadoutID: string) => Promise<void>;
   scanParams: ScanParams;
   onScanParamsChange: (params: ScanParams) => void;
-  activeCharacterId?: number;
   page?: InterfacePage;
   onPageChange?: (page: InterfacePage) => void;
   hideSidebar?: boolean;
@@ -64,97 +49,11 @@ interface CockpitInterfaceTabProps {
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border border-eve-border/70 bg-eve-panel/70 rounded-sm">
-      <div className="px-3 py-2 border-b border-eve-border/60 text-[11px] uppercase tracking-widest text-eve-accent font-semibold">
+      <div className="px-3 py-2 border-b border-eve-border/60 text-[11px] text-eve-accent font-semibold">
         {title}
       </div>
       <div className="p-3 space-y-3">{children}</div>
     </section>
-  );
-}
-
-function PresetFact({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-eve-border/50 bg-eve-dark/35 px-2 py-1 text-[11px]">
-      <span className="shrink-0 font-semibold uppercase tracking-widest text-eve-dim">{label}</span>
-      <span className="min-w-0 text-eve-text">{value}</span>
-    </div>
-  );
-}
-
-function TemplateCard({
-  name,
-  description,
-  tags,
-  rating,
-  favorite,
-  layoutLocked,
-  busy,
-  onApply,
-  onCreate,
-  onToggleFavorite,
-}: {
-  name: string;
-  description: string;
-  tags: string[];
-  rating: number;
-  favorite: boolean;
-  layoutLocked: boolean;
-  busy: boolean;
-  onApply: () => void;
-  onCreate: () => void;
-  onToggleFavorite: () => void;
-}) {
-  return (
-    <article className="flex min-h-[172px] flex-col justify-between rounded-sm border border-eve-border/60 bg-eve-dark/35 p-3 transition-colors hover:border-eve-accent/35 hover:bg-eve-panel/55">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-eve-text">{name}</h3>
-            <p className="mt-1 text-xs leading-5 text-eve-dim">{description}</p>
-          </div>
-          <span className="shrink-0 rounded-sm border border-eve-accent/40 px-2 py-1 text-[10px] font-semibold text-eve-accent">
-            {rating.toFixed(1)}
-          </span>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <span key={tag} className="rounded-sm border border-eve-border/60 bg-eve-panel/50 px-2 py-0.5 text-[10px] text-eve-dim">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-2 border-t border-eve-border/45 pt-3">
-        <button
-          type="button"
-          onClick={onApply}
-          disabled={layoutLocked || busy}
-          className="h-8 rounded-sm bg-eve-accent px-3 text-[11px] font-semibold uppercase tracking-wider text-eve-on-accent transition-colors hover:bg-eve-accent-hover disabled:opacity-40"
-        >
-          Apply
-        </button>
-        <button
-          type="button"
-          onClick={onCreate}
-          disabled={busy}
-          className="h-8 rounded-sm border border-eve-accent/70 px-3 text-[11px] font-semibold uppercase tracking-wider text-eve-accent transition-colors hover:bg-eve-accent/10 disabled:opacity-40"
-        >
-          Create loadout
-        </button>
-        <button
-          type="button"
-          onClick={onToggleFavorite}
-          className={`h-8 rounded-sm border px-3 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-            favorite
-              ? "border-eve-accent/60 bg-eve-accent/10 text-eve-accent"
-              : "border-eve-border text-eve-dim hover:text-eve-accent"
-          }`}
-        >
-          {favorite ? "Favorited" : "Favorite"}
-        </button>
-      </div>
-    </article>
   );
 }
 
@@ -208,7 +107,7 @@ function NumberField({
 }) {
   return (
     <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] uppercase tracking-widest text-eve-dim">{label}</span>
+      <span className="block text-[10px] text-eve-dim">{label}</span>
       <input
         type="number"
         value={Number.isFinite(value) ? value : 0}
@@ -238,7 +137,7 @@ function TextField({
 }) {
   return (
     <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] uppercase tracking-widest text-eve-dim">{label}</span>
+      <span className="block text-[10px] text-eve-dim">{label}</span>
       <input
         value={value ?? ""}
         placeholder={placeholder}
@@ -265,7 +164,7 @@ function SelectField({
 }) {
   return (
     <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] uppercase tracking-widest text-eve-dim">{label}</span>
+      <span className="block text-[10px] text-eve-dim">{label}</span>
       <select
         value={value ?? options[0]?.value ?? ""}
         onChange={(event) => onChange(event.target.value)}
@@ -395,7 +294,6 @@ export function CockpitInterfaceTab({
   onDeleteLoadout,
   scanParams,
   onScanParamsChange,
-  activeCharacterId,
   page,
   onPageChange,
   hideSidebar = false,
@@ -412,24 +310,12 @@ export function CockpitInterfaceTab({
   const [status, setStatus] = useState("");
   const [newLoadoutName, setNewLoadoutName] = useState("");
   const [loadoutBusy, setLoadoutBusy] = useState("");
-  const [activityStats, setActivityStats] = useState<CockpitActivityStats>(() => loadCockpitActivityStats());
-  const [marketplaceEntries, setMarketplaceEntries] = useState<CockpitMarketplaceEntry[]>([]);
-  const [marketplaceLoading, setMarketplaceLoading] = useState(false);
-  const [marketplaceError, setMarketplaceError] = useState("");
-  const [marketplaceLoadedAt, setMarketplaceLoadedAt] = useState("");
   const prefs = useMemo(() => sanitizeCockpitPreferences(preferences), [preferences]);
   const visibleTabs = getVisibleMainTabs(prefs);
-  const adaptiveSuggestions = useMemo(
-    () => getCockpitAdaptiveSuggestions(prefs, activityStats),
-    [activityStats, prefs],
-  );
-  const behaviorModel = useMemo(() => buildCockpitBehaviorModel(activityStats), [activityStats]);
   const themeSnapshot = useMemo<WorkspaceThemeSnapshot>(() => ({
     mode: theme.mode,
-    palette: theme.palette,
     fontSize: theme.fontSize,
-    customPalettes: theme.customPalettes,
-  }), [theme.mode, theme.palette, theme.fontSize, theme.customPalettes]);
+  }), [theme.mode, theme.fontSize]);
   const normalizedLoadouts = useMemo(() => {
     const rows = loadouts.length > 0
       ? loadouts
@@ -450,25 +336,6 @@ export function CockpitInterfaceTab({
         : syncStatus === "error"
           ? "Sync error"
           : "Local fallback";
-
-  const refreshMarketplace = async () => {
-    setMarketplaceLoading(true);
-    setMarketplaceError("");
-    try {
-      const catalog = await fetchCockpitMarketplaceCatalog();
-      setMarketplaceEntries(catalog.entries);
-      setMarketplaceLoadedAt(catalog.updatedAt);
-    } catch (error) {
-      setMarketplaceError(error instanceof Error ? error.message : "Marketplace fetch failed");
-    } finally {
-      setMarketplaceLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activePage !== "gallery" || marketplaceEntries.length > 0 || marketplaceLoading) return;
-    void refreshMarketplace();
-  }, [activePage, marketplaceEntries.length, marketplaceLoading]);
 
   const update = (patch: Partial<CockpitPreferences>) => {
     if (prefs.layoutLocked && patch.layoutLocked !== false) {
@@ -592,11 +459,7 @@ export function CockpitInterfaceTab({
 
   const applyImportedTheme = (incomingTheme: WorkspaceImportResult["theme"]) => {
     if (!incomingTheme) return;
-    for (const customPalette of incomingTheme.customPalettes ?? []) {
-      theme.saveCustomPalette(customPalette);
-    }
     theme.setMode(incomingTheme.mode);
-    theme.setPalette(incomingTheme.palette);
     theme.setFontSize(incomingTheme.fontSize);
   };
 
@@ -639,162 +502,12 @@ export function CockpitInterfaceTab({
     return t(meta.labelKey) || meta.fallback;
   };
 
-  const applyProfilePreset = async (preset: CockpitProfilePreset) => {
-    if (prefs.layoutLocked) {
-      setStatus("Layout is locked. Unlock this loadout before applying a profile preset.");
-      return;
-    }
-    await runLoadoutAction(`Apply ${preset.name}`, async () => {
-      const nextPrefs = sanitizeCockpitPreferences({ ...preset.cockpit, layoutLocked: prefs.layoutLocked });
-      onChange(nextPrefs);
-      onScanParamsChange({ ...scanParams, ...preset.scanParams });
-    });
-  };
-
-  const createProfileLoadout = async (preset: CockpitProfilePreset) => {
-    await runLoadoutAction(`Create ${preset.name}`, async () => {
-      await onCreateLoadout(preset.name, preset.cockpit, true);
-      onScanParamsChange({ ...scanParams, ...preset.scanParams });
-    });
-  };
-
-  const dismissAdaptiveSuggestion = (suggestionID: string) => {
-    update({
-      dismissedAdaptiveSuggestions: [...prefs.dismissedAdaptiveSuggestions, suggestionID],
-    });
-  };
-
-  const resetAdaptiveLearning = () => {
-    setActivityStats(resetCockpitActivityStats());
-    update({ dismissedAdaptiveSuggestions: [] });
-  };
-
-  const bindCurrentCharacter = (patch: Partial<CockpitPreferences["roleBindings"][string]>) => {
-    if (!activeCharacterId) {
-      setStatus("Login with a character before creating a role-aware binding.");
-      return;
-    }
-    const characterId = String(activeCharacterId);
-    const current = prefs.roleBindings[characterId] ?? {
-      characterId,
-      label: `Character ${characterId}`,
-      presetId: "",
-      loadoutId: activeLoadoutID,
-      contextRules: [],
-    };
-    update({
-      roleBindings: {
-        ...prefs.roleBindings,
-        [characterId]: {
-          ...current,
-          ...patch,
-          characterId,
-        },
-      },
-    });
-  };
-
-  const clearCurrentCharacterBinding = () => {
-    if (!activeCharacterId) return;
-    const characterId = String(activeCharacterId);
-    const { [characterId]: _removed, ...rest } = prefs.roleBindings;
-    update({ roleBindings: rest });
-  };
-
-  const applyTemplate = async (templateID: string) => {
-    const template = COCKPIT_WORKSPACE_TEMPLATES.find((item) => item.id === templateID);
-    const preset = template ? COCKPIT_PROFILE_PRESETS.find((item) => item.id === template.presetId) : undefined;
-    if (!template || !preset) return;
-    await applyProfilePreset(preset);
-  };
-
-  const createTemplateLoadout = async (templateID: string) => {
-    const template = COCKPIT_WORKSPACE_TEMPLATES.find((item) => item.id === templateID);
-    const preset = template ? COCKPIT_PROFILE_PRESETS.find((item) => item.id === template.presetId) : undefined;
-    if (!template || !preset) return;
-    await runLoadoutAction(`Create ${template.name}`, async () => {
-      await onCreateLoadout(template.name, { ...preset.cockpit, name: template.name }, true);
-      onScanParamsChange({ ...scanParams, ...preset.scanParams });
-    });
-  };
-
-  const installMarketplaceEntry = async (entry: CockpitMarketplaceEntry) => {
-    await runLoadoutAction(`Install ${entry.name}`, async () => {
-      const imported = await fetchCockpitMarketplaceLayout(entry);
-      const activeIndex = imported.loadouts.findIndex((loadout) => loadout.active);
-      const fallbackActiveIndex = activeIndex >= 0 ? activeIndex : 0;
-      for (let index = 0; index < imported.loadouts.length; index += 1) {
-        const loadout = imported.loadouts[index];
-        if (!loadout) continue;
-        await onCreateLoadout(loadout.name || entry.name, loadout.cockpit, index === fallbackActiveIndex);
-      }
-      if (imported.scanParams) {
-        onScanParamsChange({ ...scanParams, ...imported.scanParams });
-      }
-      applyImportedTheme(imported.theme);
-    });
-  };
-
-  const bindCurrentTaskToCurrentLoadout = () => {
-    if (!activeCharacterId) {
-      setStatus("Login with a character before creating a context rule.");
-      return;
-    }
-    const task: CockpitContextTask =
-      prefs.startupTab === "region" ? "regional" :
-      prefs.startupTab === "route" ? "route" :
-      prefs.startupTab === "industry" ? "industry" :
-      prefs.startupTab === "station" || prefs.startupTab === "radius" ? "station" :
-      "any";
-    const characterId = String(activeCharacterId);
-    const current = prefs.roleBindings[characterId] ?? {
-      characterId,
-      label: `Character ${characterId}`,
-      presetId: "",
-      loadoutId: activeLoadoutID,
-      contextRules: [],
-    };
-    const nextRule = {
-      id: `rule-${task}-${Date.now()}`,
-      label: `${task} -> ${normalizedLoadouts.find((loadout) => loadout.id === activeLoadoutID)?.name ?? "current loadout"}`,
-      task,
-      routeMode: "any" as const,
-      loadoutId: activeLoadoutID,
-      presetId: "" as const,
-      priority: 80,
-    };
-    update({
-      roleBindings: {
-        ...prefs.roleBindings,
-        [characterId]: {
-          ...current,
-          contextRules: [...(current.contextRules ?? []), nextRule],
-        },
-      },
-    });
-  };
-
-  const removeContextRule = (ruleID: string) => {
-    if (!activeCharacterId) return;
-    const characterId = String(activeCharacterId);
-    const current = prefs.roleBindings[characterId];
-    if (!current) return;
-    update({
-      roleBindings: {
-        ...prefs.roleBindings,
-        [characterId]: {
-          ...current,
-          contextRules: current.contextRules.filter((rule) => rule.id !== ruleID),
-        },
-      },
-    });
-  };
 
   return (
     <div className={hideSidebar ? "min-h-full" : "grid grid-cols-[220px_minmax(0,1fr)] gap-4 min-h-full"}>
       {!hideSidebar && (
       <aside className="border border-eve-border/70 bg-eve-dark/45 rounded-sm overflow-hidden">
-        <div className="px-3 py-2 border-b border-eve-border/60 text-[10px] uppercase tracking-widest text-eve-dim">
+        <div className="px-3 py-2 border-b border-eve-border/60 text-[10px] text-eve-dim">
           Interface
         </div>
         <nav className="p-1.5 space-y-1">
@@ -828,7 +541,7 @@ export function CockpitInterfaceTab({
             <Panel title="Cockpit Loadout">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] uppercase tracking-widest text-eve-dim">Loadout</div>
+                  <div className="text-[10px] text-eve-dim">Loadout</div>
                   <input
                     value={prefs.name}
                     onChange={(event) => update({ name: event.target.value })}
@@ -836,19 +549,19 @@ export function CockpitInterfaceTab({
                   />
                 </div>
                 <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] uppercase tracking-widest text-eve-dim">Density</div>
+                  <div className="text-[10px] text-eve-dim">Density</div>
                   <div className="mt-2 text-lg font-mono text-eve-accent">{densityLabel(prefs.density)}</div>
                 </div>
                 <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] uppercase tracking-widest text-eve-dim">Visible main tabs</div>
+                  <div className="text-[10px] text-eve-dim">Visible main tabs</div>
                   <div className="mt-2 text-lg font-mono text-eve-accent">{visibleTabs.length} / {MAIN_TAB_IDS.length}</div>
                 </div>
                 <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] uppercase tracking-widest text-eve-dim">Layout lock</div>
+                  <div className="text-[10px] text-eve-dim">Layout lock</div>
                   <button
                     type="button"
                     onClick={() => update({ layoutLocked: !prefs.layoutLocked })}
-                    className={`mt-2 px-3 py-1.5 rounded-sm border text-xs font-semibold uppercase tracking-wider ${
+                    className={`mt-2 px-3 py-1.5 rounded-sm border text-xs font-semibold ${
                       prefs.layoutLocked
                         ? "border-amber-400/60 bg-amber-950/25 text-amber-200"
                         : "border-eve-border text-eve-dim hover:text-eve-accent"
@@ -870,7 +583,7 @@ export function CockpitInterfaceTab({
 
             <Panel title="Loadout Manager">
               <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-                <div className={`px-2.5 py-1 border rounded-sm text-[10px] uppercase tracking-widest ${
+                <div className={`px-2.5 py-1 border rounded-sm text-[10px] ${
                   syncStatus === "error"
                     ? "border-red-500/50 text-red-300 bg-red-950/20"
                     : syncStatus === "saved"
@@ -890,7 +603,7 @@ export function CockpitInterfaceTab({
                     type="button"
                     onClick={() => void createLoadout()}
                     disabled={Boolean(loadoutBusy)}
-                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
+                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold disabled:opacity-40"
                   >
                     Create
                   </button>
@@ -913,7 +626,7 @@ export function CockpitInterfaceTab({
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm text-eve-text font-semibold truncate">{loadout.name || loadout.preferences.name}</span>
                           {loadout.id === activeLoadoutID && (
-                            <span className="px-1.5 py-0.5 border border-eve-accent/40 text-[9px] uppercase tracking-widest text-eve-accent rounded-sm">
+                            <span className="px-1.5 py-0.5 border border-eve-accent/40 text-[9px] text-eve-accent rounded-sm">
                               Active
                             </span>
                           )}
@@ -957,426 +670,6 @@ export function CockpitInterfaceTab({
           </>
         )}
 
-        {activePage === "presets" && (
-          <Panel title="Profile Presets">
-            <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-2.5">
-              {COCKPIT_PROFILE_PRESETS.map((preset) => {
-                const startupLabel = preset.cockpit.startupTab === "last"
-                  ? "Last tab"
-                  : labelForTab(preset.cockpit.startupTab);
-                const visibleCount = getVisibleMainTabs(preset.cockpit).length;
-                const paramCount = Object.keys(preset.scanParams).length;
-                return (
-                  <article
-                    key={preset.id}
-                    className="group flex min-h-[160px] flex-col justify-between rounded-sm border border-eve-border/60 bg-eve-dark/35 p-3 transition-colors hover:border-eve-accent/35 hover:bg-eve-panel/55"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="truncate text-sm font-semibold text-eve-text">{preset.name}</h3>
-                          <p className="mt-1 min-h-[42px] text-xs leading-5 text-eve-dim">{preset.description}</p>
-                        </div>
-                        <span className="shrink-0 rounded-sm border border-eve-border/60 bg-eve-panel/70 px-2 py-1 text-[9px] font-semibold uppercase tracking-widest text-eve-dim">
-                          {densityLabel(preset.cockpit.density)}
-                        </span>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        <PresetFact label="Start" value={startupLabel} />
-                        <PresetFact label="Tabs" value={`${visibleCount}/${MAIN_TAB_IDS.length}`} />
-                        <PresetFact label="Params" value={paramCount} />
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center gap-2 border-t border-eve-border/45 pt-3">
-                      <button
-                        type="button"
-                        onClick={() => void applyProfilePreset(preset)}
-                        disabled={Boolean(loadoutBusy) || prefs.layoutLocked}
-                        className="h-8 flex-1 rounded-sm bg-eve-accent px-3 text-[11px] font-semibold uppercase tracking-wider text-eve-on-accent transition-colors hover:bg-eve-accent-hover disabled:opacity-40"
-                      >
-                        Apply
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void createProfileLoadout(preset)}
-                        disabled={Boolean(loadoutBusy)}
-                        className="h-8 flex-1 rounded-sm border border-eve-accent/70 px-3 text-[11px] font-semibold uppercase tracking-wider text-eve-accent transition-colors hover:bg-eve-accent/10 disabled:opacity-40"
-                      >
-                        Create
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            <p className="text-xs text-eve-dim">
-              Presets change cockpit layout and selected scan parameters only. They do not touch auth, orders, wallet data or local database rows.
-            </p>
-          </Panel>
-        )}
-
-        {activePage === "adaptive" && (
-          <Panel title="Adaptive Cockpit">
-            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-3">
-              <div className="space-y-3">
-                <ToggleRow
-                  title="Adaptive suggestions"
-                  description="Let the app suggest cockpit changes based on local usage patterns. Nothing is uploaded."
-                  checked={prefs.adaptiveEnabled}
-                  onChange={(checked) => update({ adaptiveEnabled: checked })}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                    <div className="text-[10px] uppercase tracking-widest text-eve-dim">Learned intent</div>
-                    <div className="mt-1 text-lg text-eve-accent font-semibold capitalize">{behaviorModel.dominantIntent}</div>
-                  </div>
-                  <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                    <div className="text-[10px] uppercase tracking-widest text-eve-dim">Confidence</div>
-                    <div className="mt-1 text-lg text-eve-accent font-semibold">{behaviorModel.confidence}%</div>
-                  </div>
-                  <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                    <div className="text-[10px] uppercase tracking-widest text-eve-dim">Recommended profile</div>
-                    <div className="mt-1 text-sm text-eve-text font-semibold">
-                      {COCKPIT_PROFILE_PRESETS.find((preset) => preset.id === behaviorModel.recommendedPresetId)?.name ?? "Learning"}
-                    </div>
-                  </div>
-                </div>
-                {adaptiveSuggestions.length === 0 ? (
-                  <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-4 text-sm text-eve-dim">
-                    No strong cockpit recommendation yet. Use scans, Mission Control, Ledger and route tools for a while; this panel will start suggesting layout changes.
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {adaptiveSuggestions.map((suggestion) => (
-                      <div key={suggestion.id} className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-eve-text">{suggestion.title}</div>
-                            <p className="mt-1 text-xs text-eve-dim">{suggestion.description}</p>
-                          </div>
-                          <span className="text-[10px] uppercase tracking-wider text-eve-accent border border-eve-accent/40 rounded-sm px-2 py-1">
-                            {suggestion.priority}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setActivePage(suggestion.page)}
-                            className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold uppercase tracking-wider"
-                          >
-                            {suggestion.actionLabel}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => dismissAdaptiveSuggestion(suggestion.id)}
-                            className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold uppercase tracking-wider"
-                          >
-                            Dismiss
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                <div className="text-[10px] uppercase tracking-widest text-eve-dim">Local behavior sample</div>
-                <div className="mt-3 space-y-2 max-h-[360px] overflow-auto pr-1">
-                  {Object.entries(activityStats.counters).length === 0 ? (
-                    <div className="text-xs text-eve-dim">No activity collected yet.</div>
-                  ) : (
-                    Object.entries(activityStats.counters)
-                      .sort((a, b) => b[1] - a[1])
-                      .slice(0, 12)
-                      .map(([event, count]) => (
-                        <div key={event} className="flex items-center justify-between gap-3 text-xs border-b border-eve-border/40 pb-1">
-                          <span className="text-eve-dim truncate">{event}</span>
-                          <span className="font-mono text-eve-text">{count}</span>
-                        </div>
-                      ))
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={resetAdaptiveLearning}
-                  className="mt-3 px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold uppercase tracking-wider"
-                >
-                  Reset learning
-                </button>
-              </div>
-            </div>
-          </Panel>
-        )}
-
-        {activePage === "roles" && (
-          <Panel title="Role-aware Cockpit">
-            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] gap-3 items-start">
-              <div className="rounded-sm border border-eve-border/60 bg-eve-dark/35 p-4 space-y-4">
-                <div>
-                  <p className="max-w-3xl text-sm leading-6 text-eve-text">
-                    Bind a character to a cockpit loadout. When that character becomes active, the app can switch to the matching workspace.
-                  </p>
-                  <p className="mt-1 text-xs text-eve-dim">
-                    This stores UI/workspace preferences only. It does not change ESI tokens, orders, wallet data or character skills.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  <div className="lg:col-span-2">
-                    <SelectField
-                      label="Current character loadout"
-                      value={activeCharacterId ? (prefs.roleBindings[String(activeCharacterId)]?.loadoutId || activeLoadoutID) : ""}
-                      onChange={(value) => bindCurrentCharacter({ loadoutId: value })}
-                      options={[
-                        { value: "", label: activeCharacterId ? "No binding" : "Login required" },
-                        ...normalizedLoadouts.map((loadout) => ({ value: loadout.id, label: loadout.name || loadout.preferences.name })),
-                      ]}
-                      hint="Uses existing cockpit loadouts; create one from Presets/Templates first if needed."
-                    />
-                  </div>
-                  <SelectField
-                    label="Role hint"
-                    value={activeCharacterId ? (prefs.roleBindings[String(activeCharacterId)]?.presetId || "") : ""}
-                    onChange={(value) => bindCurrentCharacter({ presetId: value as CockpitProfilePresetID | "" })}
-                    options={[
-                      { value: "", label: "Unassigned" },
-                      ...COCKPIT_PROFILE_PRESETS.map((preset) => ({ value: preset.id, label: preset.name })),
-                    ]}
-                  />
-                  <TextField
-                    label="Role label"
-                    value={activeCharacterId ? prefs.roleBindings[String(activeCharacterId)]?.label : ""}
-                    onChange={(value) => bindCurrentCharacter({ label: value })}
-                    placeholder="Jita trader / Hauler / Builder"
-                  />
-                </div>
-
-                <div className="flex flex-wrap gap-2 border-t border-eve-border/45 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => bindCurrentCharacter({ loadoutId: activeLoadoutID })}
-                    disabled={!activeCharacterId}
-                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
-                  >
-                    Bind current loadout
-                  </button>
-                  <button
-                    type="button"
-                    onClick={bindCurrentTaskToCurrentLoadout}
-                    disabled={!activeCharacterId}
-                    className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
-                  >
-                    Bind startup task
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearCurrentCharacterBinding}
-                    disabled={!activeCharacterId}
-                    className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
-                  >
-                    Clear binding
-                  </button>
-                </div>
-              </div>
-              <div className="self-start border border-eve-border/60 bg-eve-dark/35 rounded-sm p-4">
-                <div className="text-[10px] uppercase tracking-widest text-eve-dim">Saved bindings</div>
-                <div className="mt-3 space-y-2">
-                  {Object.values(prefs.roleBindings).length === 0 ? (
-                    <div className="rounded-sm border border-dashed border-eve-border/60 bg-eve-panel/35 px-3 py-8 text-center text-xs text-eve-dim">
-                      No character bindings yet.
-                    </div>
-                  ) : (
-                    Object.values(prefs.roleBindings).map((binding) => (
-                      <div key={binding.characterId} className="border border-eve-border/50 bg-eve-panel/40 rounded-sm px-2 py-1.5 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-eve-text">{binding.label || binding.characterId}</span>
-                          <span className="font-mono text-eve-dim">{binding.characterId}</span>
-                        </div>
-                        <div className="mt-1 text-eve-dim">
-                          {binding.presetId || "custom"} {"->"} {normalizedLoadouts.find((loadout) => loadout.id === binding.loadoutId)?.name || binding.loadoutId || "no loadout"}
-                        </div>
-                        {binding.contextRules.length > 0 && (
-                          <div className="mt-2 space-y-1">
-                            {binding.contextRules.map((rule) => (
-                              <div key={rule.id} className="flex items-center gap-2 border border-eve-border/40 bg-eve-dark/45 rounded-sm px-2 py-1">
-                                <span className="text-[10px] uppercase tracking-wider text-eve-accent">{rule.task}</span>
-                                <span className="min-w-0 flex-1 truncate text-eve-dim">{rule.label}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => removeContextRule(rule.id)}
-                                  className="text-[10px] uppercase tracking-wider text-eve-dim hover:text-eve-error"
-                                >
-                                  Remove
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            </div>
-          </Panel>
-        )}
-
-        {activePage === "context" && (
-          <Panel title="Context Cockpit">
-            <ToggleRow
-              title="Context-aware hints"
-              description="Show item/route aware helper surfaces: cargo/risk for heavy hauling, build/buy for industry, capital gates for small wallets."
-              checked={prefs.contextHintsEnabled}
-              onChange={(checked) => update({ contextHintsEnabled: checked })}
-            />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                <div className="text-sm text-eve-text font-semibold">Heavy item / route</div>
-                <p className="mt-1 text-xs text-eve-dim">Surface cargo, trips, DOTLAN and gank-risk controls when selected opportunities are cargo constrained.</p>
-              </div>
-              <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                <div className="text-sm text-eve-text font-semibold">Industry item</div>
-                <p className="mt-1 text-xs text-eve-dim">Surface build-vs-buy, owned assets, blueprints and structure visibility when an item is production-related.</p>
-              </div>
-              <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                <div className="text-sm text-eve-text font-semibold">Capital pressure</div>
-                <p className="mt-1 text-xs text-eve-dim">Surface reserve wallet, max exposure and quantity reduction diagnostics before creating a journal trade.</p>
-              </div>
-            </div>
-            <p className="text-xs text-eve-dim">
-              Current MVP stores the policy and exposes hints. Deeper per-row context actions plug into Mission Control and Item Intelligence next.
-            </p>
-          </Panel>
-        )}
-
-        {activePage === "templates" && (
-          <Panel title="Workspace Templates">
-            <div className="space-y-3">
-              <div className="flex flex-col gap-3 rounded-sm border border-eve-border/60 bg-eve-dark/35 p-3 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <div className="text-sm font-semibold text-eve-text">Official workspace templates</div>
-                  <p className="mt-1 max-w-3xl text-xs leading-5 text-eve-dim">
-                    Built-in cockpit layouts shipped with the app. Community packs are installed from Community Gallery and stay separate from these defaults.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={resetCockpitToDefault}
-                  disabled={prefs.layoutLocked}
-                  className="h-9 shrink-0 rounded-sm bg-eve-accent px-4 text-xs font-semibold uppercase tracking-wider text-eve-on-accent transition-colors hover:bg-eve-accent-hover disabled:opacity-40"
-                >
-                  Reset to default
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3">
-                {COCKPIT_WORKSPACE_TEMPLATES.map((template) => (
-                  <TemplateCard
-                    key={template.id}
-                    name={template.name}
-                    description={template.description}
-                    tags={template.tags}
-                    rating={template.rating}
-                    favorite={prefs.favoriteTemplates.includes(template.id)}
-                    layoutLocked={prefs.layoutLocked}
-                    busy={Boolean(loadoutBusy)}
-                    onApply={() => void applyTemplate(template.id)}
-                    onCreate={() => void createTemplateLoadout(template.id)}
-                    onToggleFavorite={() => update({
-                      favoriteTemplates: prefs.favoriteTemplates.includes(template.id)
-                        ? prefs.favoriteTemplates.filter((item) => item !== template.id)
-                        : [...prefs.favoriteTemplates, template.id],
-                    })}
-                  />
-                ))}
-              </div>
-            </div>
-          </Panel>
-        )}
-
-        {activePage === "gallery" && (
-          <Panel title="Community Layout Gallery">
-            <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm text-eve-text font-semibold">Remote JSON marketplace</div>
-                  <p className="mt-1 text-xs text-eve-dim">
-                    Loads public cockpit packs from GitHub. Layouts are JSON only and do not include tokens, wallet history or local database data.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void refreshMarketplace()}
-                    disabled={marketplaceLoading}
-                    className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
-                  >
-                    {marketplaceLoading ? "Loading" : "Refresh"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetCockpitToDefault}
-                    disabled={prefs.layoutLocked}
-                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
-                  >
-                    Reset to default
-                  </button>
-                </div>
-              </div>
-              <p className="mt-1 text-xs text-eve-dim">
-                Catalog: {COCKPIT_MARKETPLACE_URL}
-              </p>
-              {marketplaceLoadedAt && <p className="mt-1 text-[11px] text-eve-dim">Updated {marketplaceLoadedAt}</p>}
-              {marketplaceError && <p className="mt-2 text-xs text-eve-error">{marketplaceError}. Official templates are available in Workspace Templates.</p>}
-            </div>
-            {marketplaceEntries.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-                {marketplaceEntries.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => void installMarketplaceEntry(entry)}
-                  disabled={Boolean(loadoutBusy)}
-                  className="text-left border border-eve-accent/40 bg-eve-accent/5 hover:border-eve-accent rounded-sm p-3 transition-colors disabled:opacity-50"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm text-eve-text font-semibold truncate">{entry.name}</div>
-                    {entry.verified && <span className="text-[9px] uppercase tracking-wider text-eve-accent">Verified</span>}
-                  </div>
-                    <div className="mt-1 text-[11px] text-eve-dim">by {entry.author} · rating {entry.rating.toFixed(1)}</div>
-                  <div className="mt-2 text-xs text-eve-dim line-clamp-3">{entry.description}</div>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {entry.tags.slice(0, 4).map((tag) => (
-                      <span key={tag} className="px-1.5 py-0.5 border border-eve-border/50 rounded-sm text-[9px] text-eve-dim">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </button>
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3 rounded-sm border border-dashed border-eve-border/70 bg-eve-dark/30 p-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <div className="text-sm font-semibold text-eve-text">No community layouts loaded</div>
-                  <p className="mt-1 text-xs leading-5 text-eve-dim">
-                    Use Refresh for the remote marketplace, or open Workspace Templates for official built-in layouts.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePage("templates")}
-                  className="h-9 shrink-0 rounded-sm border border-eve-accent/70 px-3 text-xs font-semibold uppercase tracking-wider text-eve-accent transition-colors hover:bg-eve-accent/10"
-                >
-                  Open templates
-                </button>
-              </div>
-            )}
-          </Panel>
-        )}
-
         {activePage === "navigation" && (
           <Panel title="Main Navigation">
             <div className="space-y-2">
@@ -1390,7 +683,7 @@ export function CockpitInterfaceTab({
                   />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm text-eve-text">{labelForTab(tab)}</div>
-                    <div className="text-[10px] uppercase tracking-wider text-eve-dim">{MAIN_TAB_META[tab].group}</div>
+                    <div className="text-[10px] text-eve-dim">{MAIN_TAB_META[tab].group}</div>
                   </div>
                   <button type="button" onClick={() => moveTab(tab, -1)} disabled={index === 0} className="px-2 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30">Up</button>
                   <button type="button" onClick={() => moveTab(tab, 1)} disabled={index === prefs.mainTabOrder.length - 1} className="px-2 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30">Down</button>
@@ -1403,7 +696,7 @@ export function CockpitInterfaceTab({
         {activePage === "layout" && (
           <Panel title="Per-tab Layout Settings">
             <div className="overflow-hidden rounded-sm border border-eve-border/60 bg-eve-dark/35">
-              <div className="hidden xl:grid grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] gap-2 border-b border-eve-border/60 bg-eve-panel/60 px-3 py-2 text-[10px] font-semibold uppercase tracking-widest text-eve-dim">
+              <div className="hidden xl:grid grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] gap-2 border-b border-eve-border/60 bg-eve-panel/60 px-3 py-2 text-[10px] font-semibold text-eve-dim">
                 <div>Tab</div>
                 <div>Density</div>
                 <div>Columns</div>
@@ -1419,10 +712,10 @@ export function CockpitInterfaceTab({
                   >
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-eve-text">{labelForTab(tabID)}</div>
-                      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-eve-dim">{MAIN_TAB_META[tabID].group}</div>
+                      <div className="mt-0.5 text-[10px] text-eve-dim">{MAIN_TAB_META[tabID].group}</div>
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] uppercase tracking-widest text-eve-dim xl:hidden">Density</div>
+                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Density</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} density`}
                         value={layout.density}
@@ -1436,7 +729,7 @@ export function CockpitInterfaceTab({
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] uppercase tracking-widest text-eve-dim xl:hidden">Columns</div>
+                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Columns</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} columns`}
                         value={layout.columnPreset}
@@ -1445,7 +738,7 @@ export function CockpitInterfaceTab({
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] uppercase tracking-widest text-eve-dim xl:hidden">Filters</div>
+                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Filters</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} filters`}
                         value={layout.filterPreset}
@@ -1457,7 +750,7 @@ export function CockpitInterfaceTab({
                       <button
                         type="button"
                         onClick={() => resetTabLayout(tabID)}
-                        className="h-8 rounded-sm border border-eve-border px-2.5 text-[10px] font-semibold uppercase tracking-wider text-eve-dim transition-colors hover:border-eve-accent/50 hover:text-eve-accent"
+                        className="h-8 rounded-sm border border-eve-border px-2.5 text-[10px] font-semibold text-eve-dim transition-colors hover:border-eve-accent/50 hover:text-eve-accent"
                       >
                         Reset
                       </button>
@@ -1556,7 +849,7 @@ export function CockpitInterfaceTab({
                     <button
                       type="button"
                       onClick={() => resetTabLayout(tabID)}
-                      className="mt-2 px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent uppercase tracking-wider"
+                      className="mt-2 px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent"
                     >
                       Reset tab
                     </button>
@@ -1586,7 +879,7 @@ export function CockpitInterfaceTab({
                     <button
                       type="button"
                       onClick={() => resetTabLayout(tabID)}
-                      className="px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent uppercase tracking-wider"
+                      className="px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent"
                     >
                       Reset tab
                     </button>
@@ -1826,20 +1119,20 @@ export function CockpitInterfaceTab({
               Workspace packs include cockpit loadouts, theme and scan parameters only. They do not export ESI tokens, cookies, wallet history, orders, assets, journal trades or local database rows.
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => void generateActiveExport()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold uppercase tracking-wider">
+              <button type="button" onClick={() => void generateActiveExport()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold">
                 Export active loadout
               </button>
-              <button type="button" onClick={() => void generatePackExport()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold uppercase tracking-wider">
+              <button type="button" onClick={() => void generatePackExport()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold">
                 Export all loadouts pack
               </button>
-              <button type="button" onClick={() => void generateShareCode()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold uppercase tracking-wider">
+              <button type="button" onClick={() => void generateShareCode()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold">
                 Copy Discord share code
               </button>
               <button
                 type="button"
                 onClick={resetCockpitToDefault}
                 disabled={prefs.layoutLocked}
-                className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
+                className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold disabled:opacity-40"
               >
                 Reset cockpit
               </button>
@@ -1869,14 +1162,14 @@ export function CockpitInterfaceTab({
               Apply imported scan parameters
             </label>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={previewImport} className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold uppercase tracking-wider">
+              <button type="button" onClick={previewImport} className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold">
                 Preview import
               </button>
               <button
                 type="button"
                 onClick={() => void installImport()}
                 disabled={!importText.trim() || Boolean(loadoutBusy)}
-                className="px-3 py-1.5 border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold uppercase tracking-wider disabled:opacity-40"
+                className="px-3 py-1.5 border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold disabled:opacity-40"
               >
                 Install loadout pack
               </button>
@@ -1884,7 +1177,7 @@ export function CockpitInterfaceTab({
             {importPreview && (
               <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-eve-accent font-semibold uppercase tracking-wider">
+                  <span className="text-eve-accent font-semibold">
                     {importPreview.kind === "pack" ? "Workspace pack" : "Single loadout"}
                   </span>
                   <span className="text-eve-dim">{importPreview.loadouts.length} loadout{importPreview.loadouts.length === 1 ? "" : "s"}</span>

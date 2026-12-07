@@ -647,7 +647,7 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
               <button
                 onClick={handleSearch}
                 disabled={!params.system_name}
-                className={`px-5 py-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all
+                className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
                   ${scanning
                     ? "bg-eve-error/80 text-white hover:bg-eve-error"
                     : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
@@ -672,7 +672,7 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
         {results.length > 0 ? (
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-eve-panel z-10">
-              <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                 <th className="px-3 py-2 text-left font-medium">#</th>
                 <th className="px-3 py-2 text-left font-medium">{t("routeColumn")}</th>
                 <SortTh k="hops" cur={sortKey} dir={sortDir} onClick={toggleSort} align="right" label={t("routeHopsCol")} />
@@ -903,7 +903,7 @@ function RouteDetailPopup({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-eve-border">
-          <h2 className="text-sm font-semibold text-eve-accent uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-eve-accent">
             {t("routeDetails")}
           </h2>
           <button
@@ -1051,7 +1051,7 @@ function RouteDetailPopup({
             <button
               onClick={handleOpenDotlanRoute}
               disabled={!dotlanURL}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-wider text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span className="text-[11px] leading-none">{"\u2197"}</span>
               <span>{t("openDotlanRoute")}</span>
@@ -1060,21 +1060,21 @@ function RouteDetailPopup({
             <button
               onClick={handleCopyDotlanURL}
               disabled={!dotlanURL}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-wider text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>DOTLAN URL</span>
             </button>
             <button
               onClick={handleCopySystems}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-wider text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>{t("copyRouteSystems")}</span>
             </button>
             <button
               onClick={handleCopyRoute}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-wider text-eve-on-accent bg-eve-accent border border-eve-accent hover:bg-eve-accent-hover shadow-eve-glow transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-on-accent bg-eve-accent border border-eve-accent hover:bg-eve-accent-hover shadow-eve-glow transition-all"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>{t("copyRoute")}</span>
@@ -1121,7 +1121,7 @@ function RouteDetailActionButton({
       type="button"
       onClick={onClick}
       title={title}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-[10px] font-semibold uppercase tracking-wide border transition-all ${styleByTone}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${styleByTone}`}
     >
       {children}
     </button>
@@ -1183,11 +1183,11 @@ function RouteExecutionSummary({
     <section className="border-y border-eve-border/60 bg-eve-dark/35 px-3 py-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("routeExecSummary")}</div>
+          <div className="text-[10px] text-eve-dim">{t("routeExecSummary")}</div>
           <div className={`mt-1 text-sm font-semibold ${fitTone}`}>{fitLabel}</div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("routeMode")}</div>
+          <div className="text-[10px] text-eve-dim">{t("routeMode")}</div>
           <div className="mt-1 text-xs font-semibold text-eve-accent">{modeLabel}</div>
         </div>
       </div>
@@ -1233,7 +1233,7 @@ function RouteExecutionMetric({
 }) {
   return (
     <div className="min-w-0">
-      <div className="text-[10px] uppercase tracking-wide text-eve-dim truncate">{label}</div>
+      <div className="text-[10px] text-eve-dim truncate">{label}</div>
       <div className={`font-mono text-xs font-semibold truncate ${valueClass}`} title={value}>{value}</div>
     </div>
   );
@@ -1258,7 +1258,7 @@ function RouteMetricChip({
           : "text-eve-text";
   return (
     <div className="border border-eve-border/60 bg-eve-dark/70 px-2 py-1.5 rounded-sm">
-      <div className="text-[10px] uppercase tracking-wide text-eve-dim">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`text-xs font-mono font-semibold ${valueClass}`}>{value}</div>
     </div>
   );

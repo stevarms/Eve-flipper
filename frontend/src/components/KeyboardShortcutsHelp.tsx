@@ -131,7 +131,7 @@ export function KeyboardShortcutsHelp({ open, onClose }: Props) {
         <div className="p-4 flex flex-col gap-4 overflow-y-auto max-h-[70vh]">
           {groups.map((group) => (
             <div key={group.title}>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-eve-accent/60 mb-2">
+              <div className="text-[10px] font-semibold text-eve-accent/60 mb-2">
                 {group.title}
               </div>
               <div>

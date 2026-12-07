@@ -458,7 +458,7 @@ function BookLadder({
               </div>
             </div>
             {level.is_player && (
-              <span className="font-ui text-t-caption font-bold tracking-wider text-eve-accent">
+              <span className="font-ui text-t-caption font-bold text-eve-accent">
                 {t("undercutYou")}
               </span>
             )}

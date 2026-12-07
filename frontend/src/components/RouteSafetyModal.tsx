@@ -49,7 +49,7 @@ function DangerDot({ level }: { level: "green" | "yellow" | "red" }) {
 function ThreatBadge({ label, color }: { label: string; color: string }) {
   return (
     <span
-      className={`inline-block text-[9px] font-bold px-1 py-0.5 rounded uppercase tracking-wider ${color}`}
+      className={`inline-block text-[9px] font-bold px-1 py-0.5 rounded ${color}`}
     >
       {label}
     </span>

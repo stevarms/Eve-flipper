@@ -4,7 +4,7 @@ import { StatCard } from "./shared";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 
 function vaultChip(vault?: SecurityVaultStatus) {
-  const base = "inline-flex items-center gap-1.5 shrink-0 rounded-sm border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider";
+  const base = "inline-flex items-center gap-1.5 shrink-0 rounded-sm border px-2 py-0.5 text-[10px] font-semibold";
   if (!vault?.configured) {
     return {
       label: "No vault",

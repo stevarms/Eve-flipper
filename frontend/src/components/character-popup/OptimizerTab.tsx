@@ -51,7 +51,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
         {diag ? (
           <div className="bg-eve-panel border border-eve-border rounded-sm p-4 max-w-lg w-full space-y-3">
-            <div className="text-[10px] text-eve-accent uppercase tracking-wider mb-2">{t("optDiagTitle")}</div>
+            <div className="text-[10px] text-eve-accent mb-2">{t("optDiagTitle")}</div>
 
             <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px]">
               <span className="text-eve-dim">{t("optDiagTotalTxns")}</span>
@@ -74,7 +74,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
             {diag.top_items && diag.top_items.length > 0 && (
               <div>
-                <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1.5 mt-2">{t("optDiagTopItems")}</div>
+                <div className="text-[10px] text-eve-dim mb-1.5 mt-2">{t("optDiagTopItems")}</div>
                 <table className="w-full text-[11px]">
                   <thead>
                     <tr className="text-eve-dim border-b border-eve-border">
@@ -127,7 +127,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
       {/* Header + Period selector */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs text-eve-dim uppercase tracking-wider">{t("optTitle")}</div>
+          <div className="text-xs text-eve-dim">{t("optTitle")}</div>
           <div className="text-[10px] text-eve-dim mt-0.5">{t("optDesc")}</div>
         </div>
         <div className="flex gap-1">
@@ -166,17 +166,17 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
       {/* Portfolio comparison cards */}
       {optimizerReady && <div className="grid grid-cols-3 gap-3">
         <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{t("optCurrentPortfolio")}</div>
+          <div className="text-[10px] text-eve-dim mb-1">{t("optCurrentPortfolio")}</div>
           <div className="text-lg font-bold text-eve-text">{data.current_sharpe.toFixed(2)}</div>
           <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
         </div>
         <div className="bg-eve-panel border border-eve-accent/30 rounded-sm p-3">
-          <div className="text-[10px] text-eve-accent uppercase tracking-wider mb-1">{t("optOptimalPortfolio")}</div>
+          <div className="text-[10px] text-eve-accent mb-1">{t("optOptimalPortfolio")}</div>
           <div className="text-lg font-bold text-eve-accent">{data.optimal_sharpe.toFixed(2)}</div>
           <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
         </div>
         <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{t("optMinVarPortfolio")}</div>
+          <div className="text-[10px] text-eve-dim mb-1">{t("optMinVarPortfolio")}</div>
           <div className="text-lg font-bold text-eve-text">{data.min_var_sharpe.toFixed(2)}</div>
           <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
         </div>
@@ -201,7 +201,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
       {/* Efficient Frontier */}
       {optimizerReady && data.efficient_frontier && data.efficient_frontier.length > 0 && (
         <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{t("optFrontier")}</div>
+          <div className="text-[10px] text-eve-dim mb-1">{t("optFrontier")}</div>
           <div className="text-[9px] text-eve-dim mb-2">{t("optFrontierHint")}</div>
           <EfficientFrontierChart
             frontier={data.efficient_frontier}
@@ -219,7 +219,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
       {/* Correlation Matrix */}
       {optimizerReady && data.correlation_matrix && data.assets.length > 1 && (
         <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{t("optCorrelation")}</div>
+          <div className="text-[10px] text-eve-dim mb-1">{t("optCorrelation")}</div>
           <div className="text-[9px] text-eve-dim mb-2">{t("optCorrelationHint")}</div>
           <CorrelationMatrix assets={data.assets} matrix={data.correlation_matrix} />
         </div>
@@ -227,14 +227,14 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
       {/* Asset Table */}
       {optimizerReady && <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">{t("optAssets")}</div>
+        <div className="text-[10px] text-eve-dim mb-2">{t("optAssets")}</div>
         <AssetTable assets={data.assets} currentWeights={data.current_weights} optimalWeights={data.optimal_weights} formatIsk={formatIsk} t={t} />
       </div>}
 
       {/* Suggestions */}
       {optimizerReady && data.suggestions && data.suggestions.filter((s) => s.action !== "hold").length > 0 && (
         <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">{t("optSuggestions")}</div>
+          <div className="text-[10px] text-eve-dim mb-2">{t("optSuggestions")}</div>
           <SuggestionsPanel suggestions={data.suggestions} t={t} />
         </div>
       )}
@@ -254,10 +254,10 @@ function CapitalRiskPanel({ capital, formatIsk }: { capital: PortfolioCapital; f
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider">Capital / Risk</div>
+          <div className="text-[10px] text-eve-dim">Capital / Risk</div>
           <div className="text-[9px] text-eve-dim mt-0.5">wallet, open inventory, active orders, liquidity and concentration</div>
         </div>
-        <div className={`text-xs font-bold uppercase tracking-wider ${riskColor}`}>
+        <div className={`text-xs font-bold ${riskColor}`}>
           {capital.risk_level || "low"} {formatPct(capital.risk_score)}
         </div>
       </div>
@@ -299,7 +299,7 @@ function CapitalRiskPanel({ capital, formatIsk }: { capital: PortfolioCapital; f
 function OptimizerDiagnosticNotice({ diagnostic }: { diagnostic: OptimizerDiagnostic | null }) {
   return (
     <div className="bg-amber-500/5 border border-amber-500/25 rounded-sm p-3 text-xs">
-      <div className="text-[10px] text-amber-300 uppercase tracking-wider mb-1">Markowitz model not ready</div>
+      <div className="text-[10px] text-amber-300 mb-1">Markowitz model not ready</div>
       {diagnostic ? (
         <div className="grid grid-cols-4 gap-3 text-[10px] text-eve-dim">
           <span>txns <b className="text-eve-text">{diagnostic.total_transactions}</b></span>
@@ -322,7 +322,7 @@ function PositionRiskTable({ risks, formatIsk }: { risks: PortfolioPositionRisk[
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider">Position risk</div>
+          <div className="text-[10px] text-eve-dim">Position risk</div>
           <div className="text-[9px] text-eve-dim mt-0.5">inventory exposure, active orders, liquidation speed and target allocation</div>
         </div>
         <div className="text-[10px] text-eve-dim">{rows.length} rows</div>
@@ -349,7 +349,7 @@ function PositionRiskTable({ risks, formatIsk }: { risks: PortfolioPositionRisk[
               return (
                 <tr key={row.type_id} className="group border-t border-eve-border/50 hover:bg-eve-dark/40">
                   <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-bold uppercase ${actionBadgeClass(row.action)}`}>
+                    <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-bold ${actionBadgeClass(row.action)}`}>
                       {actionLabel(row.action)}
                     </span>
                     <div className="text-[9px] text-eve-dim mt-1">{reasonLabel(row.reason)}</div>
@@ -776,7 +776,7 @@ function SuggestionsPanel({
                 : "bg-red-500/5 border-red-500/20"
             }`}
           >
-            <span className={`text-[10px] font-bold uppercase tracking-wider ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`text-[10px] font-bold ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
               {isIncrease ? t("optIncrease") : t("optDecrease")}
             </span>
             <ItemRef

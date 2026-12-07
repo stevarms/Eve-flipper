@@ -87,7 +87,7 @@ export function DetailRow({
 export function DetailGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-4">
-      <h3 className="mb-1 border-b border-eve-border pb-1 font-ui text-t-caption font-semibold uppercase tracking-wide text-fg-tertiary">
+      <h3 className="mb-1 border-b border-eve-border pb-1 font-ui text-t-caption font-semibold text-fg-tertiary">
         {title}
       </h3>
       <dl>{children}</dl>

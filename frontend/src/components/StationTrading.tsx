@@ -2650,7 +2650,7 @@ export function StationTrading({
 
             <TabsContent value="general" className={`${settingsSectionClass} p-3`}>
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10px] uppercase tracking-wider text-eve-dim mr-1">
+                  <span className="text-[10px] text-eve-dim mr-1">
                     {t("tradeHubs")}
                   </span>
                   {STATION_TRADING_HUBS.map((hub) => {
@@ -2943,7 +2943,7 @@ export function StationTrading({
               <button
                 type="button"
                 onClick={() => setShowAdvanced((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-3 text-[11px] uppercase tracking-wider text-eve-dim hover:text-eve-accent font-medium transition-colors"
+                className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
               >
                 <span className="flex items-center gap-1.5">
                   <span
@@ -3108,7 +3108,7 @@ export function StationTrading({
             <button
               onClick={handleScan}
               disabled={!canScan}
-              className={`px-5 py-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all
+              className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
                 ${
                   scanning
                     ? "bg-eve-error/80 text-white hover:bg-eve-error"
@@ -3306,7 +3306,7 @@ export function StationTrading({
                 ‹
               </button>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-eve-dim uppercase tracking-wide">
+                <span className="text-xs text-eve-dim">
                   Mass order operations
                 </span>
                 <div className="flex items-center gap-1">
@@ -3347,7 +3347,7 @@ export function StationTrading({
 
               <div className="mt-2 rounded-sm border border-eve-border/50 bg-eve-dark/40 p-2 space-y-2">
                 <div className="flex items-center gap-2 text-[10px]">
-                  <span className="text-eve-dim uppercase tracking-wide shrink-0">
+                  <span className="text-eve-dim shrink-0">
                     Strategy
                   </span>
                   <div className="flex flex-wrap items-center gap-1">
@@ -3408,7 +3408,7 @@ export function StationTrading({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <span className="text-eve-dim uppercase tracking-wide text-[10px] mr-1">
+                  <span className="text-eve-dim text-[10px] mr-1">
                     Plan filter
                   </span>
                   <button
@@ -3479,34 +3479,34 @@ export function StationTrading({
                   <table className="w-full text-[11px]">
                     <thead className="sticky top-0 z-10 bg-eve-dark/95 border-b border-eve-border/50">
                       <tr>
-                        <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
                           Plan
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
                           Rec
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
                           Item
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
                           Station
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
                           Delta/day
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
                           Profit P50/P95
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
                           ETA P50/P95
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
                           Desk
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
                           Prio
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide font-medium">
+                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
                           Reason
                         </th>
                       </tr>
@@ -3617,7 +3617,7 @@ export function StationTrading({
             className="shrink-0 h-full w-6 rounded-sm border border-eve-border/60 bg-eve-dark/80 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
             title="Expand Mass Order Operations"
           >
-            <span className="block -rotate-90 text-[10px] tracking-wide uppercase">
+            <span className="block -rotate-90 text-[10px]">
               Mass Ops ›
             </span>
           </button>
@@ -3722,7 +3722,7 @@ export function StationTrading({
               ></th>
               <th
                 style={{ width: 32, minWidth: 32, maxWidth: 32 }}
-                className="px-1 py-2 text-center text-[10px] uppercase tracking-wider text-eve-dim"
+                className="px-1 py-2 text-center text-[10px] text-eve-dim"
                 title={t("execPlanTitle")}
               >
                 📊
@@ -3731,7 +3731,7 @@ export function StationTrading({
                   logged out, so the colSpan arithmetic stays constant. */}
               <th
                 style={{ width: 32, minWidth: 32, maxWidth: 32 }}
-                className="px-1 py-2 text-center text-[10px] uppercase tracking-wider text-eve-dim"
+                className="px-1 py-2 text-center text-[10px] text-eve-dim"
                 title={t("openMarketShiftHint")}
               >
                 <ExternalLink aria-hidden="true" className="mx-auto h-3.5 w-3.5" />
@@ -3739,14 +3739,14 @@ export function StationTrading({
               </th>
               {showOperatorColumns && (
                 <>
-                  <th className="min-w-[92px] px-2 py-2 text-left text-[10px] uppercase tracking-wider text-eve-dim font-medium">
+                  <th className="min-w-[92px] px-2 py-2 text-left text-[10px] text-eve-dim font-medium">
                     Action
                   </th>
-                  <th className="min-w-[96px] px-2 py-2 text-right text-[10px] uppercase tracking-wider text-eve-dim font-medium">
+                  <th className="min-w-[96px] px-2 py-2 text-right text-[10px] text-eve-dim font-medium">
                     Delta/day
                   </th>
                   <th
-                    className="min-w-[132px] px-2 py-2 text-right text-[10px] uppercase tracking-wider text-eve-dim font-medium"
+                    className="min-w-[132px] px-2 py-2 text-right text-[10px] text-eve-dim font-medium"
                     title={t("operatorSuggestedPriceColHint")}
                   >
                     {t("operatorSuggestedPriceCol")}
@@ -3760,7 +3760,7 @@ export function StationTrading({
                     key={col.key}
                     onClick={() => toggleSort(col.key)}
                     style={stationColumnWidthStyle(col, col.pinned ? stationPinnedLeftByKey.get(col.key) : undefined)}
-                    className={`${col.width} px-2 py-2 text-left text-[10px] uppercase tracking-wider
+                    className={`${col.width} px-2 py-2 text-left text-[10px]
                       text-eve-dim font-medium cursor-pointer select-none
                       hover:text-eve-accent transition-colors ${
                         sortKey === col.key ? "text-eve-accent" : ""
@@ -3904,7 +3904,7 @@ export function StationTrading({
                     <>
                       <td className="px-2 py-1 text-left">
                         <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${actionBadgeClass(commandRow?.recommended_action)}`}
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${actionBadgeClass(commandRow?.recommended_action)}`}
                           title={commandRow?.action_reason || "no action explanation"}
                         >
                           {actionLabel(commandRow?.recommended_action)}
@@ -3976,7 +3976,7 @@ export function StationTrading({
                         {row.IsContraband && (
                           <span
                             title="Contraband item: hauling through empire space can be unsafe."
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium uppercase"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
                           >
                             CONTRA
                           </span>
@@ -3986,7 +3986,7 @@ export function StationTrading({
                             title={t("hasOpenBuyOrdersHint", {
                               qty: String(row.CharacterBuyOrders ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium uppercase"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium"
                           >
                             BUY
                           </span>
@@ -3996,7 +3996,7 @@ export function StationTrading({
                             title={t("hasOpenSellOrdersHint", {
                               qty: String(row.CharacterSellOrders ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium uppercase"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium"
                           >
                             SELL
                           </span>
@@ -4006,7 +4006,7 @@ export function StationTrading({
                             title={t("ownedQtyHint", {
                               qty: String(row.CharacterAssets ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-sky-500/50 bg-sky-500/10 text-sky-300 text-[9px] leading-none font-medium uppercase"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-sky-500/50 bg-sky-500/10 text-sky-300 text-[9px] leading-none font-medium"
                           >
                             OWN
                           </span>
@@ -4054,7 +4054,7 @@ export function StationTrading({
                         <span className="truncate">{formatCell(col, row)}</span>
                         <span
                           title={t("regionAvgSdeBadgeHint")}
-                          className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-dim/50 bg-eve-dim/10 text-eve-dim text-[9px] leading-none font-medium uppercase"
+                          className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-dim/50 bg-eve-dim/10 text-eve-dim text-[9px] leading-none font-medium"
                         >
                           SDE
                         </span>
@@ -4356,7 +4356,7 @@ export function StationTrading({
 
       {multibuyQueue.size > 0 && (
         <div className="fixed bottom-16 right-4 z-[56] flex items-center gap-2 rounded-sm border border-eve-accent/60 bg-eve-panel/95 backdrop-blur-sm shadow-eve-glow px-3 py-2">
-          <span className="text-xs uppercase tracking-wider text-eve-dim">
+          <span className="text-xs text-eve-dim">
             🛒 {t("multibuyPillLabel", { count: multibuyQueue.size })}
           </span>
           <button
@@ -4386,7 +4386,7 @@ export function StationTrading({
           <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(1000px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-eve-text font-semibold">
+                <h3 className="text-sm text-eve-text font-semibold">
                   Ignored Trades
                 </h3>
                 <p className="text-[11px] text-eve-dim mt-0.5">
@@ -4411,7 +4411,7 @@ export function StationTrading({
                 onChange={(e) => setExcludeCosmetics(e.target.checked)}
                 className="accent-eve-accent"
               />
-              <span className="uppercase tracking-wider text-eve-dim">
+              <span className="text-eve-dim">
                 {t("excludeCosmetics")}
               </span>
               <span className="text-eve-dim/70 normal-case tracking-normal">
@@ -4422,13 +4422,13 @@ export function StationTrading({
             {ignoredCategoryIds.size > 0 && (
               <div className="mt-3 p-2 border border-eve-border/60 rounded-sm bg-eve-dark/40">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] uppercase tracking-wider text-eve-dim">
+                  <span className="text-[10px] text-eve-dim">
                     {t("ignoredCategoriesLabel")} ({ignoredCategoryIds.size})
                   </span>
                   <button
                     type="button"
                     onClick={() => setIgnoredCategoryIds(new Set())}
-                    className="text-[10px] uppercase tracking-wide text-red-300 hover:text-red-200 transition-colors"
+                    className="text-[10px] text-red-300 hover:text-red-200 transition-colors"
                   >
                     Clear all
                   </button>
@@ -4473,7 +4473,7 @@ export function StationTrading({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs uppercase tracking-wide transition-colors ${
+                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
                       ignoredTab === tab
                         ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                         : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
@@ -4542,19 +4542,19 @@ export function StationTrading({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         Item
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         Station
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         Type
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         Updated
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-right text-eve-dim">
                         Action
                       </th>
                     </tr>
@@ -4586,7 +4586,7 @@ export function StationTrading({
                         <td className="px-2 py-1 text-eve-dim">{entry.stationName}</td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
                               entry.mode === "ignored"
                                 ? "border-red-500/40 text-red-300 bg-red-950/30"
                                 : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
@@ -4697,7 +4697,7 @@ function StatusChip({
     <span
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm border font-mono tabular-nums ${toneClass}`}
     >
-      <span className="text-[10px] uppercase tracking-wide opacity-80">{label}</span>
+      <span className="text-[10px] opacity-80">{label}</span>
       <span className="text-[11px] text-eve-text font-semibold">{value}</span>
     </span>
   );
@@ -4718,7 +4718,7 @@ function PanelSectionHeader({
         <span className="text-[11px] text-eve-accent shrink-0">{icon}</span>
       )}
       <div className="min-w-0">
-        <h4 className="text-[11px] uppercase tracking-wider text-eve-text font-semibold truncate">
+        <h4 className="text-[11px] text-eve-text font-semibold truncate">
           {title}
         </h4>
         {subtitle && (

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -61,310 +61,63 @@
 }
 
 /* ===================================================================
-   Theme system: palette × mode (dark/light)
-   Color vars are RGB triplets so Tailwind opacity modifiers work:
-     bg-eve-accent/10  →  rgb(var(--eve-accent) / 0.1)
-   Direct CSS usage:  rgb(var(--eve-accent))
+   Theme: one look (UI overhaul phase 1)
+   Graphite surfaces in three steps, one cyan accent. Green and red are
+   reserved for profit and loss, amber for caution. The six faction
+   palettes were retired; data-palette on <html> is ignored.
+   Colour vars are RGB triplets so Tailwind opacity modifiers work:
+     bg-eve-accent/10  ->  rgb(var(--eve-accent) / 0.1)
    =================================================================== */
 
-/* ---------- DARK palettes ---------- */
-
-/* Classic EVE gold — default */
 :root,
-[data-palette="classic"][data-mode="dark"] {
-  --eve-dark: 13 13 13;
-  --eve-panel: 26 26 26;
-  --eve-panel-hover: 34 34 34;
-  --eve-input: 35 35 35;
-  --eve-accent: 230 149 0;
-  --eve-accent-hover: 240 165 0;
-  --eve-accent-dim: 179 116 0;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 0 0 0;
-  --eve-text: 192 192 192;
-  --eve-dim: 140 140 140;
-  --eve-success: 0 180 80;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 42 42 42;
-  --eve-border-light: 58 58 58;
-  --eve-glow: rgba(230, 149, 0, 0.15);
-  --eve-selection: rgba(230, 149, 0, 0.3);
-  --eve-scrollbar-track: #0d0d0d;
-  --eve-scrollbar-thumb: #3a3a3a;
-  --eve-scrollbar-thumb-hover: #555;
+[data-mode="dark"] {
+  --eve-dark: 14 16 19;
+  --eve-panel: 22 25 30;
+  --eve-panel-hover: 30 34 40;
+  --eve-input: 28 32 38;
+  --eve-accent: 89 195 255;
+  --eve-accent-hover: 125 208 255;
+  --eve-accent-dim: 47 140 196;
+  --eve-on-accent: 4 18 28;
+  --eve-on-accent-dim: 4 18 28;
+  --eve-text: 222 226 231;
+  --eve-dim: 139 147 158;
+  --eve-success: 60 207 142;
+  --eve-error: 255 107 107;
+  --eve-warning: 242 184 75;
+  --eve-border: 38 43 50;
+  --eve-border-light: 50 56 64;
+  --eve-glow: rgba(89, 195, 255, 0.12);
+  --eve-selection: rgba(89, 195, 255, 0.28);
+  --eve-scrollbar-track: #0e1013;
+  --eve-scrollbar-thumb: #2c323a;
+  --eve-scrollbar-thumb-hover: #3d454f;
 }
 
-/* Caldari blue */
-[data-palette="caldari"][data-mode="dark"] {
-  --eve-dark: 10 14 20;
-  --eve-panel: 17 24 32;
-  --eve-panel-hover: 26 34 48;
-  --eve-input: 22 30 40;
-  --eve-accent: 74 158 255;
-  --eve-accent-hover: 106 180 255;
-  --eve-accent-dim: 42 108 192;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 184 200 216;
-  --eve-dim: 106 122 138;
-  --eve-success: 0 180 80;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 30 42 56;
-  --eve-border-light: 42 58 74;
-  --eve-glow: rgba(74, 158, 255, 0.15);
-  --eve-selection: rgba(74, 158, 255, 0.3);
-  --eve-scrollbar-track: #0a0e14;
-  --eve-scrollbar-thumb: #2a3a4a;
-  --eve-scrollbar-thumb-hover: #3a5060;
-}
-
-/* Amarr gold */
-[data-palette="amarr"][data-mode="dark"] {
-  --eve-dark: 18 16 10;
-  --eve-panel: 30 26 16;
-  --eve-panel-hover: 40 34 26;
-  --eve-input: 34 32 24;
-  --eve-accent: 255 215 0;
-  --eve-accent-hover: 255 224 64;
-  --eve-accent-dim: 192 160 0;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 0 0 0;
-  --eve-text: 208 200 176;
-  --eve-dim: 138 128 104;
-  --eve-success: 0 180 80;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 42 38 24;
-  --eve-border-light: 58 52 40;
-  --eve-glow: rgba(255, 215, 0, 0.12);
-  --eve-selection: rgba(255, 215, 0, 0.3);
-  --eve-scrollbar-track: #12100a;
-  --eve-scrollbar-thumb: #3a3428;
-  --eve-scrollbar-thumb-hover: #504838;
-}
-
-/* Minmatar red */
-[data-palette="minmatar"][data-mode="dark"] {
-  --eve-dark: 18 10 10;
-  --eve-panel: 30 18 18;
-  --eve-panel-hover: 42 26 26;
-  --eve-input: 34 22 22;
-  --eve-accent: 224 80 64;
-  --eve-accent-hover: 240 96 80;
-  --eve-accent-dim: 168 48 32;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 200 176 176;
-  --eve-dim: 138 106 106;
-  --eve-success: 0 180 80;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 42 24 24;
-  --eve-border-light: 58 40 40;
-  --eve-glow: rgba(224, 80, 64, 0.15);
-  --eve-selection: rgba(224, 80, 64, 0.3);
-  --eve-scrollbar-track: #120a0a;
-  --eve-scrollbar-thumb: #3a2828;
-  --eve-scrollbar-thumb-hover: #504040;
-}
-
-/* Gallente green */
-[data-palette="gallente"][data-mode="dark"] {
-  --eve-dark: 10 18 10;
-  --eve-panel: 18 30 18;
-  --eve-panel-hover: 26 42 26;
-  --eve-input: 22 34 22;
-  --eve-accent: 64 192 96;
-  --eve-accent-hover: 80 216 112;
-  --eve-accent-dim: 40 144 64;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 0 0 0;
-  --eve-text: 176 200 176;
-  --eve-dim: 106 138 106;
-  --eve-success: 64 192 96;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 24 42 24;
-  --eve-border-light: 40 58 40;
-  --eve-glow: rgba(64, 192, 96, 0.15);
-  --eve-selection: rgba(64, 192, 96, 0.3);
-  --eve-scrollbar-track: #0a120a;
-  --eve-scrollbar-thumb: #283a28;
-  --eve-scrollbar-thumb-hover: #405040;
-}
-
-/* Serpentis purple */
-[data-palette="serpentis"][data-mode="dark"] {
-  --eve-dark: 14 10 20;
-  --eve-panel: 24 18 30;
-  --eve-panel-hover: 34 26 42;
-  --eve-input: 28 22 34;
-  --eve-accent: 167 139 250;
-  --eve-accent-hover: 191 160 255;
-  --eve-accent-dim: 124 92 192;
-  --eve-on-accent: 13 13 13;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 192 184 208;
-  --eve-dim: 122 106 138;
-  --eve-success: 0 180 80;
-  --eve-error: 220 60 60;
-  --eve-warning: 230 149 0;
-  --eve-border: 34 26 42;
-  --eve-border-light: 50 40 56;
-  --eve-glow: rgba(167, 139, 250, 0.15);
-  --eve-selection: rgba(167, 139, 250, 0.3);
-  --eve-scrollbar-track: #0e0a14;
-  --eve-scrollbar-thumb: #322838;
-  --eve-scrollbar-thumb-hover: #483e58;
-}
-
-/* ---------- LIGHT palettes ---------- */
-
-[data-palette="classic"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 192 120 0;
-  --eve-accent-hover: 160 101 0;
-  --eve-accent-dim: 138 88 0;
-  --eve-on-accent: 0 0 0;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 0 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(192, 120, 0, 0.1);
-  --eve-selection: rgba(192, 120, 0, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
-}
-
-[data-palette="caldari"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 26 110 192;
-  --eve-accent-hover: 10 90 160;
-  --eve-accent-dim: 24 96 168;
+[data-mode="light"] {
+  --eve-dark: 246 247 249;
+  --eve-panel: 255 255 255;
+  --eve-panel-hover: 240 242 245;
+  --eve-input: 255 255 255;
+  --eve-accent: 0 122 199;
+  --eve-accent-hover: 0 104 170;
+  --eve-accent-dim: 0 90 150;
   --eve-on-accent: 255 255 255;
   --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 0 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(26, 110, 192, 0.1);
-  --eve-selection: rgba(26, 110, 192, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
+  --eve-text: 24 27 31;
+  --eve-dim: 92 99 108;
+  --eve-success: 22 135 80;
+  --eve-error: 196 43 43;
+  --eve-warning: 170 110 0;
+  --eve-border: 226 229 233;
+  --eve-border-light: 210 214 219;
+  --eve-glow: rgba(0, 122, 199, 0.1);
+  --eve-selection: rgba(0, 122, 199, 0.18);
+  --eve-scrollbar-track: #f0f2f5;
+  --eve-scrollbar-thumb: #c9ced5;
+  --eve-scrollbar-thumb-hover: #aab1ba;
 }
 
-[data-palette="amarr"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 160 128 0;
-  --eve-accent-hover: 136 106 0;
-  --eve-accent-dim: 122 98 0;
-  --eve-on-accent: 0 0 0;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 0 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(160, 128, 0, 0.1);
-  --eve-selection: rgba(160, 128, 0, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
-}
-
-[data-palette="minmatar"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 184 48 32;
-  --eve-accent-hover: 160 40 24;
-  --eve-accent-dim: 136 32 24;
-  --eve-on-accent: 255 255 255;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 0 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(184, 48, 32, 0.1);
-  --eve-selection: rgba(184, 48, 32, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
-}
-
-[data-palette="gallente"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 26 138 58;
-  --eve-accent-hover: 16 112 40;
-  --eve-accent-dim: 10 96 32;
-  --eve-on-accent: 0 0 0;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 26 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(26, 138, 58, 0.1);
-  --eve-selection: rgba(26, 138, 58, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
-}
-
-[data-palette="serpentis"][data-mode="light"] {
-  --eve-dark: 255 255 255;
-  --eve-panel: 250 250 250;
-  --eve-panel-hover: 245 245 245;
-  --eve-input: 248 248 248;
-  --eve-accent: 124 92 192;
-  --eve-accent-hover: 106 72 168;
-  --eve-accent-dim: 90 60 144;
-  --eve-on-accent: 255 255 255;
-  --eve-on-accent-dim: 255 255 255;
-  --eve-text: 42 42 42;
-  --eve-dim: 106 106 106;
-  --eve-success: 0 138 58;
-  --eve-error: 192 32 32;
-  --eve-warning: 192 120 0;
-  --eve-border: 228 228 228;
-  --eve-border-light: 212 212 212;
-  --eve-glow: rgba(124, 92, 192, 0.1);
-  --eve-selection: rgba(124, 92, 192, 0.2);
-  --eve-scrollbar-track: #f5f5f5;
-  --eve-scrollbar-thumb: #d0d0d0;
-  --eve-scrollbar-thumb-hover: #b0b0b0;
-}
 
 /* ===================================================================
    Semantic design tokens  (UI overhaul — phase 0)
@@ -400,7 +153,7 @@
   --text-secondary: 168 174 182;
   --text-tertiary: 118 124 132;
 
-  /* --- Surface ramp (follows the active faction palette) ---------- */
+  /* --- Surface ramp (aliases the theme surfaces) ---------- */
   --surface-0: var(--eve-dark);
   --surface-1: var(--eve-panel);
   --surface-2: var(--eve-panel-hover);
@@ -414,9 +167,12 @@
 
   /* --- Typography -------------------------------------------------
      Segoe UI on Windows: proportional, already installed, zero network. */
-  --font-ui: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+  --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  --font-num: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Monaco,
+  /* Numbers use the UI face with tabular figures, not a monospace. */
+  --font-num: var(--font-ui);
+  /* True monospace, only for IDs, codes and copied text (font-code). */
+  --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Monaco,
     monospace;
 
   /* --- Row density (bound to CockpitDensity in lib/cockpit.ts) ----- */
@@ -469,8 +225,10 @@
   body {
     background-color: rgb(var(--eve-dark));
     color: rgb(var(--eve-text));
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, Monaco, monospace;
+    font-family: var(--font-ui);
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv11" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow: hidden;

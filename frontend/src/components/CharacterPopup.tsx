@@ -234,7 +234,7 @@ export function CharacterPopup({
               <button
                 type="button"
                 onClick={toggleScopeCollapsed}
-                className="inline-flex items-center gap-1.5 text-[10px] text-eve-dim uppercase tracking-wider hover:text-eve-accent transition-colors"
+                className="inline-flex items-center gap-1.5 text-[10px] text-eve-dim hover:text-eve-accent transition-colors"
               >
                 <span className="text-[11px]">{scopeCollapsed ? "▸" : "▾"}</span>
                 <span>{t("charSelectCharacter")}</span>
@@ -251,7 +251,7 @@ export function CharacterPopup({
               <button
                 type="button"
                 onClick={() => setTab("access")}
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] border rounded-sm transition-colors ${
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] border rounded-sm transition-colors ${
                   tab === "access"
                     ? "border-eve-accent/70 bg-eve-accent/12 text-eve-accent"
                     : "border-eve-border bg-eve-dark/80 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50"

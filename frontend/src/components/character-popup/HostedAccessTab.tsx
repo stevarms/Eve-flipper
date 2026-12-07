@@ -349,7 +349,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
     <button
       type="button"
       onClick={() => { void copyText(key, value, copyMode); }}
-      className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border border-eve-border bg-eve-dark/75 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent"
+      className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border border-eve-border bg-eve-dark/75 px-3 py-1.5 text-[10px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent"
     >
       {copiedKey === key ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       {copiedKey === key ? "Copied" : label}
@@ -376,7 +376,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
       <div className="min-w-0 max-w-full overflow-hidden border border-eve-border/65 bg-eve-dark/45 p-3">
         <div className="flex min-w-0 flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1 basis-60">
-            <div className="text-[10px] uppercase tracking-[0.16em] text-eve-dim">
+            <div className="text-[10px] text-eve-dim">
               {step}. {title}
             </div>
             {onValueClick ? (
@@ -397,7 +397,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
   const renderPlanPicker = (title = "Choose a plan", intro = "Pick a tariff to generate a fresh ISK payment request.") => (
     <div className="space-y-3">
       <div>
-        <div className="text-[10px] uppercase tracking-[0.18em] text-eve-dim">{title}</div>
+        <div className="text-[10px] text-eve-dim">{title}</div>
         <div className="mt-1 text-xs text-eve-dim">{intro}</div>
       </div>
       {payment && (
@@ -433,7 +433,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                     <span className="font-mono text-eve-accent">{formatIsk(plan.price_isk)} ISK</span>
                   </div>
                   <div className="mt-1 text-xs text-eve-dim">{planLimitSummary(plan)}</div>
-                  <div className="mt-1 flex flex-wrap gap-2 text-[10px] uppercase tracking-[0.12em]">
+                  <div className="mt-1 flex flex-wrap gap-2 text-[10px]">
                     {selected && <span className="text-eve-accent">Selected, not pending yet</span>}
                     {hasPendingRequest && <span className="text-eve-dim">Current pending request</span>}
                   </div>
@@ -447,7 +447,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               if (selectedPlanId) void createPaymentRequest(selectedPlanId);
             }}
             disabled={!selectedPlanId || requestingPlan !== null}
-            className="w-full bg-eve-accent px-3 py-2 font-semibold uppercase tracking-[0.12em] text-black hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+            className="w-full bg-eve-accent px-3 py-2 font-semibold text-black hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {requestingPlan
               ? "Creating payment request..."
@@ -471,14 +471,14 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
         <section className="min-w-0 border border-eve-border bg-eve-panel/65 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-eve-dim">Current access</div>
+              <div className="text-[10px] text-eve-dim">Current access</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="text-2xl font-semibold text-eve-text">{access?.plan.name ?? "Unknown"}</span>
-                <span className={`rounded-sm border px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] ${statusTone(access?.status)}`}>
+                <span className={`rounded-sm border px-2 py-0.5 text-[10px] ${statusTone(access?.status)}`}>
                   {access?.status ?? "unknown"}
                 </span>
                 {!access?.hosted && (
-                  <span className="rounded-sm border border-eve-border bg-eve-dark px-2 py-0.5 text-[10px] uppercase tracking-[0.18em] text-eve-dim">
+                  <span className="rounded-sm border border-eve-border bg-eve-dark px-2 py-0.5 text-[10px] text-eve-dim">
                     local
                   </span>
                 )}
@@ -488,7 +488,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               type="button"
               onClick={onReload}
               disabled={loading}
-              className="border border-eve-border bg-eve-dark px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
+              className="border border-eve-border bg-eve-dark px-3 py-1.5 text-[11px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
             >
               {refreshLabel}
             </button>
@@ -498,17 +498,17 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
           {access?.message && <div className="mt-3 text-eve-dim">{access.message}</div>}
           {lastCheckedAt && <div className="mt-3 text-xs text-eve-dim">Last checked {formatDate(lastCheckedAt)}</div>}
           <div className={`mt-4 border px-3 py-2 ${state.tone}`}>
-            <div className="text-xs font-semibold uppercase tracking-[0.16em]">{state.title}</div>
+            <div className="text-xs font-semibold">{state.title}</div>
             <div className="mt-1 text-xs opacity-85">{state.body}</div>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="border border-eve-border/70 bg-eve-dark/45 p-3">
-              <div className="text-[10px] uppercase tracking-[0.18em] text-eve-dim">Expires</div>
+              <div className="text-[10px] text-eve-dim">Expires</div>
               <div className="mt-1 text-eve-text">{formatDate(access?.plan.expires_at)}</div>
             </div>
             <div className="border border-eve-border/70 bg-eve-dark/45 p-3">
-              <div className="text-[10px] uppercase tracking-[0.18em] text-eve-dim">Renews</div>
+              <div className="text-[10px] text-eve-dim">Renews</div>
               <div className="mt-1 text-eve-text">{formatDate(access?.plan.renews_at)}</div>
             </div>
           </div>
@@ -516,12 +516,12 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
 
         <section className="min-w-0 border border-eve-border bg-eve-panel/65 p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-eve-dim">Payment</div>
+            <div className="text-[10px] text-eve-dim">Payment</div>
             <button
               type="button"
               onClick={onReload}
               disabled={loading}
-              className="border border-eve-border bg-eve-dark px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
+              className="border border-eve-border bg-eve-dark px-2.5 py-1 text-[10px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
             >
               {refreshStatusLabel}
             </button>
@@ -582,7 +582,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={() => { void markPaymentSent(); }}
                   disabled={Boolean(sentMarkedAt) || markingSentPayment}
-                  className="inline-flex items-center gap-1.5 border border-eve-success/45 bg-eve-success/10 px-3 py-2 text-xs uppercase tracking-[0.12em] text-eve-success hover:bg-eve-success/15 disabled:opacity-70"
+                  className="inline-flex items-center gap-1.5 border border-eve-success/45 bg-eve-success/10 px-3 py-2 text-xs text-eve-success hover:bg-eve-success/15 disabled:opacity-70"
                 >
                   {sentMarkedAt ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
                   {sentMarkedAt ? "ISK marked sent" : markingSentPayment ? "Marking..." : "I sent ISK"}
@@ -590,7 +590,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                 <button
                   type="button"
                   onClick={copyPaymentInstructions}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs uppercase tracking-[0.12em] text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
                 >
                   {copiedKey === "all" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   <span className="truncate">{copiedKey === "all" ? "Copied instructions" : "Copy full instructions"}</span>
@@ -599,7 +599,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={onReload}
                   disabled={loading}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs uppercase tracking-[0.12em] text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span className="truncate">{refreshStatusLabel}</span>
@@ -607,7 +607,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                 <button
                   type="button"
                   onClick={() => setShowPlanPicker(true)}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs uppercase tracking-[0.12em] text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
+                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span className="truncate">Choose another plan</span>
@@ -616,7 +616,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={() => { void cancelPaymentRequest(); }}
                   disabled={cancelingPayment}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-error/45 bg-eve-error/10 px-3 py-2 text-xs uppercase tracking-[0.12em] text-eve-error hover:bg-eve-error/15 disabled:opacity-50"
+                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-error/45 bg-eve-error/10 px-3 py-2 text-xs text-eve-error hover:bg-eve-error/15 disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span className="truncate">{cancelingPayment ? "Canceling..." : "Cancel pending"}</span>
@@ -633,7 +633,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               <button
                 type="button"
                 onClick={() => setShowPlanPicker(false)}
-                className="inline-flex items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                className="inline-flex items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-1.5 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to current payment
@@ -657,7 +657,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
 
       <section className="border border-eve-border bg-eve-panel/65 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-eve-dim">Payment history</div>
+          <div className="text-[10px] text-eve-dim">Payment history</div>
           {paymentHistory.length > 0 && <div className="text-xs text-eve-dim">latest {paymentHistory.length}</div>}
         </div>
         {paymentHistory.length === 0 ? (
@@ -665,7 +665,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="min-w-full text-left text-xs">
-              <thead className="border-b border-eve-border text-[10px] uppercase tracking-[0.16em] text-eve-dim">
+              <thead className="border-b border-eve-border text-[10px] text-eve-dim">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Status</th>
                   <th className="py-2 pr-3 font-medium">Plan</th>
@@ -683,7 +683,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   return (
                     <tr key={`${row.code}-${row.created_at}`} className="border-b border-eve-border/55">
                       <td className="py-2 pr-3">
-                        <span className={`inline-flex rounded-sm border px-2 py-0.5 uppercase tracking-[0.12em] ${paymentStatusTone(row.status)}`}>
+                        <span className={`inline-flex rounded-sm border px-2 py-0.5 ${paymentStatusTone(row.status)}`}>
                           {formatStatus(row.status)}
                         </span>
                       </td>
@@ -718,7 +718,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
 
       <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
         <section className="border border-eve-border bg-eve-panel/65 p-4">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-eve-dim">Usage</div>
+          <div className="text-[10px] text-eve-dim">Usage</div>
           <div className="mt-3 space-y-3">
             {usageEntries.length === 0 && <div className="text-eve-dim">No usage counters.</div>}
             {usageEntries.map(([key, usage]) => {
@@ -728,7 +728,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               return (
                 <div key={key} className="border border-eve-border/70 bg-eve-dark/45 p-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="uppercase tracking-[0.16em] text-eve-dim">{key}</span>
+                    <span className="text-eve-dim">{key}</span>
                     <span className="text-eve-text">
                       {usage.used} / {limit ?? "unlimited"}
                     </span>
@@ -747,7 +747,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
         </section>
 
         <section className="border border-eve-border bg-eve-panel/65 p-4">
-          <div className="text-[10px] uppercase tracking-[0.2em] text-eve-dim">Enabled features</div>
+          <div className="text-[10px] text-eve-dim">Enabled features</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {featureEntries.length === 0 && <div className="text-eve-dim">No feature flags.</div>}
             {featureEntries.map(([feature]) => (

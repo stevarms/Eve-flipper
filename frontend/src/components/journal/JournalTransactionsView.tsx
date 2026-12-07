@@ -565,7 +565,7 @@ function SourceBadge({
 }) {
   return (
     <span
-      className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] uppercase tracking-wider border ${
+      className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border ${
         source === "trade"
           ? "border-sky-500/50 bg-sky-500/10 text-sky-300"
           : source === "manufacture"

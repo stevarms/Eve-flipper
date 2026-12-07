@@ -250,7 +250,7 @@ export function PositionsTab() {
         {rows.length > 0 && (
           <table className="w-full">
             <thead className="sticky top-0 z-10 bg-surface-0">
-              <tr className="font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">
+              <tr className="font-ui text-t-caption text-fg-tertiary">
                 <th className="px-2 py-1.5 text-left font-medium">{t("colItem")}</th>
                 <th className="px-2 py-1.5 text-right font-medium">{t("positionsColQty")}</th>
                 <th className="px-2 py-1.5 text-right font-medium">{t("positionsColAvgCost")}</th>
@@ -511,7 +511,7 @@ function KPITile({
 }) {
   return (
     <div className="rounded-sm border border-eve-border bg-surface-1 px-3 py-2">
-      <div className="font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">{label}</div>
+      <div className="font-ui text-t-caption text-fg-tertiary">{label}</div>
       <div
         className={cn(
           "font-num tnum text-t-title",

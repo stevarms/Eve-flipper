@@ -57,7 +57,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider">
+        <div className="text-[10px] text-eve-dim">
           {t("journalLeaderboard")}
         </div>
         <div className="flex gap-1">
@@ -151,7 +151,7 @@ function LeaderboardColumn({
 
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="bg-eve-panel px-3 py-1.5 text-[10px] text-eve-dim uppercase tracking-wider">
+      <div className="bg-eve-panel px-3 py-1.5 text-[10px] text-eve-dim">
         {title}
       </div>
       {rows.length === 0 ? (
@@ -347,7 +347,7 @@ function SourceChip({
         ? t("leaderboardSourceBuild")
         : t("leaderboardSourceBoth");
   return (
-    <span className={`px-1 py-px rounded-sm border text-[9px] uppercase tracking-wider ${cls}`}>
+    <span className={`px-1 py-px rounded-sm border text-[9px] ${cls}`}>
       {label}
     </span>
   );

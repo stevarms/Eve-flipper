@@ -43,13 +43,13 @@ export function OverviewSection({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Income by Source */}
         <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpIncomeBySource")}</div>
+          <div className="text-[10px] text-eve-dim mb-3">{t("corpIncomeBySource")}</div>
           <IncomeSourceChart sources={dashboard.income_by_source} formatIsk={formatIsk} />
         </div>
 
         {/* Daily P&L */}
         <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpDailyPnl")}</div>
+          <div className="text-[10px] text-eve-dim mb-3">{t("corpDailyPnl")}</div>
           <DailyPnLChart entries={dashboard.daily_pnl} formatIsk={formatIsk} />
         </div>
       </div>
@@ -58,7 +58,7 @@ export function OverviewSection({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Industry */}
         <button onClick={() => setTab("industry")} className="bg-eve-panel border border-eve-border rounded-sm p-4 text-left hover:border-eve-accent/50 transition-colors">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">{t("corpIndustry")}</div>
+          <div className="text-[10px] text-eve-dim mb-2">{t("corpIndustry")}</div>
           <div className="flex items-center justify-between">
             <div>
               <div className="text-lg font-bold text-eve-accent">{dashboard.industry_summary.active_jobs}</div>
@@ -72,7 +72,7 @@ export function OverviewSection({
         </button>
         {/* Mining */}
         <button onClick={() => setTab("mining")} className="bg-eve-panel border border-eve-border rounded-sm p-4 text-left hover:border-eve-accent/50 transition-colors">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">{t("corpMining")}</div>
+          <div className="text-[10px] text-eve-dim mb-2">{t("corpMining")}</div>
           <div className="flex items-center justify-between">
             <div>
               <div className="text-lg font-bold text-eve-accent">{dashboard.mining_summary.active_miners}</div>
@@ -86,7 +86,7 @@ export function OverviewSection({
         </button>
         {/* Market */}
         <button onClick={() => setTab("market")} className="bg-eve-panel border border-eve-border rounded-sm p-4 text-left hover:border-eve-accent/50 transition-colors">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-2">{t("corpMarket")}</div>
+          <div className="text-[10px] text-eve-dim mb-2">{t("corpMarket")}</div>
           <div className="flex items-center justify-between">
             <div>
               <div className="text-lg font-bold text-eve-accent">{dashboard.market_summary.unique_traders}</div>
@@ -102,13 +102,13 @@ export function OverviewSection({
 
       {/* Top Contributors */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpTopContributors")}</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpTopContributors")}</div>
         <TopContributorsTable contributors={dashboard.top_contributors} formatIsk={formatIsk} />
       </div>
 
       {/* Member Breakdown */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpMemberBreakdown")}</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpMemberBreakdown")}</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           <MiniKpi label={t("corpMembers")} value={dashboard.member_summary.total_members} />
           <MiniKpi label={t("corpMembersActive7d")} value={dashboard.member_summary.active_last_7d} color="text-emerald-400" />

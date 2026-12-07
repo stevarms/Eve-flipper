@@ -23,7 +23,7 @@ export function OmegaComparatorCard({
 
   return (
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexOmegaComparator")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-2">{t("plexOmegaComparator")}</h3>
       <div className="space-y-2 text-xs">
         <div className="flex items-center gap-2">
           <label className="text-eve-dim w-28">{t("plexOmegaUSDLabel")}</label>
@@ -66,7 +66,7 @@ export function CrossHubCard({ items }: { items: CrossHubArbitrage[] }) {
 
   return (
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3 shrink-0">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-1">{t("plexCrossHub")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-1">{t("plexCrossHub")}</h3>
       <p className="text-[10px] text-eve-dim mb-2">{t("plexCrossHubHint")}</p>
       <table className="w-full text-xs">
         <thead>
@@ -172,7 +172,7 @@ export function FleetManagerCard({ spFarm }: { spFarm: SPFarmResult }) {
 
   return (
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3 shrink-0">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexFleetManager")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-2">{t("plexFleetManager")}</h3>
 
       {/* Config inputs */}
       <div className="flex items-center gap-4 mb-3 text-xs">

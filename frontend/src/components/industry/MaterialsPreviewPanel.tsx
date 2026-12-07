@@ -149,7 +149,7 @@ export function MaterialsPreviewPanel({
           title={collapsed ? `Expand ${title.toLowerCase()}` : `Collapse ${title.toLowerCase()}`}
         >
           <span className="text-[10px]">{collapsed ? "▸" : "▾"}</span>
-          <span className="text-[10px] uppercase tracking-wider">{title}</span>
+          <span className="text-[10px]">{title}</span>
           <span className="text-eve-dim">·</span>
           <span className={loading ? "text-eve-accent" : error ? "text-red-300" : "text-eve-text"}>
             {headerNote}
@@ -169,7 +169,7 @@ export function MaterialsPreviewPanel({
               <button
                 type="button"
                 onClick={() => onTabChange("full")}
-                className={`px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border ${
+                className={`px-2 py-0.5 text-[10px] rounded-sm border ${
                   activeTab === "full"
                     ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                     : "border-eve-border text-eve-dim hover:text-eve-text"
@@ -180,7 +180,7 @@ export function MaterialsPreviewPanel({
               <button
                 type="button"
                 onClick={() => onTabChange("shortfall")}
-                className={`px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border ${
+                className={`px-2 py-0.5 text-[10px] rounded-sm border ${
                   activeTab === "shortfall"
                     ? "border-red-500/60 text-red-300 bg-red-900/20"
                     : "border-eve-border text-eve-dim hover:text-eve-text"
@@ -211,17 +211,17 @@ export function MaterialsPreviewPanel({
             <table className="w-full text-xs">
               <thead className="text-eve-dim bg-eve-dark/40 sticky top-0">
                 <tr>
-                  <th className="px-3 py-1 text-left font-normal text-[10px] uppercase tracking-wider">Material</th>
-                  <th className="px-3 py-1 text-right font-normal text-[10px] uppercase tracking-wider w-24">Need</th>
-                  <th className="px-3 py-1 text-right font-normal text-[10px] uppercase tracking-wider w-24">Have</th>
-                  <th className="px-3 py-1 text-right font-normal text-[10px] uppercase tracking-wider w-24">Missing</th>
+                  <th className="px-3 py-1 text-left font-normal text-[10px]">Material</th>
+                  <th className="px-3 py-1 text-right font-normal text-[10px] w-24">Need</th>
+                  <th className="px-3 py-1 text-right font-normal text-[10px] w-24">Have</th>
+                  <th className="px-3 py-1 text-right font-normal text-[10px] w-24">Missing</th>
                   <th
-                    className="px-3 py-1 text-right font-normal text-[10px] uppercase tracking-wider w-24"
+                    className="px-3 py-1 text-right font-normal text-[10px] w-24"
                     title="Packaged volume of the quantity you still have to buy — what the hauler has to carry."
                   >
                     m³ to buy
                   </th>
-                  <th className="px-3 py-1 text-right font-normal text-[10px] uppercase tracking-wider w-20">Status</th>
+                  <th className="px-3 py-1 text-right font-normal text-[10px] w-20">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -272,7 +272,7 @@ export function MaterialsPreviewPanel({
                             : "—"
                           : "?"}
                       </td>
-                      <td className={`px-3 py-1 text-right font-mono text-[10px] uppercase tracking-wider ${statusColor}`}>
+                      <td className={`px-3 py-1 text-right font-mono text-[10px] ${statusColor}`}>
                         {m.status || (missing > 0 ? "missing" : "covered")}
                       </td>
                     </tr>

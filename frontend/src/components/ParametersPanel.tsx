@@ -441,7 +441,7 @@ export function ParametersPanel({
             <>
               {/* Card 1 — Route */}
               <div className={`${sectionClass} p-2.5`}>
-                <div className="text-[9px] uppercase tracking-widest text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
+                <div className="text-[9px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
                   <span className="text-eve-accent">⌁</span> Route
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
@@ -539,7 +539,7 @@ export function ParametersPanel({
 
               {/* Card 2 — Profitability Filters */}
               <div className={`${sectionClass} p-2.5`}>
-                <div className="text-[9px] uppercase tracking-widest text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
+                <div className="text-[9px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
                   <span className="text-eve-accent">◈</span> Filters
                 </div>
                 <div className="grid grid-cols-3 lg:grid-cols-7 gap-2">
@@ -567,7 +567,7 @@ export function ParametersPanel({
                 </div>
                 {/* ── Revenue mode toggle ── */}
                 <div className="mt-2.5 pt-2 border-t border-eve-border/40 flex items-center gap-2">
-                  <span className="text-[9px] uppercase tracking-widest text-eve-dim font-bold shrink-0">
+                  <span className="text-[9px] text-eve-dim font-bold shrink-0">
                     Revenue Mode
                   </span>
                   <div className="flex items-center rounded-sm border border-eve-border overflow-hidden text-[11px] font-medium">
@@ -631,7 +631,7 @@ export function ParametersPanel({
                 />
                 <div className="hidden">
                 <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-                  <span className="text-[9px] uppercase tracking-widest text-eve-accent/70 font-bold self-center shrink-0">
+                  <span className="text-[9px] text-eve-accent/70 font-bold self-center shrink-0">
                     ∑ Fees
                   </span>
                   {!splitTradeFees ? (
@@ -711,7 +711,7 @@ export function ParametersPanel({
                 <button
                   type="button"
                   onClick={() => setShowAdvanced((a) => !a)}
-                  className="w-full flex items-center justify-between gap-3 text-[11px] uppercase tracking-wider text-eve-dim hover:text-eve-accent font-medium transition-colors"
+                  className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
                 >
                   <span className="flex items-center gap-1.5">
                     <span className={`transition-transform ${showAdvanced ? "rotate-90" : ""}`}>▸</span>
@@ -753,7 +753,7 @@ export function ParametersPanel({
                     {/* ── Category filter ── */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] uppercase tracking-wider text-eve-dim font-medium">
+                        <span className="text-[10px] text-eve-dim font-medium">
                           {t("categoryFilter")}
                         </span>
                         {(params.category_ids ?? []).length > 0 && (
@@ -1013,7 +1013,7 @@ export function ParametersPanel({
             <button
               type="button"
               onClick={() => setShowAdvanced((a) => !a)}
-              className="w-full flex items-center justify-between gap-3 text-[11px] uppercase tracking-wider text-eve-dim hover:text-eve-accent font-medium transition-colors"
+              className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
             >
               <span className="flex items-center gap-1.5">
                 <span
@@ -1169,7 +1169,7 @@ function SectionHeader({
           <span className="text-[11px] text-eve-accent shrink-0">{icon}</span>
         )}
         <div className="min-w-0">
-          <h4 className="text-[11px] uppercase tracking-wider text-eve-text font-semibold truncate">
+          <h4 className="text-[11px] text-eve-text font-semibold truncate">
             {title}
           </h4>
           {subtitle && (
@@ -1193,7 +1193,7 @@ function Field({
   return (
     <div className="flex flex-col gap-1 min-w-0">
       <label
-        className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-eve-dim font-medium truncate"
+        className="flex items-center gap-1 text-[10px] text-eve-dim font-medium truncate"
         title={hint}
       >
         {label}

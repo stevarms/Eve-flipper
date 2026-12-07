@@ -57,14 +57,14 @@ export function TradingEdgeTab({ enabled, onToggleEnabled, formatIsk }: TradingE
     return (
       <div className="h-full flex items-center justify-center">
         <div className="max-w-xl border border-eve-border bg-eve-panel/80 p-5 text-center space-y-3">
-          <div className="text-xs uppercase tracking-wider text-eve-accent">Trading Edge Engine is disabled</div>
+          <div className="text-xs text-eve-accent">Trading Edge Engine is disabled</div>
           <p className="text-sm text-eve-dim leading-relaxed">
             This tool learns from reconciled journal trades and compares expected PnL with real PnL. Enable it if you want personal item/category recommendations.
           </p>
           <button
             type="button"
             onClick={() => onToggleEnabled(true)}
-            className="px-3 py-1.5 bg-eve-accent text-black text-xs uppercase tracking-wider font-semibold"
+            className="px-3 py-1.5 bg-eve-accent text-black text-xs font-semibold"
           >
             Enable Trading Edge
           </button>
@@ -107,7 +107,7 @@ export function TradingEdgeTab({ enabled, onToggleEnabled, formatIsk }: TradingE
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs uppercase tracking-wider text-eve-accent">Trading Edge Engine</div>
+          <div className="text-xs text-eve-accent">Trading Edge Engine</div>
           <div className="mt-1 text-[11px] text-eve-dim max-w-3xl leading-relaxed">
             Learns from Mission Control journal trades and ESI reconciliation: expected vs actual PnL, loss buckets, per-item/category/station edge and personal scanner presets.
           </div>
@@ -146,7 +146,7 @@ export function TradingEdgeTab({ enabled, onToggleEnabled, formatIsk }: TradingE
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
         <section className="border border-eve-border bg-eve-panel/80 p-3">
-          <div className="text-[10px] uppercase tracking-wider text-eve-accent mb-2">Where ISK leaks</div>
+          <div className="text-[10px] text-eve-accent mb-2">Where ISK leaks</div>
           <div className="space-y-2">
             {data.loss_buckets.length === 0 ? (
               <div className="text-xs text-eve-dim">No negative expected-vs-actual buckets yet.</div>
@@ -166,7 +166,7 @@ export function TradingEdgeTab({ enabled, onToggleEnabled, formatIsk }: TradingE
         </section>
 
         <section className="border border-eve-border bg-eve-panel/80 p-3">
-          <div className="text-[10px] uppercase tracking-wider text-eve-accent mb-2">Generated personal presets</div>
+          <div className="text-[10px] text-eve-accent mb-2">Generated personal presets</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {data.presets.map((preset) => (
               <div key={preset.id} className="border border-eve-border bg-eve-dark/50 p-3 space-y-2">
@@ -195,7 +195,7 @@ export function TradingEdgeTab({ enabled, onToggleEnabled, formatIsk }: TradingE
 function EdgeTable({ title, rows, formatIsk }: { title: string; rows: TradingEdgeRow[]; formatIsk: (v: number) => string }) {
   return (
     <section className="border border-eve-border bg-eve-panel/80">
-      <div className="px-3 py-2 border-b border-eve-border text-[10px] uppercase tracking-wider text-eve-accent">{title}</div>
+      <div className="px-3 py-2 border-b border-eve-border text-[10px] text-eve-accent">{title}</div>
       <div className="divide-y divide-eve-border/60">
         {rows.length === 0 ? (
           <div className="p-3 text-xs text-eve-dim">No history yet.</div>
@@ -206,7 +206,7 @@ function EdgeTable({ title, rows, formatIsk }: { title: string; rows: TradingEdg
                 <div className="text-sm text-eve-text truncate">{row.label}</div>
                 <div className="text-[10px] text-eve-dim">{row.closed_trades} closed · win {row.win_rate.toFixed(0)}% · reality {(row.reality_ratio * 100).toFixed(0)}%</div>
               </div>
-              <div className={`text-[10px] uppercase tracking-wider whitespace-nowrap ${labelTone[row.label_code] ?? "text-eve-dim"}`}>
+              <div className={`text-[10px] whitespace-nowrap ${labelTone[row.label_code] ?? "text-eve-dim"}`}>
                 {labelText[row.label_code] ?? row.label_code}
               </div>
             </div>

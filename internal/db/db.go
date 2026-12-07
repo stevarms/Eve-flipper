@@ -2407,6 +2407,33 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v58 (ISK/h sessions)")
 	}
 
+	if version < 59 {
+		// Net worth: one snapshot per user per UTC day (the latest computation
+		// of that day wins) for the Home trend line, plus which corporations
+		// the user leaves out of the total. The total is a numeric aggregate
+		// and stays queryable; the per-holder detail is private.
+		_, err := d.sql.Exec(`
+			CREATE TABLE IF NOT EXISTS networth_snapshots (
+				user_id        TEXT NOT NULL,
+				snapshot_date  TEXT NOT NULL,
+				total_isk      REAL NOT NULL,
+				detail_private TEXT NOT NULL DEFAULT '',
+				updated_at     TEXT NOT NULL,
+				PRIMARY KEY (user_id, snapshot_date)
+			);
+			CREATE TABLE IF NOT EXISTS networth_settings (
+				user_id                  TEXT PRIMARY KEY,
+				excluded_corporation_ids TEXT NOT NULL DEFAULT '[]'
+			);
+
+			INSERT OR IGNORE INTO schema_version (version) VALUES (59);
+		`)
+		if err != nil {
+			return fmt.Errorf("migration v59: %w", err)
+		}
+		logger.Info("DB", "Applied migration v59 (net worth snapshots)")
+	}
+
 	return nil
 }
 

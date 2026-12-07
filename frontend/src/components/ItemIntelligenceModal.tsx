@@ -64,7 +64,7 @@ function MetricCell({
 }) {
   return (
     <div className="min-h-[68px] border border-eve-border bg-eve-panel/35 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-[0.16em] text-eve-dim">
+      <div className="text-[10px] text-eve-dim">
         {label}
       </div>
       <div className={`mt-1 font-mono text-sm ${tone}`}>{value}</div>
@@ -211,7 +211,7 @@ export function ItemIntelligenceModal({
         <div className="border-b border-eve-border bg-eve-panel/60 px-4 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
             <label className="flex-1 min-w-0">
-              <span className="block text-[10px] uppercase tracking-[0.16em] text-eve-dim">
+              <span className="block text-[10px] text-eve-dim">
                 Item search
               </span>
               <div className="mt-1 flex items-center border border-eve-border bg-eve-input">
@@ -287,7 +287,7 @@ export function ItemIntelligenceModal({
                       {selected.type_id}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-lg font-semibold uppercase tracking-[0.08em] text-eve-accent">
+                      <h3 className="truncate text-lg font-semibold text-eve-accent">
                         {selected.type_name}
                       </h3>
                       <div className="mt-1 text-xs text-eve-dim">
@@ -322,7 +322,7 @@ export function ItemIntelligenceModal({
                     return (
                       <>
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
                             <AlertTriangle
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -405,7 +405,7 @@ export function ItemIntelligenceModal({
                               {intel.restock?.risk_flags?.map((flag) => (
                                 <span
                                   key={flag}
-                                  className="border border-eve-warning/35 bg-eve-warning/10 px-2 py-1 text-[10px] uppercase tracking-[0.12em] text-eve-warning"
+                                  className="border border-eve-warning/35 bg-eve-warning/10 px-2 py-1 text-[10px] text-eve-warning"
                                 >
                                   {flag}
                                 </span>
@@ -415,7 +415,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
                             <BarChart3 className="h-4 w-4" aria-hidden="true" />
                             Market snapshot
                           </div>
@@ -506,7 +506,7 @@ export function ItemIntelligenceModal({
                           {(intel.market.depth_bands?.length ?? 0) > 0 && (
                             <div className="mt-2 overflow-hidden border border-eve-border">
                               <table className="w-full text-xs">
-                                <thead className="bg-eve-panel text-[10px] uppercase tracking-[0.12em] text-eve-dim">
+                                <thead className="bg-eve-panel text-[10px] text-eve-dim">
                                   <tr>
                                     <th className="px-3 py-2 text-left font-medium">
                                       Band
@@ -555,7 +555,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
                             <Package className="h-4 w-4" aria-hidden="true" />
                             30d history
                           </div>
@@ -610,7 +610,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
                             <WalletCards
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -678,7 +678,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
                             <WalletCards
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -763,7 +763,7 @@ export function ItemIntelligenceModal({
                           {recentTrades.length > 0 && (
                             <div className="mt-2 overflow-hidden border border-eve-border">
                               <table className="w-full text-xs">
-                                <thead className="bg-eve-panel text-[10px] uppercase tracking-[0.12em] text-eve-dim">
+                                <thead className="bg-eve-panel text-[10px] text-eve-dim">
                                   <tr>
                                     <th className="px-3 py-2 text-left font-medium">
                                       Date
@@ -795,7 +795,7 @@ export function ItemIntelligenceModal({
                                         {trade.date.slice(0, 10)}
                                       </td>
                                       <td
-                                        className={`px-3 py-2 uppercase ${trade.side === "buy" ? "text-eve-warning" : "text-green-400"}`}
+                                        className={`px-3 py-2 ${trade.side === "buy" ? "text-eve-warning" : "text-green-400"}`}
                                       >
                                         {trade.side}
                                       </td>
@@ -821,7 +821,7 @@ export function ItemIntelligenceModal({
 
                         {diagnostics.length > 0 && (
                           <section className="border border-eve-warning/35 bg-eve-warning/10 px-3 py-2">
-                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-eve-warning">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-warning">
                               <AlertTriangle
                                 className="h-4 w-4"
                                 aria-hidden="true"

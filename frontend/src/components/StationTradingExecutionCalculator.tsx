@@ -55,7 +55,7 @@ function OrderSideBlock({
   if (!plan) return null;
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent uppercase tracking-wider">
+      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent">
         {title}
       </div>
       <table className="w-full text-sm">
@@ -104,7 +104,7 @@ function OrderSideBlock({
       </table>
       {plan.depth_levels && plan.depth_levels.length > 0 && (
         <div className="px-3 py-2 border-t border-eve-border bg-eve-bg/50">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1.5">{t("execPlanFillCurve")}</div>
+          <div className="text-[10px] text-eve-dim mb-1.5">{t("execPlanFillCurve")}</div>
           <FillCurveChart levels={plan.depth_levels} expectedPrice={plan.expected_price} isBuy={isBuy} />
           <p className="text-[10px] text-eve-dim leading-tight mt-1.5">{t("execPlanFillCurveHint")}</p>
         </div>
@@ -443,7 +443,7 @@ export function StationTradingExecutionCalculator({
           return (
             <details className="group border border-eve-border rounded-sm overflow-hidden" open={false}>
               <summary className="list-none cursor-pointer">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent uppercase tracking-wider flex items-center gap-2 hover:bg-eve-panel/80">
+                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent flex items-center gap-2 hover:bg-eve-panel/80">
                   <span className="group-open:rotate-90 transition-transform">▶</span>
                   {t("execPlanImpactFromHistory")}
                 </div>
@@ -503,7 +503,7 @@ export function StationTradingExecutionCalculator({
         {planBuy && planSell && (
           <>
             <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-              <div className="text-xs text-eve-dim uppercase tracking-wider mb-2">
+              <div className="text-xs text-eve-dim mb-2">
                 {t("execPlanStationPlaceOrders")}
               </div>
               <div className="flex flex-col gap-1 text-sm text-eve-text">
@@ -530,7 +530,7 @@ export function StationTradingExecutionCalculator({
               </div>
             </div>
             <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-              <div className="text-xs text-eve-dim uppercase tracking-wider mb-2">
+              <div className="text-xs text-eve-dim mb-2">
                 {t("execPlanStationSummary")}
               </div>
               <div className="flex flex-col gap-1 text-sm">

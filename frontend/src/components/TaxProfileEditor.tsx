@@ -43,7 +43,7 @@ function TaxProfileField({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label
-        className={`block min-w-0 text-[11px] font-medium uppercase tracking-wider text-eve-dim ${
+        className={`block min-w-0 text-[11px] font-medium text-eve-dim ${
           compact ? "h-4 whitespace-nowrap overflow-hidden text-ellipsis leading-4" : ""
         }`}
         title={label}
@@ -143,7 +143,7 @@ export function TaxProfileEditor({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-eve-accent text-sm">%</span>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-eve-text">
+            <h3 className="text-sm font-semibold text-eve-text">
               {title}
             </h3>
           </div>
@@ -158,7 +158,7 @@ export function TaxProfileEditor({
           disabled={!isLoggedIn || loading || disabled}
           onClick={() => void syncFromESI()}
           title={isLoggedIn ? "Auto-fill from Accounting and Broker Relations skill levels" : "Login via ESI to use skill sync"}
-          className="px-2.5 py-1 rounded-sm border border-eve-accent/40 bg-eve-accent/10 text-[11px] font-semibold uppercase tracking-wider text-eve-accent hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-2.5 py-1 rounded-sm border border-eve-accent/40 bg-eve-accent/10 text-[11px] font-semibold text-eve-accent hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? "Syncing…" : "Sync ESI skills"}
         </button>

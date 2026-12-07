@@ -181,7 +181,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
     <div className="mt-2 border border-eve-border/40 rounded-sm bg-eve-dark/20">
       {/* Bulk toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 border-b border-eve-border/40">
-        <div className="text-[10px] uppercase tracking-wider text-eve-dim">
+        <div className="text-[10px] text-eve-dim">
           {t("industryLedgerTaskBoardTitle", { count: ledgerSnapshot.tasks.length })}
         </div>
         <div className="inline-flex flex-wrap items-center gap-1 text-[11px]">
@@ -241,7 +241,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
       <div className="overflow-x-auto">
         <table className="w-full text-[11px]">
           <thead className="sticky top-0 bg-eve-dark z-10">
-            <tr className="text-eve-dim uppercase tracking-wider border-b border-eve-border/60 text-[10px]">
+            <tr className="text-eve-dim border-b border-eve-border/60 text-[10px]">
               <th className="px-1.5 py-1 text-left w-6">
                 <input
                   type="checkbox"
@@ -333,7 +333,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                         )}
                         <span className="ml-2 font-mono">d{depth}</span>
                         {isCP && (
-                          <span className="ml-1 px-1 py-0.5 text-[9px] uppercase rounded-sm border border-fuchsia-500/40 text-fuchsia-300 bg-fuchsia-500/10">
+                          <span className="ml-1 px-1 py-0.5 text-[9px] rounded-sm border border-fuchsia-500/40 text-fuchsia-300 bg-fuchsia-500/10">
                             CP
                           </span>
                         )}
@@ -343,13 +343,13 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                     <td className="px-1.5 py-1 text-right text-eve-accent font-mono">{task.target_runs || 0}</td>
                     <td className="px-1.5 py-1 text-right text-eve-dim font-mono">{task.priority || 0}</td>
                     <td className="px-1.5 py-1">
-                      <span className={`px-1.5 py-0.5 text-[10px] uppercase rounded-sm border ${industryTaskStatusClass(task.status)}`}>
+                      <span className={`px-1.5 py-0.5 text-[10px] rounded-sm border ${industryTaskStatusClass(task.status)}`}>
                         {task.status}
                       </span>
                     </td>
                     <td className="px-1.5 py-1">
                       <span
-                        className={`px-1.5 py-0.5 text-[10px] uppercase rounded-sm border font-bold cursor-help ${BLOCK_PILL_CLASSES[level]}`}
+                        className={`px-1.5 py-0.5 text-[10px] rounded-sm border font-bold cursor-help ${BLOCK_PILL_CLASSES[level]}`}
                         title={block?.reason ?? ""}
                       >
                         {level === "soft" && (block?.prereqPending ?? 0) > 0
@@ -430,14 +430,14 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                         {/* Blueprint required — comes from task.constraints */}
                         {bpTypeID > 0 && (
                           <section>
-                            <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1">
+                            <div className="text-[10px] text-eve-dim mb-1">
                               Blueprint required
                             </div>
                             <div className="text-[11px] flex items-center flex-wrap gap-x-3 gap-y-1">
                               <span className="text-eve-text">
                                 {bpRecord?.blueprint_name || `Type ${bpTypeID}`}
                               </span>
-                              <span className={`px-1 py-0.5 text-[9px] uppercase rounded-sm border ${
+                              <span className={`px-1 py-0.5 text-[9px] rounded-sm border ${
                                 bpRecord?.is_bpo
                                   ? "border-emerald-500/60 text-emerald-300"
                                   : "border-amber-500/60 text-amber-300"
@@ -460,7 +460,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                 </span>
                               )}
                               {!bpRecord && (
-                                <span className="text-red-300 text-[10px] uppercase">
+                                <span className="text-red-300 text-[10px]">
                                   not in pool — sync BP or add manually
                                 </span>
                               )}
@@ -471,7 +471,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                         {/* Task-scoped materials */}
                         {taskMaterials.length > 0 && (
                           <section>
-                            <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1">
+                            <div className="text-[10px] text-eve-dim mb-1">
                               Materials · {taskMaterials.length}
                             </div>
                             {/*
@@ -484,7 +484,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                               name; font-mono keeps the digits in line.
                             */}
                             <table className="w-full text-[10px] table-fixed">
-                              <thead className="text-eve-dim uppercase tracking-wider">
+                              <thead className="text-eve-dim">
                                 <tr>
                                   <th className="px-1.5 py-0.5 text-left w-56">Material</th>
                                   <th className="px-1.5 py-0.5 text-left w-24">Need</th>
@@ -531,7 +531,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                       <td className={`px-1.5 py-0.5 font-mono ${missing > 0 ? "text-red-300" : "text-eve-dim"}`}>
                                         {missing > 0 ? missing.toLocaleString() : "—"}
                                       </td>
-                                      <td className={`px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${statusClass}`}>
+                                      <td className={`px-1.5 py-0.5 text-[10px] ${statusClass}`}>
                                         {status}
                                       </td>
                                       <td />
@@ -546,11 +546,11 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                         {/* Bound EVE jobs (task_id-linked) */}
                         {taskJobs.length > 0 && (
                           <section>
-                            <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1">
+                            <div className="text-[10px] text-eve-dim mb-1">
                               Jobs · {taskJobs.length}
                             </div>
                             <table className="w-full text-[10px]">
-                              <thead className="text-eve-dim uppercase tracking-wider">
+                              <thead className="text-eve-dim">
                                 <tr>
                                   {/* Same packing as the materials table above:
                                       widths on the real columns, a w-full
@@ -571,7 +571,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                 <td className="px-1.5 py-0.5 text-eve-accent font-mono">{entry.runs}</td>
                                 <td className="px-1.5 py-0.5 text-eve-dim font-mono">{formatISK(entry.cost_isk || 0)}</td>
                                 <td className="px-1.5 py-0.5">
-                                  <span className={`px-1.5 py-0.5 text-[10px] uppercase rounded-sm border ${industryJobStatusClass(entry.status)}`}>
+                                  <span className={`px-1.5 py-0.5 text-[10px] rounded-sm border ${industryJobStatusClass(entry.status)}`}>
                                     {entry.status}
                                   </span>
                                 </td>

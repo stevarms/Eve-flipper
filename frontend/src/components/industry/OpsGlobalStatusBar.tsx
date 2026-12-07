@@ -96,7 +96,7 @@ export function OpsGlobalStatusBar({
       <button
         type="button"
         onClick={onOpenSettings}
-        className={`px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border transition-colors ${
+        className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
           settingsOpen
             ? "border-eve-accent text-eve-accent bg-eve-accent/10"
             : "border-eve-border text-eve-dim hover:text-eve-text"
@@ -112,7 +112,7 @@ export function OpsGlobalStatusBar({
         an empty project shouldn't show a wall of 0 ISK. */}
     {(valuation.hasRevenueEstimate || valuation.totalCost > 0) && (
       <div className="mt-1 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-sm bg-eve-dark/20 text-[11px]">
-        <span className="text-eve-dim uppercase tracking-wider text-[10px]">Project value</span>
+        <span className="text-eve-dim text-[10px]">Project value</span>
         <span className="text-eve-border">·</span>
         <span className="text-eve-dim">
           Revenue{" "}

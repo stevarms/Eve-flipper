@@ -94,7 +94,7 @@ export function ProfitPill({ isLoggedIn, onOpen, refreshKey }: Props) {
         <polyline points="14 7 21 7 21 14" />
       </svg>
       <span className="flex items-baseline gap-1 text-[11px]">
-        <span className="text-eve-dim uppercase tracking-wider">{t("profitPill30d")}</span>
+        <span className="text-eve-dim">{t("profitPill30d")}</span>
         <span className="font-mono font-semibold">
           {loading && !totals ? "…" : formatIskSigned(value)}
         </span>

@@ -59,7 +59,7 @@ export function RiskTab({ characterId, isAllScope, data, formatIsk, t }: RiskTab
           </div>
         )}
         <div className="flex-1">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1">
+          <div className="text-[10px] text-eve-dim mb-1">
             {t("charRiskTitle")}
           </div>
           <div className="flex items-baseline gap-2">

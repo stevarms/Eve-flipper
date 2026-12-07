@@ -102,7 +102,7 @@ export function MarketSection({
       {/* Top Traders */}
       {topTraders.length > 0 && (
         <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpTopTraders")}</div>
+          <div className="text-[10px] text-eve-dim mb-3">{t("corpTopTraders")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             {topTraders.map((tr, i) => (
               <div key={tr.name} className="bg-eve-dark/50 border border-eve-border/50 rounded-sm p-3 text-center">
@@ -118,7 +118,7 @@ export function MarketSection({
 
       {/* Orders table */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpOrders")} ({filtered.length})</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpOrders")} ({filtered.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
@@ -151,7 +151,7 @@ export function MarketSection({
                     </td>
                     <td className="px-2 py-1.5 text-eve-dim max-w-[100px] truncate">{o.character_name}</td>
                     <td className="px-2 py-1.5">
-                      <span className={`px-1.5 py-0.5 text-[10px] font-bold uppercase rounded-sm border ${o.is_buy_order ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border-amber-500/30"}`}>
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm border ${o.is_buy_order ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border-amber-500/30"}`}>
                         {o.is_buy_order ? t("corpBuy") : t("corpSell")}
                       </span>
                     </td>

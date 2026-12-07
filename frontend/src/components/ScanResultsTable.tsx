@@ -2949,7 +2949,7 @@ export function ScanResultsTable({
               return (
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-eve-dim uppercase tracking-wider text-[10px]">Category</span>
+                    <span className="text-eve-dim text-[10px]">Category</span>
                     {categoryFilter.size > 0 && (
                       <button onClick={() => { setCategoryFilter(new Set()); setGroupFilter(new Set()); }}
                         className="text-red-400 hover:text-red-300 text-[10px]">✕ clear</button>
@@ -2982,7 +2982,7 @@ export function ScanResultsTable({
               return (
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-eve-dim uppercase tracking-wider text-[10px]">Group</span>
+                    <span className="text-eve-dim text-[10px]">Group</span>
                     {groupFilter.size > 0 && (
                       <button onClick={() => setGroupFilter(new Set())}
                         className="text-red-400 hover:text-red-300 text-[10px]">✕ clear</button>
@@ -3182,7 +3182,7 @@ export function ScanResultsTable({
                       ? `${t(col.labelKey)}: ${t(col.tooltipKey)}`
                       : t(col.labelKey)
                   }
-                  className={`${col.width} relative px-3 py-2 text-left text-[11px] uppercase tracking-wider text-eve-dim font-medium cursor-pointer select-none hover:text-eve-accent transition-colors ${sortKey === col.key ? "text-eve-accent" : ""} ${col.pinned ? "sticky z-20 bg-eve-dark shadow-[2px_0_0_rgba(230,149,0,0.18)]" : ""}`}
+                  className={`${col.width} relative px-3 py-2 text-left text-[11px] text-eve-dim font-medium cursor-pointer select-none hover:text-eve-accent transition-colors ${sortKey === col.key ? "text-eve-accent" : ""} ${col.pinned ? "sticky z-20 bg-eve-dark shadow-[2px_0_0_rgba(230,149,0,0.18)]" : ""}`}
                 >
                   <span className="inline-flex items-center gap-1">
                     {t(col.labelKey)}
@@ -3609,7 +3609,7 @@ export function ScanResultsTable({
           <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-eve-text font-semibold">
+                <h3 className="text-sm text-eve-text font-semibold">
                   {t("hiddenDealsTitle")}
                 </h3>
                 <p className="text-[11px] text-eve-dim mt-0.5">
@@ -3642,7 +3642,7 @@ export function ScanResultsTable({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs uppercase tracking-wide transition-colors ${
+                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
                       ignoredTab === tab
                         ? "border-eve-accent text-eve-accent bg-eve-accent/10"
                         : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
@@ -3715,19 +3715,19 @@ export function ScanResultsTable({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("colItem")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("hiddenColRoute")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("colType")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-left text-eve-dim">
                         {t("updated")}
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim uppercase tracking-wide">
+                      <th className="px-2 py-1 text-right text-eve-dim">
                         {t("orderDeskAction")}
                       </th>
                     </tr>
@@ -3761,7 +3761,7 @@ export function ScanResultsTable({
                         </td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wide ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
                               entry.mode === "ignored"
                                 ? "border-red-500/40 text-red-300 bg-red-950/30"
                                 : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
@@ -4045,7 +4045,7 @@ const DataRow = memo(
                 {ir.row.IsContraband && (
                   <span
                     title="Contraband item: hauling through empire space can be unsafe."
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium uppercase"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
                   >
                     CONTRA
                   </span>
@@ -4053,7 +4053,7 @@ const DataRow = memo(
                 {ir.row.DayDiagnosticRejected && (
                   <span
                     title={`Rejected by diagnostic filter: ${ir.row.DayDiagnosticReason || "unknown"}`}
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium uppercase"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
                   >
                     REJECTED
                   </span>
@@ -4061,7 +4061,7 @@ const DataRow = memo(
                 {ir.row.DayMarketDataStatus && ir.row.DayMarketDataStatus !== "ok" && (
                   <span
                     title={`Market data status: ${ir.row.DayMarketDataStatus}`}
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-400/50 bg-amber-400/10 text-amber-300 text-[9px] leading-none font-medium uppercase"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-400/50 bg-amber-400/10 text-amber-300 text-[9px] leading-none font-medium"
                   >
                     DATA
                   </span>
@@ -4070,7 +4070,7 @@ const DataRow = memo(
                 {(ir.row.DayNowProfit ?? 0) > 0 && (ir.row.DayPeriodProfit ?? 0) < 0 && (
                   <span
                     title="Price spike: current profit looks positive but historical average is below break-even. This trade may be risky."
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 text-[9px] leading-none font-medium uppercase"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 text-[9px] leading-none font-medium"
                   >
                     SPIKE
                   </span>
@@ -4084,7 +4084,7 @@ const DataRow = memo(
                         onToggleVariantGroup(ir.row.TypeID);
                       }}
                       title={tFn("variantChipHint")}
-                      className="shrink-0 inline-flex items-center gap-1 px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium uppercase tracking-normal hover:border-eve-accent/70 hover:bg-eve-accent/20 transition-colors"
+                      className="shrink-0 inline-flex items-center gap-1 px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium tracking-normal hover:border-eve-accent/70 hover:bg-eve-accent/20 transition-colors"
                     >
                       <span>
                         {tFn("variantChip", {
@@ -4099,7 +4099,7 @@ const DataRow = memo(
                   ) : (
                     <span
                       title={tFn("variantChipHint")}
-                      className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium uppercase tracking-normal"
+                      className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium tracking-normal"
                     >
                       {tFn("variantChip", { index: variant.index, total: variant.total })}
                     </span>
@@ -4283,7 +4283,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
 
           {(row.DayDiagnosticRejected || (row.DayMarketDataStatus && row.DayMarketDataStatus !== "ok")) && (
             <div className="rounded-sm border border-amber-400/40 bg-amber-400/10 p-2 space-y-1 text-[11px]">
-              <div className="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Diagnostic</div>
+              <div className="text-[10px] text-amber-300 font-semibold">Diagnostic</div>
               {row.DayDiagnosticRejected && (
                 <DRRow label="Rejected by" value={row.DayDiagnosticReason || "unknown"} dim />
               )}
@@ -4308,13 +4308,13 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
 
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim font-semibold mb-1">Source (Buy)</div>
+              <div className="text-[10px] text-eve-dim font-semibold mb-1">Source (Buy)</div>
               <DRRow label="Price" value={formatISK(srcPrice)} />
               <DRRow label="Available" value={`${(row.SellOrderRemain ?? 0).toLocaleString()} units`} />
               <DRRow label="Region" value={row.BuyRegionName ?? "—"} />
             </div>
             <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim font-semibold mb-1">Target (Sell)</div>
+              <div className="text-[10px] text-eve-dim font-semibold mb-1">Target (Sell)</div>
               <DRRow label="Now price" value={formatISK(tgtNow)} />
               <DRRow label="Period avg" value={formatISK(row.DayTargetPeriodPrice ?? 0)} />
               {(row.DayTargetLowestSell ?? 0) > 0 && (
@@ -4327,7 +4327,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
           </div>
 
           <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim font-semibold mb-1">
+            <div className="text-[10px] text-eve-dim font-semibold mb-1">
               Position ({(row.UnitsToBuy ?? 0).toLocaleString()} units · {(row.Volume ?? 0).toFixed(2)} m³/unit)
             </div>
             <div className="grid grid-cols-2 gap-x-4">
@@ -4343,7 +4343,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
 
           {((row.DayAssets ?? 0) > 0 || (row.DayActiveOrders ?? 0) > 0) && (
             <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim font-semibold mb-1">Inventory Coverage</div>
+              <div className="text-[10px] text-eve-dim font-semibold mb-1">Inventory Coverage</div>
               {(row.DayAssets ?? 0) > 0 && <DRRow label="Assets in target" value={`${(row.DayAssets ?? 0).toLocaleString()} units`} />}
               {(row.DayActiveOrders ?? 0) > 0 && <DRRow label="Active sell orders" value={`${(row.DayActiveOrders ?? 0).toLocaleString()} units`} />}
             </div>
@@ -4352,7 +4352,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
           {/* Trade Score + Price Spark-line */}
           <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim font-semibold">
+              <div className="text-[10px] text-eve-dim font-semibold">
                 Trade Score
               </div>
               {row.DayTradeScore != null && (

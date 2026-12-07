@@ -146,7 +146,7 @@ export function CharacterScopePicker() {
           ))}
           {corpCapable && corporations.length > 0 && (
             <>
-              <div className="mt-1 border-t border-eve-border/60 px-2 pb-1 pt-1.5 font-ui text-[10px] uppercase tracking-wide text-fg-muted">
+              <div className="mt-1 border-t border-eve-border/60 px-2 pb-1 pt-1.5 font-ui text-[10px] text-fg-muted">
                 {t("charCorporationsHeading")}
               </div>
               <ScopeOption

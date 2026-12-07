@@ -20,6 +20,7 @@ import type {
   EveLedgerDashboard,
   IncomeOnlineCharacter,
   IncomeRateResponse,
+  NetWorthResponse,
   IncomeSession,
   FlipBacktestResult,
   FlipResult,
@@ -2578,6 +2579,26 @@ export async function getEveLedgerDashboard(days: number = 90, params?: Portfoli
   appendCharacterScope(qp, params?.characterId);
   const res = await apiFetch(`${BASE}/api/auth/ledger?${qp.toString()}`);
   return handleResponse<EveLedgerDashboard>(res);
+}
+
+// ---- Net worth ---------------------------------------------------------------
+
+/** The stored figure answers at once; refresh fetches ESI and stores today's snapshot. */
+export async function getNetWorth(opts: { refresh?: boolean; days?: number } = {}): Promise<NetWorthResponse> {
+  const qp = new URLSearchParams();
+  qp.set("days", String(opts.days ?? 90));
+  if (opts.refresh) qp.set("refresh", "1");
+  const res = await apiFetch(`${BASE}/api/auth/networth?${qp.toString()}`);
+  return handleResponse<NetWorthResponse>(res);
+}
+
+export async function setNetWorthExcludedCorps(ids: number[]): Promise<{ excluded_corporation_ids: number[] }> {
+  const res = await apiFetch(`${BASE}/api/auth/networth/settings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ excluded_corporation_ids: ids }),
+  });
+  return handleResponse<{ excluded_corporation_ids: number[] }>(res);
 }
 
 // ---- ISK/h -----------------------------------------------------------------

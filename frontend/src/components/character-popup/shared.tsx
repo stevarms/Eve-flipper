@@ -13,7 +13,7 @@ export function StatCard({
 }) {
   return (
     <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-      <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{label}</div>
+      <div className="text-[10px] text-eve-dim mb-1">{label}</div>
       <div className={`${large ? "text-xl" : "text-lg"} font-bold ${color}`}>{value}</div>
       {subvalue && <div className="text-xs text-eve-dim">{subvalue}</div>}
     </div>

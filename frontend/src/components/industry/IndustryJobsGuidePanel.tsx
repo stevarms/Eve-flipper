@@ -40,7 +40,7 @@ function StatusPill({ status }: { status: string }) {
   };
   const cls = tone[status] ?? tone.draft;
   return (
-    <span className={`px-1.5 py-0.5 rounded-sm border text-[10px] uppercase tracking-wider ${cls}`}>
+    <span className={`px-1.5 py-0.5 rounded-sm border text-[10px] ${cls}`}>
       {status || "draft"}
     </span>
   );
@@ -166,7 +166,7 @@ export function IndustryJobsGuidePanel({
     <div className="mt-2 border border-emerald-500/30 rounded-sm p-2 bg-emerald-500/5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-emerald-300">
+          <div className="text-[10px] text-emerald-300">
             {t("industryProjectsOverviewTitle")}
           </div>
           <div className="text-[11px] text-eve-dim">
@@ -179,7 +179,7 @@ export function IndustryJobsGuidePanel({
               key={k}
               type="button"
               onClick={() => setStatusFilter(k)}
-              className={`px-2 py-1 text-[10px] uppercase tracking-wider transition-colors ${
+              className={`px-2 py-1 text-[10px] transition-colors ${
                 statusFilter === k
                   ? "bg-eve-accent/20 text-eve-accent"
                   : "text-eve-dim hover:text-eve-text"
@@ -316,7 +316,7 @@ export function IndustryJobsGuidePanel({
             )}
           </div>
           <div>
-            <label className="block text-[11px] uppercase tracking-wider text-eve-dim mb-1">
+            <label className="block text-[11px] text-eve-dim mb-1">
               {t("industryProjectDeleteTypeToConfirm").replace(
                 "{name}",
                 deleteTarget?.name || "",

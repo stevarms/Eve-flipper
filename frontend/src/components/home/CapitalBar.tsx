@@ -141,7 +141,7 @@ function Figure({
 }) {
   return (
     <div className="min-w-0">
-      <div className="font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">{label}</div>
+      <div className="font-ui text-t-caption text-fg-tertiary">{label}</div>
       <div
         className={cn(
           "font-num tnum font-semibold text-fg",

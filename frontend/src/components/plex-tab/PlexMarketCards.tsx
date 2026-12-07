@@ -18,14 +18,14 @@ export function SignalCard({ signal, indicators }: { signal: PLEXDashboard["sign
   return (
     <div className={`border rounded-sm p-4 flex flex-col gap-2 ${bgMap[signal.action]}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xs text-eve-dim uppercase tracking-wider font-medium">{t("plexSignal")}</span>
+        <span className="text-xs text-eve-dim font-medium">{t("plexSignal")}</span>
         {indicators?.ccp_sale_signal && (
-          <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-eve-success/20 text-eve-success border border-eve-success/40 rounded-sm animate-pulse">
+          <span className="px-2 py-0.5 text-[10px] font-bold bg-eve-success/20 text-eve-success border border-eve-success/40 rounded-sm animate-pulse">
             CCP SALE
           </span>
         )}
       </div>
-      <div className={`text-3xl font-bold tracking-wider ${colorMap[signal.action]}`}>
+      <div className={`text-3xl font-bold ${colorMap[signal.action]}`}>
         {signal.action}
       </div>
       <div className="flex items-center gap-2">
@@ -59,11 +59,11 @@ export function GlobalPriceCard({ price, indicators: ind }: { price: PLEXGlobalP
 
   return (
     <div className="bg-eve-dark border border-eve-accent/30 rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-3">{t("plexGlobalPrice")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-3">{t("plexGlobalPrice")}</h3>
       {hasData ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
           <div>
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexBestBuy")}</div>
+            <div className="text-[10px] text-eve-dim mb-0.5">{t("plexBestBuy")}</div>
             <div className="flex items-center gap-1">
               <span className="text-lg font-mono font-bold text-eve-success">{formatISK(price.buy_price)}</span>
               <CopyPrice value={price.buy_price} label={t("copyPrice")} size="md" />
@@ -71,7 +71,7 @@ export function GlobalPriceCard({ price, indicators: ind }: { price: PLEXGlobalP
             <div className="text-[10px] text-eve-dim">{price.buy_orders} {t("plexOrders")}</div>
           </div>
           <div>
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexBestSell")}</div>
+            <div className="text-[10px] text-eve-dim mb-0.5">{t("plexBestSell")}</div>
             <div className="flex items-center gap-1">
               <span className="text-lg font-mono font-bold text-eve-error">{formatISK(price.sell_price)}</span>
               <CopyPrice value={price.sell_price} label={t("copyPrice")} size="md" />
@@ -79,25 +79,25 @@ export function GlobalPriceCard({ price, indicators: ind }: { price: PLEXGlobalP
             <div className="text-[10px] text-eve-dim">{price.sell_orders} {t("plexOrders")}</div>
           </div>
           <div>
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexSpread")}</div>
+            <div className="text-[10px] text-eve-dim mb-0.5">{t("plexSpread")}</div>
             <div className="text-lg font-mono font-bold text-eve-text">{formatISK(price.spread)}</div>
             <div className="text-[10px] text-eve-dim">{price.spread_pct.toFixed(2)}%</div>
           </div>
           <div>
-            <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexVolume24h")}</div>
+            <div className="text-[10px] text-eve-dim mb-0.5">{t("plexVolume24h")}</div>
             <div className="text-lg font-mono font-bold text-eve-text">{price.volume_24h.toLocaleString()}</div>
           </div>
           {/* 90d Percentile */}
           {price.percentile_90d > 0 && (
             <div title={t("plexPercentileHint").replace("{pct}", (100 - price.percentile_90d).toFixed(0))}>
-              <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexPercentile")}</div>
+              <div className="text-[10px] text-eve-dim mb-0.5">{t("plexPercentile")}</div>
               <div className={`text-lg font-mono font-bold ${pctColor}`}>{price.percentile_90d.toFixed(0)}th</div>
             </div>
           )}
           {/* Volatility */}
           {ind && ind.volatility_20d > 0 && (
             <div>
-              <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-0.5">{t("plexVolatility")}</div>
+              <div className="text-[10px] text-eve-dim mb-0.5">{t("plexVolatility")}</div>
               <div className={`text-lg font-mono font-bold ${volColor}`}>{(ind.volatility_20d * 100).toFixed(1)}%</div>
               <div className={`text-[10px] ${volColor}`}>{volLabel}</div>
             </div>
@@ -111,7 +111,7 @@ export function GlobalPriceCard({ price, indicators: ind }: { price: PLEXGlobalP
       {ind && (
         <>
           <div className="border-t border-eve-border/30 my-3" />
-          <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider mb-2">{t("plexIndicators")}</h4>
+          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexIndicators")}</h4>
           <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-2">
             <MetricCell label="SMA(7)" value={formatISK(ind.sma7)} />
             <MetricCell label="SMA(30)" value={formatISK(ind.sma30)} />
@@ -140,7 +140,7 @@ export function ArbitrageRow({ arb, onClick }: { arb: ArbitragePath; onClick: ()
           <div className="flex items-center gap-1.5">
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${arb.no_data ? "bg-eve-warning" : arb.viable ? "bg-eve-success" : "bg-eve-error"}`} />
             <span className="text-eve-text hover:text-eve-accent transition-colors">{arb.name}</span>
-            {arb.no_data && <span className="text-[9px] text-eve-warning uppercase tracking-wider">{t("plexNoDataShort")}</span>}
+            {arb.no_data && <span className="text-[9px] text-eve-warning">{t("plexNoDataShort")}</span>}
           </div>
           {!arb.no_data && arb.break_even_plex > 0 && (
             <span className={`text-[9px] ${beColor} ml-3`}>BE: {formatISK(arb.break_even_plex)}/PLEX</span>
@@ -202,7 +202,7 @@ export function SpreadRow({ arb, onClick }: { arb: ArbitragePath; onClick: () =>
             {arb.name.replace(" Spread (Market Make)", "")}
           </span>
           {arb.no_data && (
-            <span className="text-[9px] text-eve-warning uppercase tracking-wider">{t("plexNoDataShort")}</span>
+            <span className="text-[9px] text-eve-warning">{t("plexNoDataShort")}</span>
           )}
         </div>
       </td>
@@ -235,12 +235,12 @@ export function MarketDepthCard({ depth }: { depth: MarketDepthInfo }) {
   const fmtHrs = (h: number) => h > 0 ? `~${h < 1 ? "<1" : h.toFixed(1)} ${t("plexHours")}` : "";
   return (
     <div className="bg-eve-dark border border-eve-border rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-1">{t("plexMarketDepth")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-1">{t("plexMarketDepth")}</h3>
       <p className="text-[10px] text-eve-dim mb-2">{t("plexMarketDepthHint")}</p>
       <div className="space-y-2 text-xs">
         {/* PLEX sell depth */}
         <div className="border border-eve-border/50 rounded-sm p-2">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-1">{t("plexDepthPLEX")} {t("plexDepthSellOrders")}</div>
+          <div className="text-[10px] text-eve-dim font-medium mb-1">{t("plexDepthPLEX")} {t("plexDepthSellOrders")}</div>
           <div className="flex justify-between">
             <span className="text-eve-dim">{t("plexDepthVolume")}</span>
             <span className="font-mono text-eve-text">{depth.plex_sell_depth_5.total_volume.toLocaleString()}</span>
@@ -277,7 +277,7 @@ function DepthItem({ label, sell, buy, fillHours }: { label: string; sell: numbe
   const { t } = useI18n();
   return (
     <div className="border border-eve-border/30 rounded-sm p-1.5 text-center">
-      <div className="text-[10px] text-eve-dim uppercase tracking-wider font-medium mb-1">{label}</div>
+      <div className="text-[10px] text-eve-dim font-medium mb-1">{label}</div>
       <div className="text-[10px]">
         <span className="text-eve-error">{t("plexDepthSellOrders").charAt(0)}: </span>
         <span className="font-mono text-eve-text">{sell.toLocaleString()}</span>
@@ -303,7 +303,7 @@ export function InjectionTiersCard({ tiers }: { tiers: InjectionTier[] }) {
   const { t } = useI18n();
   return (
     <div className="bg-eve-dark border border-eve-border rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim uppercase tracking-wider mb-1">{t("plexInjectionTiers")}</h3>
+      <h3 className="text-xs font-semibold text-eve-dim mb-1">{t("plexInjectionTiers")}</h3>
       <p className="text-[10px] text-eve-dim mb-2">{t("plexInjectionTiersHint")}</p>
       <table className="w-full text-xs">
         <thead>
@@ -335,7 +335,7 @@ export function InjectionTiersCard({ tiers }: { tiers: InjectionTier[] }) {
 function MetricCell({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="text-center">
-      <div className="text-[10px] text-eve-dim uppercase tracking-wider">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`text-sm font-mono font-semibold ${color || "text-eve-text"}`}>{value}</div>
     </div>
   );

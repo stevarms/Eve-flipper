@@ -587,7 +587,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceStationHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium uppercase"
+          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium"
         >
           {t("priceAuditSourceStation")}
         </span>
@@ -597,7 +597,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceRegionHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium uppercase"
+          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium"
         >
           {t("priceAuditSourceRegion")}
         </span>
@@ -607,7 +607,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceAvgHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium uppercase"
+          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
         >
           {t("priceAuditSourceAvg")}
         </span>
@@ -630,7 +630,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       {/* Top: mode toggle + inputs */}
       <div className="shrink-0 rounded-sm border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40 p-3">
         <div className="flex items-center gap-4 mb-3">
-          <span className="text-[10px] uppercase tracking-wider text-eve-dim">
+          <span className="text-[10px] text-eve-dim">
             {t("priceAuditMode")}
           </span>
           {(["single", "allocate"] as Mode[]).map((m) => (
@@ -656,7 +656,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
         {mode === "single" ? (
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[220px]">
-              <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+              <label className="text-[11px] text-eve-dim font-medium block mb-1">
                 {t("system")}
               </label>
               <SystemAutocomplete
@@ -665,7 +665,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               />
             </div>
             <div className="min-w-[260px]">
-              <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+              <label className="text-[11px] text-eve-dim font-medium block mb-1">
                 {t("colStationName")}
               </label>
               <select
@@ -691,7 +691,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[10px] uppercase tracking-wider text-eve-dim mr-1">
+              <span className="text-[10px] text-eve-dim mr-1">
                 {t("tradeHubs")}
               </span>
               {STATION_TRADING_HUBS.map((hub) => {
@@ -721,7 +721,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
         ) : (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[10px] uppercase tracking-wider text-eve-dim">
+              <span className="text-[10px] text-eve-dim">
                 {t("priceAuditStrategy")}
               </span>
               {(
@@ -767,7 +767,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+                <label className="text-[11px] text-eve-dim font-medium block mb-1">
                   {t("priceAuditHubs")}
                 </label>
                 <div className="flex flex-wrap items-center gap-1">
@@ -794,7 +794,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               {selectedHubs.length > 0 && (
                 <div>
                   <label
-                    className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+                    className="text-[11px] text-eve-dim font-medium block mb-1"
                     title={t("priceAuditHubCapsHint")}
                   >
                     {t("priceAuditHubCaps")}
@@ -840,7 +840,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
               {strategy === "percent" ? (
                 <div className="flex-1 min-w-0">
-                  <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+                  <label className="text-[11px] text-eve-dim font-medium block mb-1">
                     {t("priceAuditHubPercents")}
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
@@ -878,7 +878,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               ) : (
                 <div>
                   <label
-                    className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+                    className="text-[11px] text-eve-dim font-medium block mb-1"
                     title={t("priceAuditDaysOfStockHint")}
                   >
                     {t("priceAuditDaysOfStock")}
@@ -904,7 +904,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                 <>
                   <div>
                     <label
-                      className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+                      className="text-[11px] text-eve-dim font-medium block mb-1"
                       title={t("priceAuditFlowWindowHint")}
                     >
                       {t("priceAuditFlowWindow")}
@@ -926,7 +926,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   </div>
                   <div>
                     <label
-                      className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+                      className="text-[11px] text-eve-dim font-medium block mb-1"
                       title={t("priceAuditFlowMetricHint")}
                     >
                       {t("priceAuditFlowMetric")}
@@ -966,7 +966,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(280px,360px)_1fr] gap-3">
         {/* Left: paste */}
         <div className="flex flex-col min-h-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-3">
-          <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium mb-1">
+          <label className="text-[11px] text-eve-dim font-medium mb-1">
             {t("priceAuditPasteLabel")}
           </label>
           <p className="text-[11px] text-eve-dim mb-2">
@@ -1003,7 +1003,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                 <div className="flex-1 min-h-0 overflow-auto">
                   <table className="w-full text-xs">
                     <thead className="sticky top-0 bg-eve-dark z-10">
-                      <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+                      <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                         <th className="px-3 py-2 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -1077,7 +1077,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
                   {unresolvedRows.length > 0 && (
                     <div className="border-t border-red-500/40 bg-red-950/20 p-2">
-                      <div className="text-[10px] uppercase tracking-wider text-red-300 mb-1">
+                      <div className="text-[10px] text-red-300 mb-1">
                         {t("priceAuditUnresolvedHeader", {
                           count: unresolvedRows.length,
                         })}
@@ -1125,7 +1125,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-3 py-2 bg-eve-dark border-b border-eve-border/60">
                     <div className="min-w-0">
                       <div className="flex items-baseline gap-3 flex-wrap">
-                        <span className="text-xs font-semibold text-eve-accent uppercase tracking-wider">
+                        <span className="text-xs font-semibold text-eve-accent">
                           {bucket.systemName}
                         </span>
                         <span
@@ -1185,7 +1185,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   </div>
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border/60">
+                      <tr className="text-eve-dim text-[10px] border-b border-eve-border/60">
                         <th className="px-3 py-1.5 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -1270,7 +1270,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                 <div className="border-t border-red-500/40 bg-red-950/20 p-2">
                   {allocateUnallocated.length > 0 && (
                     <>
-                      <div className="text-[10px] uppercase tracking-wider text-red-300 mb-1">
+                      <div className="text-[10px] text-red-300 mb-1">
                         {t("priceAuditUnallocatedHeader", {
                           count: allocateUnallocated.length,
                         })}
@@ -1287,7 +1287,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   )}
                   {allocateUnresolved.length > 0 && (
                     <>
-                      <div className="text-[10px] uppercase tracking-wider text-red-300 mb-1">
+                      <div className="text-[10px] text-red-300 mb-1">
                         {t("priceAuditUnresolvedHeader", {
                           count: allocateUnresolved.length,
                         })}

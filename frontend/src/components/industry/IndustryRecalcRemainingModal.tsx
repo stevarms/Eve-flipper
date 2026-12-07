@@ -182,7 +182,7 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-wider text-eve-dim border-b border-eve-border">
+                  <tr className="text-left text-[10px] text-eve-dim border-b border-eve-border">
                     <th className="px-1.5 py-1">Item</th>
                     <th className="px-1.5 py-1 text-right">Required</th>
                     <th className="px-1.5 py-1 text-right">Have</th>

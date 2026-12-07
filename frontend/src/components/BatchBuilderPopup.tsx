@@ -414,7 +414,7 @@ export function BatchBuilderPopup({
               void copyManifest();
             }}
             disabled={batch.lines.length === 0}
-            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold uppercase tracking-wider"
+            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             {t("batchBuilderCopyManifest")}
           </button>
@@ -425,7 +425,7 @@ export function BatchBuilderPopup({
               void revalidateRoute();
             }}
             disabled={routeRows.length === 0 || revalidating}
-            className="px-3 py-1.5 rounded-sm border border-yellow-500/60 text-yellow-300 hover:bg-yellow-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold uppercase tracking-wider"
+            className="px-3 py-1.5 rounded-sm border border-yellow-500/60 text-yellow-300 hover:bg-yellow-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             {revalidating ? "Revalidating..." : "Revalidate before undock"}
           </button>
@@ -435,7 +435,7 @@ export function BatchBuilderPopup({
           <div className={`border rounded-sm p-3 text-xs ${signalClass(freshSignal)}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="uppercase tracking-wider opacity-80">Fresh quote signal</div>
+                <div className="opacity-80">Fresh quote signal</div>
                 <div className="font-mono text-base">{freshSignal}</div>
               </div>
               <div>
@@ -488,7 +488,7 @@ export function BatchBuilderPopup({
 
             <div className="border border-eve-border rounded-sm overflow-auto">
               <table className="w-full min-w-[780px] text-xs">
-                <thead className="bg-eve-panel border-b border-eve-border text-eve-dim uppercase tracking-wider">
+                <thead className="bg-eve-panel border-b border-eve-border text-eve-dim">
                   <tr>
                     <th className="text-left px-2 py-1.5">{t("batchBuilderColItem")}</th>
                     <th className="text-right px-2 py-1.5">{t("batchBuilderColQty")}</th>

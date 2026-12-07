@@ -22,6 +22,9 @@ type CharacterOrder struct {
 	IsBuyOrder   bool    `json:"is_buy_order"`
 	Duration     int     `json:"duration"`
 	Issued       string  `json:"issued"`
+	// Escrow is the ISK ESI says is held for a buy order; with margin trading
+	// it is less than price * volume, the rest still being in the wallet.
+	Escrow float64 `json:"escrow,omitempty"`
 	// Range mirrors esi.MarketOrder.Range: how far this buy order reaches.
 	// Carried so the order desk can judge you against the competitors that
 	// can actually reach your station, and report your own range back.

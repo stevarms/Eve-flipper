@@ -30,7 +30,7 @@ export function IndustryJobsLedgerPanel({
     <div className="shrink-0 m-2 mt-0 pb-2">
       <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("industryLedgerTitle")}</div>
+          <div className="text-[10px] text-eve-dim">{t("industryLedgerTitle")}</div>
           {ledgerProjectsLoading && (
             <span className="text-[10px] text-eve-dim">{t("industryLedgerSyncingProjects")}</span>
           )}

@@ -36,7 +36,7 @@ export function WalletsSection({
   return (
     <div className="space-y-4">
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-1">{t("corpTotalBalance")}</div>
+        <div className="text-[10px] text-eve-dim mb-1">{t("corpTotalBalance")}</div>
         <div className="text-2xl font-bold text-eve-accent">{formatIsk(totalBalance)} ISK</div>
       </div>
       <div className="space-y-2">

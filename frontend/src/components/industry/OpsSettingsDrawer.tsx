@@ -82,7 +82,7 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
     <div className="mt-2 border border-eve-border/40 rounded-sm p-3 bg-eve-dark/40 space-y-3">
       {/* Scheduler */}
       <section>
-        <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1.5">Scheduler</div>
+        <div className="text-[10px] text-eve-dim mb-1.5">Scheduler</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
           <label className="flex items-center gap-1 text-eve-dim select-none">
             <input
@@ -154,7 +154,7 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
 
       {/* Rebalance defaults */}
       <section>
-        <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1.5">Rebalance defaults</div>
+        <div className="text-[10px] text-eve-dim mb-1.5">Rebalance defaults</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
           <span className="text-eve-dim">Inventory scope</span>
           <select
@@ -211,7 +211,7 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
 
       {/* BP sync default */}
       <section>
-        <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-1.5">BP pool sync defaults</div>
+        <div className="text-[10px] text-eve-dim mb-1.5">BP pool sync defaults</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
           <span className="text-eve-dim">Fallback BPC runs</span>
           <input

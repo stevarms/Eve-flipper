@@ -59,7 +59,7 @@ export function NotAdvisedPanel({
               key={a.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-eve-border/40 px-3 py-2 last:border-b-0"
             >
-              <span className="font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">
+              <span className="font-ui text-t-caption text-fg-tertiary">
                 {t(TODAY_KIND_LABEL[a.kind])}
               </span>
               <span className="flex min-w-0 items-center gap-1.5">

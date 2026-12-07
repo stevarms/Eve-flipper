@@ -25,7 +25,7 @@ import { TabActionBar, TabPanel, tabWorkspaceClass } from "./components/TabWorks
 import { ScanHistory } from "./components/ScanHistory";
 import { CommandPalette } from "./components/CommandPalette";
 import { KeyboardShortcutsHelp } from "./components/KeyboardShortcutsHelp";
-import { SecurityVaultModal } from "./components/SecurityVaultModal";
+import { BrowserEsiSetting, SecurityVaultModal } from "./components/SecurityVaultModal";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { CockpitInterfaceTab } from "./components/CockpitInterfaceTab";
@@ -96,7 +96,6 @@ import {
   MAIN_TAB_META,
   sanitizeCockpitPreferences,
   saveCockpitPreferences as saveCockpitPreferencesLocal,
-  trackCockpitActivity,
   visibleTabsForWorkspace,
   visibleWorkspaces,
   workspaceForTab,
@@ -109,6 +108,7 @@ import {
 } from "./lib/cockpit";
 import { WorkspaceRail, WorkspaceTabs } from "./components/shell/WorkspaceRail";
 import { HomeWorkspace } from "./components/home/HomeWorkspace";
+import { FinanceHome } from "./components/home/FinanceHome";
 import { AccumulateTab } from "./components/AccumulateTab";
 import type {
   ContractResult,
@@ -878,49 +878,6 @@ function App() {
     }
   }, [setTab, tab, visibleMainTabs]);
 
-  useEffect(() => {
-    trackCockpitActivity(`tab:${tab}`);
-  }, [tab]);
-
-  const activeCockpitTask = useMemo(() => {
-    if (tab === "region") return "regional";
-    if (tab === "route") return "route";
-    if (tab === "industry") return "industry";
-    if (tab === "station" || tab === "radius") return "station";
-    return "any";
-  }, [tab]);
-
-  const activeRouteMode = useMemo(() => {
-    const raw = String(params.route_mode ?? "any");
-    return raw === "fastest" || raw === "safest" || raw === "balanced" || raw === "max_isk_hour"
-      ? raw
-      : "any";
-  }, [params.route_mode]);
-
-  useEffect(() => {
-    const characterID = authStatus.character_id ? String(authStatus.character_id) : "";
-    if (!characterID) return;
-    const binding = cockpitPreferences.roleBindings[characterID];
-    if (!binding) return;
-    const contextRule = [...(binding.contextRules ?? [])]
-      .sort((a, b) => b.priority - a.priority)
-      .find((rule) =>
-        (rule.task === "any" || rule.task === activeCockpitTask) &&
-        (rule.routeMode === "any" || rule.routeMode === activeRouteMode),
-      );
-    const targetLoadoutID = contextRule?.loadoutId || binding.loadoutId;
-    if (!targetLoadoutID || targetLoadoutID === activeCockpitLoadoutID) return;
-    if (!cockpitLoadouts.some((loadout) => loadout.id === targetLoadoutID)) return;
-    void handleCockpitActivateLoadout(targetLoadoutID);
-  }, [
-    activeCockpitLoadoutID,
-    activeCockpitTask,
-    activeRouteMode,
-    authStatus.character_id,
-    cockpitLoadouts,
-    cockpitPreferences.roleBindings,
-    handleCockpitActivateLoadout,
-  ]);
 
   const [contractScanCompleted, setContractScanCompleted] = useState(false);
   const contractFilterHints = useMemo(() => {
@@ -1789,7 +1746,7 @@ function App() {
               />
             </div>
             <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-sm sm:text-lg font-semibold text-eve-accent tracking-wide uppercase whitespace-nowrap">
+              <h1 className="text-sm sm:text-lg font-semibold text-eve-accent whitespace-nowrap">
                 {t("appTitle")}
               </h1>
               <span
@@ -1807,7 +1764,7 @@ function App() {
                   href={releaseURL || "https://github.com/ilyaux/Eve-flipper/releases/latest"}
                   target="_blank"
                   rel="noreferrer"
-                  className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] uppercase tracking-wide rounded-sm bg-eve-warning/10 text-eve-warning border border-eve-warning/40 hover:bg-eve-warning/20 transition-colors"
+                  className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] rounded-sm bg-eve-warning/10 text-eve-warning border border-eve-warning/40 hover:bg-eve-warning/20 transition-colors"
                 >
                   {t("versionUpdateAvailable")}
                 </a>
@@ -1876,7 +1833,7 @@ function App() {
               aria-label={t("discordCta")}
               title={t("discordPitch")}
             >
-              <span className="text-[10px] uppercase tracking-[0.14em]">{t("discordCta")}</span>
+              <span className="text-[10px]">{t("discordCta")}</span>
             </a>
           </div>
         </div>
@@ -1886,7 +1843,6 @@ function App() {
             {showQuickAction("watchlist") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:watchlist");
                   setShowWatchlist(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1900,7 +1856,6 @@ function App() {
             {showQuickAction("history") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:history");
                   setShowHistory(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1914,7 +1869,6 @@ function App() {
             {showQuickAction("itemIntel") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:itemIntel");
                   setShowItemIntelligence(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1928,7 +1882,6 @@ function App() {
             {showQuickAction("missionControl") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:missionControl");
                   setTab(tab === "region" || tab === "route" ? tab : "station");
                   addToast("Select a result row and click Build Execution Plan.", "info", 2800);
                 }}
@@ -1943,7 +1896,6 @@ function App() {
             {showQuickAction("ledger") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:ledger");
                   openLedger();
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1957,7 +1909,6 @@ function App() {
             {showQuickAction("journal") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:journalTrade");
                   setShowPaperTradeJournal(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1971,7 +1922,6 @@ function App() {
             {showQuickAction("dotlan") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:dotlan");
                   void openExternalURL("https://evemaps.dotlan.net/route");
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1985,7 +1935,6 @@ function App() {
             {showQuickAction("commandPalette") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:commandPalette");
                   setShowCommandPalette(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -1999,7 +1948,6 @@ function App() {
             {showQuickAction("shortcuts") && (
               <button
                 onClick={() => {
-                  trackCockpitActivity("command:shortcuts");
                   setShowShortcutsHelp(true);
                 }}
                 className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
@@ -2102,7 +2050,6 @@ function App() {
                 onDeleteLoadout={handleCockpitDeleteLoadout}
                 scanParams={params}
                 onScanParamsChange={setParams}
-                activeCharacterId={authStatus.character_id}
                 page={settingsInterfacePage}
                 onPageChange={setSettingsInterfacePage}
                 hideSidebar
@@ -2110,10 +2057,11 @@ function App() {
             }
             settingsContent={
               <div className="space-y-4">
+                <BrowserEsiSetting />
                 <section className="rounded-sm border border-eve-border/70 bg-eve-panel/70 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs uppercase tracking-wider text-eve-accent">Trading Edge Engine</div>
+                      <div className="text-xs text-eve-accent">Trading Edge Engine</div>
                       <div className="mt-1 text-[11px] text-eve-dim max-w-3xl leading-relaxed">
                         Personal learning layer for scanner results, Mission Control plans and reconciled journal trades. Disable it if you do not want the app to calculate personal item/category recommendations.
                       </div>
@@ -2332,7 +2280,7 @@ function App() {
             href="https://discord.gg/rnR2bw6XXX"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center h-9 px-3 rounded-sm border border-[#5865F2]/45 bg-[#5865F2]/12 text-[#9ca8ff] text-[11px] uppercase tracking-[0.12em]"
+            className="inline-flex items-center h-9 px-3 rounded-sm border border-[#5865F2]/45 bg-[#5865F2]/12 text-[#9ca8ff] text-[11px]"
             aria-label={t("discordCta")}
             title={t("discordPitch")}
           >
@@ -2378,7 +2326,7 @@ function App() {
                     : !params.system_name
                 }
                 title="Ctrl+S"
-                className={`px-4 py-1.5 rounded-sm font-ui text-t-caption font-semibold uppercase tracking-wider transition-all
+                className={`px-4 py-1.5 rounded-sm font-ui text-t-caption font-semibold transition-all
                 ${
                   scanning
                     ? "bg-eve-error/80 text-white hover:bg-eve-error"
@@ -2412,6 +2360,9 @@ function App() {
 
         <div className={tabWorkspaceClass}>
           <TabPanel active={tab === "home"}>
+            <FinanceHome isLoggedIn={authStatus.logged_in} onNavigate={(next) => navigateWithFocus(next)} />
+          </TabPanel>
+          <TabPanel active={tab === "today"}>
             <HomeWorkspace isLoggedIn={authStatus.logged_in} onNavigate={navigateWithFocus} />
           </TabPanel>
           <TabPanel active={tab === "radius"}>
@@ -2938,7 +2889,7 @@ function App() {
                         <span className="text-sm text-eve-text truncate">{patron.name}</span>
                       )}
                       {patron.tier && (
-                        <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-sm border border-eve-accent/35 text-eve-accent">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-sm border border-eve-accent/35 text-eve-accent">
                           {patron.tier}
                         </span>
                       )}
@@ -3007,35 +2958,27 @@ function App() {
         onSwitchTab={(t) => setTab(t)}
         availableTabs={visibleMainTabs}
         onOpenWatchlist={() => {
-          trackCockpitActivity("command:watchlist");
           setShowWatchlist(true);
         }}
         onOpenHistory={() => {
-          trackCockpitActivity("command:history");
           setShowHistory(true);
         }}
         onOpenCharacter={() => {
-          trackCockpitActivity("command:character");
           openCharacterProfile();
         }}
         onOpenLedger={() => {
-          trackCockpitActivity("command:ledger");
           openLedger();
         }}
         onOpenItemIntel={() => {
-          trackCockpitActivity("command:itemIntel");
           setShowItemIntelligence(true);
         }}
         onOpenDotlan={() => {
-          trackCockpitActivity("command:dotlan");
           void openExternalURL("https://evemaps.dotlan.net/route");
         }}
         onOpenPaperTradeJournal={() => {
-          trackCockpitActivity("command:journalTrade");
           setShowPaperTradeJournal(true);
         }}
         onStartScan={() => {
-          trackCockpitActivity("command:scan");
           document.querySelector<HTMLButtonElement>("[data-scan-button]")?.click();
         }}
       />
@@ -3043,7 +2986,6 @@ function App() {
       <SecurityVaultModal
         authStatus={authStatus}
         onRefresh={refreshAuthStatus}
-        onLogin={handleLogin}
       />
 
       {/* ESI Unavailable Overlay */}

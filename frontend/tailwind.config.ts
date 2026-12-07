@@ -79,8 +79,13 @@ const config: Config = {
         },
       },
       fontFamily: {
-        eve: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Consolas", "Monaco", "monospace"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "Consolas", "Monaco", "monospace"],
+        /* UI overhaul phase 1: font-eve and font-mono were JetBrains Mono on
+           every label and number. Both now resolve to the UI face; the body
+           sets tabular figures, so numbers still line up in columns. Use
+           font-code where a true monospace is wanted (IDs, copied text). */
+        eve: "var(--font-ui)",
+        mono: "var(--font-ui)",
+        code: "var(--font-code)",
         /* Proportional UI face — labels, nav, headings, prose */
         ui: "var(--font-ui)",
         /* Tabular-figure face — numbers only */

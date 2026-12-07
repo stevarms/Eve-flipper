@@ -525,7 +525,7 @@ export function SlotEfficiencyTable({
                 <td className="px-3 py-2 text-right text-eve-dim">{(row.win_rate_pct ?? 0).toFixed(0)}%</td>
                 <td className="px-3 py-2 text-right text-eve-dim">{(row.avg_holding_days ?? 0).toFixed(1)}d</td>
                 <td className="px-3 py-2 text-left">
-                  <span className={`inline-flex rounded-sm border px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                  <span className={`inline-flex rounded-sm border px-2 py-0.5 text-[10px] ${
                     (row.slot_efficiency_score ?? 0) >= 70
                       ? "border-eve-profit/40 text-eve-profit bg-eve-profit/10"
                       : (row.slot_efficiency_score ?? 0) >= 45

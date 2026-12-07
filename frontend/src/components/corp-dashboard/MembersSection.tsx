@@ -105,7 +105,7 @@ export function MembersSection({
 
       {/* Category breakdown bar */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpMemberBreakdown")}</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpMemberBreakdown")}</div>
         <div className="flex h-6 rounded-sm overflow-hidden">
           {categories.filter((c) => c.value > 0).map((c, i) => (
             <div
@@ -130,14 +130,14 @@ export function MembersSection({
 
       {/* Top Contributors */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpTopContributors")}</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpTopContributors")}</div>
         <TopContributorsTable contributors={dashboard.top_contributors} formatIsk={formatIsk} />
       </div>
 
       {/* Full member list */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider">{t("corpMembers")} ({members.length})</div>
+          <div className="text-[10px] text-eve-dim">{t("corpMembers")} ({members.length})</div>
           <input
             type="text"
             value={search}

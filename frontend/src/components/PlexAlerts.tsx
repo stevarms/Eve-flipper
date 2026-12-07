@@ -121,7 +121,7 @@ export function PlexAlertPanel({
   return (
     <div className="absolute top-full right-0 mt-1 z-40 w-72 bg-eve-dark border border-eve-border rounded-sm shadow-xl p-3">
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-[10px] font-semibold text-eve-dim uppercase tracking-wider">{t("plexAlerts")}</h4>
+        <h4 className="text-[10px] font-semibold text-eve-dim">{t("plexAlerts")}</h4>
         <button onClick={onClose} className="text-eve-dim hover:text-eve-text text-sm">&times;</button>
       </div>
 

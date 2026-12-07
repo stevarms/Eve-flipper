@@ -53,7 +53,7 @@ export function IndustryJobsTab({ jobs, formatIsk, formatDate, t }: IndustryJobs
               return (
                 <tr key={job.job_id} className="group border-t border-eve-border/50 hover:bg-eve-panel/50">
                   <td className="px-3 py-2">
-                    <span className="inline-flex px-1.5 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-[10px] uppercase tracking-wide text-eve-dim">
+                    <span className="inline-flex px-1.5 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-[10px] text-eve-dim">
                       {activityLabel(job.activity_id)}
                     </span>
                   </td>

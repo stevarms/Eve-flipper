@@ -144,7 +144,7 @@ export function RunPanel({
     <section className="rounded-sm border border-eve-border bg-surface-1">
       {/* Where you are in the session, and where you are in space. */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-eve-border px-3 py-2">
-        <span className="font-ui text-t-caption uppercase tracking-wide text-fg-tertiary">
+        <span className="font-ui text-t-caption text-fg-tertiary">
           {t("todayActionCounter", { n: String(index + 1), total: String(total) })}
           {minutesLeft > 0 && ` · ${t("todayBudget", { done: String(index), total: String(total), mins: String(minutesLeft) })}`}
         </span>

@@ -85,7 +85,7 @@ function CopyField({
   const { t } = useI18n();
   return (
     <div className="group flex min-w-0 flex-col gap-0.5">
-      <span className="text-[9px] uppercase tracking-wider text-eve-dim">{label}</span>
+      <span className="text-[9px] text-eve-dim">{label}</span>
       <span className="inline-flex min-w-0 items-center gap-1">
         <span className={`truncate text-[12px] ${mono ? "font-mono" : ""} ${accent}`}>{value}</span>
         <CopyButton text={value} label={`${t("copyItem")}: ${label}`} reveal="hover" />
@@ -229,9 +229,9 @@ export function OpsNextActionCard({
   return (
     <div className={`mt-2 border rounded-sm ${levelChrome.border} ${levelChrome.bg}`}>
       <div className="flex items-center flex-wrap gap-2 px-3 py-1.5 border-b border-eve-border/30">
-        <span className="text-[10px] uppercase tracking-wider text-eve-dim">Do this next</span>
+        <span className="text-[10px] text-eve-dim">Do this next</span>
         <span
-          className={`px-1.5 py-0.5 text-[10px] uppercase rounded-sm border font-bold ${levelChrome.border} ${levelChrome.text}`}
+          className={`px-1.5 py-0.5 text-[10px] rounded-sm border font-bold ${levelChrome.border} ${levelChrome.text}`}
         >
           {levelChrome.label}
         </span>
@@ -251,7 +251,7 @@ export function OpsNextActionCard({
               void handleSetLedgerTaskStatus(task.id, "active");
             }}
             disabled={busy}
-            className="px-2 py-0.5 text-[10px] uppercase tracking-wider border border-blue-500/40 text-blue-300 rounded-sm hover:bg-blue-500/10 disabled:opacity-50"
+            className="px-2 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-sm hover:bg-blue-500/10 disabled:opacity-50"
           >
             Started it
           </button>
@@ -262,7 +262,7 @@ export function OpsNextActionCard({
             void handleSetLedgerTaskStatus(task.id, "completed");
           }}
           disabled={busy}
-          className="px-2 py-0.5 text-[10px] uppercase tracking-wider border border-emerald-500/40 text-emerald-300 rounded-sm hover:bg-emerald-500/10 disabled:opacity-50"
+          className="px-2 py-0.5 text-[10px] border border-emerald-500/40 text-emerald-300 rounded-sm hover:bg-emerald-500/10 disabled:opacity-50"
         >
           Done
         </button>
@@ -279,7 +279,7 @@ export function OpsNextActionCard({
           <CopyField label="Runs" value={String(runs)} mono accent="text-eve-accent" />
           {showEfficiency && (
             <div className="flex flex-col gap-0.5">
-              <span className="text-[9px] uppercase tracking-wider text-eve-dim">ME / TE</span>
+              <span className="text-[9px] text-eve-dim">ME / TE</span>
               <span className="text-[12px] font-mono text-eve-text">
                 {me} / {te}
               </span>
@@ -288,13 +288,13 @@ export function OpsNextActionCard({
           {decryptor && <CopyField label="Decryptor" value={decryptor} accent="text-sky-300" />}
           {systemName && <CopyField label="System" value={systemName} />}
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] uppercase tracking-wider text-eve-dim">Est. duration</span>
+            <span className="text-[9px] text-eve-dim">Est. duration</span>
             <span className="text-[12px] font-mono text-eve-text">
               {perRunSeconds > 0 && runs > 0 ? formatDuration(perRunSeconds * runs) : "—"}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] uppercase tracking-wider text-eve-dim">Est. job fee</span>
+            <span className="text-[9px] text-eve-dim">Est. job fee</span>
             <span className="text-[12px] font-mono text-eve-text">
               {perRunCost > 0 && runs > 0 ? formatISK(perRunCost * runs) : "—"}
             </span>

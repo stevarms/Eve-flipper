@@ -506,7 +506,7 @@ export function BacktestPopup({
             type="button"
             onClick={() => void run()}
             disabled={loading || rowsForBacktest.length === 0}
-            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold uppercase tracking-wide disabled:opacity-50"
+            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold disabled:opacity-50"
           >
             {loading ? "Running..." : "Run"}
           </button>
@@ -519,7 +519,7 @@ export function BacktestPopup({
                 type="button"
                 onClick={() => void checkCoverage()}
                 disabled={coverageLoading || rowsForBacktest.length === 0}
-                className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold uppercase tracking-wide disabled:opacity-50"
+                className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
               >
                 {coverageLoading ? "Checking..." : "Check coverage"}
               </button>
@@ -613,7 +613,7 @@ export function BacktestPopup({
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim uppercase tracking-wide text-[10px]">
+                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
                   Items
                 </div>
                 <div className="max-h-64 overflow-auto">
@@ -653,7 +653,7 @@ export function BacktestPopup({
               </div>
 
               <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim uppercase tracking-wide text-[10px]">
+                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
                   Ledger tail
                 </div>
                 <div className="max-h-64 overflow-auto">
@@ -727,7 +727,7 @@ function BacktestDiagnosticsPanel({ result }: { result: FlipBacktestResult }) {
   return (
     <section className="border border-eve-border rounded-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim uppercase tracking-wide text-[10px]">Execution diagnostics</div>
+        <div className="text-eve-dim text-[10px]">Execution diagnostics</div>
         <div className="text-[10px] text-eve-dim">
           {assumptions.data_source} / {assumptions.price_model}
         </div>
@@ -795,7 +795,7 @@ function DiagMetric({
     "text-eve-text";
   return (
     <div className="border border-eve-border/70 bg-eve-dark/55 rounded-sm px-2 py-2">
-      <div className="text-[9px] uppercase tracking-wider text-eve-dim">{label}</div>
+      <div className="text-[9px] text-eve-dim">{label}</div>
       <div className={`mt-0.5 font-mono text-sm ${color}`}>{value}</div>
     </div>
   );
@@ -804,7 +804,7 @@ function DiagMetric({
 function AssumptionRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2 min-w-0">
-      <span className="shrink-0 w-16 text-eve-dim uppercase tracking-wide text-[10px]">{label}</span>
+      <span className="shrink-0 w-16 text-eve-dim text-[10px]">{label}</span>
       <span className="min-w-0 text-eve-text/90 truncate">{value}</span>
     </div>
   );
@@ -861,12 +861,12 @@ function OrderbookMaintenancePanel({
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim uppercase tracking-wide text-[10px]">Orderbook DB</div>
+        <div className="text-eve-dim text-[10px]">Orderbook DB</div>
         <button
           type="button"
           onClick={onRefresh}
           disabled={statsLoading}
-          className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold uppercase tracking-wide disabled:opacity-50"
+          className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
         >
           {statsLoading ? "Refreshing…" : "Refresh stats"}
         </button>
@@ -885,7 +885,7 @@ function OrderbookMaintenancePanel({
               onChange={onRecordingChange}
             />
             <span
-              className={`font-semibold uppercase tracking-wide text-[10px] ${
+              className={`font-semibold text-[10px] ${
                 recording?.enabled ? "text-emerald-400" : "text-eve-dim"
               }`}
             >
@@ -966,7 +966,7 @@ function OrderbookMaintenancePanel({
             type="button"
             onClick={onPreview}
             disabled={cleanupLoading}
-            className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold uppercase tracking-wide disabled:opacity-50"
+            className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
           >
             {cleanupLoading ? "Working..." : "Preview cleanup"}
           </button>
@@ -974,7 +974,7 @@ function OrderbookMaintenancePanel({
             type="button"
             onClick={onCleanup}
             disabled={cleanupLoading}
-            className="px-3 py-1.5 rounded-sm bg-red-500/80 text-black font-semibold uppercase tracking-wide disabled:opacity-50"
+            className="px-3 py-1.5 rounded-sm bg-red-500/80 text-black font-semibold disabled:opacity-50"
           >
             Cleanup
           </button>
@@ -1074,14 +1074,14 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
   return (
     <div className="border border-eve-border/60 bg-eve-dark/40 rounded-sm px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-eve-dim uppercase tracking-wide text-[10px]">
+        <div className="text-eve-dim text-[10px]">
           Backfill from archive
         </div>
         {busy === "import" && (
           <button
             type="button"
             onClick={() => abortRef.current?.abort()}
-            className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold uppercase tracking-wide"
+            className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold"
           >
             Stop
           </button>
@@ -1140,7 +1140,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
           type="button"
           onClick={() => void run(true)}
           disabled={!!busy}
-          className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold uppercase tracking-wide disabled:opacity-50"
+          className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
         >
           {busy === "estimate" ? "Checking..." : "Estimate"}
         </button>
@@ -1149,7 +1149,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
             type="button"
             onClick={() => void run(false)}
             disabled={!!busy}
-            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold uppercase tracking-wide disabled:opacity-50"
+            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold disabled:opacity-50"
           >
             {busy === "import"
               ? "Importing..."
@@ -1221,7 +1221,7 @@ function OrderbookTopTable({
 }) {
   return (
     <div className="border border-eve-border/60 rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim uppercase tracking-wide text-[10px]">
+      <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
         {title}
       </div>
       <table className="w-full">
@@ -1275,7 +1275,7 @@ function CoveragePanel({
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim uppercase tracking-wide text-[10px]">Orderbook coverage</div>
+        <div className="text-eve-dim text-[10px]">Orderbook coverage</div>
         {coverage?.summary ? (
           <div className="font-mono text-[10px] text-eve-dim">
             {coverage.summary.rows_ready}/{coverage.summary.rows_tested} ready
@@ -1538,7 +1538,7 @@ function ControlLabel({ label, hint }: { label: string; hint?: string }) {
     </span>
   );
   return (
-    <div className="text-eve-dim uppercase tracking-wide text-[10px] truncate">
+    <div className="text-eve-dim text-[10px] truncate">
       {hint ? <Tooltip content={hint} maxWidth="340px">{text}</Tooltip> : text}
     </div>
   );
@@ -1631,7 +1631,7 @@ function EquityChart({ points }: { points: FlipBacktestEquityPoint[] }) {
   return (
     <div className="border border-eve-border rounded-sm overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim uppercase tracking-wide text-[10px]">Equity curve</div>
+        <div className="text-eve-dim text-[10px]">Equity curve</div>
         <div className="flex items-center gap-3">
           <LegendDot color={cssColor("--eve-accent", "#e69500")} label="Equity" />
           <LegendDot color={cssColor("--eve-success", "#3fb950")} label="Realized" />
@@ -1662,7 +1662,7 @@ function Metric({ label, value, tone = "neutral" }: { label: string; value: stri
   const valueClass = tone === "profit" ? "text-green-400" : tone === "loss" ? "text-red-300" : "text-eve-text";
   return (
     <div className="border border-eve-border/60 bg-eve-dark/60 rounded-sm px-2 py-1.5">
-      <div className="text-[10px] uppercase tracking-wide text-eve-dim">{label}</div>
+      <div className="text-[10px] text-eve-dim">{label}</div>
       <div className={`font-mono font-semibold ${valueClass}`}>{value}</div>
     </div>
   );

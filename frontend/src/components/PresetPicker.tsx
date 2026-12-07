@@ -331,7 +331,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
     <div className="relative" ref={ref}>
       {/* Trigger button */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-eve-dim font-medium shrink-0">
+        <span className="text-[10px] text-eve-dim font-medium shrink-0">
           {t("presetLabel")}
         </span>
         <button
@@ -356,7 +356,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
         <div className={`absolute top-full mt-1 w-72 bg-eve-panel border border-eve-border rounded-sm shadow-2xl z-50 overflow-hidden ${align === "right" ? "right-0" : "left-0"}`}>
           {/* Built-in presets */}
           <div className="px-3 pt-2.5 pb-1.5">
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim font-medium mb-1.5">
+            <div className="text-[10px] text-eve-dim font-medium mb-1.5">
               {t("presetBuiltin" as TranslationKey) || "Built-in"}
             </div>
             <div className="space-y-0.5">
@@ -383,7 +383,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
 
           {/* Custom presets */}
           <div className="px-3 pt-2 pb-1.5">
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim font-medium mb-1.5">
+            <div className="text-[10px] text-eve-dim font-medium mb-1.5">
               {t("presetCustom" as TranslationKey) || "Custom"}
             </div>
             {customPresets.length === 0 ? (

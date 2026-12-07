@@ -372,7 +372,7 @@ function IndustryCoveragePanel({
     <div className="shrink-0 border border-eve-border bg-eve-panel rounded-sm mb-2 overflow-hidden">
       <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/60 flex-wrap">
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim">Character coverage</div>
+          <div className="text-[10px] text-eve-dim">Character coverage</div>
           <div className="text-[9px] text-eve-dim truncate">
             {meta || (isLoggedIn ? "Checks owned assets and blueprints against this analysis" : "Login required for owned assets and blueprints")}
           </div>
@@ -426,7 +426,7 @@ function IndustryCoveragePanel({
             type="button"
             onClick={onRefresh}
             disabled={!isLoggedIn || loading || !onRefresh}
-            className="h-7 shrink-0 px-3 text-[10px] font-semibold uppercase tracking-wider rounded-sm bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed"
+            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-sm bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed"
           >
             {loading ? "Checking" : "Check assets+BPs"}
           </button>
@@ -434,7 +434,7 @@ function IndustryCoveragePanel({
             type="button"
             onClick={onSeedLedgerDraft}
             disabled={!isLoggedIn || loading || !onSeedLedgerDraft}
-            className="h-7 shrink-0 px-3 text-[10px] font-semibold uppercase tracking-wider rounded-sm border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-sm border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Seed draft
           </button>
@@ -510,7 +510,7 @@ function IndustryCoveragePanel({
                       </td>
                       <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(action.quantity ?? action.missing_qty ?? 0)}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border uppercase ${coverageStatusClass(action.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(action.status)}`}>
                           {action.status}
                         </span>
                       </td>
@@ -555,7 +555,7 @@ function IndustryCoveragePanel({
                       <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(row.available_qty)}</td>
                       <td className={`px-3 py-1.5 text-right ${row.missing_qty > 0 ? "text-red-300" : "text-green-400"}`}>{formatQty(row.missing_qty)}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border uppercase ${coverageStatusClass(row.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(row.status)}`}>
                           {row.status}
                         </span>
                       </td>
@@ -601,7 +601,7 @@ function IndustryCoveragePanel({
                       <td className="px-3 py-1.5 text-right text-eve-dim">{row.bpo_qty > 0 ? "BPO" : formatQty(row.available_runs)}</td>
                       <td className="px-3 py-1.5 text-right text-eve-dim">{row.best_me}/{row.best_te}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border uppercase ${coverageStatusClass(row.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(row.status)}`}>
                           {row.status}
                         </span>
                       </td>
@@ -630,7 +630,7 @@ function CoverageMetric({
 }) {
   return (
     <div className="px-3 py-2 border-r border-eve-border/40 last:border-r-0">
-      <div className="text-[9px] uppercase tracking-wider text-eve-dim">{label}</div>
+      <div className="text-[9px] text-eve-dim">{label}</div>
       <div className={`text-xs font-mono ${valueClass ?? "text-eve-text"}`}>{value}</div>
       {sub && <div className="text-[9px] text-eve-dim">{sub}</div>}
     </div>
@@ -667,7 +667,7 @@ function IndustryActivityPlan({
     <div className="shrink-0 border border-eve-border bg-eve-panel rounded-sm mb-2 overflow-hidden">
       <div className="px-3 py-2 flex items-center justify-between border-b border-eve-border/60">
         <div>
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim">Activity plan</div>
+          <div className="text-[10px] text-eve-dim">Activity plan</div>
           <div className="text-[9px] text-eve-dim">
             {rows.length} steps · {formatISK(totalCost)} · {formatDuration(totalTime)}
           </div>
@@ -698,7 +698,7 @@ function IndustryActivityPlan({
             {rows.map((step, index) => (
               <tr key={`${step.activity}-${step.blueprint_type_id}-${index}`} className="border-t border-eve-border/40">
                 <td className="px-3 py-1.5">
-                  <span className={`px-2 py-0.5 rounded-sm border text-[10px] uppercase ${activityClass(step.activity)}`}>
+                  <span className={`px-2 py-0.5 rounded-sm border text-[10px] ${activityClass(step.activity)}`}>
                     {activityLabel(step.activity)}
                   </span>
                 </td>

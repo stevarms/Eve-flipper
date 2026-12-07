@@ -128,7 +128,7 @@ export function StructureRigPicker({
     <div className="border border-eve-border/40 rounded-sm p-3 bg-eve-panel/30 space-y-2">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-eve-dim font-medium">
+          <div className="text-[11px] text-eve-dim font-medium">
             {t("structureRigsTitle")}
           </div>
           <div className="text-[10px] text-eve-dim">
@@ -162,7 +162,7 @@ export function StructureRigPicker({
           const options = fittable.filter((r) => !takenElsewhere.has(r.type_id));
           return (
             <div key={slotIdx} className="flex flex-col gap-1 w-72">
-              <label className="text-[10px] uppercase tracking-wider text-eve-dim">
+              <label className="text-[10px] text-eve-dim">
                 {t("structureRigSlotLabel").replace("{n}", String(slotIdx + 1))}
               </label>
               <select

@@ -131,7 +131,7 @@ export function OrdersPill({ isLoggedIn, onOpen, refreshKey }: Props) {
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
       <span className="flex items-baseline gap-1 text-[11px]">
-        <span className="text-eve-dim uppercase tracking-wider">
+        <span className="text-eve-dim">
           {t("ordersPillLabel")}
         </span>
         <span className="font-mono font-semibold">{label}</span>

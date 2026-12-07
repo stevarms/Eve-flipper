@@ -2723,7 +2723,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
           {/* ==== Item & Build ==== */}
           <div className="mt-3 pt-3 border-t border-eve-border/30">
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-2">
+            <div className="text-[10px] text-eve-dim mb-2">
               {t("industrySectionItemBuild")}
             </div>
             <SettingsGrid cols={5}>
@@ -2785,7 +2785,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                 blueprint-specific numbers group together and the top row
                 stays focused on "what am I building". */}
             <div className="mt-3 pt-3 border-t border-eve-border/30">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-2">
+              <div className="text-[10px] text-eve-dim mb-2">
                 {t("industrySectionBlueprintEfficiency")}
               </div>
               <SettingsGrid cols={2}>
@@ -2800,7 +2800,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
             {activityMode === "invention" && (
               <div className="mt-3">
-                <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-2">Invention</div>
+                <div className="text-[10px] text-eve-dim mb-2">Invention</div>
                 <SettingsGrid cols={2}>
                   <SettingsField label={t("industryScannerDecryptorLabel")} hint={t("industryDecryptorHint")}>
                     <SettingsSelect
@@ -2834,7 +2834,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
           {/* ==== Location & Fees ==== */}
           <div className="mt-3 pt-3 border-t border-eve-border/30">
-            <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-2">
+            <div className="text-[10px] text-eve-dim mb-2">
               {t("industrySectionLocationFees")}
             </div>
             <SettingsGrid cols={3}>
@@ -2992,7 +2992,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   shared PricingHubPicker so the Scanner and Analyze surfaces
                   behave identically — same hub chips, same autocomplete. */}
               <div className="mt-3">
-                <div className="text-[10px] uppercase tracking-wider text-eve-dim mb-2">
+                <div className="text-[10px] text-eve-dim mb-2">
                   {t("industryAnalyzeSellSystemLabel")}
                 </div>
                 <PricingHubPicker
@@ -3064,7 +3064,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
             <button
               onClick={handleAnalyze}
               disabled={!selectedItem || (selectedItem && !selectedItem.has_blueprint)}
-              className={`px-5 py-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all
+              className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
                 ${analyzing
                   ? "bg-eve-error/80 text-white hover:bg-eve-error"
                   : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
@@ -3141,7 +3141,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
         }}>
           <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="text-[10px] uppercase tracking-wider text-eve-dim">{t("industryLedgerTitle")}</div>
+              <div className="text-[10px] text-eve-dim">{t("industryLedgerTitle")}</div>
               {ledgerProjectsLoading && (
                 <span className="text-[10px] text-eve-dim">{t("industryLedgerSyncingProjects")}</span>
               )}
@@ -3280,7 +3280,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => { void handleRebalanceLedgerMaterialsFromInventory(); }}
                       disabled={rebalancingLedgerMaterials || !ledgerSnapshot}
-                      className="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border border-cyan-500/60 text-cyan-300 bg-cyan-900/10 hover:bg-cyan-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-sm border border-cyan-500/60 text-cyan-300 bg-cyan-900/10 hover:bg-cyan-900/20 disabled:opacity-40"
                       title="Rebalance material sourcing from current inventory"
                     >
                       Rebalance
@@ -3289,7 +3289,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => setOpsRecalcOpen(true)}
                       disabled={selectedLedgerProjectId <= 0}
-                      className="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border border-amber-500/60 text-amber-300 bg-amber-900/10 hover:bg-amber-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-sm border border-amber-500/60 text-amber-300 bg-amber-900/10 hover:bg-amber-900/20 disabled:opacity-40"
                     >
                       Recalc
                     </button>
@@ -3297,21 +3297,21 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => { void handleSyncLedgerBlueprintPoolFromAssets(); }}
                       disabled={syncingLedgerBlueprintPool}
-                      className="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border border-fuchsia-500/60 text-fuchsia-300 bg-fuchsia-900/10 hover:bg-fuchsia-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-sm border border-fuchsia-500/60 text-fuchsia-300 bg-fuchsia-900/10 hover:bg-fuchsia-900/20 disabled:opacity-40"
                     >
                       Sync BP
                     </button>
                     <button
                       type="button"
                       onClick={handleExportOpsMaterialsCSV}
-                      className="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border border-eve-border text-eve-dim hover:text-eve-text"
+                      className="px-2 py-0.5 text-[10px] rounded-sm border border-eve-border text-eve-dim hover:text-eve-text"
                     >
                       CSV
                     </button>
                     <button
                       type="button"
                       onClick={() => { void handleExportOpsMaterialsMultibuy(); }}
-                      className="px-2 py-0.5 text-[10px] uppercase tracking-wider rounded-sm border border-eve-accent text-eve-accent hover:bg-eve-accent/10"
+                      className="px-2 py-0.5 text-[10px] rounded-sm border border-eve-accent text-eve-accent hover:bg-eve-accent/10"
                     >
                       Multibuy
                     </button>

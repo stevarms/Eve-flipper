@@ -65,7 +65,7 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-[11px]">
-      <span className="text-eve-dim uppercase tracking-wider">{t("journalFeesLabel")}</span>
+      <span className="text-eve-dim">{t("journalFeesLabel")}</span>
       <span className="font-mono text-eve-text">
         {profile.sales_tax_percent.toFixed(2)}% / {profile.broker_fee_percent.toFixed(2)}%
       </span>

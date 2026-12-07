@@ -75,7 +75,7 @@ export function IndustryShoppingList({
       </div>
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-eve-dark z-10">
-          <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+          <tr className="text-eve-dim text-[10px] border-b border-eve-border">
             <th
               style={{ width: 32, minWidth: 32, maxWidth: 32 }}
               className="px-1 py-2"

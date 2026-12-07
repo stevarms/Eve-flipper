@@ -138,7 +138,7 @@ export function MiningSection({
 
       {/* Miner aggregation table */}
       <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpMiner")}s ({minerAgg.length})</div>
+        <div className="text-[10px] text-eve-dim mb-3">{t("corpMiner")}s ({minerAgg.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
@@ -177,7 +177,7 @@ export function MiningSection({
       {/* Expanded miner details */}
       {expandedMiner !== null && minerEntries.length > 0 && (
         <div className="bg-eve-dark/60 border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim uppercase tracking-wider mb-3">{t("corpMiningDetails")}: {minerAgg.find(m => m.id === expandedMiner)?.name}</div>
+          <div className="text-[10px] text-eve-dim mb-3">{t("corpMiningDetails")}: {minerAgg.find(m => m.id === expandedMiner)?.name}</div>
           <div className="border border-eve-border rounded-sm overflow-hidden max-h-60 overflow-y-auto">
             <table className="w-full text-xs">
               <thead className="bg-eve-panel sticky top-0 text-eve-dim">

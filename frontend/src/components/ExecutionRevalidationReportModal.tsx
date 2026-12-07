@@ -127,7 +127,7 @@ export function ExecutionRevalidationReportModal({
         <div className={`border rounded-sm p-3 ${statusClass(signal)}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] uppercase tracking-wider opacity-80">Final signal</div>
+              <div className="text-[11px] opacity-80">Final signal</div>
               <div className="font-mono text-lg">{signal}</div>
             </div>
             <div className="text-sm">{finalSignalText(signal)}</div>
@@ -136,27 +136,27 @@ export function ExecutionRevalidationReportModal({
 
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
           <div className="border border-green-500/40 bg-green-950/20 rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Safe</div>
+            <div className="text-eve-dim">Safe</div>
             <div className="text-green-300 font-mono text-xl">{report.safe}</div>
           </div>
           <div className="border border-yellow-500/40 bg-yellow-950/20 rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Changed</div>
+            <div className="text-eve-dim">Changed</div>
             <div className="text-yellow-300 font-mono text-xl">{report.changed}</div>
           </div>
           <div className="border border-red-500/40 bg-red-950/20 rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Danger</div>
+            <div className="text-eve-dim">Danger</div>
             <div className="text-red-300 font-mono text-xl">{report.danger}</div>
           </div>
           <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Old profit</div>
+            <div className="text-eve-dim">Old profit</div>
             <div className="text-eve-text font-mono">{formatISK(report.totalOldProfit)}</div>
           </div>
           <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Now profit</div>
+            <div className="text-eve-dim">Now profit</div>
             <div className="text-eve-text font-mono">{formatISK(report.totalNowProfit)}</div>
           </div>
           <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim uppercase tracking-wider">Delta</div>
+            <div className="text-eve-dim">Delta</div>
             <div
               className={`font-mono ${report.totalDeltaProfit >= 0 ? "text-green-300" : "text-red-300"}`}
             >
@@ -170,14 +170,14 @@ export function ExecutionRevalidationReportModal({
             type="button"
             onClick={() => void copyMultibuy()}
             disabled={executableRows.length === 0}
-            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold uppercase tracking-wider"
+            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             Copy non-danger multibuy
           </button>
           <button
             type="button"
             onClick={() => void copyReport()}
-            className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50 transition-colors text-xs font-semibold uppercase tracking-wider"
+            className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50 transition-colors text-xs font-semibold"
           >
             Copy report
           </button>
@@ -188,7 +188,7 @@ export function ExecutionRevalidationReportModal({
 
         <div className="border border-eve-border rounded-sm overflow-auto">
           <table className="w-full min-w-[1280px] text-xs">
-            <thead className="bg-eve-panel border-b border-eve-border text-eve-dim uppercase tracking-wider">
+            <thead className="bg-eve-panel border-b border-eve-border text-eve-dim">
               <tr>
                 <th className="text-left px-2 py-2">Status</th>
                 <th className="text-left px-2 py-2">Action</th>

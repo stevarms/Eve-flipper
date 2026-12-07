@@ -359,7 +359,7 @@ export function PIFactory({ isLoggedIn }: Props) {
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
             <span className="text-eve-accent text-base">🏭</span>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-eve-text">
+            <h3 className="text-sm font-semibold text-eve-text">
               {t("tabPIFactory")}
             </h3>
           </div>
@@ -375,7 +375,7 @@ export function PIFactory({ isLoggedIn }: Props) {
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px]">
-            <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-eve-dim font-medium block mb-1">
               {t("system")}
             </label>
             <SystemAutocomplete
@@ -384,7 +384,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             />
           </div>
           <div className="min-w-[240px]">
-            <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-eve-dim font-medium block mb-1">
               {t("colStationName")}
             </label>
             <select
@@ -410,7 +410,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <span className="text-[10px] uppercase tracking-wider text-eve-dim mr-1">
+            <span className="text-[10px] text-eve-dim mr-1">
               {t("tradeHubs")}
             </span>
             {STATION_TRADING_HUBS.map((hub) => {
@@ -443,7 +443,7 @@ export function PIFactory({ isLoggedIn }: Props) {
           </div>
           <div>
             <label
-              className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-eve-dim font-medium block mb-1"
               title={t("piFactoryPocoTaxHint")}
             >
               {t("piFactoryPocoTax")}
@@ -464,7 +464,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             />
           </div>
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-eve-dim font-medium block mb-1">
               {t("piFactorySalesTax")}
             </label>
             <input
@@ -483,7 +483,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             />
           </div>
           <div>
-            <label className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-eve-dim font-medium block mb-1">
               {t("piFactoryBrokerFee")}
             </label>
             <div className="flex items-center gap-1">
@@ -507,7 +507,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                   onClick={handleImportFees}
                   disabled={importingFees}
                   title={t("esiFeeSyncHint")}
-                  className="h-8 px-2 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[10px] uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="h-8 px-2 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {importingFees ? t("esiFeeSyncPending") : t("esiFeeSync")}
                 </button>
@@ -516,7 +516,7 @@ export function PIFactory({ isLoggedIn }: Props) {
           </div>
           <div>
             <label
-              className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-eve-dim font-medium block mb-1"
               title={t("piFactoryBufferDaysHint")}
             >
               {t("piFactoryBufferDays")}
@@ -538,7 +538,7 @@ export function PIFactory({ isLoggedIn }: Props) {
           </div>
           <div>
             <label
-              className="text-[11px] uppercase tracking-wider text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-eve-dim font-medium block mb-1"
               title={t("piFactoryLaunchpadHint")}
             >
               {t("piFactoryLaunchpad")}
@@ -573,7 +573,7 @@ export function PIFactory({ isLoggedIn }: Props) {
         {/* Left: schematic picker only — the portfolio itself lives as the
             factory cards on the right, so we don't duplicate that list here. */}
         <div className="flex flex-col min-h-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-2">
-          <div className="text-[10px] uppercase tracking-wider text-eve-dim px-1 mb-1 shrink-0">
+          <div className="text-[10px] text-eve-dim px-1 mb-1 shrink-0">
             {t("piFactoryAddSchematic")}
           </div>
           <input
@@ -593,7 +593,7 @@ export function PIFactory({ isLoggedIn }: Props) {
               >
                 <span className="truncate">{s.name}</span>
                 {s.output_tier && (
-                  <span className="shrink-0 text-[9px] text-eve-dim uppercase">
+                  <span className="shrink-0 text-[9px] text-eve-dim">
                     {s.output_tier}
                   </span>
                 )}
@@ -690,7 +690,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                 <div className="shrink-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div>
-                      <div className="text-xs font-semibold text-eve-accent uppercase tracking-wider">
+                      <div className="text-xs font-semibold text-eve-accent">
                         {t("piFactoryShoppingList")}
                       </div>
                       <div className="text-[10px] text-eve-dim">
@@ -732,7 +732,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                   </div>
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+                      <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                         <th className="px-2 py-1 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -842,7 +842,7 @@ function Stat({
   return (
     <div>
       <div
-        className={`text-[10px] uppercase tracking-wider text-eve-dim ${lHint ? "cursor-help" : ""}`}
+        className={`text-[10px] text-eve-dim ${lHint ? "cursor-help" : ""}`}
         title={lHint}
       >
         {label}
@@ -983,12 +983,12 @@ function FactoryCard({
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-bold text-eve-text uppercase tracking-wider truncate">
+            <span className="text-sm font-bold text-eve-text truncate">
               {result?.schematic_name ?? cfg.name}
             </span>
             {tier && tierStyle && (
               <span
-                className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] leading-none font-semibold uppercase tracking-wider ${tierStyle.badge}`}
+                className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] leading-none font-semibold ${tierStyle.badge}`}
               >
                 {tier}
               </span>
@@ -1010,7 +1010,7 @@ function FactoryCard({
           )}
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-[10px] uppercase tracking-wider text-eve-dim">
+          <label className="text-[10px] text-eve-dim">
             {t("piFactoryFactories")}
           </label>
           <input
@@ -1060,7 +1060,7 @@ function FactoryCard({
               <col style={{ width: 110 }} />
             </colgroup>
             <thead>
-              <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                 <th className="px-2 py-1 text-left font-medium truncate">
                   {t("piFactoryInput")}
                 </th>
@@ -1279,7 +1279,7 @@ function MetricCell({
   return (
     <div>
       <div
-        className={`text-[10px] uppercase tracking-wider text-eve-dim ${lHint ? "cursor-help" : ""}`}
+        className={`text-[10px] text-eve-dim ${lHint ? "cursor-help" : ""}`}
         title={lHint}
       >
         {label}

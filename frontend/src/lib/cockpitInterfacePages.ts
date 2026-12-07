@@ -1,11 +1,5 @@
 export type InterfacePage =
   | "overview"
-  | "presets"
-  | "adaptive"
-  | "roles"
-  | "context"
-  | "templates"
-  | "gallery"
   | "navigation"
   | "layout"
   | "density"
@@ -25,12 +19,6 @@ export type InterfacePage =
 
 export const cockpitInterfacePages: { id: InterfacePage; label: string }[] = [
   { id: "overview", label: "Overview" },
-  { id: "presets", label: "Profile Presets" },
-  { id: "adaptive", label: "Adaptive Cockpit" },
-  { id: "roles", label: "Role Aware" },
-  { id: "context", label: "Context Cockpit" },
-  { id: "templates", label: "Workspace Templates" },
-  { id: "gallery", label: "Community Gallery" },
   { id: "navigation", label: "Main Navigation" },
   { id: "layout", label: "Per-tab Layout" },
   { id: "density", label: "Density" },

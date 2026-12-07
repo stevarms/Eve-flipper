@@ -4744,3 +4744,53 @@ export interface IncomeOnlineCharacter {
   last_login?: string;
   last_logout?: string;
 }
+
+// --- Net worth: the one "what I'm worth" figure (internal/engine/networth.go)
+
+export interface NetWorthHolder {
+  kind: "character" | "corporation";
+  id: number;
+  name: string;
+  included: boolean;
+  wallet_isk: number;
+  assets_isk: number;
+  sell_orders_isk: number;
+  buy_escrow_isk: number;
+  total_isk: number;
+  priced_types: number;
+  unpriced_types: number;
+  error?: string;
+}
+
+export interface NetWorthBreakdown {
+  wallets_isk: number;
+  assets_isk: number;
+  sell_orders_isk: number;
+  buy_escrow_isk: number;
+}
+
+export interface NetWorthAsset {
+  type_id: number;
+  type_name: string;
+  quantity: number;
+  value_isk: number;
+}
+
+export interface NetWorth {
+  total_isk: number;
+  breakdown: NetWorthBreakdown;
+  holders: NetWorthHolder[];
+  top_assets: NetWorthAsset[];
+  priced_types: number;
+  unpriced_types: number;
+}
+
+export interface NetWorthResponse {
+  /** fresh: just fetched from ESI; stored: the latest snapshot; empty: none yet. */
+  status: "fresh" | "stored" | "empty";
+  as_of?: string;
+  networth?: NetWorth;
+  history: { date: string; total_isk: number }[];
+  excluded_corporation_ids: number[];
+  warnings?: string[];
+}

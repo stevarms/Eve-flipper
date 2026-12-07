@@ -429,7 +429,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
       <th className={right ? THR : TH} title={hint} aria-sort={active ? (prefs.sortDir === "asc" ? "ascending" : "descending") : "none"}>
         <button
           type="button"
-          className={`uppercase tracking-wider hover:text-eve-text ${active ? "text-eve-accent" : ""}`}
+          className={`hover:text-eve-text ${active ? "text-eve-accent" : ""}`}
           onClick={() => toggleSort(key)}
           title={t("lpTipSort")}
         >
@@ -761,7 +761,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
         ) : (
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-eve-dark z-10">
-              <tr className="text-eve-dim text-[10px] uppercase tracking-wider border-b border-eve-border">
+              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
                 <th className="px-2 py-1.5 w-6"></th>
                 <th className="px-1 py-1.5 w-14"></th>
                 {sortHeader("offer", t("lpColItem"), false, t("lpColItemHint"))}
@@ -823,7 +823,7 @@ function BreakdownPanel({ row }: { row: LPOfferRow }) {
   return (
     <div className="space-y-1 md:col-span-2">
       <div className="flex items-center gap-2">
-        <span className="text-eve-dim uppercase tracking-wider text-[10px]">{t("lpDetailBreakdown")}</span>
+        <span className="text-eve-dim text-[10px]">{t("lpDetailBreakdown")}</span>
         {methods.map((m) => (
           <button
             key={m}
@@ -875,7 +875,7 @@ function OfferDetail({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-[11px]">
       <div className="space-y-1">
-        <div className="text-eve-dim uppercase tracking-wider text-[10px]">{t("lpDetailCost")}</div>
+        <div className="text-eve-dim text-[10px]">{t("lpDetailCost")}</div>
         <div className="flex justify-between">
           <span>ISK</span>
           <span className="font-mono">{formatISK(row.isk_cost)}</span>
@@ -903,7 +903,7 @@ function OfferDetail({
       </div>
 
       <div className="space-y-1">
-        <div className="text-eve-dim uppercase tracking-wider text-[10px]">
+        <div className="text-eve-dim text-[10px]">
           {row.is_blueprint ? t("lpDetailProductMarket", { product: row.product_name }) : t("lpDetailMarket")}
         </div>
         <div className="flex justify-between">
@@ -936,7 +936,7 @@ function OfferDetail({
 
       {row.is_blueprint && (
         <div className="space-y-1">
-          <div className="text-eve-dim uppercase tracking-wider text-[10px]">{t("lpDetailBlueprint")}</div>
+          <div className="text-eve-dim text-[10px]">{t("lpDetailBlueprint")}</div>
           <div>{t("lpDetailBlueprintRuns", { runs: row.runs, product: row.product_name })}</div>
           <div>
             {row.bpc_override
