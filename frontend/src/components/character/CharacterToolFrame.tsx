@@ -39,5 +39,5 @@ export function CharacterToolFrame({ children, needsData = false }: CharacterToo
     return <div className="flex h-40 items-center justify-center text-fg-tertiary">{t("loading")}...</div>;
   }
 
-  return <div className="min-h-0 flex-1 overflow-auto p-4">{children}</div>;
+  return <div className="min-h-0 flex-1 overflow-auto bg-surface-0 p-4">{children}</div>;
 }

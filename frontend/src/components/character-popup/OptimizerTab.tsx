@@ -4,6 +4,7 @@ import { getPortfolioOptimization, type CharacterScope, type OptimizerResult } f
 import { type TranslationKey, useI18n } from "../../lib/i18n";
 import type { AllocationSuggestion, AssetStats, OptimizerDiagnostic, PortfolioCapital, PortfolioPositionRisk } from "../../lib/types";
 import { StatCard } from "./shared";
+import { Segmented } from "@/components/ui/stat";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 type OptPeriod = 30 | 90 | 180;
 
@@ -37,7 +38,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
   if (fetchError) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-xs space-y-2">
-        <div className="text-eve-error">{fetchError}</div>
+        <div className="text-loss">{fetchError}</div>
       </div>
     );
   }
@@ -47,37 +48,37 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
     const diag = result.diagnostic;
     return (
       <div className="flex flex-col items-center justify-center h-full text-xs space-y-4 px-4">
-        <div className="text-eve-dim text-sm">{t("optNoData")}</div>
+        <div className="text-fg-tertiary text-sm">{t("optNoData")}</div>
 
         {diag ? (
-          <div className="bg-eve-panel border border-eve-border rounded-sm p-4 max-w-lg w-full space-y-3">
+          <div className="bg-surface-1 rounded-[10px] p-4 max-w-lg w-full space-y-3">
             <div className="text-[10px] text-eve-accent mb-2">{t("optDiagTitle")}</div>
 
             <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px]">
-              <span className="text-eve-dim">{t("optDiagTotalTxns")}</span>
-              <span className="text-eve-text text-right">{diag.total_transactions}</span>
-              <span className="text-eve-dim">{t("optDiagWithinLookback")}</span>
-              <span className="text-eve-text text-right">{diag.within_lookback}</span>
-              <span className="text-eve-dim">{t("optDiagUniqueDays")}</span>
-              <span className={`text-right ${diag.unique_days < diag.min_days_required ? "text-eve-error" : "text-eve-text"}`}>
+              <span className="text-fg-tertiary">{t("optDiagTotalTxns")}</span>
+              <span className="text-fg text-right">{diag.total_transactions}</span>
+              <span className="text-fg-tertiary">{t("optDiagWithinLookback")}</span>
+              <span className="text-fg text-right">{diag.within_lookback}</span>
+              <span className="text-fg-tertiary">{t("optDiagUniqueDays")}</span>
+              <span className={`text-right ${diag.unique_days < diag.min_days_required ? "text-loss" : "text-fg"}`}>
                 {diag.unique_days}
               </span>
-              <span className="text-eve-dim">{t("optDiagUniqueItems")}</span>
-              <span className="text-eve-text text-right">{diag.unique_items}</span>
-              <span className="text-eve-dim">{t("optDiagQualified")}</span>
-              <span className={`text-right font-bold ${diag.qualified_items < 2 ? "text-eve-error" : "text-eve-profit"}`}>
+              <span className="text-fg-tertiary">{t("optDiagUniqueItems")}</span>
+              <span className="text-fg text-right">{diag.unique_items}</span>
+              <span className="text-fg-tertiary">{t("optDiagQualified")}</span>
+              <span className={`text-right font-bold ${diag.qualified_items < 2 ? "text-loss" : "text-profit"}`}>
                 {diag.qualified_items} / {t("optDiagMinRequired", { n: 2 })}
               </span>
-              <span className="text-eve-dim">{t("optDiagMinDays")}</span>
+              <span className="text-fg-tertiary">{t("optDiagMinDays")}</span>
               <span className="text-eve-accent text-right">{diag.min_days_required} {t("optDiagDays")}</span>
             </div>
 
             {diag.top_items && diag.top_items.length > 0 && (
               <div>
-                <div className="text-[10px] text-eve-dim mb-1.5 mt-2">{t("optDiagTopItems")}</div>
+                <div className="text-[11px] text-fg-tertiary mb-1.5 mt-2">{t("optDiagTopItems")}</div>
                 <table className="w-full text-[11px]">
                   <thead>
-                    <tr className="text-eve-dim border-b border-eve-border">
+                    <tr className="text-fg-tertiary border-b border-eve-border">
                       <th className="text-left py-1 font-normal">{t("optAssetName")}</th>
                       <th className="text-right py-1 font-normal">{t("optDiagDays")}</th>
                       <th className="text-right py-1 font-normal">{t("optDiagTxnCount")}</th>
@@ -85,12 +86,12 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
                   </thead>
                   <tbody>
                     {diag.top_items.map((item) => (
-                      <tr key={item.type_id} className="border-b border-eve-border/30">
-                        <td className="py-1 text-eve-text">{item.type_name || `#${item.type_id}`}</td>
-                        <td className={`py-1 text-right ${item.trading_days >= diag.min_days_required ? "text-eve-profit" : "text-eve-error"}`}>
+                      <tr key={item.type_id} className="border-b border-eve-border/40">
+                        <td className="py-1 text-fg">{item.type_name || `#${item.type_id}`}</td>
+                        <td className={`py-1 text-right ${item.trading_days >= diag.min_days_required ? "text-profit" : "text-loss"}`}>
                           {item.trading_days}d
                         </td>
-                        <td className="py-1 text-right text-eve-dim">{item.transactions}</td>
+                        <td className="py-1 text-right text-fg-tertiary">{item.transactions}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -98,12 +99,12 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
               </div>
             )}
 
-            <div className="text-[10px] text-eve-dim text-center mt-2 border-t border-eve-border pt-2">
+            <div className="text-[11px] text-fg-tertiary text-center mt-2 border-t border-eve-border pt-2">
               {t("optDiagExplanation")}
             </div>
           </div>
         ) : (
-          <div className="text-[10px] max-w-md text-center text-eve-dim">{t("optNoDataHint")}</div>
+          <div className="text-[10px] max-w-md text-center text-fg-tertiary">{t("optNoDataHint")}</div>
         )}
       </div>
     );
@@ -111,7 +112,7 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
   if (!result || !result.ok) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-eve-dim text-xs space-y-2">
+      <div className="flex flex-col items-center justify-center h-full text-fg-tertiary text-xs space-y-2">
         <div>{t("optNoData")}</div>
         <div className="text-[10px] max-w-md text-center">{t("optNoDataHint")}</div>
       </div>
@@ -127,30 +128,20 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
       {/* Header + Period selector */}
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs text-eve-dim">{t("optTitle")}</div>
-          <div className="text-[10px] text-eve-dim mt-0.5">{t("optDesc")}</div>
+          <div className="text-sm font-semibold text-fg">{t("optTitle")}</div>
+          <div className="text-[11px] text-fg-tertiary mt-0.5">{t("optDesc")}</div>
         </div>
-        <div className="flex gap-1">
-          {([30, 90, 180] as OptPeriod[]).map((p) => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`px-2.5 py-1 text-[10px] rounded-sm border transition-colors ${
-                period === p
-                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                  : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
-              }`}
-            >
-              {t(`optPeriod${p}d` as TranslationKey)}
-            </button>
-          ))}
-        </div>
+        <Segmented<OptPeriod>
+          value={period}
+          onChange={setPeriod}
+          options={([30, 90, 180] as OptPeriod[]).map((p) => ({ value: p, label: t(`optPeriod${p}d` as TranslationKey) }))}
+        />
       </div>
 
       {data.capital && <CapitalRiskPanel capital={data.capital} formatIsk={formatIsk} />}
 
       {!data.capital && data.warnings && data.warnings.length > 0 && (
-        <div className="bg-amber-500/5 border border-amber-500/25 rounded-sm px-3 py-2 text-[10px] text-amber-300">
+        <div className="bg-warn/10 rounded-[10px] px-3 py-2 text-[10px] text-warn">
           {data.warnings.slice(0, 3).join(" | ")}
         </div>
       )}
@@ -165,20 +156,20 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
       {/* Portfolio comparison cards */}
       {optimizerReady && <div className="grid grid-cols-3 gap-3">
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim mb-1">{t("optCurrentPortfolio")}</div>
-          <div className="text-lg font-bold text-eve-text">{data.current_sharpe.toFixed(2)}</div>
-          <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-3">
+          <div className="text-[11px] text-fg-tertiary mb-1">{t("optCurrentPortfolio")}</div>
+          <div className="text-lg font-bold text-fg">{data.current_sharpe.toFixed(2)}</div>
+          <div className="text-xs text-fg-tertiary">{t("optSharpe")}</div>
         </div>
-        <div className="bg-eve-panel border border-eve-accent/30 rounded-sm p-3">
+        <div className="bg-surface-1 rounded-[10px] ring-1 ring-eve-accent/30 p-3">
           <div className="text-[10px] text-eve-accent mb-1">{t("optOptimalPortfolio")}</div>
           <div className="text-lg font-bold text-eve-accent">{data.optimal_sharpe.toFixed(2)}</div>
-          <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
+          <div className="text-xs text-fg-tertiary">{t("optSharpe")}</div>
         </div>
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim mb-1">{t("optMinVarPortfolio")}</div>
-          <div className="text-lg font-bold text-eve-text">{data.min_var_sharpe.toFixed(2)}</div>
-          <div className="text-xs text-eve-dim">{t("optSharpe")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-3">
+          <div className="text-[11px] text-fg-tertiary mb-1">{t("optMinVarPortfolio")}</div>
+          <div className="text-lg font-bold text-fg">{data.min_var_sharpe.toFixed(2)}</div>
+          <div className="text-xs text-fg-tertiary">{t("optSharpe")}</div>
         </div>
       </div>}
 
@@ -188,21 +179,21 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
           label={t("optHHI")}
           value={data.hhi.toFixed(3)}
           subvalue={t("optHHIHint")}
-          color={data.hhi < 0.15 ? "text-eve-profit" : data.hhi < 0.25 ? "text-eve-accent" : "text-eve-error"}
+          color={data.hhi < 0.15 ? "text-profit" : data.hhi < 0.25 ? "text-eve-accent" : "text-loss"}
         />
         <StatCard
           label={t("optDivRatio")}
           value={data.diversification_ratio.toFixed(2)}
           subvalue={t("optDivRatioHint")}
-          color={data.diversification_ratio > 1.2 ? "text-eve-profit" : "text-eve-accent"}
+          color={data.diversification_ratio > 1.2 ? "text-profit" : "text-eve-accent"}
         />
       </div>}
 
       {/* Efficient Frontier */}
       {optimizerReady && data.efficient_frontier && data.efficient_frontier.length > 0 && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim mb-1">{t("optFrontier")}</div>
-          <div className="text-[9px] text-eve-dim mb-2">{t("optFrontierHint")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-3">
+          <div className="text-[11px] text-fg-tertiary mb-1">{t("optFrontier")}</div>
+          <div className="text-[11px] text-fg-tertiary mb-2">{t("optFrontierHint")}</div>
           <EfficientFrontierChart
             frontier={data.efficient_frontier}
             currentWeights={data.current_weights}
@@ -218,23 +209,23 @@ export function OptimizerTab({ formatIsk, characterScope, t }: OptimizerTabProps
 
       {/* Correlation Matrix */}
       {optimizerReady && data.correlation_matrix && data.assets.length > 1 && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim mb-1">{t("optCorrelation")}</div>
-          <div className="text-[9px] text-eve-dim mb-2">{t("optCorrelationHint")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-3">
+          <div className="text-[11px] text-fg-tertiary mb-1">{t("optCorrelation")}</div>
+          <div className="text-[11px] text-fg-tertiary mb-2">{t("optCorrelationHint")}</div>
           <CorrelationMatrix assets={data.assets} matrix={data.correlation_matrix} />
         </div>
       )}
 
       {/* Asset Table */}
-      {optimizerReady && <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-        <div className="text-[10px] text-eve-dim mb-2">{t("optAssets")}</div>
+      {optimizerReady && <div className="bg-surface-1 rounded-[10px] p-3">
+        <div className="text-[11px] text-fg-tertiary mb-2">{t("optAssets")}</div>
         <AssetTable assets={data.assets} currentWeights={data.current_weights} optimalWeights={data.optimal_weights} formatIsk={formatIsk} t={t} />
       </div>}
 
       {/* Suggestions */}
       {optimizerReady && data.suggestions && data.suggestions.filter((s) => s.action !== "hold").length > 0 && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim mb-2">{t("optSuggestions")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-3">
+          <div className="text-[11px] text-fg-tertiary mb-2">{t("optSuggestions")}</div>
           <SuggestionsPanel suggestions={data.suggestions} t={t} />
         </div>
       )}
@@ -251,11 +242,11 @@ function CapitalRiskPanel({ capital, formatIsk }: { capital: PortfolioCapital; f
   const inventoryWidth = pctWidth(capital.inventory_pct);
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm p-3 space-y-3">
+    <div className="bg-surface-1 rounded-[10px] p-3 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] text-eve-dim">Capital / Risk</div>
-          <div className="text-[9px] text-eve-dim mt-0.5">wallet, open inventory, active orders, liquidity and concentration</div>
+          <div className="text-[11px] text-fg-tertiary">Capital / Risk</div>
+          <div className="text-[11px] text-fg-tertiary mt-0.5">wallet, open inventory, active orders, liquidity and concentration</div>
         </div>
         <div className={`text-xs font-bold ${riskColor}`}>
           {capital.risk_level || "low"} {formatPct(capital.risk_score)}
@@ -263,30 +254,30 @@ function CapitalRiskPanel({ capital, formatIsk }: { capital: PortfolioCapital; f
       </div>
 
       <div className="grid grid-cols-4 gap-3">
-        <StatCard label="Estimated equity" value={formatIsk(capital.estimated_equity_isk)} subvalue={`wallet ${formatIsk(capital.wallet_isk)}`} color="text-eve-text" />
+        <StatCard label="Estimated equity" value={formatIsk(capital.estimated_equity_isk)} subvalue={`wallet ${formatIsk(capital.wallet_isk)}`} color="text-fg" />
         <StatCard label="Used capital" value={formatIsk(capital.used_capital_isk)} subvalue={`${formatPct(capital.inventory_pct)} inventory`} color="text-eve-accent" />
-        <StatCard label="Buy orders" value={formatIsk(capital.active_buy_order_isk)} subvalue={`${formatPct(capital.locked_buy_pct)} locked`} color={capital.locked_buy_pct > 50 ? "text-eve-error" : "text-eve-text"} />
-        <StatCard label="Sell backlog" value={formatIsk(capital.active_sell_order_isk)} subvalue={`${formatPct(capital.sell_backlog_pct)} of inventory mark`} color={capital.sell_backlog_pct > 80 ? "text-eve-error" : "text-eve-profit"} />
+        <StatCard label="Buy orders" value={formatIsk(capital.active_buy_order_isk)} subvalue={`${formatPct(capital.locked_buy_pct)} locked`} color={capital.locked_buy_pct > 50 ? "text-loss" : "text-fg"} />
+        <StatCard label="Sell backlog" value={formatIsk(capital.active_sell_order_isk)} subvalue={`${formatPct(capital.sell_backlog_pct)} of inventory mark`} color={capital.sell_backlog_pct > 80 ? "text-loss" : "text-profit"} />
       </div>
 
       <div className="space-y-1.5">
-        <div className="h-2 bg-eve-dark rounded-sm overflow-hidden flex">
-          <div className="bg-eve-profit/70" style={{ width: `${freeWidth}%` }} />
+        <div className="h-2 bg-surface-2 rounded-md overflow-hidden flex">
+          <div className="bg-profit/70" style={{ width: `${freeWidth}%` }} />
           <div className="bg-eve-accent/80" style={{ width: `${buyWidth}%` }} />
           <div className="bg-sky-500/70" style={{ width: `${inventoryWidth}%` }} />
         </div>
-        <div className="grid grid-cols-4 gap-2 text-[10px] text-eve-dim">
+        <div className="grid grid-cols-4 gap-2 text-[11px] text-fg-tertiary">
           <span>free {formatPct(capital.free_capital_pct)}</span>
           <span>buy lock {formatPct(capital.locked_buy_pct)}</span>
           <span>inventory {formatPct(capital.inventory_pct)}</span>
-          <span className={capital.top_exposure_pct > 45 ? "text-eve-error" : ""}>top item {formatPct(capital.top_exposure_pct)}</span>
+          <span className={capital.top_exposure_pct > 45 ? "text-loss" : ""}>top item {formatPct(capital.top_exposure_pct)}</span>
         </div>
       </div>
 
       {capital.warnings && capital.warnings.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {capital.warnings.slice(0, 5).map((warning) => (
-            <span key={warning} className="px-2 py-0.5 rounded-sm border border-amber-500/25 bg-amber-500/5 text-[10px] text-amber-300">
+            <span key={warning} className="px-2 py-0.5 rounded-md bg-warn/10 text-[10px] text-warn">
               {warningLabel(warning)}
             </span>
           ))}
@@ -298,17 +289,17 @@ function CapitalRiskPanel({ capital, formatIsk }: { capital: PortfolioCapital; f
 
 function OptimizerDiagnosticNotice({ diagnostic }: { diagnostic: OptimizerDiagnostic | null }) {
   return (
-    <div className="bg-amber-500/5 border border-amber-500/25 rounded-sm p-3 text-xs">
-      <div className="text-[10px] text-amber-300 mb-1">Markowitz model not ready</div>
+    <div className="bg-warn/10 rounded-[10px] p-3 text-xs">
+      <div className="text-[10px] text-warn mb-1">Markowitz model not ready</div>
       {diagnostic ? (
-        <div className="grid grid-cols-4 gap-3 text-[10px] text-eve-dim">
-          <span>txns <b className="text-eve-text">{diagnostic.total_transactions}</b></span>
-          <span>lookback <b className="text-eve-text">{diagnostic.within_lookback}</b></span>
-          <span>days <b className="text-eve-text">{diagnostic.unique_days}</b> / {diagnostic.min_days_required}</span>
-          <span>items <b className="text-eve-text">{diagnostic.qualified_items}</b> / 2 qualified</span>
+        <div className="grid grid-cols-4 gap-3 text-[11px] text-fg-tertiary">
+          <span>txns <b className="text-fg">{diagnostic.total_transactions}</b></span>
+          <span>lookback <b className="text-fg">{diagnostic.within_lookback}</b></span>
+          <span>days <b className="text-fg">{diagnostic.unique_days}</b> / {diagnostic.min_days_required}</span>
+          <span>items <b className="text-fg">{diagnostic.qualified_items}</b> / 2 qualified</span>
         </div>
       ) : (
-        <div className="text-[10px] text-eve-dim">Capital risk is available, but the optimizer needs more closed trading history.</div>
+        <div className="text-[11px] text-fg-tertiary">Capital risk is available, but the optimizer needs more closed trading history.</div>
       )}
     </div>
   );
@@ -319,18 +310,18 @@ function PositionRiskTable({ risks, formatIsk }: { risks: PortfolioPositionRisk[
   const rows = [...risks].sort((a, b) => b.risk_score - a.risk_score).slice(0, 20);
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
+    <div className="bg-surface-1 rounded-[10px] p-3">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <div className="text-[10px] text-eve-dim">Position risk</div>
-          <div className="text-[9px] text-eve-dim mt-0.5">inventory exposure, active orders, liquidation speed and target allocation</div>
+          <div className="text-[11px] text-fg-tertiary">Position risk</div>
+          <div className="text-[11px] text-fg-tertiary mt-0.5">inventory exposure, active orders, liquidation speed and target allocation</div>
         </div>
-        <div className="text-[10px] text-eve-dim">{rows.length} rows</div>
+        <div className="text-[11px] text-fg-tertiary">{rows.length} rows</div>
       </div>
-      <div className="border border-eve-border rounded-sm overflow-x-auto">
+      <div className="overflow-x-auto">
         <table className="w-full text-xs min-w-[980px]">
-          <thead className="bg-eve-panel">
-            <tr className="text-eve-dim">
+          <thead className="bg-surface-1">
+            <tr className="border-b border-eve-border text-fg-tertiary">
               <th className="px-3 py-2 text-left">{t("optimizerColAction")}</th>
               <th className="px-3 py-2 text-left">{t("optimizerColItem")}</th>
               <th className="px-3 py-2 text-right">{t("optimizerColExposure")}</th>
@@ -347,14 +338,14 @@ function PositionRiskTable({ risks, formatIsk }: { risks: PortfolioPositionRisk[
             {rows.map((row) => {
               const riskColor = riskTextClass(row.risk_level, row.risk_score);
               return (
-                <tr key={row.type_id} className="group border-t border-eve-border/50 hover:bg-eve-dark/40">
+                <tr key={row.type_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
                   <td className="px-3 py-2">
-                    <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-bold ${actionBadgeClass(row.action)}`}>
+                    <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${actionBadgeClass(row.action)}`}>
                       {actionLabel(row.action)}
                     </span>
-                    <div className="text-[9px] text-eve-dim mt-1">{reasonLabel(row.reason)}</div>
+                    <div className="text-[11px] text-fg-tertiary mt-1">{reasonLabel(row.reason)}</div>
                   </td>
-                  <td className="max-w-[240px] px-3 py-2 text-eve-text">
+                  <td className="max-w-[240px] px-3 py-2 text-fg">
                     <ItemRef
                       typeId={row.type_id}
                       name={row.type_name}
@@ -369,28 +360,28 @@ function PositionRiskTable({ risks, formatIsk }: { risks: PortfolioPositionRisk[
                     />
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <div className="text-eve-text">{formatIsk(row.exposure_isk)}</div>
-                    <div className="text-[9px] text-eve-dim">{formatPct(row.exposure_pct)}</div>
+                    <div className="text-fg">{formatIsk(row.exposure_isk)}</div>
+                    <div className="text-[11px] text-fg-tertiary">{formatPct(row.exposure_pct)}</div>
                   </td>
                   <td className="px-3 py-2 text-right">
                     <div className="text-eve-accent">{formatPct(row.target_pct)}</div>
-                    <div className={`text-[9px] ${row.delta_pct >= 0 ? "text-eve-profit" : "text-eve-error"}`}>{formatSignedPct(row.delta_pct)}</div>
+                    <div className={`text-[11px] ${row.delta_pct >= 0 ? "text-profit" : "text-loss"}`}>{formatSignedPct(row.delta_pct)}</div>
                   </td>
                   <td className={`px-3 py-2 text-right font-bold ${riskColor}`}>{formatPct(row.risk_score)}</td>
-                  <td className="px-3 py-2 text-right text-eve-dim">{formatDays(row.days_to_liquidate)}</td>
-                  <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(row.active_buy_isk)}</td>
-                  <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(row.active_sell_isk)}</td>
-                  <td className={`px-3 py-2 text-right ${row.unrealized_pnl >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                  <td className="px-3 py-2 text-right text-fg-tertiary">{formatDays(row.days_to_liquidate)}</td>
+                  <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(row.active_buy_isk)}</td>
+                  <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(row.active_sell_isk)}</td>
+                  <td className={`px-3 py-2 text-right ${row.unrealized_pnl >= 0 ? "text-profit" : "text-loss"}`}>
                     <div>{row.unrealized_pnl >= 0 ? "+" : ""}{formatIsk(row.unrealized_pnl)}</div>
-                    <div className="text-[9px]">{formatSignedPct(row.unrealized_roi_pct)}</div>
+                    <div className="text-[11px]">{formatSignedPct(row.unrealized_roi_pct)}</div>
                   </td>
                   <td className="px-3 py-2 text-right">
                     {row.suggested_buy_isk > 0 ? (
-                      <span className="text-eve-profit">buy {formatIsk(row.suggested_buy_isk)}</span>
+                      <span className="text-profit">buy {formatIsk(row.suggested_buy_isk)}</span>
                     ) : row.suggested_sell_isk > 0 ? (
-                      <span className="text-eve-error">sell {formatIsk(row.suggested_sell_isk)}</span>
+                      <span className="text-loss">sell {formatIsk(row.suggested_sell_isk)}</span>
                     ) : (
-                      <span className="text-eve-dim">hold</span>
+                      <span className="text-fg-tertiary">hold</span>
                     )}
                   </td>
                 </tr>
@@ -425,9 +416,9 @@ function formatDays(value: number) {
 }
 
 function riskTextClass(level: string, score: number) {
-  if (level === "high" || score >= 70) return "text-eve-error";
+  if (level === "high" || score >= 70) return "text-loss";
   if (level === "medium" || score >= 35) return "text-eve-accent";
-  return "text-eve-profit";
+  return "text-profit";
 }
 
 function actionBadgeClass(action: string) {
@@ -438,9 +429,9 @@ function actionBadgeClass(action: string) {
     case "liquidate":
       return "bg-red-500/10 border-red-500/25 text-red-300";
     case "pause_buy":
-      return "bg-amber-500/10 border-amber-500/25 text-amber-300";
+      return "bg-amber-500/10 border-amber-500/25 text-warn";
     default:
-      return "bg-eve-dark border-eve-border text-eve-dim";
+      return "bg-surface-2 border-eve-border text-fg-tertiary";
   }
 }
 
@@ -584,22 +575,22 @@ function EfficientFrontierChart({
       </svg>
 
       {/* Legend */}
-      <div className="flex gap-4 justify-center mt-1 text-[9px]">
+      <div className="flex gap-4 justify-center mt-1 text-[11px]">
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-[#f0883e]" />
-          <span className="text-eve-dim">{t("optimizerLegendCurrent")}</span>
+          <span className="text-fg-tertiary">{t("optimizerLegendCurrent")}</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-[#58a6ff]" />
-          <span className="text-eve-dim">{t("optimizerLegendOptimal")}</span>
+          <span className="text-fg-tertiary">{t("optimizerLegendOptimal")}</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-[#3fb950]" />
-          <span className="text-eve-dim">{t("optimizerLegendMinVar")}</span>
+          <span className="text-fg-tertiary">{t("optimizerLegendMinVar")}</span>
         </div>
         <div className="flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-[#8b949e] opacity-50" />
-          <span className="text-eve-dim">{t("optimizerLegendAssets")}</span>
+          <span className="text-fg-tertiary">{t("optimizerLegendAssets")}</span>
         </div>
       </div>
     </div>
@@ -629,7 +620,7 @@ function CorrelationMatrix({ assets, matrix }: { assets: AssetStats[]; matrix: n
           {assets.map((a, j) => (
             <div
               key={j}
-              className="text-[8px] text-eve-dim truncate text-center"
+              className="text-[8px] text-fg-tertiary truncate text-center"
               style={{ width: cellSize }}
               title={a.type_name}
             >
@@ -641,7 +632,7 @@ function CorrelationMatrix({ assets, matrix }: { assets: AssetStats[]; matrix: n
         {assets.map((rowAsset, i) => (
           <div key={i} className="flex gap-px items-center">
             <div
-              className="text-[8px] text-eve-dim truncate text-right pr-1"
+              className="text-[8px] text-fg-tertiary truncate text-right pr-1"
               style={{ width: cellSize * 3 }}
               title={rowAsset.type_name}
             >
@@ -650,7 +641,7 @@ function CorrelationMatrix({ assets, matrix }: { assets: AssetStats[]; matrix: n
             {matrix[i].map((val, j) => (
               <div
                 key={j}
-                className={`flex items-center justify-center text-[8px] font-mono rounded-[2px] ${corrColor(val)} ${
+                className={`flex items-center justify-center text-[8px] tabular-nums rounded-[2px] ${corrColor(val)} ${
                   i === j ? "ring-1 ring-eve-accent/30" : ""
                 }`}
                 style={{ width: cellSize, height: cellSize }}
@@ -682,10 +673,10 @@ function AssetTable({
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
+    <div className="rounded-md bg-surface-2/60 overflow-hidden">
       <table className="w-full text-xs">
-        <thead className="bg-eve-panel">
-          <tr className="text-eve-dim">
+        <thead className="bg-surface-1">
+          <tr className="border-b border-eve-border text-fg-tertiary">
             <th className="px-3 py-2 text-left">{t("optAssetName")}</th>
             <th className="px-3 py-2 text-right">{t("optCurrentPct")}</th>
             <th className="px-3 py-2 text-right">{t("optOptimalPct")}</th>
@@ -698,8 +689,8 @@ function AssetTable({
         <tbody>
           {assets.map((asset, i) => {
             return (
-              <tr key={asset.type_id} className="group border-t border-eve-border/50 hover:bg-eve-panel/50">
-                <td className="max-w-[220px] px-3 py-2 text-eve-text">
+              <tr key={asset.type_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
+                <td className="max-w-[220px] px-3 py-2 text-fg">
                   <ItemRef
                     typeId={asset.type_id}
                     name={asset.type_name}
@@ -710,9 +701,9 @@ function AssetTable({
                     marketLabel={t("openMarketHint")}
                   />
                 </td>
-                <td className="px-3 py-2 text-right text-eve-text">
+                <td className="px-3 py-2 text-right text-fg">
                   <div className="flex items-center justify-end gap-1">
-                    <div className="w-12 h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                    <div className="w-12 h-1.5 bg-surface-2 rounded-full overflow-hidden">
                       <div className="h-full rounded-full bg-[#f0883e]" style={{ width: `${currentWeights[i] * 100}%` }} />
                     </div>
                     <span>{(currentWeights[i] * 100).toFixed(1)}%</span>
@@ -720,20 +711,20 @@ function AssetTable({
                 </td>
                 <td className="px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <div className="w-12 h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                    <div className="w-12 h-1.5 bg-surface-2 rounded-full overflow-hidden">
                       <div className="h-full rounded-full bg-eve-accent" style={{ width: `${optimalWeights[i] * 100}%` }} />
                     </div>
                     <span className="text-eve-accent">{(optimalWeights[i] * 100).toFixed(1)}%</span>
                   </div>
                 </td>
-                <td className={`px-3 py-2 text-right ${asset.total_pnl >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                <td className={`px-3 py-2 text-right ${asset.total_pnl >= 0 ? "text-profit" : "text-loss"}`}>
                   {asset.total_pnl >= 0 ? "+" : ""}{formatIsk(asset.total_pnl)}
                 </td>
-                <td className={`px-3 py-2 text-right ${(asset.sharpe_ratio ?? 0) > 1 ? "text-eve-profit" : (asset.sharpe_ratio ?? 0) > 0 ? "text-eve-text" : "text-eve-error"}`}>
+                <td className={`px-3 py-2 text-right ${(asset.sharpe_ratio ?? 0) > 1 ? "text-profit" : (asset.sharpe_ratio ?? 0) > 0 ? "text-fg" : "text-loss"}`}>
                   {(asset.sharpe_ratio ?? 0).toFixed(2)}
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(asset.volatility)}</td>
-                <td className="px-3 py-2 text-right text-eve-dim">{asset.trading_days}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(asset.volatility)}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{asset.trading_days}</td>
               </tr>
             );
           })}
@@ -770,7 +761,7 @@ function SuggestionsPanel({
         return (
           <div
             key={s.type_id}
-            className={`group flex items-center gap-3 px-3 py-2 rounded-sm border text-xs ${
+            className={`group flex items-center gap-3 px-3 py-2 rounded-md border text-xs ${
               isIncrease
                 ? "bg-emerald-500/5 border-emerald-500/20"
                 : "bg-red-500/5 border-red-500/20"
@@ -789,14 +780,14 @@ function SuggestionsPanel({
               marketLabel={t("openMarketHint")}
               className="max-w-[220px]"
             />
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               {s.current_pct.toFixed(1)}% → {s.optimal_pct.toFixed(1)}%
             </span>
-            <span className={`font-mono ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`tabular-nums ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
               {s.delta_pct >= 0 ? "+" : ""}{s.delta_pct.toFixed(1)}%
             </span>
             {s.reason && (
-              <span className="text-eve-dim text-[10px] ml-auto">
+              <span className="text-fg-tertiary text-[11px] ml-auto">
                 {t(reasonLabels[s.reason] || ("optReasonOverweight" as TranslationKey))}
               </span>
             )}
