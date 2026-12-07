@@ -31,6 +31,7 @@ export const MAIN_TAB_IDS = [
   "risk",
   "optimizer",
   "edge",
+  "income",
 ] as const;
 
 export type MainTabId = (typeof MAIN_TAB_IDS)[number];
@@ -296,6 +297,7 @@ export const MAIN_TAB_META: Record<MainTabId, { labelKey: TranslationKey; fallba
   risk: { labelKey: "tabRisk", fallback: "Risk", group: "tools" },
   optimizer: { labelKey: "tabOptimizer", fallback: "Optimizer", group: "tools" },
   edge: { labelKey: "tabEdge", fallback: "Edge", group: "tools" },
+  income: { labelKey: "tabIncome", fallback: "ISK/h", group: "tools" },
 };
 
 /* ------------------------------------------------------------------
@@ -355,7 +357,7 @@ export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
     labelKey: "wsJournal",
     fallback: "Journal",
     icon: "BookOpen",
-    tabs: ["trade_journal", "transactions", "wallet", "risk"],
+    tabs: ["trade_journal", "transactions", "wallet", "income", "risk"],
   },
   intel: {
     labelKey: "wsIntel",
@@ -377,6 +379,7 @@ export const CHARACTER_SCOPED_TABS = new Set<MainTabId>([
   "pi_planets",
   "transactions",
   "wallet",
+  "income",
   "risk",
   "optimizer",
 ]);

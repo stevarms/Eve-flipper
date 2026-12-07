@@ -2381,6 +2381,32 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v57 (LP store blueprint price overrides)")
 	}
 
+	if version < 58 {
+		// ISK/h sessions: the wallet balance and item counts recorded when a
+		// session starts, so income can be measured against them later. The
+		// baseline and final summary are private (wallet and inventory).
+		_, err := d.sql.Exec(`
+			CREATE TABLE IF NOT EXISTS income_sessions (
+				id               INTEGER PRIMARY KEY AUTOINCREMENT,
+				user_id          TEXT NOT NULL,
+				scope            TEXT NOT NULL,
+				character_ids    TEXT NOT NULL,
+				started_at       TEXT NOT NULL,
+				ended_at         TEXT NOT NULL DEFAULT '',
+				baseline_private TEXT NOT NULL DEFAULT '',
+				summary_private  TEXT NOT NULL DEFAULT ''
+			);
+			CREATE INDEX IF NOT EXISTS idx_income_sessions_user
+				ON income_sessions(user_id, started_at);
+
+			INSERT OR IGNORE INTO schema_version (version) VALUES (58);
+		`)
+		if err != nil {
+			return fmt.Errorf("migration v58: %w", err)
+		}
+		logger.Info("DB", "Applied migration v58 (ISK/h sessions)")
+	}
+
 	return nil
 }
 

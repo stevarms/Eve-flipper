@@ -38,6 +38,7 @@ describe("sanitizeCockpitPreferences tab order", () => {
       "trade_journal",
       "transactions",
       "wallet",
+      "income",
       "risk",
     ]);
   });

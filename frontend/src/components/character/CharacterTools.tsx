@@ -5,6 +5,7 @@
  * All that changes is where they mount and where their props come from — the
  * shared CharacterScopeProvider instead of CharacterPopup's local state. */
 import { useEffect } from "react";
+import { IncomeRateTab } from "../character-popup/IncomeRateTab";
 import { IndustryJobsTab } from "../character-popup/IndustryJobsTab";
 import { OptimizerTab } from "../character-popup/OptimizerTab";
 import { PIPlanetsTab } from "../character-popup/PIPlanetsTab";
@@ -98,6 +99,16 @@ export function WalletWorkspaceTab({ onOpenPaperTradeJournal }: { onOpenPaperTra
         t={t}
         onOpenPaperTradeJournal={onOpenPaperTradeJournal}
       />
+    </CharacterToolFrame>
+  );
+}
+
+export function IncomeWorkspaceTab() {
+  const { t } = useI18n();
+  const { scope, formatIsk } = useCharacterScope();
+  return (
+    <CharacterToolFrame>
+      <IncomeRateTab characterScope={scope} formatIsk={formatIsk} t={t} />
     </CharacterToolFrame>
   );
 }

@@ -18,6 +18,8 @@ import type {
   ExecutionQuote,
   ExecutionPlanResult,
   EveLedgerDashboard,
+  IncomeRateResponse,
+  IncomeSession,
   FlipBacktestResult,
   FlipResult,
   HotZonesResponse,
@@ -2575,6 +2577,33 @@ export async function getEveLedgerDashboard(days: number = 90, params?: Portfoli
   appendCharacterScope(qp, params?.characterId);
   const res = await apiFetch(`${BASE}/api/auth/ledger?${qp.toString()}`);
   return handleResponse<EveLedgerDashboard>(res);
+}
+
+// ---- ISK/h -----------------------------------------------------------------
+
+export async function getIncomeRate(characterId?: CharacterScope, windowMinutes = 60): Promise<IncomeRateResponse> {
+  const qp = new URLSearchParams();
+  qp.set("window_minutes", String(windowMinutes));
+  appendCharacterScope(qp, characterId);
+  const res = await apiFetch(`${BASE}/api/auth/income?${qp.toString()}`);
+  return handleResponse<IncomeRateResponse>(res);
+}
+
+export async function startIncomeSession(characterId?: CharacterScope): Promise<IncomeRateResponse> {
+  const qp = new URLSearchParams();
+  appendCharacterScope(qp, characterId);
+  const res = await apiFetch(`${BASE}/api/auth/income/start?${qp.toString()}`, { method: "POST" });
+  return handleResponse<IncomeRateResponse>(res);
+}
+
+export async function stopIncomeSession(): Promise<IncomeRateResponse> {
+  const res = await apiFetch(`${BASE}/api/auth/income/stop`, { method: "POST" });
+  return handleResponse<IncomeRateResponse>(res);
+}
+
+export async function getIncomeHistory(): Promise<IncomeSession[]> {
+  const res = await apiFetch(`${BASE}/api/auth/income/history`);
+  return handleResponse<IncomeSession[]>(res);
 }
 
 export type OptimizerResult =

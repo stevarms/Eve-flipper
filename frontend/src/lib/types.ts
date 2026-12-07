@@ -4675,3 +4675,62 @@ export interface AccumulateEnvelope {
   age_seconds: number;
   stale: boolean;
 }
+
+// ---- ISK/h (internal/engine/income_rate.go, internal/db/income_sessions.go) ----
+
+export interface IncomeCategory {
+  ref_type: string;
+  amount: number;
+  count: number;
+}
+
+export interface IncomeItemDelta {
+  type_id: number;
+  type_name: string;
+  delta: number;
+  unit_price: number;
+  value: number;
+  priced: boolean;
+}
+
+export interface IncomeRate {
+  mode: "session" | "journal";
+  started_at: string;
+  as_of: string;
+  elapsed_hours: number;
+  wallet_delta: number;
+  journal_income: number;
+  journal_spend: number;
+  categories: IncomeCategory[];
+  items_gained: number;
+  items_lost: number;
+  items_net: number;
+  items: IncomeItemDelta[];
+  items_truncated?: number;
+  unpriced_types: number;
+  net_isk: number;
+  isk_per_hour: number;
+}
+
+export interface IncomeSessionSummary {
+  elapsed_hours: number;
+  wallet_delta: number;
+  items_net: number;
+  net_isk: number;
+  isk_per_hour: number;
+}
+
+export interface IncomeSession {
+  id: number;
+  scope: string;
+  character_ids: number[];
+  started_at: string;
+  ended_at?: string;
+  summary?: IncomeSessionSummary;
+}
+
+export interface IncomeRateResponse {
+  session: IncomeSession | null;
+  rate: IncomeRate | null;
+  warnings?: string[];
+}

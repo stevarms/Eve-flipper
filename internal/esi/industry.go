@@ -222,6 +222,26 @@ func (c *Client) GetAllAdjustedPrices(cache *IndustryCache) (map[int32]float64, 
 	return result, nil
 }
 
+// GetAllAveragePrices returns CCP's average market price per type, falling
+// back to the adjusted price where the average is missing. It shares the
+// adjusted-price cache, so it costs no extra ESI call when that is warm.
+func (c *Client) GetAllAveragePrices(cache *IndustryCache) (map[int32]float64, error) {
+	if _, err := c.GetAllAdjustedPrices(cache); err != nil {
+		return nil, err
+	}
+	cache.mu.RLock()
+	defer cache.mu.RUnlock()
+	result := make(map[int32]float64, len(cache.prices))
+	for id, p := range cache.prices {
+		if p.AveragePrice > 0 {
+			result[id] = p.AveragePrice
+		} else if p.AdjustedPrice > 0 {
+			result[id] = p.AdjustedPrice
+		}
+	}
+	return result, nil
+}
+
 // GetCachedMarketPrices returns cached market prices or fetches fresh ones.
 // Uses 10-minute cache for sell order minimums, keyed by region.
 func (c *Client) GetCachedMarketPrices(cache *IndustryCache, regionID int32) (map[int32]float64, error) {

@@ -715,6 +715,10 @@ func TestHostedQuotaFeatureMappingClassifiesAllPostAPIRoutes(t *testing.T) {
 		// The desk fetch behind this is the same one GET /api/auth/order-desk
 		// does unmetered; the POST only writes the fills that fetch proved.
 		"/api/auth/fw/campaigns/{id}/orders/apply": "FW lot bookkeeping over an unmetered desk build",
+		// Wallet + assets reads, the same ones GET /api/auth/income and
+		// GET /api/auth/ledger do unmetered, plus one row written.
+		"/api/auth/income/start":                   "ISK/h session baseline, unmetered reads",
+		"/api/auth/income/stop":                    "ISK/h session end, unmetered reads",
 		"/api/ui/open-market":                      "ESI UI action",
 		"/api/ui/set-waypoint":                     "ESI UI action",
 		"/api/ui/open-contract":                    "ESI UI action",

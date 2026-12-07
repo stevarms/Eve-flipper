@@ -39,6 +39,7 @@ import { EveUiProvider } from "./lib/eveUiContext";
 import { CharacterScopePicker } from "./components/character/CharacterScopePicker";
 import {
   EdgeWorkspaceTab,
+  IncomeWorkspaceTab,
   JobsWorkspaceTab,
   OptimizerWorkspaceTab,
   PIPlanetsWorkspaceTab,
@@ -2625,6 +2626,9 @@ function App() {
           </TabPanel>
           <TabPanel active={tab === "wallet"}>
             <WalletWorkspaceTab onOpenPaperTradeJournal={() => setShowPaperTradeJournal(true)} />
+          </TabPanel>
+          <TabPanel active={tab === "income"}>
+            <IncomeWorkspaceTab />
           </TabPanel>
           <TabPanel active={tab === "risk"}>
             <RiskWorkspaceTab />
