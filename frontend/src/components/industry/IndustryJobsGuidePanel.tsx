@@ -1,3 +1,4 @@
+import { Segmented } from "@/components/ui/stat";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -156,39 +157,32 @@ export function IndustryJobsGuidePanel({
 
   if (!isLoggedIn) {
     return (
-      <div className="mt-2 border border-eve-border rounded-sm p-3 text-xs text-eve-dim bg-eve-panel">
+      <div className="mt-3 rounded-[10px] bg-surface-1 p-4 text-xs text-fg-tertiary">
         {t("industryProjectsOverviewLoginRequired")}
       </div>
     );
   }
 
   return (
-    <div className="mt-2 border border-emerald-500/30 rounded-sm p-2 bg-emerald-500/5">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <div className="mt-3 rounded-[10px] bg-surface-1 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <div className="text-[10px] text-emerald-300">
+          <div className="text-[13px] font-semibold text-fg">
             {t("industryProjectsOverviewTitle")}
           </div>
-          <div className="text-[11px] text-eve-dim">
+          <div className="text-xs text-fg-tertiary">
             {t("industryProjectsOverviewIntro")}
           </div>
         </div>
-        <div className="inline-flex rounded-sm border border-eve-border overflow-hidden">
-          {(["active", "archived", "all"] as StatusFilter[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => setStatusFilter(k)}
-              className={`px-2 py-1 text-[10px] transition-colors ${
-                statusFilter === k
-                  ? "bg-eve-accent/20 text-eve-accent"
-                  : "text-eve-dim hover:text-eve-text"
-              }`}
-            >
-              {t(`industryProjectsFilter_${k}` as never)}
-            </button>
-          ))}
-        </div>
+        <Segmented<StatusFilter>
+          ariaLabel={t("industryProjectsOverviewTitle")}
+          value={statusFilter}
+          options={(["active", "archived", "all"] as StatusFilter[]).map((k) => ({
+            value: k,
+            label: t(`industryProjectsFilter_${k}` as never),
+          }))}
+          onChange={setStatusFilter}
+        />
       </div>
 
       {error && (

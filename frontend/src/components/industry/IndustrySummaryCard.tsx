@@ -18,7 +18,7 @@ export function IndustrySummaryCard({
 }: IndustrySummaryCardProps) {
   return (
     <div
-      className={`bg-eve-panel border border-eve-border rounded-sm p-3 ${tooltip ? "cursor-help" : ""}`}
+      className={`rounded-[10px] bg-surface-1 p-3 ${tooltip ? "cursor-help" : ""}`}
       title={tooltip}
     >
       <div className="text-[10px] text-eve-dim mb-1">{label}</div>

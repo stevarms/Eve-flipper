@@ -1,3 +1,4 @@
+import { Segmented } from "@/components/ui/stat";
 import { useState, useCallback, useRef, useMemo, useEffect, lazy, Suspense } from "react";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -2529,56 +2530,27 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           scrolled away); it now rides on the right of this same row and
           stays pinned. Styled to match the workspace tab row in the shell
           rather than as a third distinct pill-group idiom. */}
-      <div className="shrink-0 flex items-stretch justify-between gap-3 border-b border-eve-border px-2">
-        <div className="flex items-center gap-0.5" role="tablist">
-          {industryTabDefs.map((def) => (
-            <button
-              key={def.id}
-              type="button"
-              role="tab"
-              aria-selected={industryTab === def.id}
-              onClick={() => setIndustryTab(def.id)}
-              className={`relative -mb-px h-8 whitespace-nowrap rounded-t-sm px-3 font-ui text-t-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-eve-accent ${
-                industryTab === def.id
-                  ? "border-b-2 border-eve-accent text-fg"
-                  : "text-fg-tertiary hover:text-fg-secondary"
-              }`}
-            >
-              {t(def.labelKey)}
-            </button>
-          ))}
-        </div>
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-eve-border px-4 py-2">
+        <Segmented<IndustryTab>
+          ariaLabel={t("tabIndustry")}
+          value={industryTab}
+          options={industryTabDefs.map((def) => ({ value: def.id, label: t(def.labelKey) }))}
+          onChange={setIndustryTab}
+        />
 
         {industryTab === "discover" && (
-          <div className="flex shrink-0 items-center py-1">
-            <div className="inline-flex overflow-hidden rounded-sm border border-eve-border">
-              <button
-                type="button"
-                onClick={() => setDiscoverSource("scan")}
-                className={`px-2.5 py-1 font-ui text-t-caption font-medium transition-colors ${
-                  discoverSource === "scan"
-                    ? "bg-eve-accent/15 text-eve-accent"
-                    : "bg-eve-panel text-fg-tertiary hover:text-fg-secondary"
-                }`}
-              >
-                {t("industryDiscoverSourceScan")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDiscoverSource("search")}
-                className={`px-2.5 py-1 font-ui text-t-caption font-medium transition-colors ${
-                  discoverSource === "search"
-                    ? "bg-eve-accent/15 text-eve-accent"
-                    : "bg-eve-panel text-fg-tertiary hover:text-fg-secondary"
-                }`}
-              >
-                {t("industryDiscoverSourceSearch")}
-              </button>
-            </div>
-          </div>
+          <Segmented<"scan" | "search">
+            ariaLabel={t("industryTabDiscover")}
+            value={discoverSource}
+            options={[
+              { value: "scan", label: t("industryDiscoverSourceScan") },
+              { value: "search", label: t("industryDiscoverSourceSearch") },
+            ]}
+            onChange={setDiscoverSource}
+          />
         )}
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto eve-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-surface-0 eve-scrollbar">
 
       {/* The Discover source picker (Scan owned BPs / Search one item) now
           lives in the nav band above, so it no longer costs a row here. */}
@@ -3139,9 +3111,9 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
         <div className="shrink-0 m-2 mt-0 pb-2" style={{
           paddingBottom: opsMaterialsCollapsed ? "3.5rem" : `calc(${opsMaterialsHeightVh}vh + 3.5rem)`,
         }}>
-          <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
+          <div className="rounded-[10px] bg-surface-1 p-4">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="text-[10px] text-eve-dim">{t("industryLedgerTitle")}</div>
+              <div className="text-[13px] font-semibold text-fg">{t("industryLedgerTitle")}</div>
               {ledgerProjectsLoading && (
                 <span className="text-[10px] text-eve-dim">{t("industryLedgerSyncingProjects")}</span>
               )}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { TabHelp } from "./TabHelp";
 
 interface TabSettingsPanelProps {
@@ -50,16 +51,25 @@ export function TabSettingsPanel({
   };
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm overflow-visible">
-      <div className="flex items-center justify-between px-3 py-2">
+    <div className="rounded-[10px] bg-surface-1 overflow-visible">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5">
         <button
+          type="button"
           onClick={toggle}
-          className="flex items-center gap-2 text-left hover:bg-eve-accent/5 transition-colors rounded-sm px-1 -ml-1"
+          aria-expanded={expanded}
+          className="group flex min-w-0 items-center gap-2 rounded-md text-left"
         >
-          <span className="text-eve-accent text-sm">{icon}</span>
-          <span className="text-sm font-medium text-eve-text">{title}</span>
-          {hint && <span className="text-xs text-eve-dim hidden sm:inline">— {hint}</span>}
-          <span className="text-eve-dim text-xs">{expanded ? "▲" : "▼"}</span>
+          {icon === "⚙" ? (
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
+          ) : (
+            <span className="text-sm text-fg-tertiary">{icon}</span>
+          )}
+          <span className="text-[13px] font-semibold text-fg">{title}</span>
+          {hint && <span className="hidden truncate text-xs text-fg-tertiary sm:inline">{hint}</span>}
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-fg-tertiary transition-transform group-hover:text-fg-secondary ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </button>
         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           {headerExtra}
@@ -68,7 +78,7 @@ export function TabSettingsPanel({
       </div>
 
       {expanded && (
-        <div className="px-3 pb-3 border-t border-eve-border/50">
+        <div className="border-t border-eve-border/60 px-4 pb-4">
           <div className="pt-3">{children}</div>
         </div>
       )}
@@ -123,13 +133,14 @@ export function SettingsSubsection({
   };
 
   return (
-    <div className={first ? "" : "mt-3 pt-3 border-t border-eve-border/30"}>
+    <div className={first ? "" : "mt-4 pt-3 border-t border-eve-border/40"}>
       <button
         type="button"
         onClick={toggle}
-        className="w-full flex items-center gap-2 text-left mb-2 text-[10px] text-eve-dim hover:text-eve-text transition-colors"
+        aria-expanded={expanded}
+        className="mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium text-fg-secondary transition-colors hover:text-fg"
       >
-        <span className="text-[9px]">{expanded ? "▼" : "▶"}</span>
+        {expanded ? <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
         <span>{title}</span>
       </button>
       {expanded && <div>{children}</div>}
@@ -158,11 +169,11 @@ export function SettingsField({ label, children, hint, belowChildren }: FieldPro
     // aren't wider than their inputs. w-fit lets fields with wider content
     // (autocompletes, longer selects) expand naturally beyond the floor.
     <div className="flex flex-col gap-1 w-fit min-w-44">
-      <label className="text-[11px] text-eve-dim font-medium inline-flex items-center gap-1">
+      <label className="inline-flex items-center gap-1 text-xs text-fg-secondary">
         <span>{label}</span>
         {hint && (
           <span
-            className="text-[10px] text-eve-dim/70 hover:text-eve-accent cursor-help border border-eve-border/50 rounded-full w-3.5 h-3.5 inline-flex items-center justify-center leading-none"
+            className="inline-flex h-3.5 w-3.5 cursor-help items-center justify-center rounded-full border border-eve-border/60 text-[10px] leading-none text-fg-tertiary hover:text-eve-accent"
             title={hint}
             aria-label={hint}
           >
@@ -171,7 +182,7 @@ export function SettingsField({ label, children, hint, belowChildren }: FieldPro
         )}
       </label>
       {children}
-      {belowChildren && <div className="text-[10px] text-eve-dim leading-tight">{belowChildren}</div>}
+      {belowChildren && <div className="text-[11px] leading-tight text-fg-tertiary">{belowChildren}</div>}
     </div>
   );
 }
@@ -250,7 +261,7 @@ export function SettingsNumberInput({
       max={max}
       step={step}
       placeholder={placeholder}
-      className={`w-44 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm font-mono
+      className={`w-44 px-2 py-1 bg-eve-input border border-eve-border rounded-md text-eve-text text-sm tabular-nums
                  focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                  transition-colors
                  [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
@@ -270,7 +281,7 @@ export function SettingsSelect({ value, onChange, options }: SelectInputProps) {
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm font-mono
+      className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-md text-eve-text text-sm
                  focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                  transition-colors"
     >
@@ -317,7 +328,7 @@ export function SettingsCheckbox({ checked, onChange, label, disabled, title }: 
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
                       after:bg-eve-dim after:rounded-full after:h-4 after:w-4
                       after:transition-all peer-checked:after:translate-x-4 peer-checked:after:bg-eve-accent" />
-        {label && <span className="text-xs text-eve-dim">{label}</span>}
+        {label && <span className="text-xs text-fg-secondary">{label}</span>}
       </label>
     </div>
   );
@@ -356,7 +367,7 @@ interface SettingsHintsProps {
 export function SettingsHints({ hints }: SettingsHintsProps) {
   if (hints.length === 0) return null;
   return (
-    <div className="mt-3 pt-2 border-t border-eve-border/30 text-xs text-eve-dim space-y-1">
+    <div className="mt-3 space-y-1 border-t border-eve-border/40 pt-2 text-xs text-fg-tertiary">
       {hints.map((hint, i) => (
         <p key={i}>• {hint}</p>
       ))}

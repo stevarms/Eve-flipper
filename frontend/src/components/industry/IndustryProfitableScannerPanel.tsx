@@ -1590,7 +1590,7 @@ export function IndustryProfitableScannerPanel({
   if (!isLoggedIn) {
     return (
       <div className="m-2">
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-4 text-xs text-eve-dim">
+        <div className="rounded-[10px] bg-surface-1 p-4 text-xs text-eve-dim">
           {t("industryScannerLoginRequired")}
         </div>
       </div>
@@ -2110,13 +2110,13 @@ export function IndustryProfitableScannerPanel({
       </div>
 
       {!response && !scanning && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
+        <div className="rounded-[10px] bg-surface-1 p-4">
           <EmptyState reason="no_scan_yet" hints={[t("industryScannerNoScanYet")]} />
         </div>
       )}
 
       {response && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm">
+        <div className="rounded-[10px] bg-surface-1">
           <div className="px-3 py-2 border-b border-eve-border/50 flex items-center justify-between gap-2 flex-wrap">
             <div className="text-[11px] text-eve-dim">
               {t("industryScannerStatsLine")
