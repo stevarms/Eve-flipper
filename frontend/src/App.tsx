@@ -2478,8 +2478,8 @@ function App() {
             <PriceAudit isLoggedIn={authStatus.logged_in} />
           </TabPanel>
           <TabPanel active={tab === "watchlist"}>
-            <div className="h-full overflow-y-auto p-4">
-              <div className="mx-auto max-w-5xl">
+            <div className="h-full bg-surface-0 p-4">
+              <div className="h-full">
         <WatchlistTab
                   latestResults={[...radiusResults, ...regionResults]}
                   alertChannels={alertChannels}

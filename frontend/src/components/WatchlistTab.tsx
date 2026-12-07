@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Bell, Download, History, RefreshCw, Star, Upload, X } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { CopyPrice } from "@/components/ui/CopyPrice";
 import { OpenMarketButton } from "@/components/ui/OpenMarketButton";
@@ -382,7 +383,7 @@ export function WatchlistTab({
     }
   };
   const sortIndicator = (key: SortKey) =>
-    sortKey === key ? (sortDir === "asc" ? " ▲" : " ▼") : "";
+    sortKey === key ? <span className="ml-0.5 text-eve-accent">{sortDir === "asc" ? "▲" : "▼"}</span> : null;
 
   const handleExport = () => {
     const data = items.map((i) => ({
@@ -570,7 +571,7 @@ export function WatchlistTab({
       case "type_name":
         return (
           <span className="flex min-w-0 items-center gap-1">
-            {item.isAlert && <span className="shrink-0 text-green-400">!</span>}
+            {item.isAlert && <span className="shrink-0 text-profit">!</span>}
             <span className="truncate">{item.type_name}</span>
             <OpenMarketButton typeId={item.type_id} label={t("openMarketHint")} />
             <CopyButton text={item.type_name} label={t("copyItem")} />
@@ -582,18 +583,18 @@ export function WatchlistTab({
             {`${metricOptions.find((m) => m.value === item.metric)?.label ?? item.metric}: ${formatMetricValue(item.metric, item.threshold)}`}
           </span>
         ) : (
-          <span className="text-eve-dim">{t("watchlistAlertOff")}</span>
+          <span className="text-fg-tertiary">{t("watchlistAlertOff")}</span>
         );
       case "margin":
         return item.match ? (
-          <span className={item.isAlert ? "text-green-400" : "text-eve-accent"}>
+          <span className={item.isAlert ? "text-profit" : "text-eve-accent"}>
             {formatMetricValue(item.metric, item.current)}
           </span>
         ) : (
-          <span className="text-eve-dim">-</span>
+          <span className="text-fg-tertiary">-</span>
         );
       case "profit":
-        return item.match ? <span className="text-green-400">{formatISK(item.match.TotalProfit)}</span> : <span className="text-eve-dim">-</span>;
+        return item.match ? <span className="text-profit">{formatISK(item.match.TotalProfit)}</span> : <span className="text-fg-tertiary">-</span>;
       case "buy":
         return item.match ? (
           <span className="inline-flex items-center justify-end gap-1">
@@ -620,10 +621,10 @@ export function WatchlistTab({
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-eve-border px-3 py-2 flex-wrap">
-        <span className="shrink-0 text-[10px] text-eve-dim font-medium">
-          ⭐ {t("tabWatchlist")} ({items.length})
+    <div className="flex h-full flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="shrink-0 text-xs tabular-nums text-fg-tertiary">
+          {t("tabWatchlist")} · {items.length}
         </span>
 
         {items.length > 0 && (
@@ -632,54 +633,49 @@ export function WatchlistTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("watchlistSearch" as TranslationKey) || "Search..."}
-            className="w-full sm:w-36 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-xs focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 transition-colors"
+            className="h-7 w-full rounded-md border border-eve-border bg-surface-1 px-2.5 text-xs text-fg outline-none transition-colors focus:border-eve-accent sm:w-48"
           />
         )}
         <div className="flex-1" />
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setShowAlertConfig(true)}
-            className="px-2 py-1 rounded-sm text-[11px] text-eve-dim hover:text-eve-accent transition-colors"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
             title={t("alertConfigTitle")}
           >
-            🔔 {t("alertConfigShort")}
+            <Bell className="h-3.5 w-3.5" /> {t("alertConfigShort")}
           </button>
           {items.length > 0 && (
             <>
-              <span className="text-eve-border">|</span>
               <button
                 onClick={() => setHistoryViewer({})}
-                className="px-2 py-1 rounded-sm text-[11px] text-eve-dim hover:text-eve-accent transition-colors"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
                 title={t("watchlistViewHistory")}
               >
-                📋 {t("watchlistAlertHistory")}
+                <History className="h-3.5 w-3.5" /> {t("watchlistAlertHistory")}
               </button>
-              <span className="text-eve-border">|</span>
               <button
                 onClick={handleExport}
-                className="px-2 py-1 rounded-sm text-[11px] text-eve-dim hover:text-eve-text transition-colors"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
                 title={t("watchlistExport" as TranslationKey) || "Export"}
               >
-                {t("presetExport" as TranslationKey) || "Export"}
+                <Download className="h-3.5 w-3.5" /> {t("presetExport" as TranslationKey) || "Export"}
               </button>
-              <span className="text-eve-border">|</span>
             </>
           )}
           <button
             onClick={handleImport}
-            className="px-2 py-1 rounded-sm text-[11px] text-eve-dim hover:text-eve-text transition-colors"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
             title={t("watchlistImport" as TranslationKey) || "Import"}
           >
-            {t("presetImport" as TranslationKey) || "Import"}
+            <Upload className="h-3.5 w-3.5" /> {t("presetImport" as TranslationKey) || "Import"}
           </button>
           {items.length > 0 && (
             <button
               type="button"
               onClick={() => setShowColumnPanel((value) => !value)}
-              className={`px-2 py-1 rounded-sm text-[11px] border transition-colors ${
-                showColumnPanel
-                  ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
-                  : "border-eve-border text-eve-dim hover:text-eve-text"
+              className={`inline-flex h-7 items-center rounded-md px-2 text-xs transition-colors ${
+                showColumnPanel ? "bg-surface-2 text-fg" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
             >
               Columns
@@ -687,22 +683,24 @@ export function WatchlistTab({
           )}
           <button
             onClick={reload}
-            className="px-3 py-1 rounded-sm text-xs text-eve-dim hover:text-eve-accent border border-eve-border hover:border-eve-accent/30 transition-colors cursor-pointer"
+            aria-label={t("watchlistRefresh")}
+            title={t("watchlistRefresh")}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-fg-secondary transition-colors hover:bg-surface-2 hover:text-fg"
           >
-            ↻
+            <RefreshCw className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
 
       {showColumnPanel && items.length > 0 && (
-        <div className="border-b border-eve-border bg-eve-panel/80 px-3 py-2 text-xs">
+        <div className="rounded-[10px] bg-surface-1 p-3 text-xs">
           <div className="mb-2 flex items-center gap-2">
-            <span className="text-[10px] text-eve-dim">Watchlist columns</span>
+            <span className="text-xs text-fg-tertiary">Watchlist columns</span>
             <div className="flex-1" />
-            <button type="button" onClick={() => setHiddenColumns(new Set())} className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text">
+            <button type="button" onClick={() => setHiddenColumns(new Set())} className="rounded-md px-2 py-0.5 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg">
               Show all
             </button>
-            <button type="button" onClick={resetColumns} className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text">
+            <button type="button" onClick={resetColumns} className="rounded-md px-2 py-0.5 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg">
               Reset
             </button>
           </div>
@@ -724,23 +722,23 @@ export function WatchlistTab({
                       setDraggedColumnKey(null);
                     }}
                     onDragEnd={() => setDraggedColumnKey(null)}
-                    className="flex items-center gap-2 border border-eve-border/70 bg-eve-dark/60 px-2 py-1"
+                    className="flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1"
                   >
-                    <span className="cursor-grab text-eve-dim">::</span>
+                    <span className="cursor-grab text-fg-tertiary">::</span>
                     <input
                       type="checkbox"
                       checked={visible}
                       onChange={(event) => toggleColumnVisibility(col.key, event.target.checked)}
                       className="accent-eve-accent"
                     />
-                    <button type="button" onClick={() => moveColumn(col.key, -1)} className="text-eve-dim hover:text-eve-accent">&lt;</button>
-                    <button type="button" onClick={() => moveColumn(col.key, 1)} className="text-eve-dim hover:text-eve-accent">&gt;</button>
+                    <button type="button" onClick={() => moveColumn(col.key, -1)} className="text-fg-tertiary hover:text-fg">&lt;</button>
+                    <button type="button" onClick={() => moveColumn(col.key, 1)} className="text-fg-tertiary hover:text-fg">&gt;</button>
                     <span className="min-w-0 flex-1 truncate text-eve-text">{col.label}</span>
                     <button
                       type="button"
                       onClick={() => toggleColumnPin(col.key)}
-                      className={`border px-1.5 py-0.5 text-[10px] ${
-                        pinned ? "border-eve-accent text-eve-accent" : "border-eve-border text-eve-dim"
+                      className={`rounded px-1.5 py-0.5 text-[11px] ${
+                        pinned ? "bg-eve-accent/15 text-eve-accent" : "text-fg-tertiary hover:text-fg"
                       }`}
                     >
                       Pin
@@ -751,7 +749,7 @@ export function WatchlistTab({
                       max={420}
                       value={columnWidths[col.key] ?? watchlistColumnDefaultWidthPx(col.width)}
                       onChange={(event) => setColumnWidth(col.key, Number(event.target.value))}
-                      className="w-16 border border-eve-border bg-eve-input px-1 py-0.5 text-right font-mono text-eve-text"
+                      className="w-16 rounded border border-eve-border bg-surface-1 px-1 py-0.5 text-right tabular-nums text-fg"
                     />
                   </div>
                 );
@@ -760,25 +758,24 @@ export function WatchlistTab({
         </div>
       )}
 
-      <div className="flex-1 min-h-0 overflow-auto table-scroll-wrapper table-scroll-container">
+      <div className="flex-1 min-h-0 overflow-auto rounded-[10px] bg-surface-1 table-scroll-wrapper table-scroll-container">
         {items.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-eve-dim text-xs">
-            <span>{t("watchlistEmpty")}</span>
-            <span className="mt-1 text-[10px] text-eve-dim/70">
-              {t("watchlistHint")}
-            </span>
+          <div className="flex h-full flex-col items-center justify-center gap-1.5 p-8 text-center">
+            <Star className="h-6 w-6 text-fg-tertiary" strokeWidth={1.5} />
+            <span className="text-sm text-fg-secondary">{t("watchlistEmpty")}</span>
+            <span className="text-xs text-fg-tertiary">{t("watchlistHint")}</span>
           </div>
         ) : (
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-eve-panel z-10">
-              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+            <thead className="sticky top-0 z-10 bg-surface-1">
+              <tr className="border-b border-eve-border text-xs text-fg-tertiary">
                 {columns.map((col) => (
                   <th
                     key={col.key}
                     style={watchlistColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                    className={`relative px-3 py-2 font-medium cursor-pointer hover:text-eve-accent transition-colors select-none ${col.align} ${
-                      col.pinned ? "sticky z-20 bg-eve-panel shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""
-                    }`}
+                    className={`relative cursor-pointer select-none px-3 py-2 font-medium transition-colors hover:text-fg ${col.align} ${
+                      sortKey === col.key ? "text-fg" : ""
+                    } ${col.pinned ? "sticky z-20 bg-surface-1 shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""}`}
                     onClick={() => toggleSort(col.key)}
                   >
                     {col.label}
@@ -791,20 +788,16 @@ export function WatchlistTab({
                     />
                   </th>
                 ))}
-                <th className="px-3 py-2 text-center text-[10px] text-eve-dim w-16">{t("watchlistAlertActions")}</th>
+                <th className="w-16 px-3 py-2 text-center font-medium">{t("watchlistAlertActions")}</th>
               </tr>
             </thead>
             <tbody>
-              {displayed.map((item, i) => (
+              {displayed.map((item) => (
                 <tr
                   key={item.type_id}
                   onDoubleClick={() => openAlertEditor(item)}
-                  className={`border-b border-eve-border/30 transition-colors cursor-pointer ${
-                    item.isAlert
-                      ? "bg-green-900/20 hover:bg-green-900/30"
-                      : i % 2 === 0
-                        ? "bg-eve-panel hover:bg-eve-accent/5"
-                        : "bg-eve-dark hover:bg-eve-accent/5"
+                  className={`group cursor-pointer border-b border-eve-border/40 transition-colors ${
+                    item.isAlert ? "bg-profit/10 hover:bg-profit/15" : "hover:bg-surface-2/70"
                   }`}
                   title={t("watchlistDoubleClickHint")}
                 >
@@ -813,8 +806,8 @@ export function WatchlistTab({
                       key={col.key}
                       style={watchlistColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
                       className={`px-3 py-2 truncate ${
-                        col.key === "type_name" ? "text-eve-text font-medium" : `${col.align} font-mono text-eve-text`
-                      } ${col.pinned ? "sticky z-10 bg-inherit shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""}`}
+                        col.key === "type_name" ? "text-fg" : `${col.align} tabular-nums text-fg`
+                      } ${col.pinned ? "sticky z-10 bg-surface-1 shadow-[4px_0_0_rgba(0,0,0,0.25)] group-hover:bg-surface-2" : ""}`}
                     >
                       {renderWatchlistCell(col, item)}
                     </td>
@@ -829,27 +822,27 @@ export function WatchlistTab({
                         {`${metricOptions.find((m) => m.value === item.metric)?.label ?? item.metric}: ${formatMetricValue(item.metric, item.threshold)}`}
                       </span>
                     ) : (
-                      <span className="text-eve-dim">{t("watchlistAlertOff")}</span>
+                      <span className="text-fg-tertiary">{t("watchlistAlertOff")}</span>
                     )}
                   </td>
                   <td className="hidden">
                     {item.match ? (
                       <span
                         className={
-                          item.isAlert ? "text-green-400" : "text-eve-accent"
+                          item.isAlert ? "text-profit" : "text-eve-accent"
                         }
                       >
                         {formatMetricValue(item.metric, item.current)}
                       </span>
                     ) : (
-                      <span className="text-eve-dim">—</span>
+                      <span className="text-fg-tertiary">—</span>
                     )}
                   </td>
                   <td className="hidden">
                     {item.match ? (
-                      <span className="text-green-400">{formatISK(item.match.TotalProfit)}</span>
+                      <span className="text-profit">{formatISK(item.match.TotalProfit)}</span>
                     ) : (
-                      <span className="text-eve-dim">—</span>
+                      <span className="text-fg-tertiary">—</span>
                     )}
                   </td>
                   <td className="hidden">
@@ -868,20 +861,22 @@ export function WatchlistTab({
                           e.stopPropagation();
                           setHistoryViewer({ typeId: item.type_id, typeName: item.type_name });
                         }}
-                        className="text-eve-dim hover:text-eve-accent transition-colors cursor-pointer text-xs px-1"
+                        className="rounded p-1 text-fg-tertiary transition-colors hover:text-fg"
+                        aria-label={t("watchlistViewHistory")}
                         title={t("watchlistViewHistory")}
                       >
-                        📋
+                        <History className="h-3.5 w-3.5" />
                       </button>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setConfirmDelete({ id: item.type_id, name: item.type_name });
                         }}
-                        className="text-eve-dim hover:text-eve-error transition-colors cursor-pointer text-sm px-1"
+                        className="rounded p-1 text-fg-tertiary transition-colors hover:text-loss"
+                        aria-label={t("removeFromWatchlist")}
                         title={t("removeFromWatchlist")}
                       >
-                        ✕
+                        <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </td>
@@ -893,16 +888,16 @@ export function WatchlistTab({
       </div>
 
       {enriched.some((e) => e.match) && (
-        <div className="shrink-0 flex items-center gap-6 px-3 py-1.5 border-t border-eve-border text-xs">
-          <span className="text-eve-dim">
+        <div className="flex shrink-0 items-center gap-6 px-1 text-xs">
+          <span className="text-fg-tertiary">
             {t("watchlistTracked")}:{" "}
-            <span className="text-eve-accent font-mono">
+            <span className="tabular-nums text-fg">
               {enriched.filter((e) => e.match).length}/{items.length}
             </span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("watchlistAlerts")}:{" "}
-            <span className="text-green-400 font-mono">
+            <span className="tabular-nums text-profit">
               {enriched.filter((e) => e.isAlert).length}
             </span>
           </span>
@@ -917,8 +912,8 @@ export function WatchlistTab({
           width="max-w-lg"
         >
           <div className="p-4 space-y-3">
-            <div className="text-sm text-eve-text font-medium">{editorItem.type_name}</div>
-            <label className="flex items-center gap-2 text-sm text-eve-text">
+            <div className="text-sm text-fg font-medium">{editorItem.type_name}</div>
+            <label className="flex items-center gap-2 text-sm text-fg">
               <input
                 type="checkbox"
                 checked={editorEnabled}
@@ -928,13 +923,13 @@ export function WatchlistTab({
               <span>{t("watchlistAlertEnable")}</span>
             </label>
             <div>
-              <div className="mb-1 text-[11px] text-eve-dim">
+              <div className="mb-1 text-[11px] text-fg-tertiary">
                 {t("watchlistAlertMetric")}
               </div>
               <select
                 value={editorMetric}
                 onChange={(e) => setEditorMetric(e.target.value as AlertMetric)}
-                className="w-full px-2 py-2 text-sm bg-eve-input border border-eve-border rounded-sm text-eve-text focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
+                className="w-full px-2 py-2 text-sm bg-surface-0 border border-eve-border rounded-md text-fg focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
               >
                 {metricOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -944,7 +939,7 @@ export function WatchlistTab({
               </select>
             </div>
             <div>
-              <div className="mb-1 text-[11px] text-eve-dim">
+              <div className="mb-1 text-[11px] text-fg-tertiary">
                 {t("watchlistAlertThreshold")}
               </div>
               <div className="flex items-center gap-2">
@@ -953,17 +948,17 @@ export function WatchlistTab({
                   min={0}
                   value={editorThreshold}
                   onChange={(e) => setEditorThreshold(e.target.value)}
-                  className="w-full px-2 py-2 text-sm bg-eve-input border border-eve-border rounded-sm text-eve-text focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
+                  className="w-full px-2 py-2 text-sm bg-surface-0 border border-eve-border rounded-md text-fg focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
                 />
-                <span className="text-xs text-eve-dim shrink-0">
+                <span className="text-xs text-fg-tertiary shrink-0">
                   {metricOptions.find((m) => m.value === editorMetric)?.unit ?? ""}
                 </span>
               </div>
             </div>
             {editorMatch && (
-              <div className="text-xs text-eve-dim">
+              <div className="text-xs text-fg-tertiary">
                 {t("watchlistAlertCurrentValue")}:{" "}
-                <span className="text-eve-accent font-mono">
+                <span className="text-eve-accent tabular-nums">
                   {formatMetricValue(editorMetric, metricValue(editorMatch, editorMetric))}
                 </span>
               </div>
@@ -971,13 +966,13 @@ export function WatchlistTab({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setEditorItem(null)}
-                className="px-3 py-1.5 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-text hover:border-eve-accent/30 transition-colors"
+                className="px-3 py-1.5 border border-eve-border rounded-md text-xs text-fg-tertiary hover:text-fg hover:border-eve-accent/30 transition-colors"
               >
                 {t("cancel")}
               </button>
               <button
                 onClick={saveAlertEditor}
-                className="px-3 py-1.5 border border-eve-accent/40 bg-eve-accent/10 rounded-sm text-xs text-eve-accent hover:bg-eve-accent/20 transition-colors"
+                className="px-3 py-1.5 border border-eve-accent/40 bg-eve-accent/10 rounded-md text-xs text-eve-accent hover:bg-eve-accent/20 transition-colors"
               >
                 {t("presetSaveBtn")}
               </button>
@@ -1016,16 +1011,16 @@ export function WatchlistTab({
           width="max-w-xl"
         >
           <div className="p-4 space-y-4">
-            <p className="text-xs text-eve-dim">{t("alertConfigHint")}</p>
+            <p className="text-xs text-fg-tertiary">{t("alertConfigHint")}</p>
             <div className="space-y-2">
-              <label className="flex items-center gap-3 p-2 rounded-sm border border-eve-border bg-eve-panel/40">
+              <label className="flex items-center gap-3 p-2 rounded-md bg-surface-2">
                 <input
                   type="checkbox"
                   checked={alertChannels.telegram}
                   onChange={() => toggleAlertChannel("telegram")}
                   className="accent-eve-accent"
                 />
-                <span className="text-sm text-eve-text">{t("alertChannelTelegram")}</span>
+                <span className="text-sm text-fg">{t("alertChannelTelegram")}</span>
               </label>
               <div className="pl-9 pr-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1034,26 +1029,26 @@ export function WatchlistTab({
                     value={alertTelegramToken}
                     onChange={(e) => setAlertTelegramToken(e.target.value)}
                     placeholder={t("alertConfigTelegramToken")}
-                    className="w-full px-2 py-1 rounded-sm border border-eve-border bg-eve-dark text-eve-text text-xs"
+                    className="w-full px-2 py-1 rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
                   />
                   <input
                     type="text"
                     value={alertTelegramChatID}
                     onChange={(e) => setAlertTelegramChatID(e.target.value)}
                     placeholder={t("alertConfigTelegramChatID")}
-                    className="w-full px-2 py-1 rounded-sm border border-eve-border bg-eve-dark text-eve-text text-xs"
+                    className="w-full px-2 py-1 rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
                   />
                 </div>
-                <div className="mt-1 text-[10px] text-eve-dim">{t("alertConfigTelegramHint")}</div>
+                <div className="mt-1 text-[10px] text-fg-tertiary">{t("alertConfigTelegramHint")}</div>
               </div>
-              <label className="flex items-center gap-3 p-2 rounded-sm border border-eve-border bg-eve-panel/40">
+              <label className="flex items-center gap-3 p-2 rounded-md bg-surface-2">
                 <input
                   type="checkbox"
                   checked={alertChannels.discord}
                   onChange={() => toggleAlertChannel("discord")}
                   className="accent-eve-accent"
                 />
-                <span className="text-sm text-eve-text">{t("alertChannelDiscord")}</span>
+                <span className="text-sm text-fg">{t("alertChannelDiscord")}</span>
               </label>
               <div className="pl-9 pr-1">
                 <input
@@ -1061,22 +1056,22 @@ export function WatchlistTab({
                   value={alertDiscordWebhook}
                   onChange={(e) => setAlertDiscordWebhook(e.target.value)}
                   placeholder={t("alertConfigDiscordWebhook")}
-                  className="w-full px-2 py-1 rounded-sm border border-eve-border bg-eve-dark text-eve-text text-xs"
+                  className="w-full px-2 py-1 rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
                 />
-                <div className="mt-1 text-[10px] text-eve-dim">{t("alertConfigDiscordHint")}</div>
+                <div className="mt-1 text-[10px] text-fg-tertiary">{t("alertConfigDiscordHint")}</div>
               </div>
-              <label className="flex items-center gap-3 p-2 rounded-sm border border-eve-border bg-eve-panel/40">
+              <label className="flex items-center gap-3 p-2 rounded-md bg-surface-2">
                 <input
                   type="checkbox"
                   checked={alertChannels.desktop}
                   onChange={() => toggleAlertChannel("desktop")}
                   className="accent-eve-accent"
                 />
-                <span className="text-sm text-eve-text">{t("alertChannelDesktop")}</span>
+                <span className="text-sm text-fg">{t("alertChannelDesktop")}</span>
               </label>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-eve-dim">
+              <span className="text-fg-tertiary">
                 {t("alertConfigSelected", {
                   count:
                     Number(alertChannels.telegram) +
@@ -1088,13 +1083,13 @@ export function WatchlistTab({
                 <button
                   onClick={handleTestAlert}
                   disabled={alertTestLoading}
-                  className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors disabled:opacity-50"
                 >
                   {alertTestLoading ? `${t("loading")}...` : t("alertConfigTest")}
                 </button>
                 <button
                   onClick={() => setShowAlertConfig(false)}
-                  className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                  className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 >
                   {t("dialogOk")}
                 </button>
