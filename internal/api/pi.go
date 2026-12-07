@@ -74,7 +74,7 @@ func (s *Server) handleAuthPIPlanets(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	resp, err := s.buildPIPlanets(userID, characterID, allScope)
+	resp, err := s.buildPIPlanets(userID, characterID, allScope, parseCharacterIDsFilter(r))
 	if err != nil {
 		writeStatusError(w, err)
 		return
@@ -86,8 +86,8 @@ func (s *Server) handleAuthPIPlanets(w http.ResponseWriter, r *http.Request) {
 // it to find extractors that have stopped, which is the most time-sensitive
 // thing the app knows about: a stalled colony is ISK per day already lost,
 // not a forecast.
-func (s *Server) buildPIPlanets(userID string, characterID int64, allScope bool) (piPlanetsResponse, error) {
-	sessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+func (s *Server) buildPIPlanets(userID string, characterID int64, allScope bool, group map[int64]bool) (piPlanetsResponse, error) {
+	sessions, err := s.authSessionsForScope(group, userID, characterID, allScope, true)
 	if err != nil {
 		return piPlanetsResponse{}, authScopeStatusError(err)
 	}

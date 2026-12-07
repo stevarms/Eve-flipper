@@ -29,7 +29,6 @@ import { BrowserEsiSetting, SecurityVaultModal } from "./components/SecurityVaul
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { ThemeSwitcher } from "./components/ThemeSwitcher";
 import { CockpitInterfaceTab } from "./components/CockpitInterfaceTab";
-import { cockpitInterfacePages, type InterfacePage } from "./lib/cockpitInterfacePages";
 import { TaxProfileEditor } from "./components/TaxProfileEditor";
 import { useGlobalToast } from "./components/Toast";
 import { Modal } from "./components/Modal";
@@ -69,6 +68,7 @@ import {
   scanContracts,
   testAlertChannels,
   getWatchlist,
+  getCharacterGroups,
   type CockpitLoadoutsResponse,
   type CockpitPreferencesResponse,
 } from "./lib/api";
@@ -108,6 +108,9 @@ import {
 } from "./lib/cockpit";
 import { PageHeader, Sidebar } from "./components/shell/Sidebar";
 import { AboutMenu } from "./components/shell/AboutMenu";
+import { CharacterGroupPicker, useCharacterGroups } from "./components/shell/CharacterGroupPicker";
+import { CharacterGroupsEditor } from "./components/character/CharacterGroupsEditor";
+import { setKnownCharacterGroups } from "./lib/characterGroups";
 import { HomeWorkspace } from "./components/home/HomeWorkspace";
 import { FinanceHome } from "./components/home/FinanceHome";
 import { AccumulateTab } from "./components/AccumulateTab";
@@ -506,6 +509,31 @@ function App() {
     refreshAuthStatus,
   } = useAuth();
   const characterCount = authStatus.characters?.length ?? (authStatus.logged_in ? 1 : 0);
+
+  /* Character groups: load them once logged in; the active one narrows the
+     roster every page sees. */
+  const { groups: characterGroups, activeId: activeGroupId } = useCharacterGroups();
+  const activeGroup = characterGroups.find((g) => g.id === activeGroupId) ?? null;
+  useEffect(() => {
+    if (!authStatus.logged_in) return;
+    let cancelled = false;
+    getCharacterGroups()
+      .then((groups) => {
+        if (!cancelled) setKnownCharacterGroups(groups);
+      })
+      .catch(() => {
+        /* groups are optional; without them every character is in scope */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatus.logged_in]);
+  const rosterCharacters = useMemo(() => {
+    const all = authStatus.characters ?? [];
+    if (!activeGroup) return all;
+    const members = new Set(activeGroup.character_ids);
+    return all.filter((c) => members.has(c.character_id));
+  }, [authStatus.characters, activeGroup]);
   const {
     appVersion,
     latestVersion,
@@ -580,13 +608,11 @@ function App() {
   const [autoRefreshRadius, setAutoRefreshRadius] = useState(false);
   const [autoRefreshRegion, setAutoRefreshRegion] = useState(false);
 
-  const [showWatchlist, setShowWatchlist] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showPatrons, setShowPatrons] = useState(false);
   const [showItemIntelligence, setShowItemIntelligence] = useState(false);
   const [showCharacter, setShowCharacter] = useState(false);
   const [showPaperTradeJournal, setShowPaperTradeJournal] = useState(false);
-  const [settingsInterfacePage, setSettingsInterfacePage] = useState<InterfacePage>("overview");
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -950,7 +976,7 @@ function App() {
       {
         key: "w",
         modifiers: ["alt"] as const,
-        handler: () => setShowWatchlist(true),
+        handler: () => setTab("watchlist"),
         description: "Open Watchlist",
       },
       {
@@ -1722,8 +1748,12 @@ function App() {
        /corp React root never mounts). See lib/eveUiContext.tsx. */
     <EveUiProvider loggedIn={authStatus.logged_in}>
       <CharacterScopeProvider
+        /* Switching character group remounts the app below this point, so
+           every page refetches with the new roster. The key is the resolved
+           group, so it also changes once groups finish loading. */
+        key={activeGroup?.id ?? "all-characters"}
         isLoggedIn={authStatus.logged_in}
-        characters={authStatus.characters ?? []}
+        characters={rosterCharacters}
         activeCharacterId={authStatus.character_id}
         onSelectCharacter={handleSelectCharacter}
         corpCapable={CORP_SCOPED_TABS.has(tab)}
@@ -1779,19 +1809,6 @@ function App() {
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
           {/* Desktop controls — hidden on mobile */}
           <div className="eve-header-actions hidden min-w-0 flex-1 items-center justify-end gap-2 overflow-x-auto overflow-y-hidden sm:flex">
-            {showQuickAction("watchlist") && (
-              <button
-                onClick={() => {
-                  setShowWatchlist(true);
-                }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
-                title={t("tabWatchlist")}
-                aria-label={t("tabWatchlist")}
-              >
-                <span aria-hidden="true">&#11088;</span>
-                <span className="eve-header-action-label">{t("tabWatchlist")}</span>
-              </button>
-            )}
             {showQuickAction("history") && (
               <button
                 onClick={() => {
@@ -1897,6 +1914,7 @@ function App() {
                 <span className="eve-header-action-label">Keys</span>
               </button>
             )}
+            {authStatus.logged_in && characterCount > 1 && <CharacterGroupPicker characterCount={characterCount} />}
             {/* Auth chip */}
             <div className="eve-header-auth flex items-center gap-1 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs">
               {authStatus.logged_in ? (
@@ -1973,10 +1991,7 @@ function App() {
             {!cockpitPreferences.hiddenPanels.statusBar && <StatusBar />}
           </div>
           <ThemeSwitcher
-            interfacePages={cockpitInterfacePages}
-            activeInterfacePage={settingsInterfacePage}
-            onInterfacePageChange={setSettingsInterfacePage}
-            interfaceContent={
+            interfaceFor={(pages) => (
               <CockpitInterfaceTab
                 preferences={cockpitPreferences}
                 loadouts={cockpitLoadouts}
@@ -1989,14 +2004,12 @@ function App() {
                 onDeleteLoadout={handleCockpitDeleteLoadout}
                 scanParams={params}
                 onScanParamsChange={setParams}
-                page={settingsInterfacePage}
-                onPageChange={setSettingsInterfacePage}
+                pages={pages}
                 hideSidebar
               />
-            }
-            settingsContent={
-              <div className="space-y-4">
-                <BrowserEsiSetting />
+            )}
+            sectionContent={{
+              general: (
                 <section className="rounded-sm border border-eve-border/70 bg-eve-panel/70 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -2016,6 +2029,8 @@ function App() {
                     </label>
                   </div>
                 </section>
+              ),
+              fees: (
                 <section className="rounded-sm border border-eve-border/70 bg-eve-panel/70 p-4">
                   <TaxProfileEditor
                     value={params}
@@ -2026,8 +2041,14 @@ function App() {
                     subtitle={t("settingsHubTaxSubtitle")}
                   />
                 </section>
-              </div>
-            }
+              ),
+              characters: (
+                <>
+                  {authStatus.logged_in && <CharacterGroupsEditor characters={authStatus.characters ?? []} />}
+                  <BrowserEsiSetting />
+                </>
+              ),
+            }}
           />
           <LanguageSwitcher />
           {/* Hamburger menu — visible only on mobile */}
@@ -2067,7 +2088,7 @@ function App() {
         <div className="sm:hidden flex flex-wrap items-center gap-1.5 px-1 pb-1 -mt-0.5 animate-in fade-in">
           <button
             onClick={() => {
-              setShowWatchlist(true);
+              setTab("watchlist");
               setMobileMenuOpen(false);
             }}
             className="flex items-center gap-1.5 h-9 px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim"
@@ -2456,6 +2477,25 @@ function App() {
           <TabPanel active={tab === "price_audit"}>
             <PriceAudit isLoggedIn={authStatus.logged_in} />
           </TabPanel>
+          <TabPanel active={tab === "watchlist"}>
+            <div className="h-full overflow-y-auto p-4">
+              <div className="mx-auto max-w-5xl">
+        <WatchlistTab
+                  latestResults={[...radiusResults, ...regionResults]}
+                  alertChannels={alertChannels}
+                  toggleAlertChannel={toggleAlertChannel}
+                  alertTelegramToken={alertTelegramToken}
+                  setAlertTelegramToken={setAlertTelegramToken}
+                  alertTelegramChatID={alertTelegramChatID}
+                  setAlertTelegramChatID={setAlertTelegramChatID}
+                  alertDiscordWebhook={alertDiscordWebhook}
+                  setAlertDiscordWebhook={setAlertDiscordWebhook}
+                  handleTestAlert={handleTestAlert}
+                  alertTestLoading={alertTestLoading}
+                />
+              </div>
+            </div>
+          </TabPanel>
           <TabPanel active={tab === "plex"}>
             <PlexTab
               isLoggedIn={authStatus.logged_in}
@@ -2630,29 +2670,6 @@ function App() {
             )}
           </div>
         </div>
-      </Modal>
-
-      {/* Watchlist Modal */}
-      <Modal
-        open={showWatchlist}
-        onClose={() => setShowWatchlist(false)}
-        title={t("tabWatchlist")}
-        width="max-w-3xl"
-        allowFullscreen
-      >
-        <WatchlistTab
-          latestResults={[...radiusResults, ...regionResults]}
-          alertChannels={alertChannels}
-          toggleAlertChannel={toggleAlertChannel}
-          alertTelegramToken={alertTelegramToken}
-          setAlertTelegramToken={setAlertTelegramToken}
-          alertTelegramChatID={alertTelegramChatID}
-          setAlertTelegramChatID={setAlertTelegramChatID}
-          alertDiscordWebhook={alertDiscordWebhook}
-          setAlertDiscordWebhook={setAlertDiscordWebhook}
-          handleTestAlert={handleTestAlert}
-          alertTestLoading={alertTestLoading}
-        />
       </Modal>
 
       {/* History Modal */}
@@ -2901,7 +2918,7 @@ function App() {
         onSwitchTab={(t) => setTab(t)}
         availableTabs={visibleMainTabs}
         onOpenWatchlist={() => {
-          setShowWatchlist(true);
+          setTab("watchlist");
         }}
         onOpenHistory={() => {
           setShowHistory(true);

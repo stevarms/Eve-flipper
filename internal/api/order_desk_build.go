@@ -70,9 +70,10 @@ func (s *Server) buildOrderDesk(
 	userID string,
 	characterID int64,
 	allScope bool,
+	group map[int64]bool,
 	opt orderDeskBuildOptions,
 ) (engine.OrderDeskResponse, error) {
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(group, userID, characterID, allScope, true)
 	if err != nil {
 		return engine.OrderDeskResponse{}, authScopeStatusError(err)
 	}
@@ -371,7 +372,7 @@ func (s *Server) handleAuthOrderDesk(w http.ResponseWriter, r *http.Request) {
 	parseFloatParamExclusiveMin(q.Get("lowball_pct"), 0, 99, &opt.LowballDiscountPct)
 	parseFloatParamExclusiveMin(q.Get("reprice_jump_pct"), 0, 1000, &opt.RepriceJumpPct)
 
-	result, err := s.buildOrderDesk(r.Context(), userID, characterID, allScope, opt)
+	result, err := s.buildOrderDesk(r.Context(), userID, characterID, allScope, parseCharacterIDsFilter(r), opt)
 	if err != nil {
 		writeStatusError(w, err)
 		return

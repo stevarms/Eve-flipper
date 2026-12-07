@@ -101,7 +101,7 @@ func (s *Server) fwReconcileCampaign(
 		}
 	}
 
-	desk, err := s.buildOrderDesk(ctx, userID, 0, true, opt)
+	desk, err := s.buildOrderDesk(ctx, userID, 0, true, nil, opt)
 	if err != nil {
 		return fwOrdersResponse{}, err
 	}

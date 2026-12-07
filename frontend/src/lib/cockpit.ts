@@ -33,6 +33,7 @@ export const MAIN_TAB_IDS = [
   "optimizer",
   "edge",
   "income",
+  "watchlist",
 ] as const;
 
 export type MainTabId = (typeof MAIN_TAB_IDS)[number];
@@ -223,6 +224,7 @@ export const MAIN_TAB_META: Record<
   optimizer: { labelKey: "tabOptimizer", fallback: "Optimizer", group: "tools" },
   edge: { labelKey: "tabEdge", fallback: "Edge", group: "tools" },
   income: { labelKey: "tabIncome", fallback: "ISK/h", group: "tools" },
+  watchlist: { labelKey: "tabWatchlist", fallback: "Watchlist", group: "tools" },
 };
 
 /* ------------------------------------------------------------------
@@ -241,6 +243,7 @@ export const WORKSPACE_IDS = [
   "home",
   "find_trades",
   "orders",
+  "watchlist",
   "fw_lp",
   "plex",
   "analysis",
@@ -268,6 +271,7 @@ export type NavIcon =
   | "House"
   | "Search"
   | "ListOrdered"
+  | "Star"
   | "Swords"
   | "Gem"
   | "ChartLine"
@@ -300,6 +304,7 @@ export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
     tabs: ["radius", "region", "station", "contracts", "accumulate"],
   },
   orders: { labelKey: "tabOrders", fallback: "Orders", icon: "ListOrdered", section: "trade", tabs: ["orders"] },
+  watchlist: { labelKey: "tabWatchlist", fallback: "Watchlist", icon: "Star", section: "trade", tabs: ["watchlist"] },
   fw_lp: { labelKey: "navFwLp", fallback: "LP & FW", icon: "Swords", section: "trade", tabs: ["lp", "fw"] },
   plex: { labelKey: "tabPlex", fallback: "PLEX", icon: "Gem", section: "trade", tabs: ["plex"] },
   analysis: { labelKey: "navAnalysis", fallback: "Analysis", icon: "ChartLine", section: "trade", tabs: ["optimizer", "edge"] },
@@ -366,9 +371,11 @@ export function visibleTabsForWorkspace(
   preferences: CockpitPreferences,
   workspace: WorkspaceId,
 ): MainTabId[] {
-  const visible = new Set(getVisibleMainTabs(preferences));
-  // The page's own order: tab reordering went with the customisation pages.
-  return WORKSPACE_META[workspace].tabs.filter((tab) => visible.has(tab));
+  // Every tab, in the page's own order. Hiding and reordering tabs went with
+  // the Main navigation settings page, so a stored hiddenMainTabs no longer
+  // applies here: nothing in the UI could bring a hidden tab back.
+  void preferences;
+  return [...WORKSPACE_META[workspace].tabs];
 }
 
 /** Workspaces that have at least one visible tab. */

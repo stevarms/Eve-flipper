@@ -265,7 +265,7 @@ func (s *Server) handleAuthPositions(w http.ResponseWriter, r *http.Request) {
 	// ?include_phantom=1 brings back stock the ledger believes in but no
 	// hangar holds -- for reconciling the ledger, not for trading from.
 	includePhantom := r.URL.Query().Get("include_phantom") == "1"
-	resp, err := s.buildPositions(userID, characterID, allScope, positionFeeOverrideFromQuery(r), includePhantom)
+	resp, err := s.buildPositions(userID, characterID, allScope, parseCharacterIDsFilter(r), positionFeeOverrideFromQuery(r), includePhantom)
 	if err != nil {
 		writeStatusError(w, err)
 		return
@@ -280,6 +280,7 @@ func (s *Server) buildPositions(
 	userID string,
 	characterID int64,
 	allScope bool,
+	group map[int64]bool,
 	feeOverride positionFeeOverride,
 	includePhantom bool,
 ) (PositionsResponse, error) {
@@ -293,7 +294,7 @@ func (s *Server) buildPositions(
 	// Derived rows need a session. Absent one, the manual rows still render.
 	var derived []engine.JournalOpenPosition
 	var sessionCharID int64
-	sessions, sessErr := s.authSessionsForScope(userID, characterID, allScope, true)
+	sessions, sessErr := s.authSessionsForScope(group, userID, characterID, allScope, true)
 	if sessErr == nil && len(sessions) > 0 {
 		sessionCharID = sessions[0].CharacterID
 		filter := positionScopeFilter(characterID, allScope, sessionCharID)

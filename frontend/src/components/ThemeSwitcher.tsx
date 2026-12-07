@@ -4,12 +4,7 @@ import { Settings as SettingsIcon } from "lucide-react";
 import { useI18n, type TranslationKey } from "../lib/i18n";
 import { useTheme, FONT_SIZE_PX, type ThemeMode, type FontSize } from "../lib/useTheme";
 import { Modal } from "./Modal";
-import type { InterfacePage } from "@/lib/cockpitInterfacePages";
-
-/* The settings hub: a gear button in the header that opens one modal with
- * Theme, the interface pages and the tax profile. Since the UI overhaul
- * (phase 1) Theme is only mode and font size: the faction palettes and the
- * custom palette editor were removed. */
+import { SETTINGS_SECTIONS, type InterfacePage, type SettingsSection } from "@/lib/cockpitInterfacePages";
 
 const MODES: { id: ThemeMode; nameKey: TranslationKey }[] = [
   { id: "dark", nameKey: "themeDark" },
@@ -25,42 +20,21 @@ const FONT_SIZES: { id: FontSize; label: string }[] = [
   { id: "xl", label: "XL" },
 ];
 
-type SettingsTab = "theme" | "settings" | `interface:${InterfacePage}`;
-
 interface ThemeSwitcherProps {
-  interfaceContent?: ReactNode;
-  interfacePages?: { id: InterfacePage; label: string }[];
-  activeInterfacePage?: InterfacePage;
-  onInterfacePageChange?: (page: InterfacePage) => void;
-  settingsContent?: ReactNode;
+  /** Renders interface pages stacked; each section passes the pages it owns. */
+  interfaceFor?: (pages: InterfacePage[]) => ReactNode;
+  /** Extra blocks per section, shown before that section's interface pages. */
+  sectionContent?: Partial<Record<SettingsSection, ReactNode>>;
 }
 
-export function ThemeSwitcher({
-  interfaceContent,
-  interfacePages = [],
-  activeInterfacePage = "overview",
-  onInterfacePageChange,
-  settingsContent,
-}: ThemeSwitcherProps) {
+/* The settings hub: five sections (General, Fees & taxes, Characters,
+ * Scanners, Data). General leads with theme mode and font size. */
+export function ThemeSwitcher({ interfaceFor, sectionContent = {} }: ThemeSwitcherProps) {
   const { t } = useI18n();
   const { mode, fontSize, setMode, setFontSize } = useTheme();
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<SettingsTab>("theme");
-  const isSettingsHub = Boolean(interfaceContent || settingsContent);
-
-  const openInterface = (page: InterfacePage) => {
-    onInterfacePageChange?.(page);
-    setTab(`interface:${page}`);
-  };
-
-  const body =
-    tab === "theme" ? (
-      <ThemePanel mode={mode} fontSize={fontSize} setMode={setMode} setFontSize={setFontSize} />
-    ) : tab === "settings" ? (
-      settingsContent
-    ) : (
-      interfaceContent
-    );
+  const [section, setSection] = useState<SettingsSection>("general");
+  const current = SETTINGS_SECTIONS.find((s) => s.id === section) ?? SETTINGS_SECTIONS[0];
 
   return (
     <div className="relative">
@@ -68,54 +42,35 @@ export function ThemeSwitcher({
         type="button"
         onClick={() => setOpen(true)}
         className="flex items-center justify-center h-[34px] w-[34px] rounded-md bg-eve-panel border border-eve-border hover:border-eve-accent/50 transition-colors cursor-pointer"
-        title={isSettingsHub ? t("settingsHubTitle") : t("themeTitle")}
-        aria-label={isSettingsHub ? t("settingsHubTitle") : t("themeTitle")}
+        title={t("settingsHubTitle")}
+        aria-label={t("settingsHubTitle")}
       >
         <SettingsIcon className="w-4 h-4 text-eve-dim" aria-hidden="true" />
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={isSettingsHub ? t("settingsHubTitle") : t("themeTitle")} width="max-w-7xl" allowFullscreen>
-        <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] h-[82vh] md:h-[76vh] min-h-0">
-          <aside className="border-b md:border-b-0 md:border-r border-eve-border bg-eve-panel min-h-0 md:overflow-y-auto">
-            <div className="p-2 space-y-4">
-              <NavGroup label={t("settingsHubDisplay")}>
-                <NavButton active={tab === "theme"} label={t("settingsHubTheme")} onClick={() => setTab("theme")} />
-              </NavGroup>
-
-              {interfaceContent && (
-                <NavGroup label={t("settingsHubInterface")}>
-                  {interfacePages.map((item) => (
-                    <NavButton
-                      key={item.id}
-                      active={tab === `interface:${item.id}` && activeInterfacePage === item.id}
-                      label={item.label}
-                      onClick={() => openInterface(item.id)}
-                    />
-                  ))}
-                </NavGroup>
-              )}
-
-              {settingsContent && (
-                <NavGroup label={t("settingsHubAccount")}>
-                  <NavButton active={tab === "settings"} label={t("settingsHubTaxProfile")} onClick={() => setTab("settings")} />
-                </NavGroup>
-              )}
-            </div>
+      <Modal open={open} onClose={() => setOpen(false)} title={t("settingsHubTitle")} width="max-w-6xl" allowFullscreen>
+        <div className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] h-[82vh] md:h-[76vh] min-h-0">
+          <aside className="border-b md:border-b-0 md:border-r border-eve-border bg-surface-1 min-h-0 md:overflow-y-auto">
+            <nav className="p-2 space-y-0.5" aria-label={t("settingsHubTitle")}>
+              {SETTINGS_SECTIONS.map((item) => (
+                <NavButton key={item.id} active={item.id === section} label={t(item.labelKey)} onClick={() => setSection(item.id)} />
+              ))}
+            </nav>
           </aside>
 
-          <main className="min-w-0 min-h-0 overflow-y-auto bg-eve-dark p-4">{body}</main>
+          <main className="min-w-0 min-h-0 overflow-y-auto bg-surface-0 p-5">
+            <div className="max-w-4xl space-y-4">
+              <h2 className="text-base font-semibold text-fg">{t(current.labelKey)}</h2>
+              {section === "general" && (
+                <ThemePanel mode={mode} fontSize={fontSize} setMode={setMode} setFontSize={setFontSize} />
+              )}
+              {sectionContent[section]}
+              {current.pages.length > 0 && interfaceFor?.(current.pages)}
+            </div>
+          </main>
         </div>
       </Modal>
     </div>
-  );
-}
-
-function NavGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <section>
-      <div className="px-2 py-1 text-xs text-eve-dim">{label}</div>
-      <div className="space-y-0.5">{children}</div>
-    </section>
   );
 }
 
@@ -150,7 +105,7 @@ function ThemePanel({ mode, fontSize, setMode, setFontSize }: ThemePanelProps) {
     }`;
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Panel title={t("themeMode")}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {MODES.map((item) => (

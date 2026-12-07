@@ -2434,6 +2434,23 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v59 (net worth snapshots)")
 	}
 
+	if version < 60 {
+		// Character groups: named sets of the user's characters (for example
+		// "Main trio"), stored as one JSON list per user.
+		_, err := d.sql.Exec(`
+			CREATE TABLE IF NOT EXISTS character_groups (
+				user_id     TEXT PRIMARY KEY,
+				groups_json TEXT NOT NULL DEFAULT '[]'
+			);
+
+			INSERT OR IGNORE INTO schema_version (version) VALUES (60);
+		`)
+		if err != nil {
+			return fmt.Errorf("migration v60: %w", err)
+		}
+		logger.Info("DB", "Applied migration v60 (character groups)")
+	}
+
 	return nil
 }
 

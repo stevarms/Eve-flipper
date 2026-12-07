@@ -1,3 +1,4 @@
+import { withActiveGroup, type CharacterGroup } from "./characterGroups";
 import type {
   AlertHistoryEntry,
   AppConfig,
@@ -165,6 +166,9 @@ function getClientUserID(): string {
 }
 
 function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  // The active character group narrows every "all characters" request.
+  if (typeof input === "string") input = withActiveGroup(input);
+  else if (input instanceof URL) input = withActiveGroup(input.toString());
   const headers = new Headers(init?.headers ?? undefined);
   if (isDesktopRuntime()) {
     headers.set(USER_ID_HEADER_NAME, getClientUserID());
@@ -2599,6 +2603,22 @@ export async function setNetWorthExcludedCorps(ids: number[]): Promise<{ exclude
     body: JSON.stringify({ excluded_corporation_ids: ids }),
   });
   return handleResponse<{ excluded_corporation_ids: number[] }>(res);
+}
+
+// ---- Character groups ------------------------------------------------------
+
+export async function getCharacterGroups(): Promise<CharacterGroup[]> {
+  const res = await apiFetch(`${BASE}/api/auth/character-groups`);
+  return (await handleResponse<{ groups: CharacterGroup[] }>(res)).groups ?? [];
+}
+
+export async function saveCharacterGroups(groups: CharacterGroup[]): Promise<CharacterGroup[]> {
+  const res = await apiFetch(`${BASE}/api/auth/character-groups`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ groups }),
+  });
+  return (await handleResponse<{ groups: CharacterGroup[] }>(res)).groups ?? [];
 }
 
 // ---- ISK/h -----------------------------------------------------------------

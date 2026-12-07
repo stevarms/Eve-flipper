@@ -185,7 +185,7 @@ func (s *Server) handleAuthTodayRefresh(w http.ResponseWriter, r *http.Request) 
 	// Resolve the scope before the stream opens. Once NDJSON headers are
 	// written the status is 200 whatever happens next, and "log in" and "the
 	// plan failed" need different responses from the client.
-	if _, scopeErr := s.authSessionsForScope(userID, characterID, allScope, true); scopeErr != nil {
+	if _, scopeErr := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true); scopeErr != nil {
 		writeStatusError(w, authScopeStatusError(scopeErr))
 		return
 	}
@@ -195,7 +195,7 @@ func (s *Server) handleAuthTodayRefresh(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	plan, err := s.buildTodayPlan(r.Context(), userID, characterID, allScope, em.Progress)
+	plan, err := s.buildTodayPlan(r.Context(), userID, characterID, allScope, parseCharacterIDsFilter(r), em.Progress)
 	if err != nil {
 		em.Error(err.Error())
 		return
@@ -226,9 +226,10 @@ func (s *Server) buildTodayPlan(
 	userID string,
 	characterID int64,
 	allScope bool,
+	group map[int64]bool,
 	progress func(string),
 ) (engine.TodayPlan, error) {
-	sessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	sessions, err := s.authSessionsForScope(group, userID, characterID, allScope, true)
 	if err != nil {
 		return engine.TodayPlan{}, authScopeStatusError(err)
 	}
@@ -288,7 +289,7 @@ func (s *Server) buildTodayPlan(
 				opt.BrokerFeePercent = cfg.BrokerFeePercent
 			}
 		}
-		desk, deskErr := s.buildOrderDesk(ctx, userID, characterID, allScope, opt)
+		desk, deskErr := s.buildOrderDesk(ctx, userID, characterID, allScope, group, opt)
 		if deskErr != nil {
 			log.Printf("[TODAY] order desk: %v", deskErr)
 			return
@@ -308,7 +309,7 @@ func (s *Server) buildTodayPlan(
 	run("Pricing what you are holding", func() {
 		// Never phantoms: Today exists to say what to do, and it cannot ask
 		// you to list stock that is not there.
-		pos, posErr := s.buildPositions(userID, characterID, allScope, positionFeeOverride{}, false)
+		pos, posErr := s.buildPositions(userID, characterID, allScope, group, positionFeeOverride{}, false)
 		if posErr != nil {
 			log.Printf("[TODAY] positions: %v", posErr)
 			return
@@ -340,7 +341,7 @@ func (s *Server) buildTodayPlan(
 	})
 
 	run("Checking your colonies", func() {
-		pi, piErr := s.buildPIPlanets(userID, characterID, allScope)
+		pi, piErr := s.buildPIPlanets(userID, characterID, allScope, group)
 		if piErr != nil {
 			log.Printf("[TODAY] pi planets: %v", piErr)
 			return

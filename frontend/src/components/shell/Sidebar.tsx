@@ -14,6 +14,7 @@ import {
   Radar,
   Search,
   ShieldAlert,
+  Star,
   Swords,
   type LucideIcon,
 } from "lucide-react";
@@ -41,6 +42,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   House,
   Search,
   ListOrdered,
+  Star,
   Swords,
   Gem,
   ChartLine,

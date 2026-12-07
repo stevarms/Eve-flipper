@@ -33,9 +33,9 @@ describe("sanitizeCockpitPreferences tab order", () => {
     expect(visibleTabsForWorkspace(prefs, "ledger")).toEqual(["trade_journal", "transactions", "wallet"]);
   });
 
-  it("drops hidden tabs from a page", () => {
+  it("ignores a stored hidden-tab list, which nothing can undo any more", () => {
     const prefs = sanitizeCockpitPreferences({ hiddenMainTabs: ["stockpiles"] });
-    expect(visibleTabsForWorkspace(prefs, "positions")).toEqual(["positions", "price_audit"]);
+    expect(visibleTabsForWorkspace(prefs, "positions")).toEqual(["positions", "stockpiles", "price_audit"]);
   });
 
   it("puts every tab on exactly one page", () => {

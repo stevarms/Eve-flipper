@@ -62,7 +62,7 @@ func (s *Server) handleAuthOrderDisposition(w http.ResponseWriter, r *http.Reque
 		writeError(w, 400, err.Error())
 		return
 	}
-	sessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	sessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())

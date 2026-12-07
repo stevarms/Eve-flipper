@@ -123,7 +123,7 @@ func (s *Server) incomeAuthSessions(w http.ResponseWriter, r *http.Request, user
 		writeError(w, http.StatusBadRequest, err.Error())
 		return nil, "", false
 	}
-	sessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	sessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		code := http.StatusBadRequest
 		if strings.Contains(err.Error(), "not logged in") {

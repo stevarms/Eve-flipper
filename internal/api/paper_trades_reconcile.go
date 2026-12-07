@@ -77,7 +77,7 @@ func (s *Server) handleAuthReconcilePaperTrades(w http.ResponseWriter, r *http.R
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	sessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	sessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		writeError(w, http.StatusUnauthorized, err.Error())
 		return

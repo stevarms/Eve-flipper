@@ -1065,6 +1065,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/ledger", s.handleAuthLedger)
 	mux.HandleFunc("GET /api/auth/networth", s.handleAuthNetWorth)
 	mux.HandleFunc("PUT /api/auth/networth/settings", s.handleAuthNetWorthSettings)
+	mux.HandleFunc("GET /api/auth/character-groups", s.handleAuthCharacterGroups)
+	mux.HandleFunc("PUT /api/auth/character-groups", s.handleAuthCharacterGroups)
 	mux.HandleFunc("GET /api/auth/income", s.handleAuthIncome)
 	mux.HandleFunc("POST /api/auth/income/start", s.handleAuthIncomeStart)
 	mux.HandleFunc("POST /api/auth/income/stop", s.handleAuthIncomeStop)
@@ -4556,7 +4558,7 @@ func (s *Server) handleAuthStructures(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, false)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -4891,7 +4893,7 @@ func (s *Server) fetchExecutionOrders(r *http.Request, regionID int32, locationI
 		if err != nil {
 			return nil, err
 		}
-		selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, false)
+		selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
 		if err != nil || len(selectedSessions) == 0 {
 			return nil, errors.New("player structure market data requires an authenticated character")
 		}
@@ -5384,7 +5386,30 @@ func parseAuthScope(r *http.Request) (characterID int64, all bool, err error) {
 	return id, false, nil
 }
 
-func (s *Server) authSessionsForScope(userID string, characterID int64, all bool, allowAll bool) ([]*auth.Session, error) {
+// parseCharacterIDsFilter reads `character_ids=1,2,3`: the active character
+// group. It narrows what "all characters" means for the request; nil means
+// no group, so all characters.
+func parseCharacterIDsFilter(r *http.Request) map[int64]bool {
+	if r == nil {
+		return nil
+	}
+	raw := strings.TrimSpace(r.URL.Query().Get("character_ids"))
+	if raw == "" {
+		return nil
+	}
+	ids := map[int64]bool{}
+	for _, part := range strings.Split(raw, ",") {
+		if id, err := strconv.ParseInt(strings.TrimSpace(part), 10, 64); err == nil && id > 0 {
+			ids[id] = true
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	return ids
+}
+
+func (s *Server) authSessionsForScope(group map[int64]bool, userID string, characterID int64, all bool, allowAll bool) ([]*auth.Session, error) {
 	if s.sessions == nil {
 		return nil, fmt.Errorf("not logged in")
 	}
@@ -5395,6 +5420,18 @@ func (s *Server) authSessionsForScope(userID string, characterID int64, all bool
 		allSessions := s.sessions.ListForUser(userID)
 		if len(allSessions) == 0 {
 			return nil, fmt.Errorf("not logged in")
+		}
+		if group != nil {
+			inGroup := make([]*auth.Session, 0, len(group))
+			for _, sess := range allSessions {
+				if group[sess.CharacterID] {
+					inGroup = append(inGroup, sess)
+				}
+			}
+			if len(inGroup) == 0 {
+				return nil, fmt.Errorf("no character in the selected group is logged in")
+			}
+			return inGroup, nil
 		}
 		return allSessions, nil
 	}
@@ -5755,7 +5792,7 @@ func (s *Server) handleAuthCharacter(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	} else {
-		selectedSessions, err = s.authSessionsForScope(userID, characterID, allScope, true)
+		selectedSessions, err = s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 		if err != nil {
 			if strings.Contains(err.Error(), "not logged in") {
 				writeError(w, 401, err.Error())
@@ -6074,7 +6111,7 @@ func (s *Server) handleAuthLocation(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, false)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -6137,7 +6174,7 @@ func (s *Server) handleAuthUndercuts(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -6697,7 +6734,7 @@ func (s *Server) handleAuthRebalanceIndustryProjectMaterials(w http.ResponseWrit
 		return
 	}
 
-	selectedSessions, err := s.authSessionsForScope(userID, req.CharacterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, req.CharacterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -7232,7 +7269,7 @@ func (s *Server) handleAuthRecalcRemainingIndustryProjectMaterials(w http.Respon
 		extraWarnings = append(extraWarnings, msg)
 	}
 
-	selectedSessions, err := s.authSessionsForScope(userID, 0, true, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, 0, true, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -7435,7 +7472,7 @@ func (s *Server) handleAuthIndustryCoverage(w http.ResponseWriter, r *http.Reque
 		defaultBPCRuns = 1000
 	}
 
-	selectedSessions, err := s.authSessionsForScope(userID, req.CharacterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, req.CharacterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -7930,7 +7967,7 @@ func (s *Server) handleAuthSyncIndustryProjectBlueprintPool(w http.ResponseWrite
 		defaultBPCRuns = 1000
 	}
 
-	blueprints, extraWarnings, aggStats, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, req.LocationIDs, defaultBPCRuns, false)
+	blueprints, extraWarnings, aggStats, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, parseCharacterIDsFilter(r), req.LocationIDs, defaultBPCRuns, false)
 	if err != nil {
 		msg := err.Error()
 		switch {
@@ -8346,7 +8383,7 @@ func (s *Server) handleAuthIndustryOwnedBlueprints(w http.ResponseWriter, r *htt
 		return
 	}
 
-	selectedSessions, err := s.authSessionsForScope(userID, 0, true, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, 0, true, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -8717,7 +8754,7 @@ func (s *Server) handleAuthStationCommand(w http.ResponseWriter, r *http.Request
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -11893,7 +11930,7 @@ func (s *Server) handleAuthLedger(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -12207,7 +12244,7 @@ func (s *Server) handleAuthPortfolio(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -12376,7 +12413,7 @@ func (s *Server) handleAuthPortfolioOptimize(w http.ResponseWriter, r *http.Requ
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -13631,7 +13668,7 @@ func (s *Server) handleAuthRoles(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err.Error())
 		return
 	}
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, false)
+	selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
 	if err != nil {
 		if strings.Contains(err.Error(), "not logged in") {
 			writeError(w, 401, err.Error())
@@ -13693,7 +13730,7 @@ func (s *Server) corpProvider(r *http.Request) (corp.CorpDataProvider, error) {
 		if err != nil {
 			return nil, err
 		}
-		selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, false)
+		selectedSessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
 		if err != nil {
 			return nil, fmt.Errorf("not logged in: %w", err)
 		}

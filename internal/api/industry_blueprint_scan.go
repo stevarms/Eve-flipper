@@ -71,6 +71,7 @@ func (s *Server) aggregateOwnedBlueprints(
 	userID string,
 	characterID int64,
 	allScope bool,
+	group map[int64]bool,
 	locationIDs []int64,
 	defaultBPCRuns int64,
 	includeCorp bool,
@@ -88,7 +89,7 @@ func (s *Server) aggregateOwnedBlueprints(
 		return nil, nil, stats, fmt.Errorf("character_id and scope=all cannot be combined")
 	}
 
-	selectedSessions, err := s.authSessionsForScope(userID, characterID, allScope, true)
+	selectedSessions, err := s.authSessionsForScope(group, userID, characterID, allScope, true)
 	if err != nil {
 		return nil, nil, stats, err
 	}
@@ -1461,7 +1462,7 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		}
 	} else {
 		emitProgress("Fetching owned blueprints...")
-		pool, warnings, _, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, req.LocationIDs, req.DefaultBPCRuns, req.IncludeCorpBlueprints)
+		pool, warnings, _, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, parseCharacterIDsFilter(r), req.LocationIDs, req.DefaultBPCRuns, req.IncludeCorpBlueprints)
 		if err != nil {
 			emitError(err.Error())
 			return

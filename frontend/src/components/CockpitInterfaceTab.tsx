@@ -43,6 +43,8 @@ interface CockpitInterfaceTabProps {
   onScanParamsChange: (params: ScanParams) => void;
   page?: InterfacePage;
   onPageChange?: (page: InterfacePage) => void;
+  /** Render these pages stacked (a settings section) instead of one page. */
+  pages?: InterfacePage[];
   hideSidebar?: boolean;
 }
 
@@ -296,6 +298,7 @@ export function CockpitInterfaceTab({
   onScanParamsChange,
   page,
   onPageChange,
+  pages,
   hideSidebar = false,
 }: CockpitInterfaceTabProps) {
   const { t } = useI18n();
@@ -303,6 +306,7 @@ export function CockpitInterfaceTab({
   const [internalPage, setInternalPage] = useState<InterfacePage>("overview");
   const activePage = page ?? internalPage;
   const setActivePage = onPageChange ?? setInternalPage;
+  const show = (p: InterfacePage) => (pages ? pages.includes(p) : activePage === p);
   const [exportText, setExportText] = useState("");
   const [importText, setImportText] = useState("");
   const [importPreview, setImportPreview] = useState<WorkspaceImportResult | null>(null);
@@ -530,13 +534,13 @@ export function CockpitInterfaceTab({
       )}
 
       <main className="min-w-0 space-y-4">
-        {status && activePage !== "share" && (
+        {status && !show("share") && (
           <div className="border border-eve-border/60 bg-eve-dark/45 rounded-sm px-3 py-2 text-xs text-eve-dim">
             {status}
           </div>
         )}
 
-        {activePage === "overview" && (
+        {show("overview") && (
           <>
             <Panel title="Cockpit Loadout">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -670,7 +674,7 @@ export function CockpitInterfaceTab({
           </>
         )}
 
-        {activePage === "navigation" && (
+        {show("navigation") && (
           <Panel title="Main Navigation">
             <div className="space-y-2">
               {prefs.mainTabOrder.map((tab, index) => (
@@ -693,7 +697,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "layout" && (
+        {show("layout") && (
           <Panel title="Per-tab Layout Settings">
             <div className="overflow-hidden rounded-sm border border-eve-border/60 bg-eve-dark/35">
               <div className="hidden xl:grid grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] gap-2 border-b border-eve-border/60 bg-eve-panel/60 px-3 py-2 text-[10px] font-semibold text-eve-dim">
@@ -763,7 +767,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "density" && (
+        {show("density") && (
           <Panel title="Interface Density">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {(["comfortable", "compact", "dense"] as CockpitDensity[]).map((density) => (
@@ -787,7 +791,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "panels" && (
+        {show("panels") && (
           <Panel title="Panel Visibility">
             <ToggleRow
               title="Advanced filters"
@@ -828,7 +832,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "columns" && (
+        {show("columns") && (
           <Panel title="Column Presets">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               {MAIN_TAB_IDS.map((tabID) => {
@@ -860,7 +864,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "filters" && (
+        {show("filters") && (
           <Panel title="Filter Presets Per Tab">
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               {MAIN_TAB_IDS.map((tabID) => {
@@ -890,7 +894,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "startup" && (
+        {show("startup") && (
           <Panel title="Startup / Quick Actions">
             <FieldGrid>
               <SelectField
@@ -918,7 +922,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "scanner" && (
+        {show("scanner") && (
           <Panel title="Scanner / Flipper Defaults">
             <FieldGrid>
               <TextField label="Home system" value={scanParams.system_name} onChange={(value) => setScanParam("system_name", value)} placeholder="Jita" />
@@ -934,7 +938,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "regional" && (
+        {show("regional") && (
           <Panel title="Regional Trade Defaults">
             <FieldGrid>
               <TextField label="Target marketplace system" value={scanParams.target_market_system} onChange={(value) => setScanParam("target_market_system", value)} placeholder="Jita / Keepstar system" />
@@ -967,7 +971,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "station" && (
+        {show("station") && (
           <Panel title="Station Trade Cockpit">
             <FieldGrid>
               <NumberField label="Minimum margin %" value={scanParams.min_margin} min={0} max={1000} step={0.1} onChange={(value) => setScanParam("min_margin", value)} />
@@ -994,7 +998,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "route" && (
+        {show("route") && (
           <Panel title="Route Builder Cockpit">
             <FieldGrid>
               <SelectField
@@ -1039,7 +1043,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "industry" && (
+        {show("industry") && (
           <Panel title="Industry Cockpit">
             <div className="space-y-2">
               <ToggleRow
@@ -1061,7 +1065,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "ledger" && (
+        {show("ledger") && (
           <Panel title="Ledger Cockpit">
             <FieldGrid>
               <NumberField label="Sales tax %" value={scanParams.sales_tax_percent} min={0} max={100} step={0.01} onChange={(value) => setScanParam("sales_tax_percent", value)} />
@@ -1078,7 +1082,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "mission" && (
+        {show("mission") && (
           <Panel title="Mission Control Defaults">
             <FieldGrid>
               <NumberField label="Maximum ISK per trade" value={scanParams.max_investment} min={0} onChange={(value) => setScanParam("max_investment", value)} />
@@ -1100,7 +1104,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "plex" && (
+        {show("plex") && (
           <Panel title="PLEX Informer">
             <div className="text-sm text-eve-text">PLEX is now a profile-side informer, not a main workspace tab.</div>
             <p className="text-xs text-eve-dim">
@@ -1113,7 +1117,7 @@ export function CockpitInterfaceTab({
           </Panel>
         )}
 
-        {activePage === "share" && (
+        {show("share") && (
           <Panel title="Import / Export">
             <div className="border border-amber-500/40 bg-amber-950/20 rounded-sm px-3 py-2 text-xs text-amber-100">
               Workspace packs include cockpit loadouts, theme and scan parameters only. They do not export ESI tokens, cookies, wallet history, orders, assets, journal trades or local database rows.
