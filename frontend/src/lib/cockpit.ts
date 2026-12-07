@@ -191,14 +191,18 @@ const WORKSPACE_PRIVACY_EXCLUDED = [
 
 export const COCKPIT_SHARE_PREFIX = "EFC1.";
 
-export const MAIN_TAB_META: Record<MainTabId, { labelKey: TranslationKey; fallback: string; group: "scan" | "tools" }> = {
+/** modeLabelKey, when set, is the shorter name used inside a page's mode switch. */
+export const MAIN_TAB_META: Record<
+  MainTabId,
+  { labelKey: TranslationKey; fallback: string; group: "scan" | "tools"; modeLabelKey?: TranslationKey }
+> = {
   home: { labelKey: "tabHome", fallback: "Home", group: "tools" },
   today: { labelKey: "tabToday", fallback: "Checklist", group: "tools" },
-  radius: { labelKey: "tabRadius", fallback: "Flipper", group: "scan" },
-  region: { labelKey: "tabRegion", fallback: "Regional Trade", group: "scan" },
-  contracts: { labelKey: "tabContracts", fallback: "Contracts", group: "scan" },
-  route: { labelKey: "tabRoute", fallback: "Route", group: "scan" },
-  station: { labelKey: "tabStation", fallback: "Station Trade", group: "tools" },
+  radius: { labelKey: "tabRadius", fallback: "Flipper", group: "scan", modeLabelKey: "modeRadius" },
+  region: { labelKey: "tabRegion", fallback: "Regional Trade", group: "scan", modeLabelKey: "modeRegion" },
+  contracts: { labelKey: "tabContracts", fallback: "Contracts", group: "scan", modeLabelKey: "modeContracts" },
+  route: { labelKey: "tabRoute", fallback: "Route", group: "scan", modeLabelKey: "modeRoute" },
+  station: { labelKey: "tabStation", fallback: "Station Trade", group: "tools", modeLabelKey: "modeStation" },
   accumulate: { labelKey: "tabAccumulate", fallback: "Accumulate", group: "scan" },
   orders: { labelKey: "tabOrders", fallback: "Orders", group: "tools" },
   price_audit: { labelKey: "tabPriceAudit", fallback: "Price Audit", group: "tools" },
@@ -206,7 +210,7 @@ export const MAIN_TAB_META: Record<MainTabId, { labelKey: TranslationKey; fallba
   pi_factory: { labelKey: "tabPIFactory", fallback: "PI Factory", group: "tools" },
   industry: { labelKey: "tabIndustry", fallback: "Industry", group: "tools" },
   trade_journal: { labelKey: "tabTradeJournal", fallback: "Trade Journal", group: "tools" },
-  demand: { labelKey: "tabDemand", fallback: "War", group: "tools" },
+  demand: { labelKey: "tabDemand", fallback: "War", group: "tools", modeLabelKey: "modeWar" },
   fw: { labelKey: "tabFWSupply", fallback: "FW Supply", group: "tools" },
   lp: { labelKey: "tabLPStore", fallback: "LP Store", group: "tools" },
   positions: { labelKey: "tabPositions", fallback: "Positions", group: "tools" },
@@ -222,70 +226,102 @@ export const MAIN_TAB_META: Record<MainTabId, { labelKey: TranslationKey; fallba
 };
 
 /* ------------------------------------------------------------------
-   Workspaces (UI overhaul, phase 1)
+   Pages (UI overhaul, phase 3)
 
-   Eleven flat top-level tabs read as a grab-bag and cost a full
-   horizontal band of vertical space on every screen. They now group into
-   five workspaces on a left icon rail; the tabs within a workspace become
-   a secondary row that only appears when that workspace has more than
-   one member.
+   The labelled sidebar lists pages, grouped under section headings. A page
+   owns one or more tabs; when it owns several, they appear as one segmented
+   control in the page header (never a second tab strip). "Workspace" is the
+   historical name for a page and is kept in the identifiers so every
+   existing setTab(...) call keeps working: the page is derived from the tab.
 
-   MAIN_TAB_IDS is unchanged — this is a grouping over it, so existing
-   preferences (mainTabOrder, hiddenMainTabs, tabLayouts) keep working.
+   MAIN_TAB_IDS is unchanged; this is a grouping over it.
    ------------------------------------------------------------------ */
 
-// Rail order is the order the work happens in: find a trade, check what you
-// hold, book the result, and only then step away to a build. Industry sits
-// after the journal because it is the least-visited of the four, not the
-// second-most.
-export const WORKSPACE_IDS = ["home", "trade", "assets", "journal", "industry", "intel"] as const;
+export const WORKSPACE_IDS = [
+  "home",
+  "find_trades",
+  "orders",
+  "fw_lp",
+  "plex",
+  "analysis",
+  "ledger",
+  "income",
+  "risk",
+  "positions",
+  "industry",
+  "planets",
+  "intel",
+] as const;
 export type WorkspaceId = (typeof WORKSPACE_IDS)[number];
+
+export type NavSectionId = "trade" | "money" | "assets" | "industry" | "intel";
+
+export const NAV_SECTION_META: Record<NavSectionId, { labelKey: TranslationKey; fallback: string }> = {
+  trade: { labelKey: "wsTrade", fallback: "Trade" },
+  money: { labelKey: "navSecMoney", fallback: "Money" },
+  assets: { labelKey: "wsAssets", fallback: "Assets" },
+  industry: { labelKey: "wsIndustry", fallback: "Industry" },
+  intel: { labelKey: "wsIntel", fallback: "Intel" },
+};
+
+export type NavIcon =
+  | "House"
+  | "Search"
+  | "ListOrdered"
+  | "Swords"
+  | "Gem"
+  | "ChartLine"
+  | "BookOpen"
+  | "Gauge"
+  | "ShieldAlert"
+  | "Package"
+  | "Factory"
+  | "Globe"
+  | "Radar";
 
 export interface WorkspaceMeta {
   labelKey: TranslationKey;
   fallback: string;
-  /** lucide-react icon name, resolved in components/shell/WorkspaceRail.tsx */
-  icon: "House" | "TrendingUp" | "Factory" | "Package" | "BookOpen" | "Radar";
+  /** lucide-react icon name, resolved in components/shell/Sidebar.tsx */
+  icon: NavIcon;
+  /** Heading the page sits under; Home has none. */
+  section: NavSectionId | null;
+  /** The page's modes, in the order the segmented control shows them. */
   tabs: MainTabId[];
 }
 
 export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
-  home: {
-    labelKey: "wsHome",
-    fallback: "Home",
-    icon: "House",
-    tabs: ["home", "today"],
+  home: { labelKey: "wsHome", fallback: "Home", icon: "House", section: null, tabs: ["home", "today"] },
+  find_trades: {
+    labelKey: "navFindTrades",
+    fallback: "Find trades",
+    icon: "Search",
+    section: "trade",
+    tabs: ["radius", "region", "station", "contracts", "accumulate"],
   },
-  trade: {
-    labelKey: "wsTrade",
-    fallback: "Trade",
-    icon: "TrendingUp",
-    tabs: ["radius", "region", "station", "accumulate", "contracts", "orders", "fw", "lp", "plex", "optimizer", "edge"],
+  orders: { labelKey: "tabOrders", fallback: "Orders", icon: "ListOrdered", section: "trade", tabs: ["orders"] },
+  fw_lp: { labelKey: "navFwLp", fallback: "LP & FW", icon: "Swords", section: "trade", tabs: ["lp", "fw"] },
+  plex: { labelKey: "tabPlex", fallback: "PLEX", icon: "Gem", section: "trade", tabs: ["plex"] },
+  analysis: { labelKey: "navAnalysis", fallback: "Analysis", icon: "ChartLine", section: "trade", tabs: ["optimizer", "edge"] },
+  ledger: {
+    labelKey: "navLedger",
+    fallback: "Ledger",
+    icon: "BookOpen",
+    section: "money",
+    tabs: ["trade_journal", "transactions", "wallet"],
   },
-  industry: {
-    labelKey: "wsIndustry",
-    fallback: "Industry",
-    icon: "Factory",
-    tabs: ["industry", "pi_factory", "jobs", "pi_planets"],
-  },
-  assets: {
-    labelKey: "wsAssets",
-    fallback: "Assets",
+  income: { labelKey: "tabIncome", fallback: "ISK/h", icon: "Gauge", section: "money", tabs: ["income"] },
+  risk: { labelKey: "tabRisk", fallback: "Risk", icon: "ShieldAlert", section: "money", tabs: ["risk"] },
+  positions: {
+    labelKey: "tabPositions",
+    fallback: "Positions",
     icon: "Package",
+    section: "assets",
     tabs: ["positions", "stockpiles", "price_audit"],
   },
-  journal: {
-    labelKey: "wsJournal",
-    fallback: "Journal",
-    icon: "BookOpen",
-    tabs: ["trade_journal", "transactions", "wallet", "income", "risk"],
-  },
-  intel: {
-    labelKey: "wsIntel",
-    fallback: "Intel",
-    icon: "Radar",
-    tabs: ["route", "demand"],
-  },
+  industry: { labelKey: "tabIndustry", fallback: "Industry", icon: "Factory", section: "industry", tabs: ["industry", "jobs"] },
+  planets: { labelKey: "navPlanets", fallback: "Planets", icon: "Globe", section: "industry", tabs: ["pi_planets", "pi_factory"] },
+  intel: { labelKey: "wsIntel", fallback: "Intel", icon: "Radar", section: "intel", tabs: ["route", "demand"] },
 };
 
 /**
@@ -319,7 +355,7 @@ export function workspaceForTab(tab: MainTabId): WorkspaceId {
   for (const ws of WORKSPACE_IDS) {
     if (WORKSPACE_META[ws].tabs.includes(tab)) return ws;
   }
-  return "trade";
+  return "home";
 }
 
 /**
@@ -330,10 +366,9 @@ export function visibleTabsForWorkspace(
   preferences: CockpitPreferences,
   workspace: WorkspaceId,
 ): MainTabId[] {
-  const visible = getVisibleMainTabs(preferences);
-  const owned = WORKSPACE_META[workspace].tabs;
-  // Order by the user's mainTabOrder, not by the literal above.
-  return visible.filter((tab) => owned.includes(tab));
+  const visible = new Set(getVisibleMainTabs(preferences));
+  // The page's own order: tab reordering went with the customisation pages.
+  return WORKSPACE_META[workspace].tabs.filter((tab) => visible.has(tab));
 }
 
 /** Workspaces that have at least one visible tab. */

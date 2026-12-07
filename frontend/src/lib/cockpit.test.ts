@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   MAIN_TAB_IDS,
+  WORKSPACE_IDS,
   WORKSPACE_META,
   sanitizeCockpitPreferences,
   visibleTabsForWorkspace,
+  workspaceForTab,
 } from "./cockpit";
 import type { MainTabId } from "./cockpit";
 
@@ -25,39 +27,25 @@ describe("sanitizeCockpitPreferences tab order", () => {
     expect([...mainTabOrder].sort()).toEqual([...MAIN_TAB_IDS].sort());
   });
 
-  it("puts a newly-added tab at its designed slot, not at the end", () => {
+  it("orders a page's modes by the page, not by a stored tab order", () => {
     const prefs = sanitizeCockpitPreferences({ mainTabOrder: LEGACY_ORDER });
-    // Assets is the sharp case: price_audit is the only tab a legacy
-    // preference knows about, and Positions is designed to lead the workspace.
-    expect(visibleTabsForWorkspace(prefs, "assets")).toEqual([
-      "positions",
-      "stockpiles",
-      "price_audit",
-    ]);
-    expect(visibleTabsForWorkspace(prefs, "journal")).toEqual([
-      "trade_journal",
-      "transactions",
-      "wallet",
-      "income",
-      "risk",
-    ]);
+    expect(visibleTabsForWorkspace(prefs, "find_trades")).toEqual(["radius", "region", "station", "contracts", "accumulate"]);
+    expect(visibleTabsForWorkspace(prefs, "ledger")).toEqual(["trade_journal", "transactions", "wallet"]);
   });
 
-  it("preserves the user's relative order among tabs they already had", () => {
-    const prefs = sanitizeCockpitPreferences({ mainTabOrder: LEGACY_ORDER });
-    const trade = visibleTabsForWorkspace(prefs, "trade");
-    // station before radius before region, as stored — even though the
-    // canonical literal lists radius first.
-    expect(trade.indexOf("station")).toBeLessThan(trade.indexOf("radius"));
-    expect(trade.indexOf("radius")).toBeLessThan(trade.indexOf("region"));
-    // The promoted tools still land where the IA puts them: after contracts.
-    expect(trade.indexOf("contracts")).toBeLessThan(trade.indexOf("orders"));
+  it("drops hidden tabs from a page", () => {
+    const prefs = sanitizeCockpitPreferences({ hiddenMainTabs: ["stockpiles"] });
+    expect(visibleTabsForWorkspace(prefs, "positions")).toEqual(["positions", "price_audit"]);
   });
 
-  it("falls back to the canonical order when nothing is stored", () => {
-    const prefs = sanitizeCockpitPreferences({});
-    for (const ws of Object.keys(WORKSPACE_META) as (keyof typeof WORKSPACE_META)[]) {
-      expect(visibleTabsForWorkspace(prefs, ws)).toEqual([...WORKSPACE_META[ws].tabs]);
+  it("puts every tab on exactly one page", () => {
+    const owners = new Map<MainTabId, string[]>();
+    for (const ws of WORKSPACE_IDS) {
+      for (const tab of WORKSPACE_META[ws].tabs) owners.set(tab, [...(owners.get(tab) ?? []), ws]);
+    }
+    for (const tab of MAIN_TAB_IDS) {
+      expect(owners.get(tab), tab).toHaveLength(1);
+      expect(workspaceForTab(tab)).toBe(owners.get(tab)![0]);
     }
   });
 });

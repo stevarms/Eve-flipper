@@ -159,8 +159,8 @@ export function FinanceHome({ isLoggedIn, onNavigate }: FinanceHomeProps) {
   return (
     <div className="min-h-full overflow-y-auto bg-surface-0">
       <div className="mx-auto max-w-[1600px] space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold tracking-tight text-fg">{t("fhTitle")}</h1>
+        {/* The page header names the page; this row holds only its controls. */}
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex items-center gap-3">
             <Segmented<Period>
               ariaLabel={t("fhPeriod")}
