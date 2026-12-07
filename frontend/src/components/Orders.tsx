@@ -1,3 +1,5 @@
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { Card, Segmented, Stat } from "@/components/ui/stat";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getAuthStatus,
@@ -47,7 +49,6 @@ import { useOptionalToast } from "@/components/Toast";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { OrderRowDrawer, showsAfterMargin } from "@/components/orders/OrderRowDrawer";
 import { OrderHistoryPanel } from "@/components/orders/OrderHistoryPanel";
-import { cn } from "@/lib/utils";
 
 // Orders.tsx — first-class main-tab replacement for the buried
 // character-popup Order Desk. Aggregates active orders across every
@@ -636,7 +637,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
 
   if (subTab === "history") {
     return (
-      <div className="flex flex-col h-full space-y-3 p-3">
+      <div className="flex flex-col h-full space-y-3 bg-surface-0 p-4">
         <SubTabs
           subTab={subTab}
           setSubTab={setSubTab}
@@ -651,7 +652,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
   }
 
   return (
-    <div className="flex flex-col h-full space-y-3 p-3">
+    <div className="flex flex-col h-full space-y-3 bg-surface-0 p-4">
       <SubTabs
         subTab={subTab}
         setSubTab={setSubTab}
@@ -662,25 +663,21 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-eve-dim">
+          <span className="text-xs text-fg-tertiary">
             {t("ordersActionFilterLabel")}
           </span>
-          {(["all", "needs_action", "hold"] as OrdersActionFilter[]).map((a) => (
-            <button
-              key={a}
-              onClick={() => updatePrefs({ actionFilter: a })}
-              className={`px-2.5 py-1 text-[11px] rounded-sm border transition-colors ${
-                prefs.actionFilter === a
-                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                  : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
-              }`}
-            >
-              {t(`ordersActionFilter_${a}` as TranslationKey)}
-            </button>
-          ))}
+          <Segmented<OrdersActionFilter>
+            ariaLabel={t("ordersActionFilterLabel")}
+            value={prefs.actionFilter}
+            options={(["all", "needs_action", "hold"] as OrdersActionFilter[]).map((a) => ({
+              value: a,
+              label: t(`ordersActionFilter_${a}` as TranslationKey),
+            }))}
+            onChange={(a) => updatePrefs({ actionFilter: a })}
+          />
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <label className="text-[11px] text-eve-dim" title={feeTitle}>
+          <label className="text-xs text-fg-tertiary" title={feeTitle}>
             {t("ordersSalesTax")}
             <input
               type="number"
@@ -689,10 +686,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
               step={0.1}
               value={salesTax}
               onChange={(e) => setSalesTax(parseFloat(e.target.value) || 0)}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
-          <label className="text-[11px] text-eve-dim" title={feeTitle}>
+          <label className="text-xs text-fg-tertiary" title={feeTitle}>
             {t("ordersBrokerFee")}
             <input
               type="number"
@@ -701,10 +698,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
               step={0.1}
               value={brokerFee}
               onChange={(e) => setBrokerFee(parseFloat(e.target.value) || 0)}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
-          <label className="text-[11px] text-eve-dim" title={t("ordersTargetEtaHint")}>
+          <label className="text-xs text-fg-tertiary" title={t("ordersTargetEtaHint")}>
             {t("ordersTargetEta")}
             <input
               type="number"
@@ -722,10 +719,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                   ),
                 });
               }}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
-          <label className="text-[11px] text-eve-dim" title={t("ordersMinMarginHint")}>
+          <label className="text-xs text-fg-tertiary" title={t("ordersMinMarginHint")}>
             {t("ordersMinMargin")}
             <input
               type="number"
@@ -743,10 +740,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                   ),
                 });
               }}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
-          <label className="text-[11px] text-eve-dim" title={t("ordersLowballHint")}>
+          <label className="text-xs text-fg-tertiary" title={t("ordersLowballHint")}>
             {t("ordersLowball")}
             <input
               type="number"
@@ -764,10 +761,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                   ),
                 });
               }}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
-          <label className="text-[11px] text-eve-dim" title={t("ordersRepriceJumpHint")}>
+          <label className="text-xs text-fg-tertiary" title={t("ordersRepriceJumpHint")}>
             {t("ordersRepriceJump")}
             <input
               type="number"
@@ -785,7 +782,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                   ),
                 });
               }}
-              className="ml-1 w-16 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 tabular-nums text-fg"
             />
           </label>
           <button
@@ -798,12 +795,12 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
           >
             {importingFees ? "…" : "↻"}
           </button>
-          <label className="text-[11px] text-eve-dim" title={t("ordersAutoRefreshHint")}>
+          <label className="text-xs text-fg-tertiary" title={t("ordersAutoRefreshHint")}>
             {t("ordersAutoRefresh")}
             <select
               value={prefs.refreshMinutes}
               onChange={(e) => updatePrefs({ refreshMinutes: Number(e.target.value) })}
-              className="ml-1 bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="ml-1.5 rounded-md border border-eve-border bg-surface-1 px-1.5 py-0.5 text-fg"
             >
               {ORDERS_REFRESH_CHOICES.map((m) => (
                 <option key={m} value={m}>
@@ -885,7 +882,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
 
       {/* KPI strip */}
       {data && (
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           <KPITile
             label={t("ordersKpiTotal")}
             value={String(data.summary.total_orders)}
@@ -931,7 +928,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
           {prefs.sort.map((layer, i) => (
             <span
               key={layer.key}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text"
+              className="inline-flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-0.5 text-fg-secondary"
             >
               {/* The ordinal is redundant on a single-layer sort, but the
                   chip is also the thing that teaches the feature exists. */}
@@ -956,7 +953,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       )}
 
       {/* Table */}
-      <div className="flex-1 min-h-0 overflow-auto border border-eve-border rounded-sm bg-eve-panel">
+      <div className="flex-1 min-h-0 overflow-auto rounded-[10px] bg-surface-1">
         {firstLoad && (
           <div className="p-4 text-center text-eve-dim text-xs">
             {t("ordersLoading")}
@@ -972,8 +969,8 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
             className={`w-full text-xs transition-opacity ${loading ? "opacity-60" : ""}`}
             aria-busy={loading}
           >
-            <thead className="bg-eve-dark sticky top-0 z-10">
-              <tr className="text-eve-dim">
+            <thead className="bg-surface-1 sticky top-0 z-10">
+              <tr className="border-b border-eve-border text-fg-tertiary">
                 <SortableTH
                   label={t("ordersColOwner")}
                   k="owner"
@@ -1114,23 +1111,15 @@ function SubTabs({
   t: Translate;
 }) {
   return (
-    <div className="flex gap-1 border-b border-eve-border">
-      {(["active", "history"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          onClick={() => setSubTab(v)}
-          className={cn(
-            "px-3 py-1.5 text-xs transition-colors",
-            subTab === v
-              ? "border-b-2 border-eve-accent text-eve-accent"
-              : "text-eve-dim hover:text-eve-text",
-          )}
-        >
-          {v === "active" ? `${t("charActiveOrders")} (${activeCount})` : t("charOrderHistory")}
-        </button>
-      ))}
-    </div>
+    <Segmented<"active" | "history">
+      ariaLabel={t("tabOrders")}
+      value={subTab}
+      options={[
+        { value: "active", label: `${t("charActiveOrders")} (${activeCount})` },
+        { value: "history", label: t("charOrderHistory") },
+      ]}
+      onChange={setSubTab}
+    />
   );
 }
 
@@ -1170,19 +1159,23 @@ function OrderSection({
 
   return (
     <tbody>
-      <tr className="border-t border-eve-border bg-eve-dark/60">
+      <tr className="border-t border-eve-border bg-surface-2/50">
         <td colSpan={COLUMN_COUNT} className="px-0 py-0">
           <button
             type="button"
             onClick={onToggle}
             aria-expanded={!collapsed}
-            className="w-full flex items-center gap-2 px-2 py-1.5 text-left hover:bg-eve-accent/5 transition-colors"
+            className="w-full flex items-center gap-2 px-2 py-2 text-left transition-colors hover:bg-surface-2"
           >
-            <span className="w-3 text-eve-dim text-[10px]">{collapsed ? "▶" : "▼"}</span>
-            <span className="text-[11px] font-semibold text-eve-text">
+            {collapsed ? (
+              <ChevronRight className="h-3.5 w-3.5 text-fg-tertiary" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5 text-fg-tertiary" aria-hidden="true" />
+            )}
+            <span className="text-xs font-semibold text-fg">
               {title}
             </span>
-            <span className="text-[11px] text-eve-dim">
+            <span className="text-xs text-fg-tertiary">
               {t("ordersSectionSummary", {
                 count: rows.length,
                 isk: formatIsk(notional),
@@ -1226,16 +1219,19 @@ function KPITile({
   emphasis?: boolean;
 }) {
   return (
-    <div
-      className={`rounded-sm border ${emphasis ? "border-amber-500/50 bg-amber-500/5" : "border-eve-border bg-eve-panel"} p-2`}
-    >
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div
-        className={`font-mono ${emphasis ? "text-amber-400" : "text-eve-text"} text-lg font-semibold`}
-      >
-        {value}
-      </div>
-    </div>
+    <Card>
+      <Stat
+        label={
+          <span className="inline-flex items-center gap-1.5">
+            {emphasis && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warn" />}
+            {label}
+          </span>
+        }
+        value={value}
+        tone={emphasis ? "warn" : "default"}
+        size="lg"
+      />
+    </Card>
   );
 }
 
@@ -1261,13 +1257,13 @@ function SortableTH({
   const layer = index >= 0 ? sort[index] : null;
   return (
     <th
-      className={`px-2 py-1.5 ${align === "right" ? "text-right" : "text-left"} cursor-pointer hover:text-eve-text select-none`}
+      className={`px-2 py-2 font-medium ${align === "right" ? "text-right" : "text-left"} cursor-pointer select-none hover:text-fg ${layer ? "text-fg" : ""}`}
       onClick={(e) => onClick(k, e.shiftKey)}
       title={hint}
       aria-sort={layer ? (layer.dir === "asc" ? "ascending" : "descending") : "none"}
     >
       {label}
-      <span className={`ml-1 ${layer ? "text-eve-accent" : "text-eve-dim/40"}`}>
+      <span className={`ml-1 ${layer ? "text-eve-accent" : "text-fg-tertiary/40"}`}>
         {layer ? (layer.dir === "asc" ? "▲" : "▼") : "⇅"}
       </span>
       {/* Which layer this is only means anything when there is more than
@@ -1451,7 +1447,7 @@ function OrderRow({
       data-order-id={row.order_id}
       aria-selected={selected}
       className={
-        "cursor-pointer border-t border-eve-border/50 hover:bg-eve-accent/5" +
+        "cursor-pointer border-t border-eve-border/40 transition-colors hover:bg-surface-2/70" +
         (selected ? " bg-eve-accent/10 shadow-[inset_3px_0_0_0_rgb(var(--eve-accent))]" : "")
       }
       onClick={(e) => {

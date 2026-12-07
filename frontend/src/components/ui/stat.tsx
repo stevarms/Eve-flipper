@@ -60,7 +60,7 @@ export function Breakdown({ title, rows, total }: { title?: ReactNode; rows: Bre
   );
 }
 
-export type StatTone = "default" | "profit" | "loss";
+export type StatTone = "default" | "profit" | "loss" | "warn";
 
 export function Stat({
   label,
@@ -86,7 +86,7 @@ export function Stat({
       className={cn(
         "font-semibold tabular-nums leading-tight",
         size === "xl" ? "text-4xl" : size === "lg" ? "text-2xl" : "text-lg",
-        tone === "profit" ? "text-profit" : tone === "loss" ? "text-loss" : "text-fg",
+        tone === "profit" ? "text-profit" : tone === "loss" ? "text-loss" : tone === "warn" ? "text-warn" : "text-fg",
         breakdown && "cursor-help decoration-fg-tertiary/50 decoration-dotted underline-offset-4 hover:underline",
       )}
     >
