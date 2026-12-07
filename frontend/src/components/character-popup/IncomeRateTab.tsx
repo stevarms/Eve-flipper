@@ -12,6 +12,8 @@ import {
 import type { TranslationKey } from "../../lib/i18n";
 import type { IncomeOnlineCharacter, IncomeRateResponse, IncomeSession } from "../../lib/types";
 import { StatCard } from "./shared";
+import { Segmented } from "@/components/ui/stat";
+import { RefreshCw } from "lucide-react";
 
 /* ISK/h: income per hour for a play session.
  *
@@ -69,9 +71,9 @@ function refTypeLabel(ref: string): string {
 }
 
 function tone(v: number): string {
-  if (v > 0) return "text-eve-success";
-  if (v < 0) return "text-eve-error";
-  return "text-eve-text";
+  if (v > 0) return "text-profit";
+  if (v < 0) return "text-loss";
+  return "text-fg";
 }
 
 export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabProps) {
@@ -204,15 +206,15 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
       <div className="flex flex-wrap items-center gap-3">
         {session ? (
           <>
-            <span className="inline-flex items-center gap-2 text-sm text-eve-text">
-              <span className="h-2 w-2 rounded-full bg-eve-success animate-pulse" />
+            <span className="inline-flex items-center gap-2 text-sm text-fg">
+              <span className="h-2 w-2 rounded-full bg-profit animate-pulse" />
               {t("incomeSessionRunning", { time: formatDuration(elapsedLive) })}
             </span>
             <button
               type="button"
               disabled={busy}
               onClick={() => void run(() => stopIncomeSession())}
-              className="px-3 py-1 text-xs rounded-sm border border-eve-error/60 text-eve-error hover:bg-eve-error/10 disabled:opacity-50"
+              className="h-7 rounded-md bg-loss/15 px-3 text-xs font-semibold text-loss hover:bg-loss/25 disabled:opacity-50"
             >
               {t("incomeStop")}
             </button>
@@ -223,50 +225,42 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
               type="button"
               disabled={busy}
               onClick={() => void run(() => startIncomeSession(characterScope))}
-              className="px-3 py-1 text-xs rounded-sm border border-eve-accent bg-eve-accent/20 text-eve-accent hover:bg-eve-accent/30 disabled:opacity-50"
+              className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
             >
               {t("incomeStart")}
             </button>
-            <span className="text-xs text-eve-dim">{t("incomeWindowLabel")}</span>
-            {WINDOWS.map((w) => (
-              <button
-                key={w}
-                type="button"
-                onClick={() => setWindowMin(w)}
-                className={`px-2 py-0.5 text-xs rounded-sm border ${
-                  windowMin === w
-                    ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                    : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text"
-                }`}
-              >
-                {w >= 1440 ? "24h" : `${w / 60}h`}
-              </button>
-            ))}
+            <span className="text-xs text-fg-tertiary">{t("incomeWindowLabel")}</span>
+            <Segmented<Window>
+              value={windowMin}
+              onChange={setWindowMin}
+              options={WINDOWS.map((w) => ({ value: w, label: w >= 1440 ? "24h" : `${w / 60}h` }))}
+            />
           </>
         )}
         <button
           type="button"
           disabled={loading || busy}
           onClick={() => void load()}
-          className="ml-auto px-2 py-0.5 text-xs rounded-sm border border-eve-border text-eve-dim hover:text-eve-text disabled:opacity-50"
+          className="ml-auto inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
         >
+          <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
           {t("incomeRefresh")}
         </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-        <label className="inline-flex items-center gap-2 text-eve-text cursor-pointer" title={t("incomeAutoHint")}>
-          <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
+        <label className="inline-flex items-center gap-2 text-fg cursor-pointer" title={t("incomeAutoHint")}>
+          <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} className="accent-eve-accent" />
           {t("incomeAuto")}
         </label>
         {online.map((c) => {
           const dot =
             c.status === "online"
-              ? "bg-eve-success"
+              ? "bg-profit"
               : c.status === "offline"
-                ? "bg-eve-dim/60"
+                ? "bg-fg-tertiary/60"
                 : c.status === "missing_scope"
-                  ? "bg-eve-warning"
+                  ? "bg-warn"
                   : "bg-eve-border";
           const title =
             c.status === "missing_scope"
@@ -279,7 +273,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
                     ? t("incomeOfflineSince", { time: new Date(c.last_logout).toLocaleString() })
                     : "";
           return (
-            <span key={c.character_id} className="inline-flex items-center gap-1.5 text-eve-text" title={title}>
+            <span key={c.character_id} className="inline-flex items-center gap-1.5 text-fg" title={title}>
               <span className={`h-2 w-2 rounded-full ${dot}`} />
               {c.character_name}
             </span>
@@ -288,19 +282,19 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
       </div>
 
       {auto && session && loggedOffDuringSession && !assetsCaughtUp && (
-        <div className="text-xs text-eve-warning">
+        <div className="text-xs text-warn">
           {t("incomeWaitingAssets", { logout: formatClock(lastLogoutMs), by: formatClock(assetsExpectedBy) })}
         </div>
       )}
 
-      <p className="text-xs text-eve-dim">
+      <p className="text-xs text-fg-tertiary">
         {session ? t("incomeSessionHint") : t("incomeJournalHint")}
         {session && assetsAsOfMs > 0 && <> {t("incomeAssetsAsOf", { time: formatClock(assetsAsOfMs) })}</>}
       </p>
 
-      {error && <div className="text-sm text-eve-error">{error}</div>}
+      {error && <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">{error}</div>}
       {data?.warnings?.map((w) => (
-        <div key={w} className="text-xs text-eve-warning">
+        <div key={w} className="text-xs text-warn">
           {w}
         </div>
       ))}
@@ -340,20 +334,20 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <section className="bg-eve-panel border border-eve-border rounded-sm">
-              <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
+            <section className="bg-surface-1 rounded-[10px]">
+              <h3 className="px-3 py-2 text-xs font-medium text-fg-secondary border-b border-eve-border/60">
                 {t("incomeJournalTitle")}
               </h3>
               {rate.categories.length === 0 ? (
-                <div className="px-3 py-4 text-xs text-eve-dim">{t("incomeNoJournal")}</div>
+                <div className="px-3 py-4 text-xs text-fg-tertiary">{t("incomeNoJournal")}</div>
               ) : (
                 <table className="w-full text-xs">
                   <tbody>
                     {rate.categories.map((c) => (
                       <tr key={c.ref_type} className="border-b border-eve-border/40 last:border-0">
-                        <td className="px-3 py-1.5 text-eve-text">{refTypeLabel(c.ref_type)}</td>
-                        <td className="px-3 py-1.5 text-eve-dim text-right">×{c.count}</td>
-                        <td className={`px-3 py-1.5 text-right font-mono ${tone(c.amount)}`}>{formatIsk(c.amount)}</td>
+                        <td className="px-3 py-1.5 text-fg">{refTypeLabel(c.ref_type)}</td>
+                        <td className="px-3 py-1.5 text-fg-tertiary text-right">×{c.count}</td>
+                        <td className={`px-3 py-1.5 text-right tabular-nums ${tone(c.amount)}`}>{formatIsk(c.amount)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -362,17 +356,17 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
             </section>
 
             {rate.mode === "session" && (
-              <section className="bg-eve-panel border border-eve-border rounded-sm">
-                <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
+              <section className="bg-surface-1 rounded-[10px]">
+                <h3 className="px-3 py-2 text-xs font-medium text-fg-secondary border-b border-eve-border/60">
                   {t("incomeItemsTitle")}
                   {rate.unpriced_types > 0 && (
-                    <span className="ml-2 normal-case tracking-normal text-eve-warning">
+                    <span className="ml-2 normal-case tracking-normal text-warn">
                       {t("incomeUnpriced", { count: rate.unpriced_types })}
                     </span>
                   )}
                 </h3>
                 {rate.items.length === 0 ? (
-                  <div className="px-3 py-4 text-xs text-eve-dim">{t("incomeNoItems")}</div>
+                  <div className="px-3 py-4 text-xs text-fg-tertiary">{t("incomeNoItems")}</div>
                 ) : (
                   <table className="w-full text-xs">
                     <tbody>
@@ -381,11 +375,11 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
                           <td className="px-3 py-1.5">
                             <ItemRef typeId={it.type_id} name={it.type_name} />
                           </td>
-                          <td className={`px-3 py-1.5 text-right font-mono ${tone(it.delta)}`}>
+                          <td className={`px-3 py-1.5 text-right tabular-nums ${tone(it.delta)}`}>
                             {it.delta > 0 ? "+" : ""}
                             {it.delta.toLocaleString()}
                           </td>
-                          <td className={`px-3 py-1.5 text-right font-mono ${it.priced ? tone(it.value) : "text-eve-dim"}`}>
+                          <td className={`px-3 py-1.5 text-right tabular-nums ${it.priced ? tone(it.value) : "text-fg-tertiary"}`}>
                             {it.priced ? formatIsk(it.value) : "?"}
                           </td>
                         </tr>
@@ -394,7 +388,7 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
                   </table>
                 )}
                 {(rate.items_truncated ?? 0) > 0 && (
-                  <div className="px-3 py-1.5 text-xs text-eve-dim">
+                  <div className="px-3 py-1.5 text-xs text-fg-tertiary">
                     {t("incomeItemsMore", { count: rate.items_truncated ?? 0 })}
                   </div>
                 )}
@@ -405,13 +399,13 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
       )}
 
       {history.length > 0 && (
-        <section className="bg-eve-panel border border-eve-border rounded-sm">
-          <h3 className="px-3 py-2 text-[10px] text-eve-dim border-b border-eve-border">
+        <section className="bg-surface-1 rounded-[10px]">
+          <h3 className="px-3 py-2 text-xs font-medium text-fg-secondary border-b border-eve-border/60">
             {t("incomeHistoryTitle")}
           </h3>
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-eve-dim">
+              <tr className="text-fg-tertiary">
                 <th className="px-3 py-1.5 text-left font-normal">{t("incomeHistoryStarted")}</th>
                 <th className="px-3 py-1.5 text-right font-normal">{t("incomeHistoryDuration")}</th>
                 <th className="px-3 py-1.5 text-right font-normal">{t("incomeNet")}</th>
@@ -421,14 +415,14 @@ export function IncomeRateTab({ characterScope, formatIsk, t }: IncomeRateTabPro
             <tbody>
               {history.map((h) => (
                 <tr key={h.id} className="border-t border-eve-border/40">
-                  <td className="px-3 py-1.5 text-eve-text">{new Date(h.started_at).toLocaleString()}</td>
-                  <td className="px-3 py-1.5 text-right text-eve-dim">
+                  <td className="px-3 py-1.5 text-fg">{new Date(h.started_at).toLocaleString()}</td>
+                  <td className="px-3 py-1.5 text-right text-fg-tertiary">
                     {h.summary ? formatDuration(h.summary.elapsed_hours) : "—"}
                   </td>
-                  <td className={`px-3 py-1.5 text-right font-mono ${tone(h.summary?.net_isk ?? 0)}`}>
+                  <td className={`px-3 py-1.5 text-right tabular-nums ${tone(h.summary?.net_isk ?? 0)}`}>
                     {h.summary ? formatIsk(h.summary.net_isk) : "—"}
                   </td>
-                  <td className={`px-3 py-1.5 text-right font-mono ${tone(h.summary?.isk_per_hour ?? 0)}`}>
+                  <td className={`px-3 py-1.5 text-right tabular-nums ${tone(h.summary?.isk_per_hour ?? 0)}`}>
                     {h.summary ? formatIsk(h.summary.isk_per_hour) : t("incomeSuperseded")}
                   </td>
                 </tr>
