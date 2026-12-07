@@ -237,7 +237,7 @@ function LeaderboardRow({
               style={{ width: `${barPct * tradeShare}%` }}
             />
             <div
-              className={`h-full ${isProfit ? "bg-sky-500" : "bg-orange-500"}`}
+              className={`h-full ${isProfit ? "bg-violet-500" : "bg-orange-500"}`}
               style={{ width: `${barPct * (1 - tradeShare)}%` }}
             />
           </div>
@@ -338,7 +338,7 @@ function SourceChip({
     source === "trade"
       ? "bg-emerald-500/15 text-emerald-400"
       : source === "build"
-        ? "bg-sky-500/15 text-sky-400"
+        ? "bg-violet-500/15 text-violet-400"
         : "bg-surface-2 text-fg-tertiary";
   const label =
     source === "trade"

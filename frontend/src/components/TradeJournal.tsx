@@ -767,7 +767,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
         summary.daily_pnl.length > 0 &&
         (() => {
           // Only the series the source selector admits. Emerald for trading and
-          // sky for manufacturing matches the leaderboard's two-tone bars, so
+          // violet for manufacturing matches the leaderboard's two-tone bars, so
           // one colour means one thing across the tab.
           const series: PnLLineSeries[] = [];
           if (source === "")
@@ -788,7 +788,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
             series.push({
               key: "mfg",
               label: t("journalChartSeriesMfg"),
-              colorClass: "text-sky-400",
+              colorClass: "text-violet-400",
               data: chartData.mfg,
             });
           // A single series has nothing to overlay, so the toggle stays hidden
@@ -1274,9 +1274,9 @@ function LotsDrawer({
                             <span
                               className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
                                 l.source === "trade"
-                                  ? "bg-sky-500/15 text-sky-300"
+                                  ? "bg-emerald-500/15 text-emerald-300"
                                   : l.source === "manufacture"
-                                    ? "bg-warn/15 text-warn"
+                                    ? "bg-violet-500/15 text-violet-300"
                                     : "bg-surface-2 text-fg-tertiary"
                               }`}
                             >

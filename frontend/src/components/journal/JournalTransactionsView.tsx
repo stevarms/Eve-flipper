@@ -567,9 +567,9 @@ function SourceBadge({
     <span
       className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
         source === "trade"
-          ? "bg-sky-500/15 text-sky-300"
+          ? "bg-emerald-500/15 text-emerald-300"
           : source === "manufacture"
-            ? "bg-warn/15 text-warn"
+            ? "bg-violet-500/15 text-violet-300"
             : "bg-surface-2 text-fg-tertiary"
       }`}
     >
