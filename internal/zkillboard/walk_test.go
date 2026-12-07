@@ -365,15 +365,25 @@ func TestWalkFactionLossesSince_PageFailureIsPartialData(t *testing.T) {
 	now := time.Now().UTC()
 	since := now.AddDate(0, 0, -20)
 
+	// Only the current month has losses, and only its page 3 fails. A 20-day
+	// window crosses into the previous month on the 1st-20th of any month; if
+	// that month had pages too, it would fold another two and the count would
+	// depend on the date the test runs.
+	inCurrentMonth := func(year, month int) bool {
+		return year == now.Year() && time.Month(month) == now.Month()
+	}
 	f := &fakeZkill{
 		page: func(year, month, page int) []ESIKillmail {
+			if !inCurrentMonth(year, month) {
+				return nil
+			}
 			start := time.Date(year, time.Month(month), 28, 0, 0, 0, 0, time.UTC)
 			if start.After(now) {
 				start = now.Add(-time.Minute)
 			}
 			return fullPage(30045334, int64(year*1_000_000+month*1000+page), start.Add(-time.Duration(page-1)*zkillPageSize*time.Minute), time.Minute)
 		},
-		fail: func(year, month, page int) bool { return page == 3 },
+		fail: func(year, month, page int) bool { return inCurrentMonth(year, month) && page == 3 },
 	}
 	c := walkTestClient(f)
 
