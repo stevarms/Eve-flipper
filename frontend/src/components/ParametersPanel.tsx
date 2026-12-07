@@ -1,3 +1,5 @@
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { scanParamsSummary } from "@/lib/scanSummary";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SystemAutocomplete } from "./SystemAutocomplete";
 import { RegionAutocomplete } from "./RegionAutocomplete";
@@ -106,8 +108,10 @@ export function ParametersPanel({
   const [expanded, setExpanded] = useState(() => {
     const stored = localStorage.getItem(PERSIST_KEY);
     if (stored !== null) return stored === "1";
-    return true;
+    // First visit: open the form until there is something to summarise.
+    return !params.system_name?.trim();
   });
+  const summary = useMemo(() => scanParamsSummary(tab, params), [tab, params]);
   const help = HELP_STEPS[tab];
   const targetMarketSystem = (params.target_market_system ?? "").trim();
   const sourceRegions = useMemo(
@@ -406,23 +410,39 @@ export function ParametersPanel({
   ]);
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm overflow-visible">
-      {/* Header: collapse toggle + preset picker + help */}
-      <div className="flex items-center justify-between gap-3 px-3 py-2 border-b border-eve-border/60 bg-eve-panel/80">
+    <div className="overflow-visible">
+      {/* Header. Folded, it is a one-line summary of the inputs that opens
+          the form; most rescans reuse the same inputs. */}
+      <div className="flex items-center gap-3 px-4 py-2">
         <button
+          type="button"
           onClick={toggleExpanded}
-          className="flex items-center gap-2 text-left hover:bg-eve-accent/5 transition-colors rounded-sm px-1 -ml-1"
+          aria-expanded={expanded}
+          className="group flex min-w-0 flex-1 flex-wrap items-center gap-1.5 rounded-md text-left"
         >
-          <span className="text-eve-accent text-sm">⚙</span>
-          <span className="text-sm font-medium text-eve-text">
-            {t("scanParameters")}
+          <SlidersHorizontal className="mr-1 h-4 w-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
+          {expanded ? (
+            <span className="text-[13px] font-medium text-fg">{t("scanParameters")}</span>
+          ) : (
+            summary.map((chip) => (
+              <span
+                key={chip.key}
+                className={
+                  chip.key === "filters"
+                    ? "rounded-md px-1.5 py-0.5 text-xs text-eve-accent"
+                    : "rounded-md bg-surface-2 px-2 py-0.5 text-xs tabular-nums text-fg-secondary group-hover:text-fg"
+                }
+              >
+                {chip.text}
+              </span>
+            ))
+          )}
+          <span className="ml-1 inline-flex items-center gap-0.5 text-xs text-eve-accent opacity-80 group-hover:opacity-100">
+            {expanded ? t("paramsDone") : t("paramsEdit")}
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
           </span>
-          <span className="text-eve-dim text-xs">{expanded ? "▲" : "▼"}</span>
         </button>
-        <div
-          className="flex items-center gap-2"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex shrink-0 items-center gap-2" onClick={(e) => e.stopPropagation()}>
           <PresetPicker
             params={params}
             onApply={onChange}
@@ -435,7 +455,7 @@ export function ParametersPanel({
       </div>
 
       {expanded && (
-        <div className="p-3 space-y-2">
+        <div className="space-y-2 px-4 pb-3">
           {tab === "region" ? (
             /* ══ REGION TAB: compact 3-card layout ══ */
             <>

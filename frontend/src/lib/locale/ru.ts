@@ -4024,6 +4024,8 @@ export const ru = {
   setSecCharacters: "Персонажи",
   setSecScanners: "Сканеры",
   setSecData: "Данные",
+  paramsEdit: "Изменить",
+  paramsDone: "Готово",
   grpAll: "Все персонажи",
   grpPickerTitle: "Группа персонажей",
   grpManageHint: "Группа сужает \"все персонажи\" на всех страницах, включая автостарт ISK/h. Группы настраиваются в Настройки, Персонажи.",

@@ -1147,26 +1147,25 @@ export function ContractResultsTable({
       )}
 
       {/* Table */}
-      <div className="flex-1 min-h-0 overflow-auto border border-eve-border rounded-sm table-scroll-wrapper table-scroll-container">
+      <div className="flex-1 min-h-0 overflow-auto table-scroll-wrapper table-scroll-container">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10">
-            <tr className="bg-eve-dark border-b border-eve-border">
+            <tr className="bg-surface-1 border-b border-eve-border">
               {columnDefs.map((col) => (
                 <th
                   key={col.key}
                   onClick={() => toggleSort(col.key)}
                   style={contractColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                  className={`relative px-3 py-2 text-left text-[11px]
-                             text-eve-dim font-medium cursor-pointer select-none
-                             hover:text-eve-accent transition-colors ${
-                               col.pinned ? "sticky z-20 bg-eve-dark shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""
+                  className={`relative px-3 py-2 ${col.numeric ? "text-right" : "text-left"} text-xs font-medium cursor-pointer select-none
+                             hover:text-fg transition-colors ${
+                               col.pinned ? "sticky z-20 bg-surface-1 shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""
                              } ${
-                               sortKey === col.key ? "text-eve-accent" : ""
+                               sortKey === col.key ? "text-fg" : "text-fg-tertiary"
                              }`}
                 >
                   {t(col.labelKey)}
                   {sortKey === col.key && (
-                    <span className="ml-1">{sortDir === "asc" ? "▲" : "▼"}</span>
+                    <span className="ml-1 text-eve-accent">{sortDir === "asc" ? "▲" : "▼"}</span>
                   )}
                   <span
                     role="separator"
@@ -1178,7 +1177,7 @@ export function ContractResultsTable({
               ))}
             </tr>
             {showFilters && (
-              <tr className="bg-eve-dark/80 border-b border-eve-border">
+              <tr className="bg-surface-1 border-b border-eve-border">
                 {columnDefs.map((col) => (
                   <th
                     key={col.key}
@@ -1200,21 +1199,21 @@ export function ContractResultsTable({
             )}
           </thead>
           <tbody>
-            {displaySorted.map((row, i) => (
+            {displaySorted.map((row) => (
               <tr
                 key={rowKey(row)}
                 onClick={() => setSelectedContract(row)}
                 onContextMenu={(e) => handleContextMenu(e, row)}
-                className={`border-b border-eve-border/50 hover:bg-eve-accent/5 transition-colors cursor-pointer ${
-                  i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                } ${hiddenMap[rowKey(row)] ? "opacity-60" : ""}`}
+                className={`border-b border-eve-border/40 bg-surface-0 hover:bg-surface-2/70 transition-colors cursor-pointer ${
+                  hiddenMap[rowKey(row)] ? "opacity-60" : ""
+                }`}
               >
                 {columnDefs.map((col) => (
                   <td
                     key={col.key}
                     style={contractColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                    className={`px-3 py-1.5 truncate ${
-                      col.pinned ? "sticky z-10 bg-inherit shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""
+                    className={`px-3 py-1.5 truncate ${col.numeric ? "text-right tabular-nums" : ""} ${
+                      col.pinned ? "sticky z-10 bg-inherit shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""
                     } ${
                       contractCellToneClass(col, row)
                     }`}

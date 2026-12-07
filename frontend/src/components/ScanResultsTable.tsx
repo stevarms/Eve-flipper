@@ -3155,11 +3155,11 @@ export function ScanResultsTable({
       )}
 
       {/* Table */}
-      <div className="flex-1 min-h-0 flex flex-col border border-eve-border rounded-sm overflow-auto table-scroll-container">
+      <div className="flex-1 min-h-0 flex flex-col overflow-auto table-scroll-container">
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10">
-            <tr className="bg-eve-dark border-b border-eve-border">
-              <th className="sticky left-0 z-30 w-8 px-1 py-2 text-center bg-eve-dark">
+            <tr className="bg-surface-1 border-b border-eve-border">
+              <th className="sticky left-0 z-30 w-8 px-1 py-2 text-center bg-surface-1">
                 <input
                   type="checkbox"
                   checked={
@@ -3171,7 +3171,7 @@ export function ScanResultsTable({
                   className="accent-eve-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 />
               </th>
-              <th className="sticky left-8 z-30 w-8 px-1 py-2 bg-eve-dark" />
+              <th className="sticky left-8 z-30 w-8 px-1 py-2 bg-surface-1" />
               {columnDefs.map((col) => (
                 <th
                   key={col.key}
@@ -3182,16 +3182,16 @@ export function ScanResultsTable({
                       ? `${t(col.labelKey)}: ${t(col.tooltipKey)}`
                       : t(col.labelKey)
                   }
-                  className={`${col.width} relative px-3 py-2 text-left text-[11px] text-eve-dim font-medium cursor-pointer select-none hover:text-eve-accent transition-colors ${sortKey === col.key ? "text-eve-accent" : ""} ${col.pinned ? "sticky z-20 bg-eve-dark shadow-[2px_0_0_rgba(230,149,0,0.18)]" : ""}`}
+                  className={`${col.width} relative px-3 py-2 ${col.numeric ? "text-right" : "text-left"} text-xs font-medium cursor-pointer select-none transition-colors hover:text-fg ${sortKey === col.key ? "text-fg" : "text-fg-tertiary"} ${col.pinned ? "sticky z-20 bg-surface-1 shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""}`}
                 >
                   <span className="inline-flex items-center gap-1">
                     {t(col.labelKey)}
                     {col.tooltipKey ? (
-                      <span className="text-eve-dim/70 normal-case text-[10px]">?</span>
+                      <span className="text-fg-tertiary/70 text-[10px]">?</span>
                     ) : null}
                   </span>
                   {sortKey === col.key && (
-                    <span className="ml-1">
+                    <span className="ml-1 text-eve-accent">
                       {sortDir === "asc" ? "▲" : "▼"}
                     </span>
                   )}
@@ -3206,14 +3206,14 @@ export function ScanResultsTable({
               ))}
             </tr>
             {showFilters && (
-              <tr className="bg-eve-dark/80 border-b border-eve-border">
-                <th className="sticky left-0 z-30 w-8 bg-eve-dark/80" />
-                <th className="sticky left-8 z-30 w-8 bg-eve-dark/80" />
+              <tr className="bg-surface-1 border-b border-eve-border">
+                <th className="sticky left-0 z-30 w-8 bg-surface-1" />
+                <th className="sticky left-8 z-30 w-8 bg-surface-1" />
                 {columnDefs.map((col) => (
                   <th
                     key={col.key}
                     style={columnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                    className={`${col.width} px-1 py-1 ${col.pinned ? "sticky z-20 bg-eve-dark/90 shadow-[2px_0_0_rgba(230,149,0,0.14)]" : ""}`}
+                    className={`${col.width} px-1 py-1 ${col.pinned ? "sticky z-20 bg-surface-1 shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""}`}
                   >
                     <input
                       type="text"
@@ -3975,7 +3975,7 @@ function RouteSafetyCell({
 
 const DataRow = memo(
   function DataRow({
-    ir, globalIdx, columnDefs, pinnedLeftByKey, compactMode,
+    ir, columnDefs, pinnedLeftByKey, compactMode,
     isPinned, isSelected, isSelectable, isFocused, variant, rowHidden,
     isItemGrouped, isRegionGrouped, variantExpandable, variantExpanded,
     onToggleVariantGroup, onContextMenu, onLmbClick,
@@ -3992,7 +3992,7 @@ const DataRow = memo(
           if (target.closest("input,button,a")) return;
           onLmbClick(ir.row);
         }}
-        className={`border-b border-eve-border/50 hover:bg-eve-accent/5 transition-colors cursor-pointer ${compactMode ? "text-xs" : ""} ${
+        className={`border-b border-eve-border/40 hover:bg-surface-2/70 transition-colors cursor-pointer ${compactMode ? "text-xs" : ""} ${
           isFocused
             ? "ring-1 ring-inset ring-eve-accent/60 bg-eve-accent/10"
             : isPinned
@@ -4001,9 +4001,7 @@ const DataRow = memo(
                 ? "bg-eve-accent/5"
                 : ir.row.DayDiagnosticRejected
                   ? "bg-red-950/20 border-l-2 border-l-red-500/60"
-                  : globalIdx % 2 === 0
-                    ? "bg-eve-panel"
-                    : "bg-eve-dark"
+                  : "bg-surface-0"
         } ${rowHidden ? "opacity-60" : ""}`}
       >
         <td className={`sticky left-0 z-10 w-8 px-1 text-center bg-inherit ${compactMode ? "py-1" : "py-1.5"}`}>
@@ -4031,7 +4029,7 @@ const DataRow = memo(
           <td
             key={col.key}
             style={columnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-            className={`px-3 ${compactMode ? "py-1" : "py-1.5"} ${col.width} ${col.key === "TypeName" ? "" : "truncate"} ${scanCellToneClass(col, ir.row)} ${col.pinned ? "sticky z-10 bg-inherit shadow-[2px_0_0_rgba(230,149,0,0.12)]" : ""}`}
+            className={`px-3 ${compactMode ? "py-1" : "py-1.5"} ${col.width} ${col.numeric ? "text-right tabular-nums" : ""} ${col.key === "TypeName" ? "" : "truncate"} ${scanCellToneClass(col, ir.row)} ${col.pinned ? "sticky z-10 bg-inherit shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""}`}
           >
             {col.key === "TypeName" ? (
               <div className="flex items-center gap-1.5 min-w-0">

@@ -2311,7 +2311,7 @@ function App() {
           tab === "region" ||
           tab === "contracts" ||
           tab === "route") && (
-          <div className="shrink-0 border-b border-eve-border bg-eve-dark/35">
+          <div className="shrink-0 border-b border-eve-border bg-surface-1">
             <ParametersPanel
               params={params}
               onChange={setParams}

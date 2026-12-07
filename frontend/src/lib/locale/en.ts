@@ -4026,6 +4026,8 @@ export const en = {
   setSecCharacters: "Characters",
   setSecScanners: "Scanners",
   setSecData: "Data",
+  paramsEdit: "Edit",
+  paramsDone: "Done",
   grpAll: "All characters",
   grpPickerTitle: "Character group",
   grpManageHint: "A group narrows \"all characters\" on every page, ISK/h auto start/stop included. Make groups in Settings, Characters.",

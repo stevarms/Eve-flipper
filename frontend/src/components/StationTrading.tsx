@@ -2453,9 +2453,8 @@ export function StationTrading({
     index: number,
     commandRow?: StationCommandRow,
   ) => {
-    let base = `border-b border-eve-border/50 hover:bg-eve-accent/5 transition-colors ${
-      index % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-    }`;
+    void index;
+    let base = "border-b border-eve-border/40 bg-surface-0 transition-colors hover:bg-surface-2/70";
     if (row.IsHighRiskFlag) base += " border-l-2 border-l-eve-error";
     else if (row.IsExtremePriceFlag) base += " border-l-2 border-l-yellow-500";
     if (showOperatorColumns && commandRow) {
@@ -3697,10 +3696,10 @@ export function StationTrading({
             </div>
           </div>
         )}
-        <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto border border-eve-border rounded-sm table-scroll-wrapper table-scroll-no-fade table-scroll-container eve-scrollbar">
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto table-scroll-wrapper table-scroll-no-fade table-scroll-container eve-scrollbar">
         <table className="w-full min-w-max text-sm">
           <thead className="sticky top-0 z-10">
-            <tr className="bg-eve-dark border-b border-eve-border">
+            <tr className="bg-surface-1 border-b border-eve-border">
               {showOperatorColumns && (
                 <th className="w-8 px-1 py-2 text-center">
                   <input
@@ -3739,14 +3738,14 @@ export function StationTrading({
               </th>
               {showOperatorColumns && (
                 <>
-                  <th className="min-w-[92px] px-2 py-2 text-left text-[10px] text-eve-dim font-medium">
+                  <th className="min-w-[92px] px-2 py-2 text-left text-xs text-fg-tertiary font-medium">
                     Action
                   </th>
-                  <th className="min-w-[96px] px-2 py-2 text-right text-[10px] text-eve-dim font-medium">
+                  <th className="min-w-[96px] px-2 py-2 text-right text-xs text-fg-tertiary font-medium">
                     Delta/day
                   </th>
                   <th
-                    className="min-w-[132px] px-2 py-2 text-right text-[10px] text-eve-dim font-medium"
+                    className="min-w-[132px] px-2 py-2 text-right text-xs text-fg-tertiary font-medium"
                     title={t("operatorSuggestedPriceColHint")}
                   >
                     {t("operatorSuggestedPriceCol")}
@@ -3760,16 +3759,16 @@ export function StationTrading({
                     key={col.key}
                     onClick={() => toggleSort(col.key)}
                     style={stationColumnWidthStyle(col, col.pinned ? stationPinnedLeftByKey.get(col.key) : undefined)}
-                    className={`${col.width} px-2 py-2 text-left text-[10px]
-                      text-eve-dim font-medium cursor-pointer select-none
-                      hover:text-eve-accent transition-colors ${
-                        sortKey === col.key ? "text-eve-accent" : ""
-                      } ${col.pinned ? "sticky z-20 bg-eve-dark shadow-[2px_0_0_rgba(230,149,0,0.16)]" : ""} relative`}
+                    className={`${col.width} px-2 py-2 ${col.numeric ? "text-right" : "text-left"} text-xs
+                      font-medium cursor-pointer select-none
+                      hover:text-fg transition-colors ${
+                        sortKey === col.key ? "text-fg" : "text-fg-tertiary"
+                      } ${col.pinned ? "sticky z-20 bg-surface-1 shadow-[1px_0_0_rgba(255,255,255,0.06)]" : ""} relative`}
                   >
                     <span className="inline-flex items-center">
                       {t(col.labelKey)}
                       {sortKey === col.key && (
-                        <span className="ml-1">
+                        <span className="ml-1 text-eve-accent">
                           {sortDir === "asc" ? "▲" : "▼"}
                         </span>
                       )}
