@@ -80,16 +80,16 @@ export function ArbHistoryChart({ data, themeKey }: { data: ArbHistoryData; them
   }, [data, themeKey]);
 
   return (
-    <div className="bg-eve-dark border border-eve-border rounded-sm p-3">
-      <h3 className="text-xs font-semibold text-eve-dim mb-1">{t("plexArbHistory")}</h3>
-      <p className="text-[10px] text-eve-dim mb-2">{t("plexArbHistoryHint")}</p>
+    <div className="bg-surface-1 rounded-[10px] p-3">
+      <h3 className="text-xs font-semibold text-fg-tertiary mb-1">{t("plexArbHistory")}</h3>
+      <p className="text-[11px] text-fg-tertiary mb-2">{t("plexArbHistoryHint")}</p>
       {/* Legend */}
       <div className="flex items-center gap-3 mb-2 flex-wrap">
         <LegendDot color="#56d4dd" label={t("plexArbHistNES")} />
         <LegendDot color="#bc8cff" label={t("plexArbHistSP")} />
         <LegendDot color="#3fb950" label={t("plexArbHistSPFarm")} />
       </div>
-      <div ref={containerRef} className="w-full rounded-sm h-[150px] sm:h-[180px] lg:h-[200px]" />
+      <div ref={containerRef} className="w-full rounded-md h-[150px] sm:h-[180px] lg:h-[200px]" />
     </div>
   );
 }
@@ -98,7 +98,7 @@ function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-1">
       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-      <span className="text-[10px] text-eve-dim">{label}</span>
+      <span className="text-[11px] text-fg-tertiary">{label}</span>
     </div>
   );
 }
@@ -289,7 +289,7 @@ export function PLEXChart({ history, overlays, themeKey }: { history: PricePoint
   return (
     <div
       ref={containerRef}
-      className="w-full rounded-sm h-[200px] sm:h-[250px] lg:h-[300px]"
+      className="w-full rounded-md h-[200px] sm:h-[250px] lg:h-[300px]"
     />
   );
 }

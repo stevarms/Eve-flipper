@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bell, RefreshCw, Zap } from "lucide-react";
 import { getCharacterInfo, getConfig, getPLEXDashboard, updateConfig, type CharacterScope, type PLEXDashboardParams } from "../lib/api";
 import { type TranslationKey, useI18n } from "../lib/i18n";
 import { formatISK } from "../lib/format";
+import { Segmented } from "@/components/ui/stat";
 import { useTheme } from "../lib/useTheme";
 import type { PLEXDashboard, ArbitragePath, ScanParams } from "../lib/types";
 import { normalizeTaxProfile, type TaxProfile } from "../lib/taxProfile";
@@ -63,19 +65,19 @@ function ArbSummary({ paths }: { paths: ArbitragePath[] }) {
   const viable = priced.filter((p) => p.viable);
   const bestROI = Math.max(...priced.map((p) => p.roi));
   const potential = viable.reduce((sum, p) => sum + p.profit_isk, 0);
-  const tone = viable.length > 0 ? "text-eve-success" : "text-eve-error";
+  const tone = viable.length > 0 ? "text-profit" : "text-loss";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2 text-[10px] text-eve-dim">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-2 text-[11px] text-fg-tertiary">
       <span>
         {t("mmViablePaths")}:{" "}
-        <span className={`font-mono font-semibold ${tone}`}>
+        <span className={`tabular-nums font-semibold ${tone}`}>
           {viable.length} / {priced.length}
         </span>
       </span>
       <span>
         {t("mmBestROI")}:{" "}
-        <span className={`font-mono font-semibold ${bestROI > 0 ? "text-eve-success" : "text-eve-error"}`}>
+        <span className={`tabular-nums font-semibold ${bestROI > 0 ? "text-profit" : "text-loss"}`}>
           {bestROI > 0 ? "+" : ""}
           {bestROI.toFixed(1)}%
         </span>
@@ -83,7 +85,7 @@ function ArbSummary({ paths }: { paths: ArbitragePath[] }) {
       {potential > 0 && (
         <span>
           {t("mmTotalPotential")}:{" "}
-          <span className="font-mono font-semibold text-eve-success">{formatISK(potential)}</span>
+          <span className="tabular-nums font-semibold text-profit">{formatISK(potential)}</span>
         </span>
       )}
     </div>
@@ -302,12 +304,11 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
   }, [activeCharacterId, isLoggedIn, onTaxProfileChange, tax, t]);
 
   return (
-    <div className="flex flex-col gap-3 h-full overflow-y-auto pr-1 scrollbar-thin">
+    <div className="flex flex-col gap-3 h-full overflow-y-auto bg-surface-0 p-4 scrollbar-thin">
       {/* Top bar: controls */}
       <div className="flex items-center gap-3 flex-wrap shrink-0">
-        <h2 className="text-sm font-semibold text-eve-accent">{t("plexTitle")}</h2>
         <div className="flex items-center gap-2 text-xs">
-          <label className="text-eve-dim">{t("paramsTax")}</label>
+          <label className="text-fg-tertiary">{t("paramsTax")}</label>
           <input
             type="number"
             step="0.1"
@@ -316,9 +317,9 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
             value={salesTax}
             onChange={(e) => updateSellTax(parseFloat(e.target.value) || 0)}
             disabled={!onTaxProfileChange}
-            className="w-16 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text"
+            className="h-7 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 text-xs tabular-nums text-fg outline-none focus:border-eve-accent"
           />
-          <label className="text-eve-dim">{t("paramsBrokerFee")}</label>
+          <label className="text-fg-tertiary">{t("paramsBrokerFee")}</label>
           <input
             type="number"
             step="0.1"
@@ -327,30 +328,30 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
             value={brokerFee}
             onChange={(e) => updateSellBrokerFee(parseFloat(e.target.value) || 0)}
             disabled={!onTaxProfileChange}
-            className="w-16 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text"
+            className="h-7 w-16 rounded-md border border-eve-border bg-surface-1 px-1.5 text-xs tabular-nums text-fg outline-none focus:border-eve-accent"
           />
           <button
             type="button"
             disabled={!isLoggedIn || !onTaxProfileChange || esiFeesLoading}
             onClick={() => void handleFetchEsiFees()}
             title={isLoggedIn ? t("plexSpfarmEsiSkillsTitleLoggedIn") : t("plexSpfarmEsiSkillsTitleLoggedOut")}
-            className="flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] border border-eve-accent/40 text-eve-accent bg-eve-accent/10 hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors bg-surface-2 text-fg-secondary hover:text-fg disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {esiFeesLoading ? <span className="animate-pulse">⟳</span> : "⚡"}
+            {esiFeesLoading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Zap className="h-3.5 w-3.5" />}
             {esiFeesLoading ? t("plexLoading") : t("plexSpfarmEsiSkills")}
           </button>
-          {esiFeesMsg && <span className="text-[11px] text-eve-dim">{esiFeesMsg}</span>}
+          {esiFeesMsg && <span className="text-[11px] text-fg-tertiary">{esiFeesMsg}</span>}
         </div>
         <button
           onClick={() => setShowNES((v) => !v)}
-          className={`px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${showNES ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
+          className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors ${showNES ? "bg-surface-2 text-fg" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}
         >
           NES ▾
         </button>
         <button
           onClick={fetchData}
           disabled={loading}
-          className="px-3 py-1.5 rounded-sm text-xs font-semibold bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? t("plexLoading") : t("plexRefresh")}
         </button>
@@ -358,7 +359,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => setAutoRefresh(v => !v)}
-            className={`px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${autoRefresh ? "border-eve-success/50 bg-eve-success/10 text-eve-success" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
+            className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors tabular-nums ${autoRefresh ? "bg-profit/10 text-profit" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}
             title={t("plexAutoRefreshHint")}
           >
             {autoRefresh ? `⟳ ${formatCountdown(countdown)}` : t("plexAutoRefresh")}
@@ -367,7 +368,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
             <select
               value={autoInterval}
               onChange={(e) => setAutoInterval(Number(e.target.value))}
-              className="px-1 py-0.5 bg-eve-input border border-eve-border rounded-sm text-[10px] text-eve-text"
+              className="h-7 rounded-md border border-eve-border bg-surface-1 px-1 text-xs text-fg"
             >
               <option value={1}>1 {t("plexMin")}</option>
               <option value={2}>2 {t("plexMin")}</option>
@@ -383,10 +384,11 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
         <div className="relative">
           <button
             onClick={() => setShowAlerts(v => !v)}
-            className={`px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${showAlerts ? "border-eve-warning/50 bg-eve-warning/10 text-eve-warning" : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text"}`}
+            className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors ${showAlerts ? "bg-warn/10 text-warn" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}
             title={t("plexAlerts")}
+            aria-label={t("plexAlerts")}
           >
-            🔔
+            <Bell className="h-3.5 w-3.5" />
           </button>
           {showAlerts && (
             <PlexAlertPanel
@@ -396,54 +398,47 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
             />
           )}
         </div>
-        {error && <span className="text-xs text-eve-error">{error}</span>}
+        {error && <span className="text-xs text-loss">{error}</span>}
       </div>
 
       {/* NES price overrides (collapsible) */}
       {showNES && (
-        <div className="flex items-center gap-3 flex-wrap shrink-0 px-2 py-1.5 bg-eve-panel/50 border border-eve-border/50 rounded-sm">
-          <span className="text-[10px] text-eve-dim font-medium">{t("plexNESPrices")}</span>
+        <div className="flex items-center gap-3 flex-wrap shrink-0 px-2 py-1.5 bg-surface-2/60 border border-eve-border/50 rounded-md">
+          <span className="text-[11px] text-fg-tertiary font-medium">{t("plexNESPrices")}</span>
           <div className="flex items-center gap-1.5 text-xs">
-            <label className="text-eve-dim">Extractor</label>
+            <label className="text-fg-tertiary">Extractor</label>
             <input type="number" min="1" value={nesExtractor} onChange={(e) => setNesExtractor(parseInt(e.target.value) || 0)}
-              className="w-16 px-1.5 py-0.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono" />
-            <span className="text-eve-dim text-[10px]">PLEX</span>
+              className="w-16 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums" />
+            <span className="text-fg-tertiary text-[11px]">PLEX</span>
           </div>
           <div className="flex items-center gap-1.5 text-xs">
-            <label className="text-eve-dim">Omega</label>
+            <label className="text-fg-tertiary">Omega</label>
             <input type="number" min="1" value={nesOmega} onChange={(e) => setNesOmega(parseInt(e.target.value) || 0)}
-              className="w-16 px-1.5 py-0.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono" />
-            <span className="text-eve-dim text-[10px]">PLEX</span>
+              className="w-16 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums" />
+            <span className="text-fg-tertiary text-[11px]">PLEX</span>
           </div>
-          <span className="text-[10px] text-eve-dim italic">{t("plexNESHint")}</span>
+          <span className="text-[11px] text-fg-tertiary italic">{t("plexNESHint")}</span>
         </div>
       )}
 
       {!dashboard && !loading && !error && (
-        <div className="flex-1 flex items-center justify-center text-eve-dim text-sm">{t("plexEmpty")}</div>
+        <div className="flex-1 flex items-center justify-center text-fg-tertiary text-sm">{t("plexEmpty")}</div>
       )}
 
       {dashboard && (
         <>
           {/* Sub-tab navigation */}
-          <nav className="shrink-0 flex border-b border-eve-border">
-            {(["market", "spfarm", "analytics"] as PlexSubTab[]).map(st => {
-              const labels: Record<PlexSubTab, string> = {
-                market: t("plexSubMarket"),
-                spfarm: t("plexSubSPFarm"),
-                analytics: t("plexSubAnalytics"),
-              };
-              return (
-                <button
-                  key={st}
-                  onClick={() => setSubTab(st)}
-                  className={`px-4 py-2 text-xs font-semibold border-b-2 transition-colors ${subTab === st ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
-                >
-                  {labels[st]}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="shrink-0">
+            <Segmented<PlexSubTab>
+              value={subTab}
+              onChange={setSubTab}
+              options={[
+                { value: "market", label: t("plexSubMarket") },
+                { value: "spfarm", label: t("plexSubSPFarm") },
+                { value: "analytics", label: t("plexSubAnalytics") },
+              ]}
+            />
+          </div>
 
           {/* ==================== MARKET SUB-TAB ==================== */}
           {subTab === "market" && (
@@ -455,28 +450,31 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
               </div>
 
               {/* Price Chart */}
-              <div className="bg-eve-dark border border-eve-border rounded-sm p-3 shrink-0">
-                <h3 className="text-xs font-semibold text-eve-dim mb-2">{t("plexPriceChart")}</h3>
+              <div className="bg-surface-1 rounded-[10px] p-3 shrink-0">
+                <h3 className="text-xs font-semibold text-fg-tertiary mb-2">{t("plexPriceChart")}</h3>
                 <PLEXChart history={dashboard.history} overlays={dashboard.chart_overlays} themeKey={themeKey} />
               </div>
 
               {/* Arbitrage Matrix (full width) */}
-              <div className="bg-eve-dark border border-eve-border rounded-sm p-3 shrink-0">
-                <div className="flex items-center gap-0 mb-2 flex-wrap">
-                  {ARB_TABS.map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setArbTab(tab)}
-                      className={`px-3 py-1.5 text-[10px] font-semibold border-b-2 transition-colors ${arbTab === tab ? "text-eve-accent border-eve-accent" : "text-eve-dim border-transparent hover:text-eve-text"}`}
-                    >
-                      {t(ARB_TAB_LABEL[tab])}
-                      <span className="ml-1.5 font-normal opacity-60">{arbGroups[tab].length}</span>
-                    </button>
-                  ))}
+              <div className="bg-surface-1 rounded-[10px] p-3 shrink-0">
+                <div className="mb-2">
+                  <Segmented
+                    value={arbTab}
+                    onChange={setArbTab}
+                    options={ARB_TABS.map((tab) => ({
+                      value: tab,
+                      label: (
+                        <>
+                          {t(ARB_TAB_LABEL[tab])}
+                          <span className="ml-1.5 tabular-nums text-fg-tertiary">{arbGroups[tab].length}</span>
+                        </>
+                      ),
+                    }))}
+                  />
                 </div>
 
                 {/* What this table is a model of, in one line. */}
-                <p className="text-[10px] text-eve-dim mb-2">{t(ARB_TAB_HINT[arbTab])}</p>
+                <p className="text-[11px] text-fg-tertiary mb-2">{t(ARB_TAB_HINT[arbTab])}</p>
 
                 <ArbSummary paths={arbGroups[arbTab]} />
 
@@ -484,7 +482,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
                   {arbTab === "spread" ? (
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-eve-dim border-b border-eve-border">
+                        <tr className="text-fg-tertiary border-b border-eve-border">
                           <th className="text-left py-1.5 px-2 font-medium">{t("mmItem")}</th>
                           <th className="text-right py-1.5 px-2 font-medium">{t("mmBuyOrder")}</th>
                           <th className="text-right py-1.5 px-2 font-medium">{t("mmSellOrder")}</th>
@@ -502,7 +500,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
                   ) : (
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="text-eve-dim border-b border-eve-border">
+                        <tr className="text-fg-tertiary border-b border-eve-border">
                           <th className="text-left py-1.5 px-2 font-medium">{t("plexPath")}</th>
                           <th className="text-right py-1.5 px-2 font-medium">PLEX</th>
                           <th className="text-right py-1.5 px-2 font-medium">{t("plexCost")}</th>
@@ -522,10 +520,10 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
 
                 {arbTab === "spread" && (
                   <div className="mt-3 border-t border-eve-border/30 pt-2.5">
-                    <h4 className="text-[10px] font-semibold text-eve-dim mb-1.5">
+                    <h4 className="text-[10px] font-semibold text-fg-tertiary mb-1.5">
                       {t("mmTipsTitle")}
                     </h4>
-                    <div className="space-y-1 text-[11px] text-eve-dim leading-relaxed">
+                    <div className="space-y-1 text-[11px] text-fg-tertiary leading-relaxed">
                       <p>• {t("plexTipSpread1")}</p>
                       <p>• {t("plexTipSpread2")}</p>
                       <p>• {t("plexTipSpread3")}</p>

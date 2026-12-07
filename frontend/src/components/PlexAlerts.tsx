@@ -119,10 +119,10 @@ export function PlexAlertPanel({
   };
 
   return (
-    <div className="absolute top-full right-0 mt-1 z-40 w-72 bg-eve-dark border border-eve-border rounded-sm shadow-xl p-3">
+    <div className="absolute top-full right-0 mt-1 z-40 w-72 bg-surface-1 border border-eve-border rounded-[10px] shadow-xl p-3">
       <div className="flex items-center justify-between mb-2">
-        <h4 className="text-[10px] font-semibold text-eve-dim">{t("plexAlerts")}</h4>
-        <button onClick={onClose} className="text-eve-dim hover:text-eve-text text-sm">&times;</button>
+        <h4 className="text-[10px] font-semibold text-fg-tertiary">{t("plexAlerts")}</h4>
+        <button onClick={onClose} className="text-fg-tertiary hover:text-fg text-sm">&times;</button>
       </div>
 
       {/* Enable toggle */}
@@ -133,17 +133,17 @@ export function PlexAlertPanel({
           onChange={e => handleEnable(e.target.checked)}
           className="accent-eve-accent"
         />
-        <span className="text-xs text-eve-text">{t("plexAlertEnabled")}</span>
+        <span className="text-xs text-fg">{t("plexAlertEnabled")}</span>
       </label>
 
       {permStatus === "denied" && (
-        <div className="text-[10px] text-eve-error mb-2">{t("plexAlertBlocked")}</div>
+        <div className="text-[10px] text-loss mb-2">{t("plexAlertBlocked")}</div>
       )}
 
       {/* Price thresholds */}
       <div className="space-y-1.5 text-xs">
         <div className="flex items-center gap-2">
-          <label className="text-eve-dim w-24">{t("plexAlertBelow")}</label>
+          <label className="text-fg-tertiary w-24">{t("plexAlertBelow")}</label>
           <input
             type="number"
             min="0"
@@ -151,11 +151,11 @@ export function PlexAlertPanel({
             value={cfg.belowPrice || ""}
             onChange={e => onChange({ belowPrice: parseFloat(e.target.value) || 0 })}
             placeholder="ISK"
-            className="flex-1 px-1.5 py-0.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono"
+            className="flex-1 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums"
           />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-eve-dim w-24">{t("plexAlertAbove")}</label>
+          <label className="text-fg-tertiary w-24">{t("plexAlertAbove")}</label>
           <input
             type="number"
             min="0"
@@ -163,7 +163,7 @@ export function PlexAlertPanel({
             value={cfg.abovePrice || ""}
             onChange={e => onChange({ abovePrice: parseFloat(e.target.value) || 0 })}
             placeholder="ISK"
-            className="flex-1 px-1.5 py-0.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono"
+            className="flex-1 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums"
           />
         </div>
 
@@ -175,7 +175,7 @@ export function PlexAlertPanel({
             onChange={e => onChange({ onCCPSale: e.target.checked })}
             className="accent-eve-accent"
           />
-          <span className="text-eve-text">{t("plexAlertCCPSale")}</span>
+          <span className="text-fg">{t("plexAlertCCPSale")}</span>
         </label>
 
         {/* Signal change alert */}
@@ -186,7 +186,7 @@ export function PlexAlertPanel({
             onChange={e => onChange({ onSignalChange: e.target.checked })}
             className="accent-eve-accent"
           />
-          <span className="text-eve-text">{t("plexAlertSignal")}</span>
+          <span className="text-fg">{t("plexAlertSignal")}</span>
         </label>
       </div>
     </div>

@@ -165,14 +165,14 @@ function InfoPopover({ label, children }: { label: string; children: ReactNode }
         type="button"
         onClick={() => setOpen((value) => !value)}
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
-        className="w-4 h-4 rounded-full border border-eve-border text-[10px] text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
+        className="w-4 h-4 rounded-full border border-eve-border text-[11px] text-fg-tertiary hover:text-fg hover:border-eve-accent/50"
         aria-label={label}
         title={label}
       >
         i
       </button>
       {open && (
-        <div className="absolute left-0 top-5 z-20 w-64 rounded-sm border border-eve-border bg-eve-panel shadow-lg p-2 text-[11px] text-eve-text">
+        <div className="absolute left-0 top-5 z-20 w-64 rounded-md border border-eve-border bg-surface-2 shadow-lg p-2 text-[11px] text-fg">
           {children}
         </div>
       )}
@@ -309,9 +309,9 @@ function InjectorDestinationRow({
   locationOptions.sort((left, right) => left.name.localeCompare(right.name));
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(180px,1.15fr)_minmax(240px,1fr)_92px_132px_auto] gap-2 items-end border border-eve-border/40 rounded-sm p-2">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(180px,1.15fr)_minmax(240px,1fr)_92px_132px_auto] gap-2 items-end rounded-md bg-surface-2/50 p-2">
       <div className="flex flex-col gap-1">
-        <span className="text-[11px] text-eve-dim">{t("plexSpfarmSystem")}</span>
+        <span className="text-[11px] text-fg-tertiary">{t("plexSpfarmSystem")}</span>
         <SystemAutocomplete
           value={value.systemName}
           onChange={(nextSystem) => onChange({ ...value, systemName: nextSystem, locationID: 0, locationName: "", sellPrice: 0 })}
@@ -322,7 +322,7 @@ function InjectorDestinationRow({
         />
       </div>
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] text-eve-dim">{t("plexSpfarmStationStructure")}</span>
+        <span className="text-[11px] text-fg-tertiary">{t("plexSpfarmStationStructure")}</span>
         <select
           value={String(value.locationID || 0)}
           onChange={(e) => {
@@ -334,7 +334,7 @@ function InjectorDestinationRow({
               locationName: nextLocation?.name ?? "",
             });
           }}
-          className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text"
+          className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-xs text-fg"
         >
           <option value="0">
             {loadingStations || loadingStructures ? t("plexLoading") : t("plexSpfarmAnyStationInSystem")}
@@ -347,7 +347,7 @@ function InjectorDestinationRow({
         </select>
       </label>
       <label className="flex flex-col gap-1" title={t("plexSpfarmOutputPercentHint")}>
-        <span className="text-[11px] text-eve-dim">{t("plexSpfarmOutputPercent")}</span>
+        <span className="text-[11px] text-fg-tertiary">{t("plexSpfarmOutputPercent")}</span>
         <input
           type="number"
           min="0"
@@ -355,12 +355,12 @@ function InjectorDestinationRow({
           step="1"
           value={value.percentage}
           onChange={(e) => onChange({ ...value, percentage: Math.min(maxPercentage, Math.max(0, parseInt(e.target.value, 10) || 0)) })}
-          className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono"
+          className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums"
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[11px] text-eve-dim">{t("plexSpfarmLiveSellPrice")}</span>
-        <div className="px-2 py-1 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-text font-mono min-h-[34px] flex items-center">
+        <span className="text-[11px] text-fg-tertiary">{t("plexSpfarmLiveSellPrice")}</span>
+        <div className="px-2 py-1 bg-surface-2 border border-eve-border rounded-md text-xs text-fg tabular-nums min-h-[34px] flex items-center">
           {loadingPrice ? t("plexLoading") : value.sellPrice > 0 ? formatISK(value.sellPrice) : t("plexNoData")}
         </div>
       </label>
@@ -368,7 +368,7 @@ function InjectorDestinationRow({
         type="button"
         onClick={onRemove}
         disabled={!canRemove}
-        className="px-3 py-1 rounded-sm border border-eve-border text-xs text-eve-dim hover:text-eve-text disabled:opacity-40"
+        className="px-3 py-1 rounded-md border border-eve-border text-xs text-fg-tertiary hover:text-fg disabled:opacity-40"
       >
         {t("plexSpfarmRemove")}
       </button>
@@ -588,38 +588,37 @@ export function SPFarmCard({
     };
   }).sort((left, right) => right.fleetProfit - left.fleetProfit);
 
-  const positiveFleet = fleetProfit >= 0;
 
   return (
-    <div className={`border rounded-sm p-3 ${positiveFleet ? "border-eve-success/30 bg-eve-success/5" : "border-eve-error/30 bg-eve-error/5"}`}>
+    <div className="rounded-[10px] bg-surface-1 p-3">
       <div className="flex items-center justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-xs font-semibold text-eve-dim">{t("plexSpfarmWorkbench")}</h3>
-          <p className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmWorkbenchHint")}</p>
+          <h3 className="text-xs font-semibold text-fg-tertiary">{t("plexSpfarmWorkbench")}</h3>
+          <p className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmWorkbenchHint")}</p>
         </div>
-        <div className="text-right text-[11px] text-eve-dim">
-          <div>{t("plexSpfarmPlexSpot")}: <span className="font-mono text-eve-text">{formatISK(plexPrice.sell_price)}</span></div>
-          <div>{t("plexSpfarmPlexSellBuy")}: <span className="font-mono text-eve-text">{formatISK(plexPrice.sell_price)} / {formatISK(plexPrice.buy_price)}</span></div>
-          <div>{t("plexSpfarmInjectorSellBuy")}: <span className="font-mono text-eve-text">{formatISK(farm.injector_sell_price)} / {formatISK(farm.injector_buy_price)}</span></div>
-          <div>{t("plexSpfarmExtractorSellBuy")}: <span className="font-mono text-eve-text">{formatISK(farm.extractor_sell_price)} / {formatISK(extractorMarketBuy)}</span></div>
+        <div className="text-right text-[11px] text-fg-tertiary">
+          <div>{t("plexSpfarmPlexSpot")}: <span className="tabular-nums text-fg">{formatISK(plexPrice.sell_price)}</span></div>
+          <div>{t("plexSpfarmPlexSellBuy")}: <span className="tabular-nums text-fg">{formatISK(plexPrice.sell_price)} / {formatISK(plexPrice.buy_price)}</span></div>
+          <div>{t("plexSpfarmInjectorSellBuy")}: <span className="tabular-nums text-fg">{formatISK(farm.injector_sell_price)} / {formatISK(farm.injector_buy_price)}</span></div>
+          <div>{t("plexSpfarmExtractorSellBuy")}: <span className="tabular-nums text-fg">{formatISK(farm.extractor_sell_price)} / {formatISK(extractorMarketBuy)}</span></div>
         </div>
       </div>
 
       <div className="space-y-3">
-        <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <div className="text-[10px] text-eve-dim font-medium mb-2">{t("plexSpfarmScenario")}</div>
+        <div className="bg-surface-2/50 rounded-md p-3">
+          <div className="text-[11px] text-fg-tertiary font-medium mb-2">{t("plexSpfarmScenario")}</div>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmTrainingProfile")}</span>
-              <select value={profileId} onChange={(e) => setProfileId(e.target.value as typeof profileId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmTrainingProfile")}</span>
+              <select value={profileId} onChange={(e) => setProfileId(e.target.value as typeof profileId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 {TRAINING_PROFILES.map((entry) => (
                   <option key={entry.id} value={entry.id}>{formatProfileLabel(entry.attrs, entry.implants)}</option>
                 ))}
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmExtractorSource")}</span>
-              <select value={extractorSource} onChange={(e) => setExtractorSource(e.target.value as ExtractorSource)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmExtractorSource")}</span>
+              <select value={extractorSource} onChange={(e) => setExtractorSource(e.target.value as ExtractorSource)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 <option value="market_buy">{t("plexSpfarmMarketBuyOrder")}</option>
                 <option value="market_structure_buy">{t("plexSpfarmMarketStructureBuyOrder")}</option>
                 <option value="market_immediate">{t("plexSpfarmMarketImmediate")}</option>
@@ -627,40 +626,40 @@ export function SPFarmCard({
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmPlexSource")}</span>
-              <select value={plexSource} onChange={(e) => setPlexSource(e.target.value as PlexSource)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmPlexSource")}</span>
+              <select value={plexSource} onChange={(e) => setPlexSource(e.target.value as PlexSource)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 <option value="spot">{t("plexSpfarmPlexSpot")}</option>
                 <option value="buy_order">{t("plexSpfarmPlexBuyOrder")}</option>
                 <option value="structure_buy">{t("plexSpfarmPlexStructureBuy")}</option>
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmInjectorExit")}</span>
-              <select value={injectorMode} onChange={(e) => setInjectorMode(e.target.value as InjectorMode)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmInjectorExit")}</span>
+              <select value={injectorMode} onChange={(e) => setInjectorMode(e.target.value as InjectorMode)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 <option value="sell_order">{t("plexSpfarmJitaSellOrder")}</option>
                 <option value="instant">{t("plexSpfarmImmediateSell")}</option>
                 <option value="custom_sell">{t("plexSpfarmCustomSellOrder")}</option>
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmOmegaPlan")}</span>
-              <select value={omegaPlanId} onChange={(e) => setOmegaPlanId(e.target.value as typeof omegaPlanId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmOmegaPlan")}</span>
+              <select value={omegaPlanId} onChange={(e) => setOmegaPlanId(e.target.value as typeof omegaPlanId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 {OMEGA_PLANS.map((entry) => (
                   <option key={entry.id} value={entry.id}>{formatOmegaPlanLabel(entry.months)}</option>
                 ))}
               </select>
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexFleetAccounts")}</span>
-              <input type="number" min="1" max="50" value={accounts} onChange={(e) => setAccounts(Math.max(1, parseInt(e.target.value, 10) || 1))} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" />
+              <span className="text-fg-tertiary">{t("plexFleetAccounts")}</span>
+              <input type="number" min="1" max="50" value={accounts} onChange={(e) => setAccounts(Math.max(1, parseInt(e.target.value, 10) || 1))} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmDefaultTrainingCharsPerAccount")}</span>
-              <input type="number" min="1" max="3" value={trainingCharsPerAccount} onChange={(e) => setTrainingCharsPerAccount(Math.min(3, Math.max(1, parseInt(e.target.value, 10) || 1)))} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" />
+              <span className="text-fg-tertiary">{t("plexSpfarmDefaultTrainingCharsPerAccount")}</span>
+              <input type="number" min="1" max="3" value={trainingCharsPerAccount} onChange={(e) => setTrainingCharsPerAccount(Math.min(3, Math.max(1, parseInt(e.target.value, 10) || 1)))} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-eve-dim">{t("plexSpfarmMctPlan")}</span>
-              <select value={mctPlanId} onChange={(e) => setMctPlanId(e.target.value as typeof mctPlanId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+              <span className="text-fg-tertiary">{t("plexSpfarmMctPlan")}</span>
+              <select value={mctPlanId} onChange={(e) => setMctPlanId(e.target.value as typeof mctPlanId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                 {MCT_PLANS.map((entry) => (
                   <option key={entry.id} value={entry.id}>{formatMctPlanLabel(entry.units)}</option>
                 ))}
@@ -671,15 +670,15 @@ export function SPFarmCard({
             <div className="mt-3 border-t border-eve-border/40 pt-3">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div>
-                  <div className="text-[10px] text-eve-dim font-medium">{t("plexSpfarmInjectorOutputPanel")}</div>
-                  <div className="text-[11px] text-eve-dim" title={t("plexSpfarmInjectorOutputPanelHint")}>
+                  <div className="text-[11px] text-fg-tertiary font-medium">{t("plexSpfarmInjectorOutputPanel")}</div>
+                  <div className="text-[11px] text-fg-tertiary" title={t("plexSpfarmInjectorOutputPanelHint")}>
                     {t("plexSpfarmInjectorOutputPanelDescription")}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setInjectorDestinations((prev) => [...prev, createInjectorDestination(false)])}
-                  className="px-2 py-1 rounded-sm border border-eve-border text-[10px] text-eve-dim hover:text-eve-text"
+                  className="px-2 py-1 rounded-md border border-eve-border text-[11px] text-fg-tertiary hover:text-fg"
                 >
                   {t("plexSpfarmAddDestination")}
                 </button>
@@ -698,97 +697,97 @@ export function SPFarmCard({
                   />
                 ))}
               </div>
-              <div className={`mt-2 text-[11px] ${destinationPctTotal <= 100 ? "text-eve-dim" : "text-eve-warning"}`}>
+              <div className={`mt-2 text-[11px] ${destinationPctTotal <= 100 ? "text-fg-tertiary" : "text-warn"}`}>
                 {t("plexSpfarmDestinationAllocationTotal", { value: destinationPctTotal.toFixed(1) })}
               </div>
             </div>
           )}
         </div>
 
-        <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
+        <div className="bg-surface-2/50 rounded-md p-3">
           <div className="flex items-center justify-between gap-2 mb-2" title={t("plexSpfarmNesControlsHint")}>
-            <div className="text-[10px] text-eve-dim font-medium">{t("plexSpfarmNesControls")}</div>
-            <div className="text-[10px] text-eve-dim">{t("plexSpfarmNesControlsResetHint")}</div>
+            <div className="text-[11px] text-fg-tertiary font-medium">{t("plexSpfarmNesControls")}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmNesControlsResetHint")}</div>
           </div>
           <div className="space-y-2 text-xs">
             {extractorSource === "nes" && (
               <div className="grid grid-cols-[minmax(280px,1fr)_108px_88px] gap-2 items-end">
                 <label className="flex flex-col gap-1">
-                  <span className="text-eve-dim">{t("plexSpfarmExtractorPack")}</span>
-                  <span className="text-[11px] text-eve-dim">
+                  <span className="text-fg-tertiary">{t("plexSpfarmExtractorPack")}</span>
+                  <span className="text-[11px] text-fg-tertiary">
                     {describeOffer(effectiveExtractorTotalPlex, extractorPack.units, t("plexDepthExtractor").toLowerCase(), t("plexSpfarmOfferSummary"))}
                     {manualExtractorPlex <= 0 && extractorDiscountPct > 0 ? ` (${-extractorDiscountPct}%)` : ""}
                   </span>
-                  <select value={extractorPackId} onChange={(e) => setExtractorPackId(e.target.value as typeof extractorPackId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+                  <select value={extractorPackId} onChange={(e) => setExtractorPackId(e.target.value as typeof extractorPackId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                     {EXTRACTOR_PACKS.map((entry) => (
                       <option key={entry.id} value={entry.id}>{formatExtractorPackLabel(entry.units)}</option>
                     ))}
                   </select>
                 </label>
                 <label className="flex flex-col gap-1" title={t("plexSpfarmCustomTotalPlexHint")}>
-                  <span className="text-eve-dim">{t("plexSpfarmTotalPlex")}</span>
-                  <input type="number" min="0" step="0.1" value={manualExtractorPlex || ""} onChange={(e) => setManualExtractorPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" placeholder={String(extractorPack.totalPlex)} />
+                  <span className="text-fg-tertiary">{t("plexSpfarmTotalPlex")}</span>
+                  <input type="number" min="0" step="0.1" value={manualExtractorPlex || ""} onChange={(e) => setManualExtractorPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" placeholder={String(extractorPack.totalPlex)} />
                 </label>
                 <label className="flex flex-col gap-1">
-                  <span className="text-eve-dim">{t("plexSpfarmDiscountPercent")}</span>
-                  <input type="number" min="0" max="100" step="0.1" value={extractorDiscountPct} onChange={(e) => setExtractorDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" />
+                  <span className="text-fg-tertiary">{t("plexSpfarmDiscountPercent")}</span>
+                  <input type="number" min="0" max="100" step="0.1" value={extractorDiscountPct} onChange={(e) => setExtractorDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" />
                 </label>
               </div>
             )}
             <div className="grid grid-cols-[1fr_108px_88px] gap-2 items-end">
               <label className="flex flex-col gap-1">
-                <span className="text-eve-dim">{t("plexSpfarmOmegaPlan")}</span>
-                <span className="text-[11px] text-eve-dim">
+                <span className="text-fg-tertiary">{t("plexSpfarmOmegaPlan")}</span>
+                <span className="text-[11px] text-fg-tertiary">
                   {describeOffer(effectiveOmegaTotalPlex, omegaPlan.months, t("plexSpfarmMonthSuffix"), t("plexSpfarmOfferSummary"))}
                   {manualOmegaPlex <= 0 && omegaDiscountPct > 0 ? ` (${-omegaDiscountPct}%)` : ""}
                 </span>
-                <select value={omegaPlanId} onChange={(e) => setOmegaPlanId(e.target.value as typeof omegaPlanId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+                <select value={omegaPlanId} onChange={(e) => setOmegaPlanId(e.target.value as typeof omegaPlanId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                   {OMEGA_PLANS.map((entry) => (
                     <option key={entry.id} value={entry.id}>{formatOmegaPlanLabel(entry.months)}</option>
                   ))}
                 </select>
               </label>
               <label className="flex flex-col gap-1" title={t("plexSpfarmCustomTotalPlexHint")}>
-                <span className="text-eve-dim">{t("plexSpfarmTotalPlex")}</span>
-                <input type="number" min="0" step="0.1" value={manualOmegaPlex || ""} onChange={(e) => setManualOmegaPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" placeholder={String(omegaPlan.totalPlex)} />
+                <span className="text-fg-tertiary">{t("plexSpfarmTotalPlex")}</span>
+                <input type="number" min="0" step="0.1" value={manualOmegaPlex || ""} onChange={(e) => setManualOmegaPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" placeholder={String(omegaPlan.totalPlex)} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-eve-dim">{t("plexSpfarmDiscountPercent")}</span>
-                <input type="number" min="0" max="100" step="0.1" value={omegaDiscountPct} onChange={(e) => setOmegaDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" />
+                <span className="text-fg-tertiary">{t("plexSpfarmDiscountPercent")}</span>
+                <input type="number" min="0" max="100" step="0.1" value={omegaDiscountPct} onChange={(e) => setOmegaDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" />
               </label>
             </div>
             <div className="grid grid-cols-[1fr_108px_88px] gap-2 items-end">
               <label className="flex flex-col gap-1">
-                <span className="text-eve-dim">{t("plexSpfarmMctPlan")}</span>
-                <span className="text-[11px] text-eve-dim">
+                <span className="text-fg-tertiary">{t("plexSpfarmMctPlan")}</span>
+                <span className="text-[11px] text-fg-tertiary">
                   {describeOffer(effectiveMctTotalPlex, mctPlan.units, "MCT", t("plexSpfarmOfferSummary"))}
                   {manualMctPlex <= 0 && mctDiscountPct > 0 ? ` (${-mctDiscountPct}%)` : ""}
                 </span>
-                <select value={mctPlanId} onChange={(e) => setMctPlanId(e.target.value as typeof mctPlanId)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text">
+                <select value={mctPlanId} onChange={(e) => setMctPlanId(e.target.value as typeof mctPlanId)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg">
                   {MCT_PLANS.map((entry) => (
                     <option key={entry.id} value={entry.id}>{formatMctPlanLabel(entry.units)}</option>
                   ))}
                 </select>
               </label>
               <label className="flex flex-col gap-1" title={t("plexSpfarmCustomTotalPlexHint")}>
-                <span className="text-eve-dim">{t("plexSpfarmTotalPlex")}</span>
-                <input type="number" min="0" step="0.1" value={manualMctPlex || ""} onChange={(e) => setManualMctPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" placeholder={String(mctPlan.totalPlex)} />
+                <span className="text-fg-tertiary">{t("plexSpfarmTotalPlex")}</span>
+                <input type="number" min="0" step="0.1" value={manualMctPlex || ""} onChange={(e) => setManualMctPlex(parseFloat(e.target.value) || 0)} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" placeholder={String(mctPlan.totalPlex)} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-eve-dim">{t("plexSpfarmDiscountPercent")}</span>
-                <input type="number" min="0" max="100" step="0.1" value={mctDiscountPct} onChange={(e) => setMctDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono" />
+                <span className="text-fg-tertiary">{t("plexSpfarmDiscountPercent")}</span>
+                <input type="number" min="0" max="100" step="0.1" value={mctDiscountPct} onChange={(e) => setMctDiscountPct(Math.max(0, parseFloat(e.target.value) || 0))} className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums" />
               </label>
             </div>
           </div>
         </div>
 
-        <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmFleetPanel")}</h4>
-          <div className="text-[11px] text-eve-dim mb-2">{t("plexSpfarmFleetPanelHint")}</div>
-          <div className="max-h-72 overflow-y-auto border border-eve-border/40 rounded-sm">
+        <div className="bg-surface-2/50 rounded-md p-3">
+          <h4 className="text-[10px] font-semibold text-fg-tertiary mb-2">{t("plexSpfarmFleetPanel")}</h4>
+          <div className="text-[11px] text-fg-tertiary mb-2">{t("plexSpfarmFleetPanelHint")}</div>
+          <div className="max-h-72 overflow-y-auto rounded-md bg-surface-2/50">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-eve-panel">
-                <tr className="text-eve-dim border-b border-eve-border">
+              <thead className="sticky top-0 bg-surface-1">
+                <tr className="text-fg-tertiary border-b border-eve-border">
                   <th className="text-left py-1.5 px-2 font-medium">{t("plexSpfarmAccount")}</th>
                   <th className="text-right py-1.5 px-2 font-medium">{t("plexSpfarmTrainingChars")}</th>
                   <th className="text-right py-1.5 px-2 font-medium">{t("plexCost")}</th>
@@ -799,8 +798,8 @@ export function SPFarmCard({
               <tbody>
                 {fleetRows.map((row) => (
                   <tr key={row.index} className="border-b border-eve-border/20">
-                    <td className="py-1.5 px-2 text-eve-text">{t("plexSpfarmAccountShort", { index: row.index + 1 })}</td>
-                    <td className="py-1.5 px-2 text-right font-mono text-eve-text w-[88px]">
+                    <td className="py-1.5 px-2 text-fg">{t("plexSpfarmAccountShort", { index: row.index + 1 })}</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums text-fg w-[88px]">
                       <input
                         type="number"
                         min="1"
@@ -810,12 +809,12 @@ export function SPFarmCard({
                           const nextChars = Math.min(3, Math.max(1, parseInt(e.target.value, 10) || 1));
                           setFleetTrainingChars((prev) => prev.map((entry, index) => index === row.index ? { chars: nextChars, dirty: true } : entry));
                         }}
-                        className="w-14 ml-auto px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-right text-xs text-eve-text font-mono"
+                        className="w-14 ml-auto px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-right text-xs text-fg tabular-nums"
                       />
                     </td>
-                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-eve-text w-[150px]">{formatISK(row.cost)}</td>
-                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-eve-text w-[150px]">{formatISK(row.revenue)}</td>
-                    <td className={`py-1.5 px-2 text-right font-mono tabular-nums w-[150px] ${row.profit >= 0 ? "text-eve-success" : "text-eve-error"}`}>{row.profit >= 0 ? "+" : ""}{formatISK(row.profit)}</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums tabular-nums text-fg w-[150px]">{formatISK(row.cost)}</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums tabular-nums text-fg w-[150px]">{formatISK(row.revenue)}</td>
+                    <td className={`py-1.5 px-2 text-right tabular-nums tabular-nums w-[150px] ${row.profit >= 0 ? "text-profit" : "text-loss"}`}>{row.profit >= 0 ? "+" : ""}{formatISK(row.profit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -824,62 +823,62 @@ export function SPFarmCard({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
-          <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim">{t("plexSpfarmMonthlyProfitability")}</div>
-            <div className={`mt-1 text-lg font-semibold font-mono ${fleetProfit >= 0 ? "text-eve-success" : "text-eve-error"}`}>{fleetProfit >= 0 ? "+" : ""}{formatISK(fleetProfit)}</div>
-            <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmFleetProfitPerMonth")}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmPerChar")}: {perCharProfit >= 0 ? "+" : ""}{formatISK(perCharProfit)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmDefaultAccount")}: {accountProfit >= 0 ? "+" : ""}{formatISK(accountProfit)}</div>
-            <div className={`text-[11px] ${fleetROI >= 0 ? "text-eve-success" : "text-eve-error"}`}>{fleetROI >= 0 ? "+" : ""}{fleetROI.toFixed(1)}% ROI</div>
+          <div className="bg-surface-2/50 rounded-md p-3">
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmMonthlyProfitability")}</div>
+            <div className={`mt-1 text-lg font-semibold tabular-nums ${fleetProfit >= 0 ? "text-profit" : "text-loss"}`}>{fleetProfit >= 0 ? "+" : ""}{formatISK(fleetProfit)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmFleetProfitPerMonth")}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmPerChar")}: {perCharProfit >= 0 ? "+" : ""}{formatISK(perCharProfit)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmDefaultAccount")}: {accountProfit >= 0 ? "+" : ""}{formatISK(accountProfit)}</div>
+            <div className={`text-[11px] ${fleetROI >= 0 ? "text-profit" : "text-loss"}`}>{fleetROI >= 0 ? "+" : ""}{fleetROI.toFixed(1)}% ROI</div>
           </div>
-          <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim">{t("plexSpfarmMonthlyAcquisitionCost")}</div>
-            <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{formatISK(fleetCost)}</div>
-            <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmTotalAcquisitionCost")}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmOmegaUpfront")}: {formatISK(fleetOmegaCost)}</div>
-            <div className="text-[11px] text-eve-dim">MCT: {formatISK(fleetMctCost)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexExtractors")}: {formatISK(fleetExtractorCost)}</div>
+          <div className="bg-surface-2/50 rounded-md p-3">
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmMonthlyAcquisitionCost")}</div>
+            <div className="mt-1 text-lg font-semibold tabular-nums text-fg">{formatISK(fleetCost)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmTotalAcquisitionCost")}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmOmegaUpfront")}: {formatISK(fleetOmegaCost)}</div>
+            <div className="text-[11px] text-fg-tertiary">MCT: {formatISK(fleetMctCost)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexExtractors")}: {formatISK(fleetExtractorCost)}</div>
           </div>
-          <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim">{t("plexStartupCost")}</div>
-            <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{loadingImplantQuotes ? t("plexLoading") : formatISK(startupImplantCost)}</div>
-            <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmImplantSetCostPerCharacter", { implants: profile.implants === "None" ? t("plexSpfarmNone") : profile.implants })}</div>
+          <div className="bg-surface-2/50 rounded-md p-3">
+            <div className="text-[11px] text-fg-tertiary">{t("plexStartupCost")}</div>
+            <div className="mt-1 text-lg font-semibold tabular-nums text-fg">{loadingImplantQuotes ? t("plexLoading") : formatISK(startupImplantCost)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmImplantSetCostPerCharacter", { implants: profile.implants === "None" ? t("plexSpfarmNone") : profile.implants })}</div>
             {profile.implantBonus === 0 ? (
-              <div className="text-[11px] text-eve-dim">{t("plexSpfarmNoImplantPurchaseRequired")}</div>
+              <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmNoImplantPurchaseRequired")}</div>
             ) : (
               implantQuotes.map((quote) => (
-                <div key={quote.typeID} className="text-[11px] text-eve-dim flex justify-between gap-2">
+                <div key={quote.typeID} className="text-[11px] text-fg-tertiary flex justify-between gap-2">
                   <span className="truncate">{quote.name}</span>
-                  <span className="font-mono text-eve-text">{quote.price > 0 ? formatISK(quote.price) : t("plexNoData")}</span>
+                  <span className="tabular-nums text-fg">{quote.price > 0 ? formatISK(quote.price) : t("plexNoData")}</span>
                 </div>
               ))
             )}
-            <div className="text-[11px] text-eve-dim mt-2">{t("plexSpfarmTrainingTimeToExtractable", { days: daysToExtractable.toFixed(0), months: monthsToExtractable.toFixed(1) })}</div>
+            <div className="text-[11px] text-fg-tertiary mt-2">{t("plexSpfarmTrainingTimeToExtractable", { days: daysToExtractable.toFixed(0), months: monthsToExtractable.toFixed(1) })}</div>
           </div>
-          <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim">{t("plexSpfarmInitialCapitalRequired")}</div>
-            <div className="mt-1 text-lg font-semibold font-mono text-eve-text">{loadingImplantQuotes ? t("plexLoading") : formatISK(initialCapitalPerAccount)}</div>
-            <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmInitialCapitalPerAccount")}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmOmegaUpfront")}: {formatISK(omegaInitialCostPerAccount)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmMctUpfront")}: {formatISK(mctInitialCostPerAccount)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmImplantsUpfront")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(implantStartupCostPerAccount)}</div>
-            <div className="text-[11px] text-eve-dim mt-2">{t("plexSpfarmInitialCapitalPerFleet")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(initialCapitalFleet)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmFleetOmegaUpfront")}: {formatISK(omegaInitialCostFleet)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmFleetMctUpfront")}: {formatISK(mctInitialCostFleet)}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmFleetImplantsUpfront")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(implantStartupCostFleet)}</div>
-            <div className="text-[11px] text-eve-dim mt-2">{t("plexSpfarmMctCoveragePerAccount", { required: mctUnitsRequiredPerAccount, bought: mctUnitsBoughtPerAccount, extra: mctUnitsExtraPerAccount })}</div>
-            <div className="text-[11px] text-eve-dim">{t("plexSpfarmMctCoverageFleet", { required: mctUnitsRequiredFleet, bought: mctUnitsBoughtFleet, extra: mctUnitsExtraFleet })}</div>
+          <div className="bg-surface-2/50 rounded-md p-3">
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmInitialCapitalRequired")}</div>
+            <div className="mt-1 text-lg font-semibold tabular-nums text-fg">{loadingImplantQuotes ? t("plexLoading") : formatISK(initialCapitalPerAccount)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmInitialCapitalPerAccount")}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmOmegaUpfront")}: {formatISK(omegaInitialCostPerAccount)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmMctUpfront")}: {formatISK(mctInitialCostPerAccount)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmImplantsUpfront")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(implantStartupCostPerAccount)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-2">{t("plexSpfarmInitialCapitalPerFleet")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(initialCapitalFleet)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmFleetOmegaUpfront")}: {formatISK(omegaInitialCostFleet)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmFleetMctUpfront")}: {formatISK(mctInitialCostFleet)}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmFleetImplantsUpfront")}: {loadingImplantQuotes ? t("plexLoading") : formatISK(implantStartupCostFleet)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-2">{t("plexSpfarmMctCoveragePerAccount", { required: mctUnitsRequiredPerAccount, bought: mctUnitsBoughtPerAccount, extra: mctUnitsExtraPerAccount })}</div>
+            <div className="text-[11px] text-fg-tertiary">{t("plexSpfarmMctCoverageFleet", { required: mctUnitsRequiredFleet, bought: mctUnitsBoughtFleet, extra: mctUnitsExtraFleet })}</div>
           </div>
-          <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-            <div className="text-[10px] text-eve-dim">{t("plexBreakEven")}</div>
-            <div className="mt-1 text-sm font-semibold font-mono text-eve-text">{formatISK(breakEvenInjectorGross)}</div>
-            <div className="text-[11px] text-eve-dim mt-1">{t("plexSpfarmInjectorSellPrice")}</div>
-            <div className="text-[11px] text-eve-dim">{breakEvenPlex > 0 ? `${formatISK(breakEvenPlex)} / PLEX` : t("plexSpfarmPlexBreakEvenNa")}</div>
+          <div className="bg-surface-2/50 rounded-md p-3">
+            <div className="text-[11px] text-fg-tertiary">{t("plexBreakEven")}</div>
+            <div className="mt-1 text-sm font-semibold tabular-nums text-fg">{formatISK(breakEvenInjectorGross)}</div>
+            <div className="text-[11px] text-fg-tertiary mt-1">{t("plexSpfarmInjectorSellPrice")}</div>
+            <div className="text-[11px] text-fg-tertiary">{breakEvenPlex > 0 ? `${formatISK(breakEvenPlex)} / PLEX` : t("plexSpfarmPlexBreakEvenNa")}</div>
           </div>
         </div>
 
-        <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmCurrentAssumptions")}</h4>
+        <div className="bg-surface-2/50 rounded-md p-3">
+          <h4 className="text-[10px] font-semibold text-fg-tertiary mb-2">{t("plexSpfarmCurrentAssumptions")}</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-xs">
             <Row label={t("plexPath")} value={formatProfileLabel(profile.attrs, profile.implants)} />
             <Row label={t("plexSpfarmSpPerMinute")} value={profile.spPerMinute.toFixed(2)} />
@@ -893,10 +892,10 @@ export function SPFarmCard({
               extra={(extractorSource === "market_buy" || extractorSource === "market_structure_buy") ? (
                 <InfoPopover label={t("plexSpfarmExtractorFeeBreakdown")}>
                   <div className="space-y-1">
-                    <div>{t("plexSpfarmBaseBuyOrder")}: <span className="font-mono">{formatISK(extractorMarketBuy)}</span></div>
-                    <div>{t("plexSpfarmSccSurcharge")}: <span className="font-mono">{formatISK(extractorSccFee)}</span></div>
-                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: extractorBrokerFeePct.toFixed(2) })}: <span className="font-mono">{formatISK(extractorBrokerFee)}</span></div>
-                    <div>{t("plexSpfarmTotal")}: <span className="font-mono">{formatISK(extractorUnitCost)}</span></div>
+                    <div>{t("plexSpfarmBaseBuyOrder")}: <span className="tabular-nums">{formatISK(extractorMarketBuy)}</span></div>
+                    <div>{t("plexSpfarmSccSurcharge")}: <span className="tabular-nums">{formatISK(extractorSccFee)}</span></div>
+                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: extractorBrokerFeePct.toFixed(2) })}: <span className="tabular-nums">{formatISK(extractorBrokerFee)}</span></div>
+                    <div>{t("plexSpfarmTotal")}: <span className="tabular-nums">{formatISK(extractorUnitCost)}</span></div>
                   </div>
                 </InfoPopover>
               ) : undefined}
@@ -908,10 +907,10 @@ export function SPFarmCard({
               extra={injectorMode !== "instant" ? (
                 <InfoPopover label={t("plexSpfarmInjectorFeeBreakdown")}>
                   <div className="space-y-1">
-                    <div>{t("plexSpfarmGrossSell")}: <span className="font-mono">{formatISK(injectorGross)}</span></div>
-                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: effectiveBrokerFee.toFixed(2) })}: <span className="font-mono">{formatISK(orderFeeAmount(injectorGross, effectiveBrokerFee))}</span></div>
-                    <div>{t("plexSpfarmSalesTaxWithPct", { pct: effectiveSalesTax.toFixed(2) })}: <span className="font-mono">{formatISK(orderFeeAmount(injectorGross, effectiveSalesTax))}</span></div>
-                    <div>{t("plexSpfarmNet")}: <span className="font-mono">{formatISK(injectorNet)}</span></div>
+                    <div>{t("plexSpfarmGrossSell")}: <span className="tabular-nums">{formatISK(injectorGross)}</span></div>
+                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: effectiveBrokerFee.toFixed(2) })}: <span className="tabular-nums">{formatISK(orderFeeAmount(injectorGross, effectiveBrokerFee))}</span></div>
+                    <div>{t("plexSpfarmSalesTaxWithPct", { pct: effectiveSalesTax.toFixed(2) })}: <span className="tabular-nums">{formatISK(orderFeeAmount(injectorGross, effectiveSalesTax))}</span></div>
+                    <div>{t("plexSpfarmNet")}: <span className="tabular-nums">{formatISK(injectorNet)}</span></div>
                   </div>
                 </InfoPopover>
               ) : undefined}
@@ -925,10 +924,10 @@ export function SPFarmCard({
               extra={plexSource !== "spot" ? (
                 <InfoPopover label={t("plexSpfarmPlexFeeBreakdown")}>
                   <div className="space-y-1">
-                    <div>{t("plexSpfarmBaseBuyOrder")}: <span className="font-mono">{formatISK(plexBuyBase)}</span></div>
-                    <div>{t("plexSpfarmSccSurcharge")}: <span className="font-mono">{formatISK(plexOrderSccFee)}</span></div>
-                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: plexOrderBrokerFeePct.toFixed(2) })}: <span className="font-mono">{formatISK(plexOrderBrokerFee)}</span></div>
-                    <div>{t("plexSpfarmTotal")}: <span className="font-mono">{formatISK(plexUnitAcquisitionCost)}</span></div>
+                    <div>{t("plexSpfarmBaseBuyOrder")}: <span className="tabular-nums">{formatISK(plexBuyBase)}</span></div>
+                    <div>{t("plexSpfarmSccSurcharge")}: <span className="tabular-nums">{formatISK(plexOrderSccFee)}</span></div>
+                    <div>{t("plexSpfarmBrokerFeeWithPct", { pct: plexOrderBrokerFeePct.toFixed(2) })}: <span className="tabular-nums">{formatISK(plexOrderBrokerFee)}</span></div>
+                    <div>{t("plexSpfarmTotal")}: <span className="tabular-nums">{formatISK(plexUnitAcquisitionCost)}</span></div>
                   </div>
                 </InfoPopover>
               ) : undefined}
@@ -938,12 +937,12 @@ export function SPFarmCard({
           </div>
         </div>
 
-        <div className="bg-eve-dark/60 border border-eve-border/60 rounded-sm p-3">
-          <h4 className="text-[10px] font-semibold text-eve-dim mb-2">{t("plexSpfarmProfileComparison")}</h4>
+        <div className="bg-surface-2/50 rounded-md p-3">
+          <h4 className="text-[10px] font-semibold text-fg-tertiary mb-2">{t("plexSpfarmProfileComparison")}</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="text-eve-dim border-b border-eve-border">
+                <tr className="text-fg-tertiary border-b border-eve-border">
                   <th className="text-left py-1.5 px-2 font-medium">{t("plexPath")}</th>
                   <th className="text-right py-1.5 px-2 font-medium">{t("plexSpfarmSpPerHour")}</th>
                   <th className="text-right py-1.5 px-2 font-medium">{t("plexSpfarmExtractorsPerMonth")}</th>
@@ -954,11 +953,11 @@ export function SPFarmCard({
               <tbody>
                 {comparisonRows.map((row) => (
                   <tr key={row.id} className={`border-b border-eve-border/30 ${row.id === profileId ? "bg-eve-accent/5" : ""}`}>
-                    <td className="py-1.5 px-2 text-eve-text">{formatProfileLabel(row.attrs, row.implants)}</td>
-                    <td className="py-1.5 px-2 text-right font-mono text-eve-text">{row.spPerHour.toLocaleString()}</td>
-                    <td className="py-1.5 px-2 text-right font-mono text-eve-text">{row.extractors.toFixed(2)}</td>
-                    <td className={`py-1.5 px-2 text-right font-mono ${row.perCharProfit >= 0 ? "text-eve-success" : "text-eve-error"}`}>{row.perCharProfit >= 0 ? "+" : ""}{formatISK(row.perCharProfit)}</td>
-                    <td className={`py-1.5 px-2 text-right font-mono font-semibold ${row.fleetProfit >= 0 ? "text-eve-success" : "text-eve-error"}`}>{row.fleetProfit >= 0 ? "+" : ""}{formatISK(row.fleetProfit)}</td>
+                    <td className="py-1.5 px-2 text-fg">{formatProfileLabel(row.attrs, row.implants)}</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums text-fg">{row.spPerHour.toLocaleString()}</td>
+                    <td className="py-1.5 px-2 text-right tabular-nums text-fg">{row.extractors.toFixed(2)}</td>
+                    <td className={`py-1.5 px-2 text-right tabular-nums ${row.perCharProfit >= 0 ? "text-profit" : "text-loss"}`}>{row.perCharProfit >= 0 ? "+" : ""}{formatISK(row.perCharProfit)}</td>
+                    <td className={`py-1.5 px-2 text-right tabular-nums font-semibold ${row.fleetProfit >= 0 ? "text-profit" : "text-loss"}`}>{row.fleetProfit >= 0 ? "+" : ""}{formatISK(row.fleetProfit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -973,8 +972,8 @@ export function SPFarmCard({
 function Row({ label, value, dim, extra }: { label: string; value: string; dim?: boolean; extra?: ReactNode }) {
   return (
     <div className="flex justify-between">
-      <span className="text-eve-dim flex items-center">{label}{extra}</span>
-      <span className={`font-mono ${dim ? "text-eve-dim" : "text-eve-text"}`}>{value}</span>
+      <span className="text-fg-tertiary flex items-center">{label}{extra}</span>
+      <span className={`tabular-nums ${dim ? "text-fg-tertiary" : "text-fg"}`}>{value}</span>
     </div>
   );
 }
