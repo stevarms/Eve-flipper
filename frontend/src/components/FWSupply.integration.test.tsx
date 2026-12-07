@@ -216,11 +216,11 @@ describe("the drawer's always-ship toggle", () => {
       </I18nProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: /gaps/i }));
+    await user.click(await screen.findByRole("radio", { name: /gaps/i }));
     // The row is `unpriceable`, which the default "actionable" filter (gap /
     // thin only) hides -- exactly the state a competition-blocked row starts
     // in, so the drawer has to be reached through "All".
-    const allTab = await screen.findByText((text, el) => el?.tagName === "BUTTON" && /^all/i.test(text));
+    const allTab = await screen.findByRole("radio", { name: /^all/i });
     await user.click(allTab);
     await user.click(await screen.findByText("5MN Y-T8 Compact Microwarpdrive"));
     await user.click(await screen.findByRole("button", { name: "Ship anyway" }));

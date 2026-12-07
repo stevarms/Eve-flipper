@@ -246,8 +246,8 @@ describe("LPStoreTab", () => {
     await user.type(countBox, "3");
 
     // 200k + 3 x 50k = 350k LP against 300k: over balance
-    const lp = screen.getByText((_, el) => el?.tagName === "SPAN" && /^350,000/.test(el.textContent ?? "") && /font-mono/.test(el.className));
-    expect(lp.className).toMatch(/text-eve-error/);
+    const lp = screen.getByText((_, el) => el?.tagName === "SPAN" && /^350,000/.test(el.textContent ?? "") && /tabular-nums/.test(el.className));
+    expect(lp.className).toMatch(/text-loss/);
     expect(lp.textContent).toBe("350,000 / 300,000");
 
     await user.click(screen.getByRole("button", { name: /copy multibuy/i }));

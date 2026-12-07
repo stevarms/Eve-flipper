@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ItemRef } from "@/components/ui/ItemRef";
+import { Segmented } from "@/components/ui/stat";
 import {
   analyzeLPStore,
   getLPBalances,
@@ -24,16 +25,16 @@ import { useIndustrySharedPrefs } from "@/lib/useIndustrySharedPrefs";
 // can be realised, and a basket that adds up what a set of redemptions costs
 // and copies everything it needs to buy as one multibuy.
 
-const PANEL = "rounded-sm border border-eve-border/60 bg-eve-panel/40";
+const PANEL = "rounded-[10px] bg-surface-1";
 const TH = "px-2 py-1.5 text-left font-medium";
 const THR = "px-2 py-1.5 text-right font-medium";
 const TD = "px-2 py-1.5";
-const TDR = "px-2 py-1.5 text-right font-mono";
+const TDR = "px-2 py-1.5 text-right tabular-nums";
 const BTN =
-  "px-2.5 py-1 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80 transition-colors text-[11px] disabled:opacity-40 disabled:cursor-not-allowed";
+  "h-7 px-2.5 rounded-md bg-surface-2 text-fg-secondary hover:text-fg transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed";
 const BTN_ACCENT =
-  "px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed";
-const INPUT = "h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono";
+  "h-7 px-3 rounded-md bg-eve-accent font-semibold text-eve-on-accent hover:opacity-90 transition-opacity text-xs disabled:opacity-40 disabled:cursor-not-allowed";
+const INPUT = "h-7 px-2 rounded-md border border-eve-border bg-surface-1 text-fg text-xs tabular-nums outline-none focus:border-eve-accent";
 
 const PREFS_KEY = "eve-flipper:lp-store:prefs:v1";
 // Bump the version whenever LPOfferRow gains or changes a field: a session
@@ -390,10 +391,10 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
   };
 
   const valueCell = (r: LPOfferRow, v: number | null, pending: boolean, method: LPValueMethod) => {
-    if (r.unpriced) return <span className="text-eve-warning" title={t("lpUnpricedHint")}>?</span>;
-    if (v == null && pending && running) return <span className="text-eve-dim" title={t("lpTipPending")}>…</span>;
+    if (r.unpriced) return <span className="text-warn" title={t("lpUnpricedHint")}>?</span>;
+    if (v == null && pending && running) return <span className="text-fg-tertiary" title={t("lpTipPending")}>…</span>;
     const isBest = r.best_method === method;
-    const tone = v != null && v < 0 ? "text-eve-error" : isBest ? "text-eve-accent" : "";
+    const tone = v != null && v < 0 ? "text-loss" : isBest ? "text-eve-accent" : "";
     return (
       <span className={`${tone} ${isBest ? "font-semibold" : ""}`} title={valueTitle(r, v, method)}>
         {formatPerLP(v)}
@@ -429,13 +430,13 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
       <th className={right ? THR : TH} title={hint} aria-sort={active ? (prefs.sortDir === "asc" ? "ascending" : "descending") : "none"}>
         <button
           type="button"
-          className={`hover:text-eve-text ${active ? "text-eve-accent" : ""}`}
+          className={`hover:text-fg ${active ? "text-fg" : ""}`}
           onClick={() => toggleSort(key)}
           title={t("lpTipSort")}
         >
           {label}
-          {active && <span className="ml-0.5">{prefs.sortDir === "asc" ? "▲" : "▼"}</span>}
-          {unit && <span className="block text-[9px] normal-case tracking-normal text-eve-dim">{unit}</span>}
+          {active && <span className="ml-0.5 text-eve-accent">{prefs.sortDir === "asc" ? "▲" : "▼"}</span>}
+          {unit && <span className="block text-[10px] font-normal text-fg-tertiary">{unit}</span>}
         </button>
       </th>
     );
@@ -447,7 +448,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
     return (
       <Fragment key={r.offer_id}>
         <tr
-          className={`border-b border-eve-border/40 cursor-pointer ${count > 0 ? "bg-eve-accent/10" : "hover:bg-eve-panel"}`}
+          className={`border-b border-eve-border/40 cursor-pointer transition-colors ${count > 0 ? "bg-eve-accent/10" : "hover:bg-surface-2/70"}`}
           onClick={() => setDetail(detail === r.offer_id ? null : r.offer_id)}
         >
           <td className="px-2 py-1.5 w-6" onClick={(e) => e.stopPropagation()}>
@@ -471,7 +472,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           <td className={TD}>
             <div className="flex flex-col">
               <ItemRef typeId={r.type_id} name={r.type_name} market={!r.is_blueprint} copyName />
-              <span className="text-[10px] text-eve-dim" title={t("lpTipOfferLabel")}>
+              <span className="text-[11px] text-fg-tertiary" title={t("lpTipOfferLabel")}>
                 {offerLabel(r)}
               </span>
             </div>
@@ -479,11 +480,11 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           <td className={TD} title={(r.market_path ?? []).join(" › ")}>
             {r.category ? (
               <div className="flex flex-col">
-                <span className="text-eve-text">{r.category}</span>
-                {r.group && <span className="text-[10px] text-eve-dim">{r.group}</span>}
+                <span className="text-fg">{r.category}</span>
+                {r.group && <span className="text-[11px] text-fg-tertiary">{r.group}</span>}
               </div>
             ) : (
-              <span className="text-eve-dim">—</span>
+              <span className="text-fg-tertiary">—</span>
             )}
           </td>
           <td
@@ -505,7 +506,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
             {!r.is_blueprint ? (
               <span title={t("lpTipNotBlueprint")}>—</span>
             ) : r.bpc_sale == null && !running && !r.unpriced ? (
-              <span className="text-eve-dim text-[10px]" title={bpcTitle(r)}>
+              <span className="text-fg-tertiary text-[11px]" title={bpcTitle(r)}>
                 {t("lpNoContracts")}
               </span>
             ) : (
@@ -516,7 +517,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
             {!r.is_blueprint ? (
               <span title={t("lpTipNotBlueprint")}>—</span>
             ) : r.build_error ? (
-              <span className="text-eve-warning" title={t("lpBuildFailed", { error: r.build_error })}>!</span>
+              <span className="text-warn" title={t("lpBuildFailed", { error: r.build_error })}>!</span>
             ) : (
               valueCell(r, r.build_instant, buildPending, "build_sell")
             )}
@@ -525,7 +526,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
             {!r.is_blueprint ? (
               <span title={t("lpTipNotBlueprint")}>—</span>
             ) : r.build_error ? (
-              <span className="text-eve-warning" title={t("lpBuildFailed", { error: r.build_error })}>!</span>
+              <span className="text-warn" title={t("lpBuildFailed", { error: r.build_error })}>!</span>
             ) : (
               valueCell(r, r.build_listed, buildPending, "build_list")
             )}
@@ -533,15 +534,15 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           <td className={TDR}>
             {r.best != null && r.best_method && !r.unpriced ? (
               <span title={`${t("lpTipBest", { method: t(METHOD_LABEL[r.best_method]) })}\n${valueTitle(r, r.best, r.best_method)}`}>
-                <span className={`font-semibold ${r.best < 0 ? "text-eve-error" : "text-eve-accent"}`}>{formatPerLP(r.best)}</span>
-                <span className="block text-[10px] text-eve-dim">
+                <span className={`font-semibold ${r.best < 0 ? "text-loss" : "text-eve-accent"}`}>{formatPerLP(r.best)}</span>
+                <span className="block text-[11px] text-fg-tertiary">
                   {t(METHOD_LABEL[r.best_method])} · {t("lpPerRedemption", { isk: formatISK(r.best * r.lp_cost) })}
                 </span>
               </span>
             ) : r.unpriced ? (
-              <span className="text-eve-warning" title={t("lpUnpricedHint")}>?</span>
+              <span className="text-warn" title={t("lpUnpricedHint")}>?</span>
             ) : running ? (
-              <span className="text-eve-dim" title={t("lpTipPending")}>…</span>
+              <span className="text-fg-tertiary" title={t("lpTipPending")}>…</span>
             ) : (
               <span title={t("lpTipNoValue")}>—</span>
             )}
@@ -551,7 +552,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           </td>
         </tr>
         {detail === r.offer_id && (
-          <tr className="bg-eve-dark/80 border-b border-eve-border/40">
+          <tr className="bg-surface-2/50 border-b border-eve-border/40">
             <td colSpan={13} className="px-4 py-3">
               <OfferDetail
                 row={r}
@@ -584,11 +585,11 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
   const selectedCount = [...selection.values()].filter((c) => c > 0).length;
 
   return (
-    <div className="flex flex-col gap-2 p-2 min-h-0 flex-1 overflow-hidden">
+    <div className="flex flex-col gap-3 bg-surface-0 p-4 min-h-0 flex-1 overflow-hidden">
       {/* Header: which store, how much LP, and where prices and build settings come from. */}
       <div className={`${PANEL} px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs`}>
         <label className="flex items-center gap-2">
-          <span className="text-eve-dim">{t("lpStore")}</span>
+          <span className="text-fg-tertiary">{t("lpStore")}</span>
           <select
             title={t("lpTipStore")}
             className={`${INPUT} min-w-[14rem]`}
@@ -606,9 +607,9 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
         </label>
 
         <label className="flex items-center gap-2">
-          <span className="text-eve-dim">LP</span>
+          <span className="text-fg-tertiary">LP</span>
           {characterLP != null ? (
-            <span className="font-mono text-eve-text" title={t("lpBalanceFromCharacter")}>
+            <span className="tabular-nums text-fg" title={t("lpBalanceFromCharacter")}>
               {characterLP.toLocaleString()}
             </span>
           ) : (
@@ -624,7 +625,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           )}
         </label>
 
-        <span className="text-[11px] text-eve-dim" title={t("lpSettingsFromScannerHint")}>
+        <span className="text-[11px] text-fg-tertiary" title={t("lpSettingsFromScannerHint")}>
           {t("lpSettingsFromScanner", {
             pricing: loadScannerPricingLocation().pricingSystem,
             build: sharedPrefs.buildSystem || "—",
@@ -632,7 +633,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
         </span>
 
         <span className="ml-auto flex items-center gap-2">
-          {progress && <span className="text-[11px] text-eve-dim">{progress}</span>}
+          {progress && <span className="text-[11px] text-fg-tertiary">{progress}</span>}
           {running ? (
             <button className={BTN} onClick={() => abortRef.current?.abort()} title={t("lpTipCancel")}>
               {t("lpCancel")}
@@ -648,7 +649,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
       {notice && <div className="px-1 text-[11px] text-eve-accent">{notice}</div>}
 
       {warnings.length > 0 && (
-        <div className="rounded-sm border border-eve-warning/40 bg-eve-warning/5 px-3 py-2 text-[11px] text-eve-warning space-y-0.5">
+        <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-warn space-y-0.5">
           {warnings.map((w, i) => (
             <div key={i}>{w}</div>
           ))}
@@ -657,32 +658,32 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
 
       {/* The tally. Always mounted, so nothing jumps under the cursor when the first box is ticked. */}
       <div className={`${PANEL} px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs`}>
-        <span className="text-eve-dim" title={t("lpTipSelectedOffers")}>
+        <span className="text-fg-tertiary" title={t("lpTipSelectedOffers")}>
           {t("lpSelectedOffers", { count: selectedCount })}
         </span>
         <span title={t("lpTipTallyLP")}>
-          <span className="text-eve-dim">LP </span>
-          <span className={`font-mono ${basket.overBalance ? "text-eve-error font-semibold" : "text-eve-text"}`}>
+          <span className="text-fg-tertiary">LP </span>
+          <span className={`tabular-nums ${basket.overBalance ? "text-loss font-semibold" : "text-fg"}`}>
             {basket.lp.toLocaleString()}
-            {lpBalance != null && <span className="text-eve-dim"> / {lpBalance.toLocaleString()}</span>}
+            {lpBalance != null && <span className="text-fg-tertiary"> / {lpBalance.toLocaleString()}</span>}
           </span>
         </span>
         <span title={t("lpTipISKNeeded")}>
-          <span className="text-eve-dim">{t("lpISKNeeded")} </span>
-          <span className="font-mono text-eve-text">{formatISK(basket.isk)}</span>
+          <span className="text-fg-tertiary">{t("lpISKNeeded")} </span>
+          <span className="tabular-nums text-fg">{formatISK(basket.isk)}</span>
         </span>
         <span title={t("lpTipExpectedProfit")}>
-          <span className="text-eve-dim">{t("lpExpectedProfit")} </span>
-          <span className={`font-mono ${basket.profit < 0 ? "text-eve-error" : "text-eve-profit"}`}>{formatISK(basket.profit)}</span>
-          {basket.lp > 0 && <span className="text-eve-dim"> ({formatPerLP(basket.blendedISKPerLP)} ISK/LP)</span>}
+          <span className="text-fg-tertiary">{t("lpExpectedProfit")} </span>
+          <span className={`tabular-nums ${basket.profit < 0 ? "text-loss" : "text-profit"}`}>{formatISK(basket.profit)}</span>
+          {basket.lp > 0 && <span className="text-fg-tertiary"> ({formatPerLP(basket.blendedISKPerLP)} ISK/LP)</span>}
         </span>
         {basket.unvalued > 0 && (
-          <span className="text-eve-warning" title={t("lpUnvaluedHint")}>
+          <span className="text-warn" title={t("lpUnvaluedHint")}>
             {t("lpUnvalued", { count: basket.unvalued })}
           </span>
         )}
         <span className="ml-auto flex items-center gap-2">
-          <label className="flex items-center gap-1 text-[11px] text-eve-dim" title={t("lpIncludeBuildHint")}>
+          <label className="flex items-center gap-1 text-[11px] text-fg-tertiary" title={t("lpIncludeBuildHint")}>
             <input
               type="checkbox"
               checked={prefs.includeBuild}
@@ -690,7 +691,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
             />
             {t("lpIncludeBuild")}
           </label>
-          <span className="text-[11px] text-eve-dim" title={t("lpTipCopyMultibuy")}>
+          <span className="text-[11px] text-fg-tertiary" title={t("lpTipCopyMultibuy")}>
             {t("lpCopyMultibuy")}
           </span>
           <CopyButton text={basket.multibuy} label={t("lpCopyMultibuy")} disabled={!basket.multibuy} />
@@ -699,7 +700,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           </button>
         </span>
         {basket.warnings.length > 0 && (
-          <div className="w-full text-[11px] text-eve-warning">
+          <div className="w-full text-[11px] text-warn">
             {basket.warnings.map((w) => (
               <div key={w.offer_id}>
                 {w.days == null
@@ -712,19 +713,19 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {(["all", "sellable", "blueprints"] as Filter[]).map((f) => (
-          <button
-            key={f}
-            onClick={() => setPrefs({ filter: f })}
-            title={t(f === "all" ? "lpTipFilterAll" : f === "sellable" ? "lpTipFilterSellable" : "lpTipFilterBlueprints")}
-            className={`px-2 py-0.5 rounded-sm border text-[11px] ${
-              prefs.filter === f ? "border-eve-accent text-eve-accent bg-eve-accent/10" : "border-eve-border text-eve-dim hover:text-eve-text"
-            }`}
-          >
-            {t(f === "all" ? "lpFilterAll" : f === "sellable" ? "lpFilterSellable" : "lpFilterBlueprints")}
-          </button>
-        ))}
-        <label className="flex items-center gap-1 text-eve-dim" title={t("lpTipMinISKPerLP")}>
+        <Segmented<Filter>
+          value={prefs.filter}
+          onChange={(f) => setPrefs({ filter: f })}
+          options={(["all", "sellable", "blueprints"] as Filter[]).map((f) => ({
+            value: f,
+            label: (
+              <span title={t(f === "all" ? "lpTipFilterAll" : f === "sellable" ? "lpTipFilterSellable" : "lpTipFilterBlueprints")}>
+                {t(f === "all" ? "lpFilterAll" : f === "sellable" ? "lpFilterSellable" : "lpFilterBlueprints")}
+              </span>
+            ),
+          }))}
+        />
+        <label className="flex items-center gap-1 text-fg-tertiary" title={t("lpTipMinISKPerLP")}>
           {t("lpMinISKPerLP")}
           <input
             type="number"
@@ -733,7 +734,7 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
             onChange={(e) => setPrefs({ minISKPerLP: e.target.value === "" ? null : Number(e.target.value) })}
           />
         </label>
-        <label className="flex items-center gap-1 text-eve-dim" title={t("lpMinVolumeHint")}>
+        <label className="flex items-center gap-1 text-fg-tertiary" title={t("lpMinVolumeHint")}>
           {t("lpMinVolume")}
           <input
             type="number"
@@ -750,18 +751,18 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <span className="text-[11px] text-eve-dim ml-auto">
+        <span className="text-[11px] text-fg-tertiary ml-auto">
           {t("lpOfferCount", { shown: visibleRows.length, total: rows.length })}
         </span>
       </div>
 
       <div className={`${PANEL} overflow-auto flex-1 min-h-0`}>
         {rows.length === 0 ? (
-          <div className="px-3 py-8 text-center text-xs text-eve-dim">{running ? progress || t("lpStarting") : t("lpEmpty")}</div>
+          <div className="px-3 py-8 text-center text-xs text-fg-tertiary">{running ? progress || t("lpStarting") : t("lpEmpty")}</div>
         ) : (
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-eve-dark z-10">
-              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+            <thead className="sticky top-0 bg-surface-1 z-10">
+              <tr className="text-fg-tertiary text-xs border-b border-eve-border">
                 <th className="px-2 py-1.5 w-6"></th>
                 <th className="px-1 py-1.5 w-14"></th>
                 {sortHeader("offer", t("lpColItem"), false, t("lpColItemHint"))}
@@ -823,15 +824,15 @@ function BreakdownPanel({ row }: { row: LPOfferRow }) {
   return (
     <div className="space-y-1 md:col-span-2">
       <div className="flex items-center gap-2">
-        <span className="text-eve-dim text-[10px]">{t("lpDetailBreakdown")}</span>
+        <span className="text-fg-tertiary text-[11px]">{t("lpDetailBreakdown")}</span>
         {methods.map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMethod(m)}
             title={t("lpTipBreakdownTab")}
-            className={`px-1.5 py-0.5 rounded-sm border text-[10px] ${
-              m === active ? "border-eve-accent text-eve-accent bg-eve-accent/10" : "border-eve-border text-eve-dim hover:text-eve-text"
+            className={`px-1.5 py-0.5 rounded text-[11px] transition-colors ${
+              m === active ? "bg-surface-3 text-fg" : "text-fg-tertiary hover:text-fg"
             }`}
           >
             {t(METHOD_LABEL[m])}
@@ -875,58 +876,58 @@ function OfferDetail({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-[11px]">
       <div className="space-y-1">
-        <div className="text-eve-dim text-[10px]">{t("lpDetailCost")}</div>
+        <div className="text-fg-tertiary text-[11px]">{t("lpDetailCost")}</div>
         <div className="flex justify-between">
           <span>ISK</span>
-          <span className="font-mono">{formatISK(row.isk_cost)}</span>
+          <span className="tabular-nums">{formatISK(row.isk_cost)}</span>
         </div>
         {row.required_items.map((ri) => (
           <div key={ri.type_id} className="flex justify-between gap-4">
             <span>
               {ri.quantity}× {ri.type_name}
             </span>
-            <span className={`font-mono ${ri.priced ? "" : "text-eve-warning"}`}>
+            <span className={`tabular-nums ${ri.priced ? "" : "text-warn"}`}>
               {ri.priced ? `${formatISK(ri.unit_price)} → ${formatISK(ri.unit_price * ri.quantity)}` : t("lpNotForSale")}
             </span>
           </div>
         ))}
         <div className="flex justify-between border-t border-eve-border/40 pt-1">
-          <span className="text-eve-dim">{t("lpDetailTotal")}</span>
-          <span className="font-mono">{row.unpriced ? "?" : formatISK(row.cost)}</span>
+          <span className="text-fg-tertiary">{t("lpDetailTotal")}</span>
+          <span className="tabular-nums">{row.unpriced ? "?" : formatISK(row.cost)}</span>
         </div>
         {reqMultibuy && (
           <div className="flex items-center gap-2 pt-1">
             <CopyButton text={reqMultibuy} label={t("lpCopyRequiredItems")} />
-            <span className="text-eve-dim">{t("lpCopyRequiredItems")}</span>
+            <span className="text-fg-tertiary">{t("lpCopyRequiredItems")}</span>
           </div>
         )}
       </div>
 
       <div className="space-y-1">
-        <div className="text-eve-dim text-[10px]">
+        <div className="text-fg-tertiary text-[11px]">
           {row.is_blueprint ? t("lpDetailProductMarket", { product: row.product_name }) : t("lpDetailMarket")}
         </div>
         <div className="flex justify-between">
           <span title={t("lpTipDetailBid")}>{t("lpDetailBid")}</span>
-          <span className="font-mono">{row.unit_bid > 0 ? formatISK(row.unit_bid) : "—"}</span>
+          <span className="tabular-nums">{row.unit_bid > 0 ? formatISK(row.unit_bid) : "—"}</span>
         </div>
         <div className="flex justify-between">
           <span title={t("lpTipDetailAsk")}>{t("lpDetailAsk")}</span>
-          <span className="font-mono">{row.unit_ask > 0 ? formatISK(row.unit_ask) : "—"}</span>
+          <span className="tabular-nums">{row.unit_ask > 0 ? formatISK(row.unit_ask) : "—"}</span>
         </div>
         <div className="flex justify-between">
           <span title={t("lpColVolumeHint")}>{t("lpDetailVolume")}</span>
-          <span className="font-mono">
+          <span className="tabular-nums">
             {row.avg_daily_volume > 0 ? formatUnits(row.avg_daily_volume) : "—"}
-            <span className="text-eve-dim"> · {t("lpDetailUnitsPerRedemption", { units: row.units_per_redemption })}</span>
+            <span className="text-fg-tertiary"> · {t("lpDetailUnitsPerRedemption", { units: row.units_per_redemption })}</span>
           </span>
         </div>
         {row.is_blueprint && row.build_cost > 0 && (
           <div className="flex justify-between">
             <span title={t("lpTipDetailBuildCost")}>{t("lpDetailBuildCost")}</span>
-            <span className="font-mono">
+            <span className="tabular-nums">
               {formatISK(row.build_cost)}
-              <span className="text-eve-dim"> ({t("lpDetailJobCost", { cost: formatISK(row.build_job_cost) })})</span>
+              <span className="text-fg-tertiary"> ({t("lpDetailJobCost", { cost: formatISK(row.build_job_cost) })})</span>
             </span>
           </div>
         )}
@@ -936,7 +937,7 @@ function OfferDetail({
 
       {row.is_blueprint && (
         <div className="space-y-1">
-          <div className="text-eve-dim text-[10px]">{t("lpDetailBlueprint")}</div>
+          <div className="text-fg-tertiary text-[11px]">{t("lpDetailBlueprint")}</div>
           <div>{t("lpDetailBlueprintRuns", { runs: row.runs, product: row.product_name })}</div>
           <div>
             {row.bpc_override
@@ -947,7 +948,7 @@ function OfferDetail({
           </div>
           {isLoggedIn ? (
             <div className="flex items-center gap-2">
-              <span className="text-eve-dim" title={t("lpTipYourPrice")}>
+              <span className="text-fg-tertiary" title={t("lpTipYourPrice")}>
                 {t("lpYourPricePerRun")}
               </span>
               <input
@@ -974,13 +975,13 @@ function OfferDetail({
               )}
             </div>
           ) : (
-            <div className="text-eve-dim">{t("lpOverrideNeedsLogin")}</div>
+            <div className="text-fg-tertiary">{t("lpOverrideNeedsLogin")}</div>
           )}
-          {row.build_error && <div className="text-eve-warning">{t("lpBuildFailed", { error: row.build_error })}</div>}
+          {row.build_error && <div className="text-warn">{t("lpBuildFailed", { error: row.build_error })}</div>}
           {buildMultibuy && (
             <div className="flex items-center gap-2 pt-1">
               <CopyButton text={buildMultibuy} label={t("lpCopyBuildMaterials")} />
-              <span className="text-eve-dim">{t("lpCopyBuildMaterials")}</span>
+              <span className="text-fg-tertiary">{t("lpCopyBuildMaterials")}</span>
             </div>
           )}
         </div>

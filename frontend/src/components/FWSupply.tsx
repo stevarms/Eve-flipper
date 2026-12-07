@@ -33,6 +33,7 @@ import { sortGapRows, type GapSortKey } from "@/lib/fwGapSort";
 import { useI18n } from "@/lib/i18n";
 import { formatGridPrice, priceStep } from "@/lib/pricing";
 import type { AuthCharacter } from "@/lib/types";
+import { Segmented } from "@/components/ui/stat";
 
 /* FWSupply — buy in a trade hub, sell in a faction warfare hub.
  *
@@ -174,34 +175,34 @@ function formatSecurity(sec: number): string {
 }
 
 function securityTone(sec: number): string {
-  if (sec >= 0.5) return "text-eve-success";
-  if (sec > 0) return "text-eve-warning";
-  return "text-eve-danger";
+  if (sec >= 0.5) return "text-profit";
+  if (sec > 0) return "text-warn";
+  return "text-loss";
 }
 
 function verdictTone(verdict: string): string {
   switch (verdict) {
     case "gap":
-      return "text-eve-success";
+      return "text-profit";
     case "thin":
-      return "text-eve-warning";
+      return "text-warn";
     case "unpriceable":
-      return "text-eve-danger";
+      return "text-loss";
     default:
-      return "text-eve-dim";
+      return "text-fg-tertiary";
   }
 }
 
 function dangerTone(verdict: string | undefined): string {
   switch (verdict) {
     case "red":
-      return "text-eve-danger";
+      return "text-loss";
     case "yellow":
-      return "text-eve-warning";
+      return "text-warn";
     case "green":
-      return "text-eve-success";
+      return "text-profit";
     default:
-      return "text-eve-dim";
+      return "text-fg-tertiary";
   }
 }
 
@@ -213,29 +214,29 @@ function ageLabel(seconds: number | undefined): string {
   return `${Math.round(seconds / 86400)}d`;
 }
 
-const PANEL = "rounded-sm border border-eve-border/60 bg-eve-panel/40";
+const PANEL = "rounded-[10px] bg-surface-1";
 const TH = "px-3 py-1.5 text-left font-medium";
 const THR = "px-3 py-1.5 text-right font-medium";
 const TD = "px-3 py-1.5";
-const TDR = "px-3 py-1.5 text-right font-mono";
+const TDR = "px-3 py-1.5 text-right tabular-nums";
 const BTN =
-  "px-2.5 py-1 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80 transition-colors text-[11px] disabled:opacity-40 disabled:cursor-not-allowed";
+  "h-7 px-2.5 rounded-md bg-surface-2 text-fg-secondary hover:text-fg transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed";
 const BTN_ACCENT =
-  "px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed";
-const INPUT = "h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono";
+  "h-7 px-3 rounded-md bg-eve-accent font-semibold text-eve-on-accent hover:opacity-90 transition-opacity text-xs disabled:opacity-40 disabled:cursor-not-allowed";
+const INPUT = "h-7 px-2 rounded-md border border-eve-border bg-surface-1 text-fg text-xs tabular-nums outline-none focus:border-eve-accent";
 
 /** WarningList renders what the tool could not see. Above the data, never
  *  beside it — a missing book is the one failure that looks like a result. */
 function WarningList({ title, items, tone = "warning" }: { title: string; items: string[]; tone?: "warning" | "danger" }) {
   if (items.length === 0) return null;
-  const border = tone === "danger" ? "border-eve-danger/50" : "border-eve-warning/50";
-  const text = tone === "danger" ? "text-eve-danger" : "text-eve-warning";
+  const bg = tone === "danger" ? "bg-loss/10" : "bg-warn/10";
+  const text = tone === "danger" ? "text-loss" : "text-warn";
   return (
-    <div className={`rounded-sm border ${border} bg-eve-panel/40 px-3 py-2`}>
-      <div className={`text-[11px] ${text}`}>{title}</div>
+    <div className={`rounded-[10px] ${bg} px-3 py-2`}>
+      <div className={`text-xs font-medium ${text}`}>{title}</div>
       <ul className="mt-1 space-y-0.5">
         {items.map((w, i) => (
-          <li key={i} className="text-[11px] text-eve-text leading-relaxed">
+          <li key={i} className="text-[11px] text-fg leading-relaxed">
             • {w}
           </li>
         ))}
@@ -246,9 +247,9 @@ function WarningList({ title, items, tone = "warning" }: { title: string; items:
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="px-3 py-2 rounded-sm border border-eve-border/60 bg-eve-panel/60 min-w-[7rem]">
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`text-sm font-mono ${tone ?? "text-eve-text"}`}>{value}</div>
+    <div className="px-3 py-2 rounded-[10px] bg-surface-1 min-w-[7rem]">
+      <div className="text-xs text-fg-tertiary">{label}</div>
+      <div className={`mt-0.5 text-base font-semibold tabular-nums ${tone ?? "text-fg"}`}>{value}</div>
     </div>
   );
 }
@@ -656,19 +657,19 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
 
   if (!isLoggedIn) {
     return (
-      <div className="flex-1 flex items-center justify-center p-8 text-sm text-eve-dim">{t("fwLoginRequired")}</div>
+      <div className="flex-1 flex items-center justify-center p-8 text-sm text-fg-tertiary">{t("fwLoginRequired")}</div>
     );
   }
 
   const budget = campaign?.budget;
 
   return (
-    <div className="flex-1 flex flex-col gap-3 p-4 overflow-auto">
+    <div className="flex-1 flex flex-col gap-3 bg-surface-0 p-4 overflow-auto">
       {/* Header: which campaign, how old its plan is, and the one expensive button. */}
       <div className="flex items-start justify-between flex-wrap gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-eve-accent">{t("fwTitle")}</h2>
-          <p className="text-xs text-eve-dim mt-1">{t("fwDesc")}</p>
+          <h2 className="text-sm font-semibold text-fg">{t("fwTitle")}</h2>
+          <p className="text-xs text-fg-tertiary mt-1">{t("fwDesc")}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <select
@@ -712,7 +713,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
       </div>
 
       {error && (
-        <div className="rounded-sm border border-eve-danger/50 bg-eve-danger/5 px-3 py-2 text-xs text-eve-danger">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {error}
         </div>
       )}
@@ -720,7 +721,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
       {loading && <LoadingBlock label={t("fwLoading")} />}
 
       {!loading && campaigns.length === 0 && (
-        <div className={`${PANEL} px-3 py-6 text-center text-xs text-eve-dim`}>{t("fwNoCampaignsHint")}</div>
+        <div className={`${PANEL} px-3 py-6 text-center text-xs text-fg-tertiary`}>{t("fwNoCampaignsHint")}</div>
       )}
 
       {campaign && (
@@ -728,8 +729,8 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
           {/* Budget strip — capital at cost. Listed value is shown and does not
               gate, because what the stock is asking is not what it cost. */}
           <div className="flex flex-wrap items-stretch gap-2">
-            <div className="px-3 py-2 rounded-sm border border-eve-border/60 bg-eve-panel/60">
-              <div className="text-[10px] text-eve-dim">{t("fwBudget")}</div>
+            <div className="px-3 py-2 rounded-[10px] bg-surface-1">
+              <div className="text-xs text-fg-tertiary">{t("fwBudget")}</div>
               <input
                 className={`${INPUT} w-36 mt-0.5`}
                 type="number"
@@ -745,7 +746,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
             <Stat
               label={t("fwHeadroom")}
               value={formatISK(budget?.headroom_isk ?? 0)}
-              tone={(budget?.headroom_isk ?? 0) < 0 ? "text-eve-danger" : "text-eve-success"}
+              tone={(budget?.headroom_isk ?? 0) < 0 ? "text-loss" : "text-profit"}
             />
             <Stat label={t("fwListedValue")} value={formatISK(budget?.listed_value_isk ?? 0)} />
             <Stat
@@ -763,13 +764,13 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
               on a total: a lot sitting in `bought` for a week reads the same as
               one on the market until it is broken out by owner and state. */}
           {(budget?.by_owner?.length ?? 0) + (budget?.by_state?.length ?? 0) > 0 && (
-            <div className="flex flex-wrap gap-3 text-[11px] text-eve-dim">
+            <div className="flex flex-wrap gap-3 text-[11px] text-fg-tertiary">
               {(budget?.by_owner ?? []).length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="">{t("fwByOwner")}</span>
                   {(budget?.by_owner ?? []).map((o) => (
-                    <span key={`${o.owner_kind}-${o.owner_id}`} className="px-2 py-0.5 rounded-sm border border-eve-border/60">
-                      {o.owner_name || `${o.owner_kind} ${o.owner_id}`}: <span className="font-mono text-eve-text">{formatISK(o.committed_isk)}</span>
+                    <span key={`${o.owner_kind}-${o.owner_id}`} className="px-2 py-0.5 rounded-md bg-surface-2">
+                      {o.owner_name || `${o.owner_kind} ${o.owner_id}`}: <span className="tabular-nums text-fg">{formatISK(o.committed_isk)}</span>
                     </span>
                   ))}
                 </div>
@@ -778,8 +779,8 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="">{t("fwByState")}</span>
                   {(budget?.by_state ?? []).map((s) => (
-                    <span key={s.state} className="px-2 py-0.5 rounded-sm border border-eve-border/60">
-                      {s.state}: <span className="font-mono text-eve-text">{formatISK(s.committed_isk)}</span>
+                    <span key={s.state} className="px-2 py-0.5 rounded-md bg-surface-2">
+                      {s.state}: <span className="tabular-nums text-fg">{formatISK(s.committed_isk)}</span>
                     </span>
                   ))}
                 </div>
@@ -808,7 +809,7 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
           <WarningList title={t("fwWarnings")} items={planWarnings} />
 
           {plan && (
-            <div className="text-[11px] text-eve-dim">
+            <div className="text-[11px] text-fg-tertiary">
               {t("fwDemandSummary", {
                 militia: plan.militia_name,
                 kills: plan.demand.in_warzone_kills.toLocaleString(),
@@ -863,35 +864,22 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
           )}
 
           {/* Views */}
-          <div className="flex items-center gap-1 flex-wrap">
-            {(["ring", "gaps", "lots", "orders"] as View[]).map((v) => (
-              <button
-                key={v}
-                onClick={() => {
-                  setView(v);
-                  if (v === "orders" && !orders && !ordersLoading) void loadOrders();
-                }}
-                className={`px-3 py-1 rounded-sm border text-xs transition-colors ${
-                  view === v
-                    ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                    : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
-                }`}
-              >
-                {t(
-                  v === "ring"
-                    ? "fwViewRing"
-                    : v === "gaps"
-                      ? "fwViewGaps"
-                      : v === "lots"
-                        ? "fwViewLots"
-                        : "fwViewOrders",
-                )}
-              </button>
-            ))}
+          <div>
+            <Segmented<View>
+              value={view}
+              onChange={(v) => {
+                setView(v);
+                if (v === "orders" && !orders && !ordersLoading) void loadOrders();
+              }}
+              options={(["ring", "gaps", "lots", "orders"] as View[]).map((v) => ({
+                value: v,
+                label: t(v === "ring" ? "fwViewRing" : v === "gaps" ? "fwViewGaps" : v === "lots" ? "fwViewLots" : "fwViewOrders"),
+              }))}
+            />
           </div>
 
           {!planResp?.has_plan && view !== "lots" && view !== "orders" && (
-            <div className={`${PANEL} px-3 py-6 text-center text-xs text-eve-dim`}>{t("fwNoPlanHint")}</div>
+            <div className={`${PANEL} px-3 py-6 text-center text-xs text-fg-tertiary`}>{t("fwNoPlanHint")}</div>
           )}
 
           {view === "ring" && plan && (
@@ -1014,7 +1002,7 @@ function SettingsPanel({
   const { t } = useI18n();
   const num = (key: keyof FWCampaignPatch, label: string, step = 1, disabled = false, hint?: string) => (
     <label className={`flex flex-col gap-1 ${disabled ? "opacity-40" : ""}`} title={hint}>
-      <span className="text-[10px] text-eve-dim">{label}</span>
+      <span className="text-[11px] text-fg-tertiary">{label}</span>
       <input
         className={`${INPUT} w-28`}
         type="number"
@@ -1056,7 +1044,7 @@ function SettingsPanel({
     <div className={`${PANEL} p-3 flex flex-col gap-3`}>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] text-eve-dim">{t("fwName")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwName")}</span>
           <input
             className={`${INPUT} w-48`}
             value={draft.name ?? campaign.name}
@@ -1071,7 +1059,7 @@ function SettingsPanel({
         {num("max_jumps_from_front", t("fwRadius"), 1, false, t("fwRadiusSettingHint"))}
         {num("max_trips", t("fwMaxTrips"), 1, noHaulerLimit, t("fwMaxTripsHint"))}
         <label className={`flex flex-col gap-1 ${noHaulerLimit ? "opacity-40" : ""}`} title={t("fwShipProfileHint")}>
-          <span className="text-[10px] text-eve-dim">{t("fwShipProfile")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwShipProfile")}</span>
           <select
             className={`${INPUT} w-44`}
             disabled={noHaulerLimit}
@@ -1085,7 +1073,7 @@ function SettingsPanel({
             ))}
           </select>
         </label>
-        <label className="flex items-center gap-2 self-end pb-1 text-[11px] text-eve-text">
+        <label className="flex items-center gap-2 self-end pb-1 text-[11px] text-fg">
           <input
             type="checkbox"
             checked={noHaulerLimit}
@@ -1108,7 +1096,7 @@ function SettingsPanel({
           reason this is not simply always on. */}
       <div className="flex flex-wrap gap-3 items-end">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] text-eve-dim">{t("fwLongWindow")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwLongWindow")}</span>
           <select
             className={`${INPUT} w-56`}
             value={String(longWindow)}
@@ -1120,10 +1108,10 @@ function SettingsPanel({
           </select>
         </label>
         <label className={`flex flex-col gap-1 ${longWindow > 0 ? "" : "opacity-40"}`}>
-          <span className="text-[10px] text-eve-dim">{t("fwSizeAgainst")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwSizeAgainst")}</span>
           <div className="flex items-center gap-3 py-1">
             {(["short", "long"] as const).map((v) => (
-              <label key={v} className="flex items-center gap-1 text-[11px] text-eve-text">
+              <label key={v} className="flex items-center gap-1 text-[11px] text-fg">
                 <input
                   type="radio"
                   name="fw-size-against"
@@ -1136,7 +1124,7 @@ function SettingsPanel({
             ))}
           </div>
         </label>
-        <span className="text-[11px] text-eve-dim max-w-[30rem] pb-1">{t("fwLongWindowHint")}</span>
+        <span className="text-[11px] text-fg-tertiary max-w-[30rem] pb-1">{t("fwLongWindowHint")}</span>
       </div>
 
       {/* Fees are computed once, at plan time, from whoever this names -- not
@@ -1144,7 +1132,7 @@ function SettingsPanel({
           never disagree about which rates are in play. */}
       <div className="flex flex-wrap gap-3 items-end">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] text-eve-dim">{t("fwSellUnder")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwSellUnder")}</span>
           <select
             className={`${INPUT} w-56`}
             value={String(sellerCharacterID)}
@@ -1161,7 +1149,7 @@ function SettingsPanel({
             ))}
           </select>
         </label>
-        <span className="text-[11px] text-eve-dim max-w-[28rem] pb-1">{t("fwSellUnderHint")}</span>
+        <span className="text-[11px] text-fg-tertiary max-w-[28rem] pb-1">{t("fwSellUnderHint")}</span>
       </div>
 
       {/* Per-item overrides: your judgment beating the algorithm's. An excluded
@@ -1170,15 +1158,15 @@ function SettingsPanel({
           the moment of the toggle, so removing a chip needs no lookup. */}
       {(campaign.included_types ?? []).length > 0 && (
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] text-eve-dim">{t("fwAlwaysShipList")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwAlwaysShipList")}</span>
           {(campaign.included_types ?? []).map((o) => (
             <span
               key={o.type_id}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-sm border border-eve-border/60 text-[11px]"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2 text-[11px]"
             >
               {o.type_name}
               <button
-                className="text-eve-dim hover:text-eve-danger transition-colors"
+                className="text-fg-tertiary hover:text-loss transition-colors"
                 onClick={() => onToggleTypeOverride(o.type_id, o.type_name, "include")}
                 aria-label={t("fwRemoveOverride")}
               >
@@ -1190,15 +1178,15 @@ function SettingsPanel({
       )}
       {(campaign.excluded_types ?? []).length > 0 && (
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] text-eve-dim">{t("fwNeverShipList")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwNeverShipList")}</span>
           {(campaign.excluded_types ?? []).map((o) => (
             <span
               key={o.type_id}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-sm border border-eve-border/60 text-[11px]"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2 text-[11px]"
             >
               {o.type_name}
               <button
-                className="text-eve-dim hover:text-eve-danger transition-colors"
+                className="text-fg-tertiary hover:text-loss transition-colors"
                 onClick={() => onToggleTypeOverride(o.type_id, o.type_name, "exclude")}
                 aria-label={t("fwRemoveOverride")}
               >
@@ -1212,10 +1200,10 @@ function SettingsPanel({
       {/* The ceilings are the non-gouging guard, and they are yours to move:
           the derived ladder is clamped by them, never the other way round. */}
       <div className="flex flex-wrap gap-3 items-end">
-        <span className="text-[10px] text-eve-dim">{t("fwCeilings")}</span>
+        <span className="text-[11px] text-fg-tertiary">{t("fwCeilings")}</span>
         {CEILING_CATEGORIES.map((cat) => (
           <label key={cat} className="flex flex-col gap-1">
-            <span className="text-[10px] text-eve-dim">{cat}</span>
+            <span className="text-[11px] text-fg-tertiary">{cat}</span>
             <input
               className={`${INPUT} w-20`}
               type="number"
@@ -1238,7 +1226,7 @@ function SettingsPanel({
         </button>
         <span className="flex-1" />
         <button
-          className="px-2.5 py-1 rounded-sm border border-eve-danger/50 text-eve-danger hover:bg-eve-danger/10 transition-colors text-[11px]"
+          className="h-7 px-2.5 rounded-md bg-loss/10 text-loss hover:bg-loss/20 transition-colors text-xs"
           onClick={onDelete}
           disabled={busy}
         >
@@ -1268,15 +1256,15 @@ function RingPanel({
 }) {
   const { t } = useI18n();
   if (ring.length === 0) {
-    return <div className={`${PANEL} px-3 py-6 text-center text-xs text-eve-dim`}>{t("fwRingEmpty")}</div>;
+    return <div className={`${PANEL} px-3 py-6 text-center text-xs text-fg-tertiary`}>{t("fwRingEmpty")}</div>;
   }
   const excluded = new Set(campaign.excluded_systems ?? []);
   return (
     <div className={`${PANEL} overflow-auto`}>
-      <div className="px-3 py-2 text-[11px] text-eve-dim border-b border-eve-border/60">{t("fwRingHint")}</div>
+      <div className="px-3 py-2 text-[11px] text-fg-tertiary border-b border-eve-border/40">{t("fwRingHint")}</div>
       <table className="w-full text-xs">
-        <thead className="sticky top-0 bg-eve-dark z-10">
-          <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+        <thead className="sticky top-0 bg-surface-1 z-10">
+          <tr className="text-fg-tertiary text-xs border-b border-eve-border">
             <th className={TH}>{t("fwColStation")}</th>
             <th className={THR}>{t("fwColSec")}</th>
             <th className={THR}>{t("fwColJumpsFront")}</th>
@@ -1290,45 +1278,43 @@ function RingPanel({
           </tr>
         </thead>
         <tbody>
-          {ring.map((c, i) => {
+          {ring.map((c) => {
             const isDest = c.station_id === campaign.dest_station_id;
             return (
               <tr
                 key={c.station_id}
-                className={`border-b border-eve-border/50 hover:bg-eve-accent/5 ${
-                  i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                } ${isDest ? "outline outline-1 outline-eve-accent/40" : ""}`}
+                className={`border-b border-eve-border/40 hover:bg-surface-2/70 transition-colors ${isDest ? "outline outline-1 outline-eve-accent/40" : ""}`}
               >
                 <td className={TD}>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-eve-text">{c.station_name || `station ${c.station_id}`}</span>
+                    <span className="text-fg">{c.station_name || `station ${c.station_id}`}</span>
                     {c.is_bulwark && (
-                      <span className="px-1.5 py-0.5 rounded-sm border border-eve-accent/50 text-eve-accent text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded border border-eve-accent/50 text-eve-accent text-[10px]">
                         {t("fwBadgeBulwark")}
                       </span>
                     )}
                     {c.pinned && (
-                      <span className="px-1.5 py-0.5 rounded-sm border border-eve-border text-eve-dim text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded border border-eve-border text-fg-tertiary text-[11px]">
                         {t("fwBadgePinned")}
                       </span>
                     )}
                     {!c.in_ring && (
-                      <span className="px-1.5 py-0.5 rounded-sm border border-eve-border text-eve-dim text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded border border-eve-border text-fg-tertiary text-[11px]">
                         {t("fwBadgeOutsideRing")}
                       </span>
                     )}
                     {c.highsec_route && (
-                      <span className="px-1.5 py-0.5 rounded-sm border border-eve-success/40 text-eve-success text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded border border-eve-success/40 text-profit text-[10px]">
                         {t("fwBadgeHighsecRoute")}
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-eve-dim">{c.system_name}</div>
+                  <div className="text-[11px] text-fg-tertiary">{c.system_name}</div>
                 </td>
                 <td className={`${TDR} ${securityTone(c.security)}`}>{formatSecurity(c.security)}</td>
                 <td className={TDR}>{c.jumps_to_front}</td>
                 <td className={TDR}>{c.jumps_from_source > 0 ? c.jumps_from_source : "—"}</td>
-                <td className={`${TDR} ${c.lowsec_jumps_from_source > 0 ? "text-eve-warning" : "text-eve-dim"}`}>
+                <td className={`${TDR} ${c.lowsec_jumps_from_source > 0 ? "text-warn" : "text-fg-tertiary"}`}>
                   {c.lowsec_jumps_from_source}
                 </td>
                 <td className={TDR}>{c.player_orders.toLocaleString()}</td>
@@ -1625,12 +1611,12 @@ export function GapsPanel({
   }) => (
     <th className={right ? THR : TH}>
       <button
-        className={`hover:text-eve-text transition-colors ${sortKey === k ? "text-eve-accent" : ""}`}
+        className={`hover:text-fg transition-colors ${sortKey === k ? "text-fg" : ""}`}
         onClick={() => toggleSort(k)}
         title={hint}
       >
         {label}
-        {sortKey === k ? (sortDir === "asc" ? " ↑" : " ↓") : ""}
+        {sortKey === k && <span className="ml-0.5 text-eve-accent">{sortDir === "asc" ? "▲" : "▼"}</span>}
       </button>
     </th>
   );
@@ -1670,23 +1656,23 @@ export function GapsPanel({
           <Stat
             label={t("fwRouteRisk")}
             value={route?.checked ? route.verdict || "—" : t("fwRouteUnchecked")}
-            tone={route?.checked ? dangerTone(route.verdict) : "text-eve-warning"}
+            tone={route?.checked ? dangerTone(route.verdict) : "text-warn"}
           />
         </div>
         {route?.checked && (route.hot_systems?.length ?? 0) > 0 && (
-          <div className="mt-2 text-[11px] text-eve-warning">
+          <div className="mt-2 text-[11px] text-warn">
             {t("fwHotSystems")}: {(route.hot_systems ?? []).join(", ")}
           </div>
         )}
         {/* Advisory: a box you checked is already your explicit choice, so
             going over headroom is worth naming rather than worth refusing. */}
         {overBudgetBy > 0 && (
-          <div className="mt-2 text-[11px] text-eve-warning">{t("fwOverBudget", { amount: formatISK(overBudgetBy) })}</div>
+          <div className="mt-2 text-[11px] text-warn">{t("fwOverBudget", { amount: formatISK(overBudgetBy) })}</div>
         )}
         {/* What the automatic budget-trim would have funded, for comparison --
             a signal to read, not what "Record selected" acts on. */}
         {shipment.dropped > 0 && (
-          <div className="mt-2 text-[11px] text-eve-dim" title={t("fwShipmentTrimHint")}>
+          <div className="mt-2 text-[11px] text-fg-tertiary" title={t("fwShipmentTrimHint")}>
             {t("fwShipmentTrim", {
               funded: shipment.fully_funded,
               trimmed: shipment.trimmed,
@@ -1695,7 +1681,7 @@ export function GapsPanel({
           </div>
         )}
         {selected.size === 0 && (
-          <div className="mt-2 text-[11px] text-eve-dim">{t("fwNothingSelected")}</div>
+          <div className="mt-2 text-[11px] text-fg-tertiary">{t("fwNothingSelected")}</div>
         )}
       </div>
 
@@ -1703,26 +1689,24 @@ export function GapsPanel({
         {/* The action bar. Both pastes and the record button live here: the
             buyer's multibuy, the seller's price list -- which needs no session
             at all, which is the point of the split -- and the lot record. */}
-        <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/60 flex-wrap">
+        <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/40 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            {SHOWS.map((v) => (
-              <button
-                key={v}
-                onClick={() => setShow(v)}
-                className={`px-2 py-0.5 rounded-sm border text-[11px] transition-colors ${
-                  show === v
-                    ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                    : "border-eve-border text-eve-dim hover:text-eve-text"
-                }`}
-                title={t(v === "shipping" ? "fwShowShippingHint" : v === "actionable" ? "fwShowActionableHint" : "fwShowAllHint")}
-              >
-                {t(v === "shipping" ? "fwShowShipping" : v === "actionable" ? "fwShowActionable" : "fwShowAll")}
-                <span className="text-eve-dim"> {showCount(v)}</span>
-              </button>
-            ))}
+            <Segmented<GapsShow>
+              value={show}
+              onChange={setShow}
+              options={SHOWS.map((v) => ({
+                value: v,
+                label: (
+                  <span title={t(v === "shipping" ? "fwShowShippingHint" : v === "actionable" ? "fwShowActionableHint" : "fwShowAllHint")}>
+                    {t(v === "shipping" ? "fwShowShipping" : v === "actionable" ? "fwShowActionable" : "fwShowAll")}
+                    <span className="tabular-nums text-fg-tertiary"> {showCount(v)}</span>
+                  </span>
+                ),
+              }))}
+            />
             {sortKey != null && (
               <button
-                className="px-2 py-0.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text text-[11px]"
+                className="h-7 px-2 rounded-md text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
                 onClick={() => setSortKey(null)}
                 title={t("fwRankedHint")}
               >
@@ -1731,18 +1715,18 @@ export function GapsPanel({
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] text-eve-dim">{t("fwSelectedCount", { count: selected.size })}</span>
+            <span className="text-[11px] text-fg-tertiary">{t("fwSelectedCount", { count: selected.size })}</span>
             {/* Checking a row is unconditional; contributing to a paste or a
                 lot is not -- a row the engine never sized has no quantity to
                 give either one, and this is the one place that says so rather
                 than silently dropping it. */}
             {selected.size > sizedSelected.length && (
-              <span className="text-[10px] text-eve-warning" title={t("fwSomeUnsizedHint")}>
+              <span className="text-[10px] text-warn" title={t("fwSomeUnsizedHint")}>
                 {t("fwSomeUnsized", { unsized: selected.size - sizedSelected.length })}
               </span>
             )}
             <CopyButton text={multibuy} label={t("fwAddSelectedMultibuy")} disabled={sizedSelected.length === 0} />
-            <span className="text-[10px] text-eve-dim">
+            <span className="text-[11px] text-fg-tertiary">
               {t("fwCopyPricesLabel", { count: pricedSelected.length })}
             </span>
             <CopyButton
@@ -1762,10 +1746,10 @@ export function GapsPanel({
             </button>
           </div>
         </div>
-        <div className="px-3 py-1.5 text-[11px] text-eve-dim border-b border-eve-border/60">{ladderNote}</div>
+        <div className="px-3 py-1.5 text-[11px] text-fg-tertiary border-b border-eve-border/40">{ladderNote}</div>
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-eve-dark z-10">
-            <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+          <thead className="sticky top-0 bg-surface-1 z-10">
+            <tr className="text-fg-tertiary text-xs border-b border-eve-border">
               <th className={TH}>
                 <input
                   type="checkbox"
@@ -1797,21 +1781,19 @@ export function GapsPanel({
           <tbody>
             {visible.length === 0 && (
               <tr>
-                <td className="px-3 py-6 text-center text-eve-dim" colSpan={hasLongWindow ? 16 : 15}>
+                <td className="px-3 py-6 text-center text-fg-tertiary" colSpan={hasLongWindow ? 16 : 15}>
                   {t("fwGapsEmpty")}
                 </td>
               </tr>
             )}
-            {visible.map((r, i) => {
+            {visible.map((r) => {
               const ship = shipByType.get(r.type_id);
               return (
                 <Fragment key={r.type_id}>
                   <tr
                     key={r.type_id}
                     onClick={() => setExpanded(expanded === r.type_id ? null : r.type_id)}
-                    className={`border-b border-eve-border/50 hover:bg-eve-accent/5 cursor-pointer ${
-                      i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                    } ${ship ? "border-l-2 border-l-eve-accent/70" : ""}`}
+                    className={`border-b border-eve-border/40 hover:bg-surface-2/70 transition-colors cursor-pointer ${ship ? "border-l-2 border-l-eve-accent/70" : ""}`}
                   >
                     <td className={TD} onClick={(e) => e.stopPropagation()}>
                       <input
@@ -1832,7 +1814,7 @@ export function GapsPanel({
                             listed, and the ones the budget funded are the ones
                             wearing it. */}
                         {ship && (
-                          <span className="px-1 py-0.5 rounded-sm border border-eve-accent/50 text-eve-accent text-[10px]">
+                          <span className="px-1 py-0.5 rounded border border-eve-accent/50 text-eve-accent text-[10px]">
                             {t("fwBadgeShipping")}
                           </span>
                         )}
@@ -1841,13 +1823,13 @@ export function GapsPanel({
                             and that is worth reading as a different fact from "the
                             budget funded it". */}
                         {r.included && (
-                          <span className="px-1 py-0.5 rounded-sm border border-eve-warning/50 text-eve-warning text-[10px]">
+                          <span className="px-1 py-0.5 rounded border border-eve-warning/50 text-warn text-[10px]">
                             {t("fwBadgeIncluded")}
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-eve-dim">{r.category}</div>
-                      {ship?.trim_reason && <div className="text-[10px] text-eve-warning">{ship.trim_reason}</div>}
+                      <div className="text-[11px] text-fg-tertiary">{r.category}</div>
+                      {ship?.trim_reason && <div className="text-[10px] text-warn">{ship.trim_reason}</div>}
                     </td>
                     {/* Two rates, and the accent marks the one that actually set
                         this row's cover, verdict and quantity. Usually that is
@@ -1860,7 +1842,7 @@ export function GapsPanel({
                     >
                       {formatRate(r.daily_destroyed)}
                     </td>
-                    <td className={`${TDR} ${r.kills_with_item < 3 ? "text-eve-warning" : ""}`}>{r.kills_with_item}</td>
+                    <td className={`${TDR} ${r.kills_with_item < 3 ? "text-warn" : ""}`}>{r.kills_with_item}</td>
                     {hasLongWindow && (
                       <td
                         className={`${TDR} ${r.sized_by === "long" ? "text-eve-accent" : ""}`}
@@ -1870,7 +1852,7 @@ export function GapsPanel({
                         {/* Three kills over a quarter is a thinner signal than
                             three over a week, so the count carries the same
                             warning colour the short column's does. */}
-                        <span className={r.kills_with_item_long < 3 ? "text-eve-warning" : "text-eve-dim"}> ×{r.kills_with_item_long}</span>
+                        <span className={r.kills_with_item_long < 3 ? "text-warn" : "text-fg-tertiary"}> ×{r.kills_with_item_long}</span>
                       </td>
                     )}
                     <td className={TDR}>{formatQty(r.stocked_qty)}</td>
@@ -1878,17 +1860,17 @@ export function GapsPanel({
                     <td className={TDR}>{formatPrice(r.jita_best_sell)}</td>
                     <td className={TDR}>
                       {formatPrice(r.local_best_sell)}
-                      {r.local_order_count > 0 && <span className="text-eve-dim"> ×{r.local_order_count}</span>}
+                      {r.local_order_count > 0 && <span className="text-fg-tertiary"> ×{r.local_order_count}</span>}
                     </td>
                     <td className={TDR}>
                       {formatPrice(r.reference_price)}
-                      <span className="text-eve-dim"> {formatMarkup(r.reference_markup)}</span>
+                      <span className="text-fg-tertiary"> {formatMarkup(r.reference_markup)}</span>
                     </td>
                     <td className={`${TDR} text-eve-accent`}>
                       <span className="inline-flex items-center justify-end gap-1">
                         <span>
                           {formatPrice(r.suggested_price)}
-                          <span className="text-eve-dim"> {formatMarkup(r.suggested_markup)}</span>
+                          <span className="text-fg-tertiary"> {formatMarkup(r.suggested_markup)}</span>
                         </span>
                         {r.suggested_price > 0 && (
                           <CopyPrice
@@ -1933,13 +1915,13 @@ export function GapsPanel({
                       ) : ship && ship.ship_qty !== r.suggested_qty ? (
                         <>
                           <span className="text-eve-accent">{formatQty(ship.ship_qty)}</span>
-                          <span className="text-eve-dim"> / {formatQty(r.suggested_qty)}</span>
+                          <span className="text-fg-tertiary"> / {formatQty(r.suggested_qty)}</span>
                         </>
                       ) : (
                         formatQty(r.suggested_qty)
                       )}
                       {r.qty_reason && (
-                        <span className="text-eve-warning" title={r.qty_reason}>
+                        <span className="text-warn" title={r.qty_reason}>
                           {" ↑"}
                         </span>
                       )}
@@ -1955,38 +1937,38 @@ export function GapsPanel({
                         the honest pair: worth selling, nothing to send. */}
                     <td className={`${TDR} ${r.unit_profit_isk > 0 ? "text-profit" : ""}`}>
                       {rowProfitISK(r) > 0 ? formatISK(rowProfitISK(r)) : "—"}
-                      <div className="text-[10px] text-eve-dim">{formatPct(r.margin_pct)}</div>
+                      <div className="text-[11px] text-fg-tertiary">{formatPct(r.margin_pct)}</div>
                     </td>
                     <td className={`${TD} ${verdictTone(r.verdict)}`}>{r.verdict}</td>
                   </tr>
                   {expanded === r.type_id && (
-                    <tr key={`${r.type_id}-detail`} className="bg-eve-dark/80 border-b border-eve-border/50">
+                    <tr key={`${r.type_id}-detail`} className="bg-surface-2/50 border-b border-eve-border/40">
                       <td colSpan={hasLongWindow ? 16 : 15} className="px-3 py-2">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-[11px]">
-                          <div className="text-eve-dim">
-                            {t("fwWhyPrice")}: <span className="text-eve-text">{r.price_reason || r.price_rule}</span>
+                          <div className="text-fg-tertiary">
+                            {t("fwWhyPrice")}: <span className="text-fg">{r.price_reason || r.price_rule}</span>
                           </div>
-                          <div className="text-eve-dim">
-                            {t("fwWhyVerdict")}: <span className="text-eve-text">{r.verdict_reason}</span>
+                          <div className="text-fg-tertiary">
+                            {t("fwWhyVerdict")}: <span className="text-fg">{r.verdict_reason}</span>
                           </div>
                           {/* A raised lot is a bet that destruction understates
                               demand. It says so here in full: both quantities and
                               the cover the larger one implies. */}
                           {r.qty_reason && (
-                            <div className="text-eve-dim md:col-span-2">
-                              {t("fwWhyQty")}: <span className="text-eve-warning">{r.qty_reason}</span>
+                            <div className="text-fg-tertiary md:col-span-2">
+                              {t("fwWhyQty")}: <span className="text-warn">{r.qty_reason}</span>
                             </div>
                           )}
-                          <div className="text-eve-dim">
+                          <div className="text-fg-tertiary">
                             {t("fwLandedCost")}:{" "}
-                            <span className="font-mono text-eve-text">{formatPrice(r.landed_cost)}</span>
+                            <span className="tabular-nums text-fg">{formatPrice(r.landed_cost)}</span>
                             {" · "}
                             {t("fwFloorPrice")}:{" "}
-                            <span className="font-mono text-eve-text">{formatPrice(r.floor_price)}</span>
+                            <span className="tabular-nums text-fg">{formatPrice(r.floor_price)}</span>
                             {" · "}
-                            {t("fwReferenceSource")}: <span className="text-eve-text">{r.reference_source || "—"}</span>
+                            {t("fwReferenceSource")}: <span className="text-fg">{r.reference_source || "—"}</span>
                           </div>
-                          <div className="text-eve-dim">
+                          <div className="text-fg-tertiary">
                             {t("fwCompetingBelow", {
                               orders: r.competing_orders_below,
                               units: r.competing_units_below.toLocaleString(),
@@ -1995,19 +1977,19 @@ export function GapsPanel({
                           {/* The margin, shown as the subtraction it is, so it can
                               be checked against the market window rather than
                               taken on trust. */}
-                          <div className="text-eve-dim">
+                          <div className="text-fg-tertiary">
                             {t("fwNetUnit")}:{" "}
-                            <span className="font-mono text-eve-text">{formatPrice(r.net_unit_isk)}</span>
+                            <span className="tabular-nums text-fg">{formatPrice(r.net_unit_isk)}</span>
                             {" − "}
                             {t("fwLandedCost")}:{" "}
-                            <span className="font-mono text-eve-text">{formatPrice(r.landed_cost)}</span>
+                            <span className="tabular-nums text-fg">{formatPrice(r.landed_cost)}</span>
                             {" = "}
-                            <span className="font-mono text-eve-text">{formatPrice(r.unit_profit_isk)}</span>{" "}
-                            <span className="text-eve-dim">({formatPct(r.margin_pct)})</span>
+                            <span className="tabular-nums text-fg">{formatPrice(r.unit_profit_isk)}</span>{" "}
+                            <span className="text-fg-tertiary">({formatPct(r.margin_pct)})</span>
                           </div>
                           {/* What the shipment actually funded, if anything. */}
                           {ship && (
-                            <div className="text-eve-dim md:col-span-2">
+                            <div className="text-fg-tertiary md:col-span-2">
                               {t("fwShipped", {
                                 qty: formatQty(ship.ship_qty),
                                 planned: formatQty(ship.planned_qty),
@@ -2024,7 +2006,7 @@ export function GapsPanel({
                               Settings chip list. Both regenerate immediately, rather
                               than waiting for a Regenerate click you would have to
                               remember to make. */}
-                          <div className="text-eve-dim md:col-span-2 flex items-center gap-2 flex-wrap">
+                          <div className="text-fg-tertiary md:col-span-2 flex items-center gap-2 flex-wrap">
                             <span>{t("fwOverrideThisItem")}:</span>
                             <button
                               className={BTN}
@@ -2048,7 +2030,7 @@ export function GapsPanel({
                             >
                               {t("fwNeverShip")}
                             </button>
-                            {generating && <span className="text-eve-dim">{t("fwRepricing")}</span>}
+                            {generating && <span className="text-fg-tertiary">{t("fwRepricing")}</span>}
                           </div>
                         </div>
                       </td>
@@ -2260,7 +2242,7 @@ export function LotsPanel({
   );
 
   if (lots.length === 0) {
-    return <div className={`${PANEL} px-3 py-6 text-center text-xs text-eve-dim`}>{t("fwNoLots")}</div>;
+    return <div className={`${PANEL} px-3 py-6 text-center text-xs text-fg-tertiary`}>{t("fwNoLots")}</div>;
   }
 
   return (
@@ -2269,10 +2251,10 @@ export function LotsPanel({
           tick, because a control that materialises under the cursor is how you
           click the wrong thing -- and here the wrong thing deletes lots. */}
       <div className={`${PANEL} px-3 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs`}>
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           {t("fwSelectedCount", { count: selectedIDs.length })}
           {selectedCommitted > 0 && (
-            <span className="ml-1 font-mono text-eve-text">({formatISK(selectedCommitted)})</span>
+            <span className="ml-1 tabular-nums text-fg">({formatISK(selectedCommitted)})</span>
           )}
         </span>
 
@@ -2287,7 +2269,7 @@ export function LotsPanel({
         </span>
 
         <span className="flex items-center gap-1">
-          <span className="text-[10px] text-eve-dim">{t("fwSelectByState")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwSelectByState")}</span>
           {byState.map((g) => (
             <button
               key={g.state}
@@ -2296,13 +2278,13 @@ export function LotsPanel({
               onClick={() => setSelected(new Set(g.ids))}
               title={t("fwSelectStateHint", { state: g.state, count: g.ids.length })}
             >
-              {g.state} <span className="text-eve-dim">{g.ids.length}</span>
+              {g.state} <span className="text-fg-tertiary">{g.ids.length}</span>
             </button>
           ))}
         </span>
 
         <span className="flex items-center gap-1 ml-auto">
-          <span className="text-[10px] text-eve-dim">{t("fwMoveAllTo")}</span>
+          <span className="text-[11px] text-fg-tertiary">{t("fwMoveAllTo")}</span>
           {LOT_STATES.map((s) => (
             <button
               key={s}
@@ -2325,8 +2307,8 @@ export function LotsPanel({
 
       <div className={`${PANEL} overflow-auto`}>
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-eve-dark z-10">
-            <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+          <thead className="sticky top-0 bg-surface-1 z-10">
+            <tr className="text-fg-tertiary text-xs border-b border-eve-border">
               <th className="px-2 py-1.5 w-6">
                 <input
                   type="checkbox"
@@ -2349,7 +2331,7 @@ export function LotsPanel({
             </tr>
           </thead>
           <tbody>
-            {sorted.map((lot, i) => {
+            {sorted.map((lot) => {
               const next = NEXT_STATE[lot.state];
               const committed =
                 lot.state === "sold" || lot.state === "pulled" ? 0 : lot.qty_remaining * lot.unit_cost_isk;
@@ -2358,9 +2340,8 @@ export function LotsPanel({
               return (
                 <tr
                   key={lot.lot_id}
-                  className={`border-b border-eve-border/50 ${
-                    isSelected ? "bg-eve-accent/10" : i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                  }`}
+                  className={`border-b border-eve-border/40 ${
+                    isSelected ? "bg-eve-accent/10" :""}`}
                 >
                   <td className="px-2 py-1.5">
                     <input
@@ -2374,7 +2355,7 @@ export function LotsPanel({
                   <td className={TD}>
                     <ItemRef typeId={lot.type_id} name={lot.type_name} market copyName />
                   </td>
-                  <td className={`${TD} text-eve-text`}>{lot.state}</td>
+                  <td className={`${TD} text-fg`}>{lot.state}</td>
                   <td className={TDR}>
                     <LotNumberInput
                       value={lot.qty}
@@ -2418,7 +2399,7 @@ export function LotsPanel({
                       )}
                     </span>
                   </td>
-                  <td className={`${TD} text-eve-dim`}>{lot.holder_name || lot.holder_owner_kind || "—"}</td>
+                  <td className={`${TD} text-fg-tertiary`}>{lot.holder_name || lot.holder_owner_kind || "—"}</td>
                   <td className="px-3 py-1.5 text-right whitespace-nowrap">
                     {next && (
                       <>
@@ -2498,8 +2479,8 @@ function OrdersPanel({
         items={[...(orders?.warnings ?? []), ...(orders?.reconciliation?.warnings ?? [])]}
       />
       <div className={PANEL}>
-        <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/60">
-          <div className="text-[11px] text-eve-dim">
+        <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/40">
+          <div className="text-[11px] text-fg-tertiary">
             {Object.entries(orders?.counts ?? {})
               .sort(([a], [b]) => a.localeCompare(b))
               .map(([k, v]) => `${v} ${k}`)
@@ -2518,7 +2499,7 @@ function OrdersPanel({
         {!loading && (
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-eve-dim text-[10px] border-b border-eve-border/60">
+              <tr className="text-fg-tertiary text-[11px] border-b border-eve-border/40">
                 <th className={TH}>{t("fwColItem")}</th>
                 <th className={TH}>{t("fwColStatus")}</th>
                 <th className={THR}>{t("fwColRemaining")}</th>
@@ -2530,25 +2511,25 @@ function OrdersPanel({
             <tbody>
               {matches.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-eve-dim">
+                  <td colSpan={6} className="px-3 py-6 text-center text-fg-tertiary">
                     {t("fwNoMatches")}
                   </td>
                 </tr>
               )}
-              {matches.map((m, i) => {
+              {matches.map((m) => {
                 const row = m.primary_order_id ? desk.get(m.primary_order_id) : undefined;
                 return (
                   <tr
                     key={m.lot_id}
-                    className={`border-b border-eve-border/50 ${i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"}`}
+                    className={"border-b border-eve-border/40 hover:bg-surface-2/70"}
                   >
                     <td className={TD}>
                       <ItemRef typeId={m.type_id} name={m.type_name} market copyName />
-                      {m.note && <div className="text-[10px] text-eve-dim">{m.note}</div>}
+                      {m.note && <div className="text-[11px] text-fg-tertiary">{m.note}</div>}
                     </td>
-                    <td className={`${TD} ${m.status === "gone" ? "text-eve-warning" : "text-eve-text"}`}>
+                    <td className={`${TD} ${m.status === "gone" ? "text-warn" : "text-fg"}`}>
                       {m.status}
-                      {m.suggested_state && <span className="text-eve-dim"> → {m.suggested_state}</span>}
+                      {m.suggested_state && <span className="text-fg-tertiary"> → {m.suggested_state}</span>}
                     </td>
                     <td className={TDR}>
                       {formatQty(m.qty_remaining)}
@@ -2560,10 +2541,10 @@ function OrdersPanel({
                     <td className={`${TD} text-[11px]`}>
                       {row ? (
                         <>
-                          <span className="text-eve-text">{row.recommendation}</span>
-                          <span className="text-eve-dim"> — {row.reason}</span>
+                          <span className="text-fg">{row.recommendation}</span>
+                          <span className="text-fg-tertiary"> — {row.reason}</span>
                           {row.owner_kind === "corporation" && (
-                            <span className="text-eve-dim">
+                            <span className="text-fg-tertiary">
                               {" "}
                               ({row.character_name}
                               {row.fee_character_name ? `, ${t("fwFeesOf", { name: row.fee_character_name })}` : ""})
@@ -2571,7 +2552,7 @@ function OrdersPanel({
                           )}
                         </>
                       ) : (
-                        <span className="text-eve-dim">{t("fwNoDeskRow")}</span>
+                        <span className="text-fg-tertiary">{t("fwNoDeskRow")}</span>
                       )}
                     </td>
                     <td className="px-3 py-1.5 text-right">
@@ -2603,11 +2584,11 @@ function OccupancyPanel({ occupancy }: { occupancy: NonNullable<FWPlanResponse["
   return (
     <div className={`${PANEL} p-3`}>
       <div className="text-xs text-eve-accent">{t("fwOccupancy")}</div>
-      <div className="text-[10px] text-eve-dim mb-2">{t("fwOccupancyHint")}</div>
+      <div className="text-[11px] text-fg-tertiary mb-2">{t("fwOccupancyHint")}</div>
       <div className="flex flex-wrap gap-2">
         {list.map((o) => (
-          <span key={o.system_id} className="px-2 py-1 rounded-sm border border-eve-border/60 text-[11px] text-eve-dim">
-            <span className="text-eve-text">{o.system_name || o.system_id}</span> — {militiaName(o.occupier_faction_id)}
+          <span key={o.system_id} className="px-2 py-1 rounded-md bg-surface-2 text-[11px] text-fg-tertiary">
+            <span className="text-fg">{o.system_name || o.system_id}</span> — {militiaName(o.occupier_faction_id)}
             {o.contested ? ` · ${o.contested}` : ""}
           </span>
         ))}
