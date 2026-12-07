@@ -65,11 +65,11 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-[11px]">
-      <span className="text-eve-dim">{t("journalFeesLabel")}</span>
-      <span className="font-mono text-eve-text">
+      <span className="text-fg-tertiary">{t("journalFeesLabel")}</span>
+      <span className="tabular-nums text-fg">
         {profile.sales_tax_percent.toFixed(2)}% / {profile.broker_fee_percent.toFixed(2)}%
       </span>
-      <span className="text-eve-dim">{provenance()}</span>
+      <span className="text-fg-tertiary">{provenance()}</span>
       {!editing && (
         <button
           type="button"
@@ -83,14 +83,14 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
         <button
           type="button"
           onClick={() => onChange(null)}
-          className="text-eve-dim hover:text-eve-text hover:underline"
+          className="text-fg-tertiary hover:text-fg hover:underline"
         >
           {t("journalFeesResetBtn")}
         </button>
       )}
       {editing && (
         <span className="flex flex-wrap items-center gap-1">
-          <span className="text-eve-dim">{t("pnlSalesTax")}</span>
+          <span className="text-fg-tertiary">{t("pnlSalesTax")}</span>
           <input
             type="number"
             min={0}
@@ -98,9 +98,9 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
             step={0.1}
             value={salesTax}
             onChange={(e) => setSalesTax(e.target.value)}
-            className="w-16 px-1 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-eve-text"
+            className="w-16 px-1 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg"
           />
-          <span className="text-eve-dim">{t("pnlBrokerFee")}</span>
+          <span className="text-fg-tertiary">{t("pnlBrokerFee")}</span>
           <input
             type="number"
             min={0}
@@ -108,19 +108,19 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
             step={0.1}
             value={brokerFee}
             onChange={(e) => setBrokerFee(e.target.value)}
-            className="w-16 px-1 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-eve-text"
+            className="w-16 px-1 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg"
           />
           <button
             type="button"
             onClick={apply}
-            className="rounded-sm border border-eve-accent/60 bg-eve-accent/10 px-2 py-0.5 text-eve-accent hover:bg-eve-accent/20"
+            className="rounded-md border border-eve-accent/60 bg-eve-accent/10 px-2 py-0.5 text-eve-accent hover:bg-eve-accent/20"
           >
             {t("journalFeesApplyBtn")}
           </button>
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="text-eve-dim hover:text-eve-text"
+            className="text-fg-tertiary hover:text-fg"
           >
             {t("journalFeesCancelBtn")}
           </button>

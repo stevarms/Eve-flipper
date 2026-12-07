@@ -209,7 +209,7 @@ export function JournalTransactionsView({
   if (loading && lots.length === 0) return <LoadingBlock label={`${t("loading")}…`} fill />;
   if (error) {
     return (
-      <div className="rounded-sm border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+      <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
         {error}
       </div>
     );
@@ -223,19 +223,19 @@ export function JournalTransactionsView({
             value={itemInput}
             onChange={(e) => setItemInput(e.target.value)}
             placeholder={t("journalTxnFilterItem")}
-            className="bg-eve-dark border border-eve-border rounded-sm px-2 py-1 text-[11px] text-eve-text w-44"
+            className="bg-surface-2 rounded-md px-2 py-1 text-[11px] text-fg w-44"
           />
-          <label className="flex items-center gap-1 text-[11px] text-eve-dim">
+          <label className="flex items-center gap-1 text-[11px] text-fg-tertiary">
             <span title={t("journalTxnFilterMinProfitHint")}>{t("journalTxnFilterMinProfit")}</span>
             <input
               value={minProfitInput}
               onChange={(e) => setMinProfitInput(e.target.value)}
               inputMode="numeric"
               placeholder="0"
-              className="bg-eve-dark border border-eve-border rounded-sm px-2 py-1 text-[11px] text-eve-text w-24"
+              className="bg-surface-2 rounded-md px-2 py-1 text-[11px] text-fg w-24"
             />
           </label>
-          {loading && <span className="text-[10px] text-eve-dim">{t("journalLoading")}</span>}
+          {loading && <span className="text-[11px] text-fg-tertiary">{t("journalLoading")}</span>}
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -244,7 +244,7 @@ export function JournalTransactionsView({
               setPageSizeIdx(Number(e.target.value));
               setPage(0);
             }}
-            className="bg-eve-dark border border-eve-border rounded-sm px-1 py-1 text-[11px] text-eve-text"
+            className="bg-surface-2 rounded-md px-1 py-1 text-[11px] text-fg"
           >
             <option value={0}>40</option>
             <option value={1}>100</option>
@@ -254,7 +254,7 @@ export function JournalTransactionsView({
             type="button"
             onClick={exportCSV}
             disabled={sorted.length === 0}
-            className="px-2 py-1 text-xs rounded-sm border border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text hover:border-eve-accent/50 disabled:opacity-40"
+            className="px-2 py-1 text-xs rounded-md rounded-[10px] bg-surface-1 text-fg-tertiary hover:text-fg hover:border-eve-accent/50 disabled:opacity-40"
             title={t("journalExportCsvHint")}
           >
             {t("journalExportCsv")}
@@ -263,11 +263,11 @@ export function JournalTransactionsView({
       </div>
 
       {sorted.length === 0 ? (
-        <div className="text-center text-eve-dim text-xs py-8">{t("pnlNoData")}</div>
+        <div className="text-center text-fg-tertiary text-xs py-8">{t("pnlNoData")}</div>
       ) : (
-        <div className="overflow-x-auto border border-eve-border rounded-sm">
+        <div className="overflow-x-auto rounded-[10px] bg-surface-1">
           <table className="w-full text-[11px] whitespace-nowrap">
-            <thead className="text-eve-dim bg-eve-panel">
+            <thead className="text-fg-tertiary bg-surface-1">
               <tr>
                 <SortableTH
                   label={t("journalDrawerSellDate")}
@@ -391,7 +391,7 @@ export function JournalTransactionsView({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-eve-dim">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-tertiary">
         <span>{t("journalTxnShowingOf", { shown: sorted.length, total })}</span>
         {pageCount > 1 && (
           <div className="flex items-center gap-2">
@@ -399,7 +399,7 @@ export function JournalTransactionsView({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-2 py-0.5 rounded-sm border border-eve-border bg-eve-dark hover:text-eve-text disabled:opacity-40"
+              className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
             >
               ‹
             </button>
@@ -410,7 +410,7 @@ export function JournalTransactionsView({
               type="button"
               onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
               disabled={page >= pageCount - 1}
-              className="px-2 py-0.5 rounded-sm border border-eve-border bg-eve-dark hover:text-eve-text disabled:opacity-40"
+              className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
             >
               ›
             </button>
@@ -438,12 +438,12 @@ function TxnRow({
   const tint = !priced
     ? ""
     : row.net_profit >= 0
-      ? "bg-emerald-500/[0.06]"
-      : "bg-red-500/[0.06]";
+      ? "bg-profit/[0.06]"
+      : "bg-loss/[0.06]";
 
   return (
-    <tr className={`group border-t border-eve-border/50 ${tint}`}>
-      <td className="px-2 py-1 text-eve-dim">{(row.sell_date ?? "").slice(0, 10)}</td>
+    <tr className={`group border-t border-eve-border/40 ${tint}`}>
+      <td className="px-2 py-1 text-fg-tertiary">{(row.sell_date ?? "").slice(0, 10)}</td>
       <td className="px-2 py-1">
         <ItemRef
           typeId={row.type_id}
@@ -458,7 +458,7 @@ function TxnRow({
       <td className="px-2 py-1">
         <SourceBadge source={row.source} t={t} />
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim tabular-nums">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         {priced ? (
           <span className="inline-flex items-center justify-end gap-1">
             {formatIsk(row.buy_unit_price ?? 0)}
@@ -472,19 +472,19 @@ function TxnRow({
           "—"
         )}
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim tabular-nums">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         <span className="inline-flex items-center justify-end gap-1">
           {formatIsk(row.sell_unit_price)}
           <CopyPrice value={row.sell_unit_price} label={t("copyPrice")} reveal="hover" />
         </span>
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim tabular-nums">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         {row.matched_qty.toLocaleString()}
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim tabular-nums">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         {priced ? formatIsk(row.cost) : "—"}
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim tabular-nums">{formatIsk(row.sell_gross)}</td>
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">{formatIsk(row.sell_gross)}</td>
       <FeeCell isk={row.buy_fees ?? 0} base={row.cost} formatIsk={formatIsk} />
       <FeeCell isk={row.sell_broker_fee ?? 0} base={row.sell_gross} formatIsk={formatIsk} />
       <FeeCell
@@ -496,18 +496,18 @@ function TxnRow({
       <td
         className={`px-2 py-1 text-right tabular-nums ${
           row.marginPercent == null
-            ? "text-eve-dim"
+            ? "text-fg-tertiary"
             : row.marginPercent >= 0
-              ? "text-eve-profit"
-              : "text-eve-error"
+              ? "text-profit"
+              : "text-loss"
         }`}
         title={row.marginPercent == null ? t("journalTxnNoCostBasis") : undefined}
       >
         {row.marginPercent == null ? "—" : `${row.marginPercent.toFixed(1)}%`}
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono ${
-          priced ? (row.net_profit >= 0 ? "text-eve-profit" : "text-eve-error") : "text-eve-dim"
+        className={`px-2 py-1 text-right tabular-nums ${
+          priced ? (row.net_profit >= 0 ? "text-profit" : "text-loss") : "text-fg-tertiary"
         }`}
         title={priced ? undefined : t("journalTxnNoCostBasis")}
       >
@@ -538,14 +538,14 @@ function FeeCell({
 }) {
   const pct = base > 0 ? (isk / base) * 100 : null;
   return (
-    <td className="px-2 py-1 text-right text-eve-dim tabular-nums">
+    <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
       <div>{isk > 0 ? formatIsk(isk) : "—"}</div>
       {pct != null && isk > 0 && (
         <div
           className={
             modelledHint
-              ? "text-[9px] text-eve-dim/70 underline decoration-dotted decoration-eve-dim/50 underline-offset-2 cursor-help"
-              : "text-[9px] text-eve-dim/70"
+              ? "text-[11px] text-fg-tertiary/70 underline decoration-dotted decoration-fg-tertiary/50 underline-offset-2 cursor-help"
+              : "text-[11px] text-fg-tertiary/70"
           }
           title={modelledHint}
         >
@@ -565,12 +565,12 @@ function SourceBadge({
 }) {
   return (
     <span
-      className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border ${
+      className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
         source === "trade"
-          ? "border-sky-500/50 bg-sky-500/10 text-sky-300"
+          ? "bg-sky-500/15 text-sky-300"
           : source === "manufacture"
-            ? "border-amber-500/50 bg-amber-500/10 text-amber-300"
-            : "border-eve-dim/50 bg-eve-dim/10 text-eve-dim"
+            ? "bg-warn/15 text-warn"
+            : "bg-surface-2 text-fg-tertiary"
       }`}
     >
       {source === "trade"

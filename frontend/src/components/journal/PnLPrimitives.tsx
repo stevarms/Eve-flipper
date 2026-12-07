@@ -56,7 +56,7 @@ export function SortableTH<K extends string>({
     <th
       // Written out rather than interpolated: Tailwind scans for literal class
       // names, and a `text-${align}` never makes it into the stylesheet.
-      className={`px-2 py-1.5 cursor-pointer hover:text-eve-text select-none ${
+      className={`px-2 py-1.5 cursor-pointer hover:text-fg select-none ${
         align === "right" ? "text-right" : "text-left"
       }`}
       title={title}
@@ -190,22 +190,22 @@ export function PnLLineChart({
                   differently at 7d and 30d -- correct, but indistinguishable
                   from a wrong number when only one figure is shown. */}
               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block z-10 pointer-events-none">
-                <div className="bg-eve-dark border border-eve-border rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
-                  <div className="text-eve-dim">{entry.date}</div>
+                <div className="bg-surface-2 rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
+                  <div className="text-fg-tertiary">{entry.date}</div>
                   {withData.map((s) => {
                     const d = s.data[i];
                     if (!d) return null;
                     return (
-                      <div key={s.key} className="text-eve-dim">
+                      <div key={s.key} className="text-fg-tertiary">
                         {s.label ? <span className={s.colorClass}>{s.label} </span> : null}
                         day{" "}
-                        <span className={d.net_pnl >= 0 ? "text-emerald-400" : "text-red-400"}>
+                        <span className={d.net_pnl >= 0 ? "text-profit" : "text-loss"}>
                           {d.net_pnl >= 0 ? "+" : ""}
                           {formatIsk(d.net_pnl)}
                         </span>
                         {" / running "}
                         <span
-                          className={d.cumulative_pnl >= 0 ? "text-emerald-400" : "text-red-400"}
+                          className={d.cumulative_pnl >= 0 ? "text-profit" : "text-loss"}
                         >
                           {d.cumulative_pnl >= 0 ? "+" : ""}
                           {formatIsk(d.cumulative_pnl)}
@@ -221,20 +221,20 @@ export function PnLLineChart({
 
         {/* Y-axis ticks, in their own gutter so they cannot land on the dates. */}
         <div className="absolute left-0 top-0 w-11 pointer-events-none" style={{ height }}>
-          <span className="absolute right-1 top-0 text-[9px] text-eve-dim leading-none">
+          <span className="absolute right-1 top-0 text-[11px] text-fg-tertiary leading-none">
             {maxVal >= 0 ? "+" : ""}
             {formatIsk(maxVal)}
           </span>
           {zeroY > 12 && zeroY < height - 12 && (
             <span
-              className="absolute right-1 text-[9px] text-eve-dim leading-none -translate-y-1/2"
+              className="absolute right-1 text-[11px] text-fg-tertiary leading-none -translate-y-1/2"
               style={{ top: zeroY }}
             >
               0
             </span>
           )}
           <span
-            className="absolute right-1 text-[9px] text-eve-dim leading-none -translate-y-full"
+            className="absolute right-1 text-[11px] text-fg-tertiary leading-none -translate-y-full"
             style={{ top: height }}
           >
             {formatIsk(minVal)}
@@ -243,13 +243,13 @@ export function PnLLineChart({
       </div>
 
       <div className="flex justify-between mt-1 pl-11 pr-1">
-        <span className="text-[9px] text-eve-dim">{spine.data[0]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{spine.data[0]?.date.slice(5)}</span>
         {points > 2 && (
-          <span className="text-[9px] text-eve-dim">
+          <span className="text-[11px] text-fg-tertiary">
             {spine.data[Math.floor(points / 2)]?.date.slice(5)}
           </span>
         )}
-        <span className="text-[9px] text-eve-dim">{spine.data[points - 1]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{spine.data[points - 1]?.date.slice(5)}</span>
       </div>
     </div>
   );
@@ -316,14 +316,14 @@ export function PnLChart({
                   style={{ ...barBox, height: chartHeight }}
                 >
                   <div
-                    className="bg-red-500/60 hover:bg-red-400/80 transition-colors rounded-b-[1px]"
+                    className="bg-loss/60 hover:bg-loss/80 transition-colors rounded-b-[1px]"
                     style={{ width: "100%", height: barH }}
                   />
                   {/* Tooltip */}
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-eve-dark border border-eve-border rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
-                      <div className="text-eve-dim">{entry.date}</div>
-                      <div className="text-red-400">{val.toFixed(1)}%</div>
+                    <div className="bg-surface-2 rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
+                      <div className="text-fg-tertiary">{entry.date}</div>
+                      <div className="text-loss">{val.toFixed(1)}%</div>
                     </div>
                   </div>
                 </div>
@@ -349,7 +349,7 @@ export function PnLChart({
                   <div className="flex-1 flex items-end justify-center w-full">
                     {isPositive && (
                       <div
-                        className="rounded-t-[1px] bg-emerald-500/80 hover:bg-emerald-400 transition-colors"
+                        className="rounded-t-[1px] bg-profit/80 hover:bg-profit transition-colors"
                         style={{ width: "100%", height: barH }}
                       />
                     )}
@@ -358,7 +358,7 @@ export function PnLChart({
                   <div className="flex-1 flex items-start justify-center w-full">
                     {!isPositive && (
                       <div
-                        className="rounded-b-[1px] bg-red-500/80 hover:bg-red-400 transition-colors"
+                        className="rounded-b-[1px] bg-loss/80 hover:bg-loss transition-colors"
                         style={{ width: "100%", height: barH }}
                       />
                     )}
@@ -366,13 +366,13 @@ export function PnLChart({
 
                   {/* Tooltip */}
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block z-10 pointer-events-none">
-                    <div className="bg-eve-dark border border-eve-border rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
-                      <div className="text-eve-dim">{entry.date}</div>
-                      <div className={isPositive ? "text-emerald-400" : "text-red-400"}>
+                    <div className="bg-surface-2 rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
+                      <div className="text-fg-tertiary">{entry.date}</div>
+                      <div className={isPositive ? "text-profit" : "text-loss"}>
                         {val >= 0 ? "+" : ""}
                         {formatIsk(val)} ISK
                       </div>
-                      <div className="text-eve-dim">{entry.transactions} txns</div>
+                      <div className="text-fg-tertiary">{entry.transactions} txns</div>
                     </div>
                   </div>
                 </div>
@@ -384,7 +384,7 @@ export function PnLChart({
         {/* Zero line */}
         {mode === "daily" && (
           <div
-            className="absolute left-11 right-0 border-t border-eve-border/50"
+            className="absolute left-11 right-0 border-t border-eve-border/40"
             style={{ top: midY }}
           />
         )}
@@ -397,19 +397,19 @@ export function PnLChart({
           className="absolute left-0 top-0 w-11 pointer-events-none"
           style={{ height: chartHeight }}
         >
-          <span className="absolute right-1 top-0 text-[9px] text-eve-dim leading-none">
+          <span className="absolute right-1 top-0 text-[11px] text-fg-tertiary leading-none">
             {mode === "drawdown" ? "0%" : `+${formatIsk(maxAbs)}`}
           </span>
           {mode === "daily" && (
             <span
-              className="absolute right-1 text-[9px] text-eve-dim leading-none -translate-y-1/2"
+              className="absolute right-1 text-[11px] text-fg-tertiary leading-none -translate-y-1/2"
               style={{ top: midY }}
             >
               0
             </span>
           )}
           <span
-            className="absolute right-1 text-[9px] text-eve-dim leading-none -translate-y-full"
+            className="absolute right-1 text-[11px] text-fg-tertiary leading-none -translate-y-full"
             style={{ top: chartHeight }}
           >
             {mode === "drawdown" ? `${Math.min(...values).toFixed(1)}%` : `-${formatIsk(maxAbs)}`}
@@ -419,13 +419,13 @@ export function PnLChart({
 
       {/* X-axis labels */}
       <div className="flex justify-between mt-1 pl-11 pr-1">
-        <span className="text-[9px] text-eve-dim">{sampled[0]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{sampled[0]?.date.slice(5)}</span>
         {sampled.length > 2 && (
-          <span className="text-[9px] text-eve-dim">
+          <span className="text-[11px] text-fg-tertiary">
             {sampled[Math.floor(sampled.length / 2)]?.date.slice(5)}
           </span>
         )}
-        <span className="text-[9px] text-eve-dim">{sampled[sampled.length - 1]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{sampled[sampled.length - 1]?.date.slice(5)}</span>
       </div>
     </div>
   );
@@ -443,7 +443,7 @@ export function SlotEfficiencyTable({
   const { t } = useI18n();
   if (!rows || rows.length === 0) {
     return (
-      <div className="text-center text-eve-dim text-xs py-4">
+      <div className="text-center text-fg-tertiary text-xs py-4">
         No slot efficiency data yet. Sync active orders and wallet transactions to review ISK per market slot.
       </div>
     );
@@ -452,10 +452,10 @@ export function SlotEfficiencyTable({
   const maxAbs = Math.max(...rows.map((row) => Math.abs(row.isk_per_slot ?? 0)), 1);
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-x-auto">
+    <div className="overflow-x-auto">
       <table className="w-full min-w-[980px] text-xs">
-        <thead className="bg-eve-panel">
-          <tr className="text-eve-dim">
+        <thead className="bg-surface-1">
+          <tr className="text-fg-tertiary">
             <th className="px-3 py-2 text-left">Item</th>
             <th className="px-3 py-2 text-right">ISK / slot</th>
             <th className="px-3 py-2 text-right">Score</th>
@@ -475,8 +475,8 @@ export function SlotEfficiencyTable({
             const isProfit = (row.isk_per_slot ?? 0) >= 0;
             const barPct = Math.max(4, Math.min(100, Math.abs(row.isk_per_slot ?? 0) / maxAbs * 100));
             return (
-              <tr key={`${row.type_id}-${row.slot_source}`} className="group border-t border-eve-border/50 hover:bg-eve-panel/50">
-                <td className="max-w-[280px] px-3 py-2 text-eve-text">
+              <tr key={`${row.type_id}-${row.slot_source}`} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
+                <td className="max-w-[280px] px-3 py-2 text-fg">
                   <ItemRef
                     typeId={row.type_id}
                     name={row.type_name}
@@ -490,47 +490,47 @@ export function SlotEfficiencyTable({
                 </td>
                 <td className="px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <div className="w-16 h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                    <div className="w-16 h-1.5 bg-surface-2 rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${isProfit ? "bg-emerald-500" : "bg-red-500"}`}
+                        className={`h-full rounded-full ${isProfit ? "bg-profit" : "bg-loss"}`}
                         style={{ width: `${barPct}%` }}
                       />
                     </div>
-                    <span className={isProfit ? "text-eve-profit" : "text-eve-error"}>
+                    <span className={isProfit ? "text-profit" : "text-loss"}>
                       {isProfit ? "+" : ""}{formatIsk(row.isk_per_slot ?? 0)}
                     </span>
                   </div>
                 </td>
-                <td className={`px-3 py-2 text-right ${(row.slot_efficiency_score ?? 0) >= 70 ? "text-eve-profit" : (row.slot_efficiency_score ?? 0) >= 45 ? "text-eve-accent" : "text-eve-error"}`}>
+                <td className={`px-3 py-2 text-right ${(row.slot_efficiency_score ?? 0) >= 70 ? "text-profit" : (row.slot_efficiency_score ?? 0) >= 45 ? "text-eve-accent" : "text-loss"}`}>
                   {(row.slot_efficiency_score ?? 0).toFixed(0)}
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{row.order_slots}</td>
-                <td className={`px-3 py-2 text-right ${(row.realized_pnl ?? 0) >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{row.order_slots}</td>
+                <td className={`px-3 py-2 text-right ${(row.realized_pnl ?? 0) >= 0 ? "text-profit" : "text-loss"}`}>
                   {(row.realized_pnl ?? 0) >= 0 ? "+" : ""}{formatIsk(row.realized_pnl ?? 0)}
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(row.turnover_per_slot ?? 0)}</td>
-                <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(row.capital_per_slot ?? 0)}</td>
-                <td className="px-3 py-2 text-right text-eve-dim">
+                <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(row.turnover_per_slot ?? 0)}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(row.capital_per_slot ?? 0)}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">
                   <span className="inline-flex items-center justify-end gap-1">
                     {formatIsk(row.avg_entry_price ?? 0)}
                     <CopyPrice value={row.avg_entry_price ?? 0} label={t("copyPrice")} reveal="hover" />
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">
+                <td className="px-3 py-2 text-right text-fg-tertiary">
                   <span className="inline-flex items-center justify-end gap-1">
                     {formatIsk(row.avg_exit_price ?? 0)}
                     <CopyPrice value={row.avg_exit_price ?? 0} label={t("copyPrice")} reveal="hover" />
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{(row.win_rate_pct ?? 0).toFixed(0)}%</td>
-                <td className="px-3 py-2 text-right text-eve-dim">{(row.avg_holding_days ?? 0).toFixed(1)}d</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{(row.win_rate_pct ?? 0).toFixed(0)}%</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{(row.avg_holding_days ?? 0).toFixed(1)}d</td>
                 <td className="px-3 py-2 text-left">
-                  <span className={`inline-flex rounded-sm border px-2 py-0.5 text-[10px] ${
+                  <span className={`inline-flex rounded-md border px-2 py-0.5 text-[10px] ${
                     (row.slot_efficiency_score ?? 0) >= 70
-                      ? "border-eve-profit/40 text-eve-profit bg-eve-profit/10"
+                      ? "border-profit/40 text-profit bg-profit/10"
                       : (row.slot_efficiency_score ?? 0) >= 45
                         ? "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
-                        : "border-eve-error/40 text-eve-error bg-eve-error/10"
+                        : "border-loss/40 text-loss bg-loss/10"
                   }`}>
                     {row.review}
                   </span>
@@ -541,7 +541,7 @@ export function SlotEfficiencyTable({
         </tbody>
       </table>
       {rows.length > 30 && (
-        <div className="text-center text-eve-dim text-xs py-2 bg-eve-panel">
+        <div className="text-center text-fg-tertiary text-xs py-2 bg-surface-1">
           +{rows.length - 30} more reviewed positions
         </div>
       )}
@@ -561,16 +561,16 @@ export function PnLStationsTable({
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   if (stations.length === 0) {
-    return <div className="text-center text-eve-dim text-xs py-4">{t("pnlNoData")}</div>;
+    return <div className="text-center text-fg-tertiary text-xs py-4">{t("pnlNoData")}</div>;
   }
 
   const maxAbsPnl = Math.max(...stations.map((s) => Math.abs(s.net_pnl)), 1);
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
       <table className="w-full text-xs">
-        <thead className="bg-eve-panel">
-          <tr className="text-eve-dim">
+        <thead className="bg-surface-1">
+          <tr className="text-fg-tertiary">
             <th className="px-3 py-2 text-left">{t("pnlStationName")}</th>
             <th className="px-3 py-2 text-right">{t("pnlStationPnl")}</th>
             <th className="px-3 py-2 text-right">{t("pnlStationBought")}</th>
@@ -584,26 +584,26 @@ export function PnLStationsTable({
             const barPct = (Math.abs(st.net_pnl) / maxAbsPnl) * 100;
 
             return (
-              <tr key={st.location_id} className="border-t border-eve-border/50 hover:bg-eve-panel/50">
-                <td className="px-3 py-2 text-eve-text max-w-[220px] truncate" title={st.location_name}>
+              <tr key={st.location_id} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+                <td className="px-3 py-2 text-fg max-w-[220px] truncate" title={st.location_name}>
                   {st.location_name || `#${st.location_id}`}
                 </td>
                 <td className="px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <div className="w-16 h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                    <div className="w-16 h-1.5 bg-surface-2 rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full ${isProfit ? "bg-emerald-500" : "bg-red-500"}`}
+                        className={`h-full rounded-full ${isProfit ? "bg-profit" : "bg-loss"}`}
                         style={{ width: `${barPct}%` }}
                       />
                     </div>
-                    <span className={isProfit ? "text-eve-profit" : "text-eve-error"}>
+                    <span className={isProfit ? "text-profit" : "text-loss"}>
                       {isProfit ? "+" : ""}{formatIsk(st.net_pnl)}
                     </span>
                   </div>
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(st.total_bought)}</td>
-                <td className="px-3 py-2 text-right text-eve-dim">{formatIsk(st.total_sold)}</td>
-                <td className="px-3 py-2 text-right text-eve-dim">{st.transactions}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(st.total_bought)}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{formatIsk(st.total_sold)}</td>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{st.transactions}</td>
               </tr>
             );
           })}
@@ -625,14 +625,14 @@ export function PnLLedgerTable({
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   if (!ledger || ledger.length === 0) {
-    return <div className="text-center text-eve-dim text-xs py-4">{t("pnlNoData")}</div>;
+    return <div className="text-center text-fg-tertiary text-xs py-4">{t("pnlNoData")}</div>;
   }
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
       <table className="w-full text-xs">
-        <thead className="bg-eve-panel">
-          <tr className="text-eve-dim">
+        <thead className="bg-surface-1">
+          <tr className="text-fg-tertiary">
             <th className="px-2 py-1.5 text-left">{t("pnlLedgerDate")}</th>
             <th className="px-2 py-1.5 text-left">{t("pnlLedgerItem")}</th>
             <th className="px-2 py-1.5 text-right">{t("pnlLedgerQty")}</th>
@@ -647,19 +647,19 @@ export function PnLLedgerTable({
           {ledger.slice(0, 120).map((row, idx) => {
             const isProfit = (row.realized_pnl ?? 0) >= 0;
             return (
-              <tr key={`${row.sell_transaction_id}-${row.buy_transaction_id}-${idx}`} className="border-t border-eve-border/50 hover:bg-eve-panel/50">
-                <td className="px-2 py-1.5 text-eve-dim">{(row.sell_date ?? "").slice(0, 10)}</td>
-                <td className="px-2 py-1.5 text-eve-text truncate max-w-[220px]" title={row.type_name}>
+              <tr key={`${row.sell_transaction_id}-${row.buy_transaction_id}-${idx}`} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+                <td className="px-2 py-1.5 text-fg-tertiary">{(row.sell_date ?? "").slice(0, 10)}</td>
+                <td className="px-2 py-1.5 text-fg truncate max-w-[220px]" title={row.type_name}>
                   {row.type_name || `#${row.type_id}`}
                 </td>
-                <td className="px-2 py-1.5 text-right text-eve-dim">{(row.quantity ?? 0).toLocaleString()}</td>
-                <td className="px-2 py-1.5 text-right text-eve-dim">{formatIsk(row.buy_total ?? 0)}</td>
-                <td className="px-2 py-1.5 text-right text-eve-dim">{formatIsk(row.sell_total ?? 0)}</td>
-                <td className="px-2 py-1.5 text-right text-eve-dim">{row.holding_days ?? 0}d</td>
-                <td className={`px-2 py-1.5 text-right ${isProfit ? "text-eve-profit" : "text-eve-error"}`}>
+                <td className="px-2 py-1.5 text-right text-fg-tertiary">{(row.quantity ?? 0).toLocaleString()}</td>
+                <td className="px-2 py-1.5 text-right text-fg-tertiary">{formatIsk(row.buy_total ?? 0)}</td>
+                <td className="px-2 py-1.5 text-right text-fg-tertiary">{formatIsk(row.sell_total ?? 0)}</td>
+                <td className="px-2 py-1.5 text-right text-fg-tertiary">{row.holding_days ?? 0}d</td>
+                <td className={`px-2 py-1.5 text-right ${isProfit ? "text-profit" : "text-loss"}`}>
                   {isProfit ? "+" : ""}{formatIsk(row.realized_pnl ?? 0)}
                 </td>
-                <td className={`px-2 py-1.5 text-right ${isProfit ? "text-eve-profit" : "text-eve-error"}`}>
+                <td className={`px-2 py-1.5 text-right ${isProfit ? "text-profit" : "text-loss"}`}>
                   {(row.margin_percent ?? 0).toFixed(1)}%
                 </td>
               </tr>
@@ -668,7 +668,7 @@ export function PnLLedgerTable({
         </tbody>
       </table>
       {ledger.length > 120 && (
-        <div className="text-center text-eve-dim text-xs py-2 bg-eve-panel">
+        <div className="text-center text-fg-tertiary text-xs py-2 bg-surface-1">
           {t("andMore", { count: ledger.length - 120 })}
         </div>
       )}

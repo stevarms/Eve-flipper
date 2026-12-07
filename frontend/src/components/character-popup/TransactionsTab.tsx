@@ -44,7 +44,7 @@ export function TransactionsTab({ transactions, formatIsk, formatDate, t }: Tran
   }, [transactions]);
 
   if (transactions.length === 0) {
-    return <div className="text-center text-eve-dim py-8">{t("charNoTransactions")}</div>;
+    return <div className="text-center text-fg-tertiary py-8">{t("charNoTransactions")}</div>;
   }
 
   return (
@@ -52,22 +52,22 @@ export function TransactionsTab({ transactions, formatIsk, formatDate, t }: Tran
       {/* Filter + Search */}
       <div className="flex flex-wrap gap-2 items-center">
         <FilterBtn active={filter === "all"} onClick={() => setFilter("all")} label={t("charAll")} count={transactions.length} />
-        <FilterBtn active={filter === "buy"} onClick={() => setFilter("buy")} label={t("charBuy")} count={transactions.filter((t) => t.is_buy).length} color="text-eve-profit" />
-        <FilterBtn active={filter === "sell"} onClick={() => setFilter("sell")} label={t("charSell")} count={transactions.filter((t) => !t.is_buy).length} color="text-eve-error" />
+        <FilterBtn active={filter === "buy"} onClick={() => setFilter("buy")} label={t("charBuy")} count={transactions.filter((t) => t.is_buy).length} color="text-profit" />
+        <FilterBtn active={filter === "sell"} onClick={() => setFilter("sell")} label={t("charSell")} count={transactions.filter((t) => !t.is_buy).length} color="text-loss" />
         <input
           type="text"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setVisibleCount(100); }}
           placeholder={t("charSearchPlaceholder")}
-          className="ml-auto px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text placeholder:text-eve-dim/50 w-40 focus:border-eve-accent outline-none"
+          className="ml-auto h-7 w-40 rounded-md border border-eve-border bg-surface-1 px-2 text-xs text-fg placeholder:text-fg-tertiary/60 outline-none focus:border-eve-accent"
         />
       </div>
 
       {/* Table */}
-      <div className="border border-eve-border rounded-sm overflow-hidden">
+      <div className="rounded-[10px] bg-surface-1 overflow-hidden">
         <table className="w-full text-xs">
-          <thead className="bg-eve-panel">
-            <tr className="text-eve-dim">
+          <thead className="bg-surface-1">
+            <tr className="text-fg-tertiary">
               <th className="px-3 py-2 text-left">{t("charOrderType")}</th>
               <th className="px-3 py-2 text-left">{t("colItemName")}</th>
               <th className="px-3 py-2 text-right">{t("charUnitPrice")}</th>
@@ -82,16 +82,16 @@ export function TransactionsTab({ transactions, formatIsk, formatDate, t }: Tran
             {filtered.slice(0, visibleCount).map((tx) => (
               <tr
                 key={tx.wallet_key ? `${tx.wallet_key}:${tx.transaction_id}` : tx.transaction_id}
-                className="group border-t border-eve-border/50 hover:bg-eve-panel/50"
+                className="group border-t border-eve-border/40 hover:bg-surface-2/70"
               >
                 <td className="px-3 py-2">
                   <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                    tx.is_buy ? "bg-eve-profit/20 text-eve-profit" : "bg-eve-error/20 text-eve-error"
+                    tx.is_buy ? "bg-profit/20 text-profit" : "bg-loss/20 text-loss"
                   }`}>
                     {tx.is_buy ? "BUY" : "SELL"}
                   </span>
                 </td>
-                <td className="max-w-[260px] px-3 py-2 text-eve-text">
+                <td className="max-w-[260px] px-3 py-2 text-fg">
                   <ItemRef
                     typeId={tx.type_id}
                     name={tx.type_name}
@@ -108,20 +108,20 @@ export function TransactionsTab({ transactions, formatIsk, formatDate, t }: Tran
                     <CopyPrice value={tx.unit_price} label={t("copyPrice")} reveal="hover" />
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right text-eve-dim">{tx.quantity.toLocaleString()}</td>
-                <td className="px-3 py-2 text-right text-eve-text">{formatIsk(tx.unit_price * tx.quantity)}</td>
-                <td className="px-3 py-2 text-eve-dim text-[11px] max-w-[180px] truncate" title={tx.location_name}>
+                <td className="px-3 py-2 text-right text-fg-tertiary">{tx.quantity.toLocaleString()}</td>
+                <td className="px-3 py-2 text-right text-fg">{formatIsk(tx.unit_price * tx.quantity)}</td>
+                <td className="px-3 py-2 text-fg-tertiary text-[11px] max-w-[180px] truncate" title={tx.location_name}>
                   {tx.location_name || `#${tx.location_id}`}
                 </td>
                 {showOwner && (
                   <td
-                    className="px-3 py-2 text-eve-dim text-[11px] max-w-[140px] truncate"
+                    className="px-3 py-2 text-fg-tertiary text-[11px] max-w-[140px] truncate"
                     title={tx.owner_name || tx.wallet_key}
                   >
                     {tx.owner_name || tx.wallet_key || "—"}
                   </td>
                 )}
-                <td className="px-3 py-2 text-eve-dim text-[11px]">{formatDate(tx.date)}</td>
+                <td className="px-3 py-2 text-fg-tertiary text-[11px]">{formatDate(tx.date)}</td>
               </tr>
             ))}
           </tbody>
@@ -130,7 +130,7 @@ export function TransactionsTab({ transactions, formatIsk, formatDate, t }: Tran
       {filtered.length > visibleCount && (
         <button
           onClick={() => setVisibleCount((prev) => prev + 100)}
-          className="w-full text-center text-eve-accent text-xs py-2 hover:bg-eve-panel/50 border border-eve-border rounded-sm transition-colors"
+          className="w-full text-center text-eve-accent text-xs py-2 hover:bg-surface-1 rounded-[10px] transition-colors"
         >
           {t("andMore", { count: filtered.length - visibleCount })} — load more
         </button>

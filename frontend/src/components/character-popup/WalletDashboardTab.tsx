@@ -11,6 +11,7 @@ import type {
   EveLedgerInventoryItem,
 } from "../../lib/types";
 import { StatCard } from "./shared";
+import { Segmented as UISegmented } from "@/components/ui/stat";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 
 type LedgerWindow = 30 | 90 | 180 | 365;
@@ -109,26 +110,26 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
   }
 
   if (error && !data) {
-    return <div className="flex items-center justify-center h-full text-eve-error text-xs">{error}</div>;
+    return <div className="flex items-center justify-center h-full text-loss text-xs">{error}</div>;
   }
 
   if (!data) {
-    return <div className="flex items-center justify-center h-full text-eve-dim text-xs">{t("ledgerNoCashflow")}</div>;
+    return <div className="flex items-center justify-center h-full text-fg-tertiary text-xs">{t("ledgerNoCashflow")}</div>;
   }
 
   const summary = data.summary;
   const archive = data.archive;
-  const tradingTone = summary.trading_pnl_isk >= 0 ? "text-eve-profit" : "text-eve-error";
-  const otherTone = summary.other_net_isk >= 0 ? "text-eve-profit" : "text-eve-error";
-  const mtmTone = summary.unrealized_pnl_isk >= 0 ? "text-eve-profit" : "text-eve-error";
-  const archiveTone = archive?.using_archive ? "text-eve-accent" : "text-eve-dim";
+  const tradingTone = summary.trading_pnl_isk >= 0 ? "text-profit" : "text-loss";
+  const otherTone = summary.other_net_isk >= 0 ? "text-profit" : "text-loss";
+  const mtmTone = summary.unrealized_pnl_isk >= 0 ? "text-profit" : "text-loss";
+  const archiveTone = archive?.using_archive ? "text-eve-accent" : "text-fg-tertiary";
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs text-eve-dim">Wallet / cashflow ledger</div>
-          <div className="text-[10px] text-eve-dim/80">
+          <div className="text-sm font-semibold text-fg">Wallet / cashflow ledger</div>
+          <div className="text-[11px] text-fg-tertiary/80">
             Journal categories, trading P&L, inventory mark-to-market and capital curve.
           </div>
         </div>
@@ -137,7 +138,7 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
             <button
               type="button"
               onClick={onOpenPaperTradeJournal}
-              className="h-7 px-3 border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent hover:text-black transition-colors text-[10px] font-semibold"
+              className="h-7 rounded-md bg-surface-2 px-3 text-xs text-fg-secondary hover:text-fg"
               title="Open saved Mission Control trades"
             >
               Paper Trade Journal
@@ -161,13 +162,13 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
       </div>
 
       {data.warnings && data.warnings.length > 0 && (
-        <div className="border border-eve-warning/40 bg-eve-warning/5 px-3 py-2 text-[11px] text-eve-warning">
+        <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-[11px] text-warn">
           {data.warnings.slice(0, 3).join(" / ")}
         </div>
       )}
 
       <div className="grid grid-cols-2 xl:grid-cols-6 gap-3">
-        <StatCard label="Estimated capital" value={`${formatIsk(summary.estimated_capital_isk)} ISK`} color="text-eve-profit" large />
+        <StatCard label="Estimated capital" value={`${formatIsk(summary.estimated_capital_isk)} ISK`} color="text-profit" large />
         <StatCard label={t("charWallet")} value={`${formatIsk(summary.wallet_isk)} ISK`} />
         <StatCard label="Trading P&L" value={`${signed(formatIsk, summary.trading_pnl_isk)} ISK`} color={tradingTone} />
         <StatCard label="Other net" value={`${signed(formatIsk, summary.other_net_isk)} ISK`} color={otherTone} />
@@ -176,18 +177,18 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
       </div>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-        <StatCard label="Journal income" value={`${formatIsk(summary.journal_income_isk)} ISK`} color="text-eve-profit" />
-        <StatCard label="Journal outgoing" value={`${formatIsk(summary.journal_outgoing_isk)} ISK`} color="text-eve-error" />
-        <StatCard label={t("ledgerOpenBuy")} value={`${formatIsk(summary.buy_orders_value_isk)} ISK`} color="text-eve-warning" />
+        <StatCard label="Journal income" value={`${formatIsk(summary.journal_income_isk)} ISK`} color="text-profit" />
+        <StatCard label="Journal outgoing" value={`${formatIsk(summary.journal_outgoing_isk)} ISK`} color="text-loss" />
+        <StatCard label={t("ledgerOpenBuy")} value={`${formatIsk(summary.buy_orders_value_isk)} ISK`} color="text-warn" />
         <StatCard label={t("ledgerOpenSell")} value={`${formatIsk(summary.sell_orders_value_isk)} ISK`} color="text-eve-accent" />
       </div>
 
       {archive && (
-        <section className="border border-eve-border rounded-sm bg-eve-panel/70 p-3">
+        <section className="rounded-[10px] bg-surface-1 p-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-[10px] text-eve-dim">{t("walletArchiveTitle")}</div>
-              <div className="text-[10px] text-eve-dim/80">
+              <div className="text-[11px] text-fg-tertiary">{t("walletArchiveTitle")}</div>
+              <div className="text-[11px] text-fg-tertiary/80">
                 {t("walletArchiveDescription")}
               </div>
             </div>
@@ -204,20 +205,20 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
             <MiniMetric label={t("walletArchiveLastSync")} value={shortDate(archive.last_transaction_sync || archive.last_journal_sync, t("walletArchiveNever"))} />
           </div>
           {(archive.transaction_limit_hit || archive.journal_limit_hit) && (
-            <div className="mt-2 border border-eve-warning/30 bg-eve-warning/5 px-2 py-1.5 text-[10px] text-eve-warning">
+            <div className="mt-2 rounded-[10px] bg-warn/10 px-2 py-1.5 text-[10px] text-warn">
               {t("walletArchiveFullPageWarning")}
             </div>
           )}
         </section>
       )}
 
-      <section className="border border-eve-border rounded-sm bg-eve-panel p-3">
+      <section className="rounded-[10px] bg-surface-1 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <div className="text-[10px] text-eve-dim">
+            <div className="text-[11px] text-fg-tertiary">
               {chartMode === "capital" ? "Capital curve" : chartMode === "cashflow" ? "Income / outgoing" : "Trading P&L vs other income"}
             </div>
-            <div className="text-[10px] text-eve-dim/80">
+            <div className="text-[11px] text-fg-tertiary/80">
               {period} view, {curve.length} buckets{curveRange(curve)}
             </div>
           </div>
@@ -232,15 +233,15 @@ export function WalletDashboardTab({ characterScope, formatIsk, t, onOpenPaperTr
       </section>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <section className="border border-eve-border rounded-sm overflow-hidden">
-          <div className="px-3 py-2 bg-eve-panel text-[10px] text-eve-dim">
+        <section className="rounded-[10px] bg-surface-1 overflow-hidden">
+          <div className="px-3 py-2 bg-surface-1 text-[11px] text-fg-tertiary">
             Wallet journal categories
           </div>
           <CategoryTable categories={data.categories ?? []} formatIsk={formatIsk} />
         </section>
 
-        <section className="border border-eve-border rounded-sm overflow-hidden">
-          <div className="px-3 py-2 bg-eve-panel text-[10px] text-eve-dim">
+        <section className="rounded-[10px] bg-surface-1 overflow-hidden">
+          <div className="px-3 py-2 bg-surface-1 text-[11px] text-fg-tertiary">
             Inventory mark-to-market
           </div>
           <InventoryTable items={data.inventory ?? []} formatIsk={formatIsk} />
@@ -263,9 +264,9 @@ function shortDate(value?: string, fallback = "never") {
 
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-eve-border/70 bg-eve-dark/60 px-2 py-1.5 rounded-sm">
-      <div className="text-[9px] text-eve-dim">{label}</div>
-      <div className="text-xs text-eve-text font-mono">{value}</div>
+    <div className="rounded-md bg-surface-2/60 px-2 py-1.5 rounded-md">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className="text-xs text-fg tabular-nums">{value}</div>
     </div>
   );
 }
@@ -280,7 +281,7 @@ function NumberControl({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="flex items-center gap-1 text-[10px] text-eve-dim">
+    <label className="flex items-center gap-1 text-[11px] text-fg-tertiary">
       <span>{label}</span>
       <input
         type="number"
@@ -289,7 +290,7 @@ function NumberControl({
         step={0.1}
         value={value}
         onChange={(e) => onChange(Number.parseFloat(e.target.value) || 0)}
-        className="w-14 px-1 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-eve-text"
+        className="h-7 w-14 rounded-md border border-eve-border bg-surface-1 px-1.5 text-fg tabular-nums outline-none focus:border-eve-accent"
       />
     </label>
   );
@@ -307,22 +308,11 @@ function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-1">
-      {values.map((value) => (
-        <button
-          key={String(value)}
-          type="button"
-          onClick={() => onChange(value)}
-          className={`px-2.5 py-1 text-[10px] rounded-sm border transition-colors ${
-            active === value
-              ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-              : "bg-eve-dark border-eve-border text-eve-dim hover:text-eve-text"
-          }`}
-        >
-          {label(value)}
-        </button>
-      ))}
-    </div>
+    <UISegmented<T>
+      value={active}
+      onChange={onChange}
+      options={values.map((value) => ({ value, label: label(value) }))}
+    />
   );
 }
 
@@ -338,7 +328,7 @@ function LedgerCurveChart({
   const [tooltip, setTooltip] = useState<LedgerChartTooltip | null>(null);
 
   if (data.length === 0) {
-    return <div className="h-56 flex items-center justify-center text-eve-dim text-xs">No ledger data</div>;
+    return <div className="h-56 flex items-center justify-center text-fg-tertiary text-xs">No ledger data</div>;
   }
 
   const width = 900;
@@ -496,7 +486,7 @@ function LedgerCurveChart({
       </svg>
       {tooltip && (
         <div
-          className="pointer-events-none absolute z-30 min-w-[210px] border border-eve-border bg-eve-dark/95 px-3 py-2 text-[10px] shadow-[0_14px_34px_rgba(0,0,0,0.55)] backdrop-blur-sm"
+          className="pointer-events-none absolute z-30 min-w-[210px] rounded-md bg-surface-2/60 px-3 py-2 text-[10px] shadow-[0_14px_34px_rgba(0,0,0,0.55)] backdrop-blur-sm"
           style={{
             left: `${tooltip.leftPct}%`,
             top: `${tooltip.topPct}%`,
@@ -504,17 +494,17 @@ function LedgerCurveChart({
           }}
         >
           <div className="mb-1 flex items-start justify-between gap-3">
-            <div className="font-mono text-[11px] text-eve-text">{tooltip.period}</div>
-            <div className="text-right text-[9px] text-eve-accent">
+            <div className="tabular-nums text-[11px] text-fg">{tooltip.period}</div>
+            <div className="text-right text-[11px] text-eve-accent">
               {mode === "pnl" ? "P&L" : mode}
             </div>
           </div>
-          <div className="mb-2 border-b border-eve-border/60 pb-1 text-[9px] text-eve-dim">{tooltip.subtitle}</div>
+          <div className="mb-2 border-b border-eve-border/40 pb-1 text-[11px] text-fg-tertiary">{tooltip.subtitle}</div>
           <div className="space-y-1">
             {tooltip.rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-4">
-                <span className="text-eve-dim">{row.label}</span>
-                <span className={`font-mono ${ledgerTooltipToneClass(row.tone)}`}>{row.value}</span>
+                <span className="text-fg-tertiary">{row.label}</span>
+                <span className={`tabular-nums ${ledgerTooltipToneClass(row.tone)}`}>{row.value}</span>
               </div>
             ))}
           </div>
@@ -527,17 +517,17 @@ function LedgerCurveChart({
 function ledgerTooltipToneClass(tone?: LedgerTooltipTone) {
   switch (tone) {
     case "good":
-      return "text-eve-profit";
+      return "text-profit";
     case "bad":
-      return "text-eve-error";
+      return "text-loss";
     case "warn":
-      return "text-eve-warning";
+      return "text-warn";
     case "info":
       return "text-eve-accent";
     case "dim":
-      return "text-eve-dim";
+      return "text-fg-tertiary";
     default:
-      return "text-eve-text";
+      return "text-fg";
   }
 }
 
@@ -557,12 +547,12 @@ function CategoryTable({
   formatIsk: (v: number) => string;
 }) {
   if (categories.length === 0) {
-    return <div className="py-8 text-center text-xs text-eve-dim">No wallet journal categories</div>;
+    return <div className="py-8 text-center text-xs text-fg-tertiary">No wallet journal categories</div>;
   }
   const maxAbs = Math.max(...categories.map((c) => Math.abs(c.net_isk)), 1);
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-dark/60 text-eve-dim">
+      <thead className="bg-surface-2/60 text-fg-tertiary">
         <tr>
           <th className="px-3 py-2 text-left">Category</th>
           <th className="px-3 py-2 text-right">Income</th>
@@ -575,20 +565,20 @@ function CategoryTable({
           const positive = category.net_isk >= 0;
           const width = Math.max(4, (Math.abs(category.net_isk) / maxAbs) * 100);
           return (
-            <tr key={category.key} className="border-t border-eve-border/50 hover:bg-eve-panel/40">
-              <td className="px-3 py-2 text-eve-text">
+            <tr key={category.key} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+              <td className="px-3 py-2 text-fg">
                 <div className="flex items-center gap-2">
                   <span className={`w-1.5 h-1.5 rounded-full ${category.is_trading ? "bg-eve-accent" : "bg-sky-400"}`} />
                   <span>{category.label}</span>
-                  <span className="text-eve-dim">({category.entries})</span>
+                  <span className="text-fg-tertiary">({category.entries})</span>
                 </div>
               </td>
-              <td className="px-3 py-2 text-right text-eve-profit">{formatIsk(category.income_isk)}</td>
-              <td className="px-3 py-2 text-right text-eve-error">{formatIsk(category.outgoing_isk)}</td>
-              <td className={`px-3 py-2 text-right ${positive ? "text-eve-profit" : "text-eve-error"}`}>
+              <td className="px-3 py-2 text-right text-profit">{formatIsk(category.income_isk)}</td>
+              <td className="px-3 py-2 text-right text-loss">{formatIsk(category.outgoing_isk)}</td>
+              <td className={`px-3 py-2 text-right ${positive ? "text-profit" : "text-loss"}`}>
                 <div className="flex items-center justify-end gap-2">
-                  <div className="w-16 h-1.5 bg-eve-dark overflow-hidden rounded-full">
-                    <div className={`h-full ${positive ? "bg-eve-profit" : "bg-eve-error"}`} style={{ width: `${width}%` }} />
+                  <div className="w-16 h-1.5 bg-surface-2 overflow-hidden rounded-full">
+                    <div className={`h-full ${positive ? "bg-profit" : "bg-loss"}`} style={{ width: `${width}%` }} />
                   </div>
                   <span>{positive ? "+" : ""}{formatIsk(category.net_isk)}</span>
                 </div>
@@ -610,11 +600,11 @@ function InventoryTable({
 }) {
   const { t } = useI18n();
   if (items.length === 0) {
-    return <div className="py-8 text-center text-xs text-eve-dim">No asset snapshot</div>;
+    return <div className="py-8 text-center text-xs text-fg-tertiary">No asset snapshot</div>;
   }
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-dark/60 text-eve-dim">
+      <thead className="bg-surface-2/60 text-fg-tertiary">
         <tr>
           <th className="px-3 py-2 text-left">Item</th>
           <th className="px-3 py-2 text-right">Qty</th>
@@ -626,8 +616,8 @@ function InventoryTable({
         {items.slice(0, 16).map((item) => {
           const positive = item.unrealized_pnl >= 0;
           return (
-            <tr key={item.type_id} className="group border-t border-eve-border/50 hover:bg-eve-panel/40">
-              <td className="max-w-[280px] px-3 py-2 text-eve-text">
+            <tr key={item.type_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
+              <td className="max-w-[280px] px-3 py-2 text-fg">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <ItemRef
                     typeId={item.type_id}
@@ -639,13 +629,13 @@ function InventoryTable({
                     marketLabel={t("openMarketHint")}
                   />
                   {!item.priced && (
-                    <span className="shrink-0 text-[10px] text-eve-warning">unpriced</span>
+                    <span className="shrink-0 text-[10px] text-warn">unpriced</span>
                   )}
                 </span>
               </td>
-              <td className="px-3 py-2 text-right text-eve-dim">{item.quantity.toLocaleString()}</td>
+              <td className="px-3 py-2 text-right text-fg-tertiary">{item.quantity.toLocaleString()}</td>
               <td className="px-3 py-2 text-right text-eve-accent">{formatIsk(item.market_value)}</td>
-              <td className={`px-3 py-2 text-right ${positive ? "text-eve-profit" : "text-eve-error"}`}>
+              <td className={`px-3 py-2 text-right ${positive ? "text-profit" : "text-loss"}`}>
                 {item.cost_basis > 0 ? `${positive ? "+" : ""}${formatIsk(item.unrealized_pnl)}` : "n/a"}
               </td>
             </tr>

@@ -99,14 +99,14 @@ export function JournalAnalyticsView({
   if (loading && !data) return <LoadingBlock label={`${t("loading")}…`} fill />;
   if (error) {
     return (
-      <div className="rounded-sm border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+      <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
         {error}
       </div>
     );
   }
   if (!data || (data.daily_pnl.length === 0 && (data.ledger?.length ?? 0) === 0)) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-eve-dim text-xs space-y-2">
+      <div className="flex flex-col items-center justify-center py-12 text-fg-tertiary text-xs space-y-2">
         <div>{t("pnlNoData")}</div>
         <div className="text-[10px] max-w-md text-center">{t("pnlNoDataHint")}</div>
       </div>
@@ -124,13 +124,13 @@ export function JournalAnalyticsView({
         <StatCard
           label={t("pnlTotalPnl")}
           value={`${summary.total_pnl >= 0 ? "+" : ""}${formatIsk(summary.total_pnl)} ISK`}
-          color={summary.total_pnl >= 0 ? "text-eve-profit" : "text-eve-error"}
+          color={summary.total_pnl >= 0 ? "text-profit" : "text-loss"}
           large
         />
         <StatCard
           label={t("pnlROI")}
           value={`${summary.roi_percent >= 0 ? "+" : ""}${summary.roi_percent.toFixed(1)}%`}
-          color={summary.roi_percent >= 0 ? "text-eve-profit" : "text-eve-error"}
+          color={summary.roi_percent >= 0 ? "text-profit" : "text-loss"}
         />
         <StatCard
           label={t("pnlWinRate")}
@@ -141,7 +141,7 @@ export function JournalAnalyticsView({
         <StatCard
           label={t("pnlAvgDaily")}
           value={`${summary.avg_daily_pnl >= 0 ? "+" : ""}${formatIsk(summary.avg_daily_pnl)} ISK`}
-          color={summary.avg_daily_pnl >= 0 ? "text-eve-profit" : "text-eve-error"}
+          color={summary.avg_daily_pnl >= 0 ? "text-profit" : "text-loss"}
         />
       </div>
 
@@ -150,13 +150,13 @@ export function JournalAnalyticsView({
           label={t("pnlBestDay")}
           value={`+${formatIsk(summary.best_day_pnl)} ISK`}
           subvalue={summary.best_day_date}
-          color="text-eve-profit"
+          color="text-profit"
         />
         <StatCard
           label={t("pnlWorstDay")}
           value={`${formatIsk(summary.worst_day_pnl)} ISK`}
           subvalue={summary.worst_day_date}
-          color="text-eve-error"
+          color="text-loss"
         />
         <StatCard label={t("pnlTotalBought")} value={`${formatIsk(summary.total_bought)} ISK`} />
         <StatCard label={t("pnlTotalSold")} value={`${formatIsk(summary.total_sold)} ISK`} />
@@ -170,10 +170,10 @@ export function JournalAnalyticsView({
           subvalue={t("pnlSharpeHint")}
           color={
             (summary.sharpe_ratio ?? 0) > 1
-              ? "text-eve-profit"
+              ? "text-profit"
               : (summary.sharpe_ratio ?? 0) > 0
                 ? "text-eve-accent"
-                : "text-eve-error"
+                : "text-loss"
           }
         />
         <StatCard
@@ -184,7 +184,7 @@ export function JournalAnalyticsView({
               ? `-${(summary.max_drawdown_pct ?? 0).toFixed(1)}% (${summary.max_drawdown_days ?? 0}d)`
               : undefined
           }
-          color="text-eve-error"
+          color="text-loss"
         />
         <StatCard
           label={t("pnlProfitFactor")}
@@ -192,17 +192,17 @@ export function JournalAnalyticsView({
           subvalue={t("pnlProfitFactorHint")}
           color={
             (summary.profit_factor ?? 0) >= 1.5
-              ? "text-eve-profit"
+              ? "text-profit"
               : (summary.profit_factor ?? 0) >= 1
                 ? "text-eve-accent"
-                : "text-eve-error"
+                : "text-loss"
           }
         />
         <StatCard
           label={t("pnlExpectancy")}
           value={`${(summary.expectancy_per_trade ?? 0) >= 0 ? "+" : ""}${formatIsk(summary.expectancy_per_trade ?? 0)} ISK`}
           subvalue={t("pnlExpectancyHint")}
-          color={(summary.expectancy_per_trade ?? 0) >= 0 ? "text-eve-profit" : "text-eve-error"}
+          color={(summary.expectancy_per_trade ?? 0) >= 0 ? "text-profit" : "text-loss"}
         />
       </div>
 
@@ -214,10 +214,10 @@ export function JournalAnalyticsView({
           subvalue={t("pnlCoverageHint")}
           color={
             (data.coverage?.match_rate_qty_pct ?? 0) >= 80
-              ? "text-eve-profit"
+              ? "text-profit"
               : (data.coverage?.match_rate_qty_pct ?? 0) >= 50
                 ? "text-eve-accent"
-                : "text-eve-error"
+                : "text-loss"
           }
         />
         <StatCard
@@ -229,7 +229,7 @@ export function JournalAnalyticsView({
           label={t("pnlUnmatchedSellQty")}
           value={(data.coverage?.unmatched_sell_qty ?? 0).toLocaleString()}
           subvalue={t("pnlCoverageHint")}
-          color={(data.coverage?.unmatched_sell_qty ?? 0) > 0 ? "text-eve-warning" : "text-eve-dim"}
+          color={(data.coverage?.unmatched_sell_qty ?? 0) > 0 ? "text-warn" : "text-fg-tertiary"}
         />
         <StatCard
           label={t("pnlOpenCostBasis")}
@@ -245,13 +245,13 @@ export function JournalAnalyticsView({
             label={t("journalSlotActive")}
             value={activeSlotCount.toLocaleString()}
             subvalue={t("journalSlotActiveHint")}
-            color={activeSlotCount > 0 ? "text-eve-accent" : "text-eve-dim"}
+            color={activeSlotCount > 0 ? "text-eve-accent" : "text-fg-tertiary"}
           />
           <StatCard
             label={t("journalSlotBestIsk")}
             value={bestSlot ? `${bestSlot.isk_per_slot >= 0 ? "+" : ""}${formatIsk(bestSlot.isk_per_slot)} ISK` : "—"}
             subvalue={bestSlot?.type_name || t("journalSlotNoPositions")}
-            color={(bestSlot?.isk_per_slot ?? 0) >= 0 ? "text-eve-profit" : "text-eve-error"}
+            color={(bestSlot?.isk_per_slot ?? 0) >= 0 ? "text-profit" : "text-loss"}
           />
           <StatCard
             label={t("journalSlotCapital")}
@@ -264,19 +264,19 @@ export function JournalAnalyticsView({
             subvalue={bestSlot?.review || t("journalSlotScoreHint")}
             color={
               (bestSlot?.slot_efficiency_score ?? 0) >= 70
-                ? "text-eve-profit"
+                ? "text-profit"
                 : (bestSlot?.slot_efficiency_score ?? 0) >= 45
                   ? "text-eve-accent"
-                  : "text-eve-error"
+                  : "text-loss"
             }
           />
         </div>
       )}
 
       {/* Chart. Drawdown is the mode the Summary view has no answer for. */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
+      <div className="bg-surface-1 rounded-[10px] p-3">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-[10px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {chartMode === "daily"
               ? t("pnlDailyChart")
               : chartMode === "cumulative"
@@ -305,7 +305,7 @@ export function JournalAnalyticsView({
       </div>
 
       {/* Where the profit came from: items, stations, or order slots. */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
+      <div className="bg-surface-1 rounded-[10px] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex gap-2">
             <ModeBtn
@@ -334,8 +334,8 @@ export function JournalAnalyticsView({
         )}
       </div>
 
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
-        <div className="text-[10px] text-eve-dim mb-2">
+      <div className="bg-surface-1 rounded-[10px] p-3">
+        <div className="text-[11px] text-fg-tertiary mb-2">
           {t("pnlRealizedLedger")} ({data.ledger?.length ?? 0})
         </div>
         <PnLLedgerTable ledger={data.ledger ?? []} formatIsk={formatIsk} t={t} />
@@ -344,18 +344,18 @@ export function JournalAnalyticsView({
       {/* Open positions live in Assets → Positions, which prices them live and
           nets out fees. Two tables answering that question differently was the
           confusing part; this one is the pointer. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-eve-border bg-eve-panel p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md rounded-[10px] bg-surface-1 p-3">
         <div className="min-w-0">
-          <div className="mb-1 text-[10px] text-eve-dim">
+          <div className="mb-1 text-[11px] text-fg-tertiary">
             {t("pnlOpenPositions")} ({data.open_positions?.length ?? 0})
           </div>
-          <p className="text-xs text-eve-dim">{t("pnlOpenPositionsMoved")}</p>
+          <p className="text-xs text-fg-tertiary">{t("pnlOpenPositionsMoved")}</p>
         </div>
         {onOpenPositions && (
           <button
             type="button"
             onClick={onOpenPositions}
-            className="rounded-sm border border-eve-accent/60 bg-eve-accent/10 px-3 py-1.5 text-xs text-eve-accent transition-colors hover:bg-eve-accent/20"
+            className="rounded-md border border-eve-accent/60 bg-eve-accent/10 px-3 py-1.5 text-xs text-eve-accent transition-colors hover:bg-eve-accent/20"
           >
             {t("pnlOpenPositionsGo")}
           </button>
@@ -378,14 +378,14 @@ function ModeBtn({
   danger?: boolean;
 }) {
   const activeClass = danger
-    ? "bg-red-500/20 border-red-500 text-red-400"
-    : "bg-eve-accent/20 border-eve-accent text-eve-accent";
+    ? "bg-loss/15 text-loss"
+    : "bg-surface-2 text-fg";
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
-        active ? activeClass : "bg-eve-dark border-eve-border text-eve-dim hover:text-eve-text"
+      className={`h-6 rounded-md px-2 text-[11px] transition-colors ${
+        active ? activeClass : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"
       }`}
     >
       {label}

@@ -26,6 +26,7 @@ import { PnLLineChart, SortableTH, type PnLLineSeries } from "./journal/PnLPrimi
 import { JournalAnalyticsView } from "./journal/JournalAnalyticsView";
 import { JournalTransactionsView } from "./journal/JournalTransactionsView";
 import { JournalFeeStrip } from "./journal/JournalFeeStrip";
+import { Segmented } from "@/components/ui/stat";
 
 // TradeJournal.tsx — main-tab realization of the Eve-Tycoon-style profit
 // tracker. Aggregates trading + manufacturing P&L across every authorized
@@ -483,7 +484,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
 
   if (!isLoggedIn) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-eve-dim text-sm space-y-2">
+      <div className="flex flex-col items-center justify-center h-full text-fg-tertiary text-sm space-y-2">
         <div>{t("journalNotLoggedIn")}</div>
       </div>
     );
@@ -502,7 +503,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       : "";
 
   return (
-    <div className="flex flex-col h-full space-y-3 p-3 overflow-y-auto">
+    <div className="flex flex-col h-full space-y-3 bg-surface-0 p-4 overflow-y-auto">
       {/* Header: period + fifo + sync + wallet scope */}
       <WalletScopePicker
         authCharacters={authCharacters}
@@ -532,44 +533,27 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       />
       {/* View + source: what depth, over which slice of the ledger. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
-          {(["summary", "transactions", "analytics"] as JournalView[]).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setView(v)}
-              className={`px-3 py-1 text-[11px] rounded-sm border transition-colors ${
-                view === v
-                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                  : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
-              }`}
-            >
-              {t(VIEW_LABEL_KEY[v])}
-            </button>
-          ))}
-          <span className="ml-3 text-[11px] text-eve-dim">
+        <div className="flex items-center gap-2">
+          <Segmented<JournalView>
+            value={view}
+            onChange={setView}
+            options={(["summary", "transactions", "analytics"] as JournalView[]).map((v) => ({
+              value: v,
+              label: t(VIEW_LABEL_KEY[v]),
+            }))}
+          />
+          <span className="ml-2 text-xs text-fg-tertiary">
             {t("journalSourceLabel")}
           </span>
-          {(
-            [
-              ["", t("journalChartSeriesCombined")],
-              ["trade", t("journalChartSeriesTrading")],
-              ["manufacture", t("journalChartSeriesMfg")],
-            ] as [JournalAnalyticsSource, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value || "combined"}
-              type="button"
-              onClick={() => setSource(value)}
-              className={`px-2.5 py-1 text-[11px] rounded-sm border transition-colors ${
-                source === value
-                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                  : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          <Segmented<JournalAnalyticsSource>
+            value={source}
+            onChange={setSource}
+            options={[
+              { value: "", label: t("journalChartSeriesCombined") },
+              { value: "trade", label: t("journalChartSeriesTrading") },
+              { value: "manufacture", label: t("journalChartSeriesMfg") },
+            ]}
+          />
         </div>
         <JournalFeeStrip
           profile={summary?.fees ?? null}
@@ -579,28 +563,23 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-eve-dim">
+          <span className="text-xs text-fg-tertiary">
             {t("journalPeriodLabel")}
           </span>
-          {([7, 30, 90, "all"] as PeriodPreset[]).map((p) => (
-            <button
-              key={p}
-              onClick={() => setPeriod(p)}
-              className={`px-2.5 py-1 text-[11px] rounded-sm border transition-colors ${
-                period === p
-                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                  : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
-              }`}
-            >
-              {p === "all" ? t("journalRangeAll") : t(`journalRange${p}d` as TranslationKey)}
-            </button>
-          ))}
+          <Segmented<PeriodPreset>
+            value={period}
+            onChange={setPeriod}
+            options={([7, 30, 90, "all"] as PeriodPreset[]).map((p) => ({
+              value: p,
+              label: p === "all" ? t("journalRangeAll") : t(`journalRange${p}d` as TranslationKey),
+            }))}
+          />
           <div className="ml-3 flex items-center gap-1 text-[11px]">
-            <span className="text-eve-dim">{t("journalFifoModeLabel")}</span>
+            <span className="text-fg-tertiary">{t("journalFifoModeLabel")}</span>
             <select
               value={fifoMode}
               onChange={(e) => setPersistedFifoMode(e.target.value as JournalFIFOMode)}
-              className="bg-eve-dark border border-eve-border rounded-sm px-1 py-0.5 text-eve-text"
+              className="h-7 rounded-md border border-eve-border bg-surface-1 px-1.5 text-fg outline-none focus:border-eve-accent"
             >
               <option value="strict_date">{t("journalFifoModeStrict")}</option>
               <option value="trade_first">{t("journalFifoModeTradeFirst")}</option>
@@ -610,7 +589,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
         </div>
         <div className="flex items-center gap-2">
           {earliestTrackingSince && (
-            <span className="text-[11px] text-eve-dim" title={t("journalTrackingSinceHint")}>
+            <span className="text-[11px] text-fg-tertiary" title={t("journalTrackingSinceHint")}>
               {t("journalTrackingSince", { date: earliestTrackingSince.slice(0, 10) })}
             </span>
           )}
@@ -621,7 +600,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
               type="button"
               onClick={exportCSV}
               disabled={sortedRows.length === 0}
-              className="px-2 py-1 text-xs rounded-sm border border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text hover:border-eve-accent/50 disabled:opacity-40"
+              className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-40"
               title={t("journalExportCsvHint")}
             >
               {t("journalExportCsv")}
@@ -630,7 +609,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           <button
             onClick={() => void doSync(false)}
             disabled={syncing}
-            className="px-3 py-1 text-xs rounded-sm border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20 disabled:opacity-50"
+            className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
           >
             {syncing ? t("journalSyncing") : t("journalSyncBtn")}
           </button>
@@ -642,7 +621,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           own line. Aged wallets win when both are present, since losing
           history is the more urgent of the two. */}
       {staleSyncs.length > 0 && (
-        <div className="rounded-sm border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {staleSyncs.some((s) => s.days_ago > 0)
             ? t("journalStaleSyncWarning", {
                 count: staleSyncs.filter((s) => s.days_ago > 0).length,
@@ -653,7 +632,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       )}
 
       {error && (
-        <div className="rounded-sm border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {error}
         </div>
       )}
@@ -713,23 +692,23 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
 
       {/* Secondary stat strip */}
       {view === "summary" && summary && (
-        <div className="flex flex-wrap gap-3 text-[11px] text-eve-dim">
+        <div className="flex flex-wrap gap-3 text-[11px] text-fg-tertiary">
           <span>
             {t("journalKpiBuyISK")}:{" "}
-            <span className="text-eve-text font-mono">{formatIsk(summary.totals.buy_isk)}</span>
+            <span className="text-fg tabular-nums">{formatIsk(summary.totals.buy_isk)}</span>
           </span>
           <span>
             {t("journalKpiSellISK")}:{" "}
-            <span className="text-eve-text font-mono">{formatIsk(summary.totals.sell_isk)}</span>
+            <span className="text-fg tabular-nums">{formatIsk(summary.totals.sell_isk)}</span>
           </span>
           <span>
             {t("journalKpiFees")}:{" "}
-            <span className="text-eve-text font-mono">{formatIsk(summary.totals.fees_isk)}</span>
+            <span className="text-fg tabular-nums">{formatIsk(summary.totals.fees_isk)}</span>
           </span>
           {summary.totals.unattributed_isk > 0 && (
             <span title={t("journalKpiUnattributedHint")} className="cursor-help">
               {t("journalKpiUnattributed")}:{" "}
-              <span className="text-yellow-400 font-mono">
+              <span className="text-warn tabular-nums">
                 {formatIsk(summary.totals.unattributed_isk)}
               </span>
             </span>
@@ -737,7 +716,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           {summary.totals.est_material_cost_isk > 0 && (
             <span title={t("journalKpiEstMaterialCostHint")} className="cursor-help">
               {t("journalKpiEstMaterialCost")}:{" "}
-              <span className="text-eve-dim font-mono italic">
+              <span className="text-fg-tertiary tabular-nums italic">
                 {formatIsk(summary.totals.est_material_cost_isk)}
               </span>
             </span>
@@ -751,7 +730,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           {(summary.totals.actual_broker_fee_isk ?? 0) > 0 && (
             <span title={t("journalKpiActualBrokerHint")} className="cursor-help">
               {t("journalKpiActualBroker")}:{" "}
-              <span className="text-eve-text font-mono">
+              <span className="text-fg tabular-nums">
                 {formatIsk(summary.totals.actual_broker_fee_isk ?? 0)}
               </span>
             </span>
@@ -759,7 +738,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           {(summary.totals.actual_provider_tax_isk ?? 0) > 0 && (
             <span title={t("journalKpiProviderTaxHint")} className="cursor-help">
               {t("journalKpiProviderTax")}:{" "}
-              <span className="text-eve-text font-mono">
+              <span className="text-fg tabular-nums">
                 {formatIsk(summary.totals.actual_provider_tax_isk ?? 0)}
               </span>
             </span>
@@ -768,10 +747,10 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
             <span title={t("journalKpiNetAfterOrderCostsHint")} className="cursor-help">
               {t("journalKpiNetAfterOrderCosts")}:{" "}
               <span
-                className={`font-mono ${
+                className={`tabular-nums ${
                   summary.totals.combined_pnl - orderCostsIsk >= 0
                     ? "text-eve-accent"
-                    : "text-red-400"
+                    : "text-loss"
                 }`}
               >
                 {formatIsk(summary.totals.combined_pnl - orderCostsIsk)}
@@ -817,9 +796,9 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           const overlay = chartLayout === "overlay" && series.length > 1;
 
           return (
-            <div className="bg-eve-panel border border-eve-border rounded-sm p-3">
+            <div className="bg-surface-1 rounded-[10px] p-3">
               <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
-                <div className="text-[10px] text-eve-dim">
+                <div className="text-xs font-medium text-fg-secondary">
                   {t("journalChartTitle")}
                 </div>
                 <div className="flex items-center gap-3 flex-wrap">
@@ -828,7 +807,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
                       {series.map((s) => (
                         <span
                           key={s.key}
-                          className="flex items-center gap-1 text-[9px] text-eve-dim"
+                          className="flex items-center gap-1 text-[11px] text-fg-tertiary"
                         >
                           <span className={`w-2 h-2 rounded-full bg-current ${s.colorClass}`} />
                           {s.label}
@@ -877,16 +856,16 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
 
       {/* Per-item table */}
       <div
-        className={`border border-eve-border rounded-sm bg-eve-panel ${
+        className={`rounded-[10px] bg-surface-1 ${
           view === "summary" ? "" : "hidden"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-eve-border px-2 py-1.5">
-          <span className="text-[10px] text-eve-dim">
+          <span className="text-xs font-medium text-fg-secondary">
             {t("journalPerItemTitle")}
           </span>
           <label
-            className="inline-flex cursor-pointer select-none items-center gap-1.5 text-[11px] text-eve-dim hover:text-eve-text"
+            className="inline-flex cursor-pointer select-none items-center gap-1.5 text-[11px] text-fg-tertiary hover:text-fg"
             title={t("journalHideFlatHint", { amount: formatIsk(NEGLIGIBLE_NET_PNL) })}
           >
             <input
@@ -898,17 +877,17 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
             />
             {t("journalHideFlat")}
             {flatRowCount > 0 && (
-              <span className="font-mono text-eve-dim/80">({flatRowCount})</span>
+              <span className="tabular-nums text-fg-tertiary/80">({flatRowCount})</span>
             )}
           </label>
         </div>
         {loading && (
-          <div className="p-4 text-center text-eve-dim text-xs">
+          <div className="p-4 text-center text-fg-tertiary text-xs">
             {t("journalLoading")}
           </div>
         )}
         {!loading && sortedRows.length === 0 && (
-          <div className="p-4 text-center text-eve-dim text-xs">
+          <div className="p-4 text-center text-fg-tertiary text-xs">
             {/* Everything filtered out is a different problem from no data, and
                 telling someone "no data" when they have rows would send them
                 looking for a sync that is not missing. */}
@@ -917,8 +896,8 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
         )}
         {!loading && sortedRows.length > 0 && (
           <table className="w-full text-xs">
-            <thead className="bg-eve-dark sticky top-0 z-10">
-              <tr className="text-eve-dim">
+            <thead className="bg-surface-2 sticky top-0 z-10">
+              <tr className="text-fg-tertiary">
                 <SortableTH label={t("colItem")} k="type_name" curKey={sortKey} curDir={sortDir} onClick={toggleSort} align="left" />
                 <SortableTH label={t("journalTableColBuysQty")} k="buys_qty" curKey={sortKey} curDir={sortDir} onClick={toggleSort} align="right" />
                 <SortableTH label={t("journalTableColSellsQty")} k="sells_qty" curKey={sortKey} curDir={sortDir} onClick={toggleSort} align="right" />
@@ -932,14 +911,14 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
             </thead>
             <tbody>
               {sortedRows.map((row) => {
-                const combinedTone = row.combined_profit >= 0 ? "text-eve-profit" : "text-eve-error";
+                const combinedTone = row.combined_profit >= 0 ? "text-profit" : "text-loss";
                 return (
                   <tr
                     key={row.type_id}
                     onClick={() => void openDrawer(row)}
-                    className="group border-t border-eve-border/50 hover:bg-eve-accent/5 cursor-pointer"
+                    className="group border-t border-eve-border/40 hover:bg-eve-accent/5 cursor-pointer"
                   >
-                    <td className="max-w-[260px] px-2 py-1 text-eve-text">
+                    <td className="max-w-[260px] px-2 py-1 text-fg">
                       <ItemRef
                         typeId={row.type_id}
                         name={row.type_name}
@@ -950,9 +929,9 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
                         marketLabel={t("openMarketHint")}
                       />
                     </td>
-                    <td className="px-2 py-1 text-right font-mono text-eve-dim">{row.buys_qty}</td>
-                    <td className="px-2 py-1 text-right font-mono text-eve-dim">{row.sells_qty}</td>
-                    <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                    <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{row.buys_qty}</td>
+                    <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{row.sells_qty}</td>
+                    <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                       {row.avg_buy_price ? (
                         <span className="inline-flex items-center justify-end gap-1">
                           {formatIsk(row.avg_buy_price)}
@@ -962,7 +941,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
                         "—"
                       )}
                     </td>
-                    <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                    <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                       {row.avg_sell_price ? (
                         <span className="inline-flex items-center justify-end gap-1">
                           {formatIsk(row.avg_sell_price)}
@@ -972,16 +951,16 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
                         "—"
                       )}
                     </td>
-                    <td className={`px-2 py-1 text-right font-mono ${row.trading_profit >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                    <td className={`px-2 py-1 text-right tabular-nums ${row.trading_profit >= 0 ? "text-profit" : "text-loss"}`}>
                       {formatIskSigned(row.trading_profit)}
                     </td>
-                    <td className={`px-2 py-1 text-right font-mono ${row.manufacturing_profit >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                    <td className={`px-2 py-1 text-right tabular-nums ${row.manufacturing_profit >= 0 ? "text-profit" : "text-loss"}`}>
                       {formatIskSigned(row.manufacturing_profit)}
                     </td>
-                    <td className={`px-2 py-1 text-right font-mono font-semibold ${combinedTone}`}>
+                    <td className={`px-2 py-1 text-right tabular-nums font-semibold ${combinedTone}`}>
                       {formatIskSigned(row.combined_profit)}
                     </td>
-                    <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                    <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                       {row.held_qty_trade || 0}/{row.held_qty_manufacture || 0}
                     </td>
                   </tr>
@@ -993,7 +972,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
       </div>
 
       {lastSyncResp && (
-        <div className="text-[10px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {t("journalLastSyncSummary", {
             wallets: lastSyncResp.wallets.length,
             linked: lastSyncResp.industry_jobs_auto_linked,
@@ -1017,7 +996,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
 
       {/* Debug: recent sync stats */}
       {import.meta.env?.DEV && lastSyncResp && (
-        <details className="text-[9px] text-eve-dim">
+        <details className="text-[11px] text-fg-tertiary">
           <summary>sync debug</summary>
           <pre className="whitespace-pre-wrap">{JSON.stringify(lastSyncResp, null, 2)}</pre>
         </details>
@@ -1067,17 +1046,17 @@ function WalletScopePicker({
   }
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm px-3 py-1.5">
+    <div className="bg-surface-1 rounded-[10px] px-3 py-1.5">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 text-xs w-full text-left"
       >
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           {t("journalScopeLabel")}
         </span>
-        <span className="text-eve-text">{summary}</span>
-        <span className="ml-auto text-eve-dim">{open ? "▾" : "▸"}</span>
+        <span className="text-fg">{summary}</span>
+        <span className="ml-auto text-fg-tertiary">{open ? "▾" : "▸"}</span>
       </button>
       {open && (
         <div className="mt-2 pt-2 border-t border-eve-border/40 space-y-2">
@@ -1092,7 +1071,7 @@ function WalletScopePicker({
           )}
           {authCharacters.length > 0 && (
             <div>
-              <div className="text-[10px] text-eve-dim mb-1">
+              <div className="text-[11px] text-fg-tertiary mb-1">
                 {t("journalScopeCharacters")}
               </div>
               <div className="flex flex-wrap gap-1">
@@ -1103,10 +1082,10 @@ function WalletScopePicker({
                       key={c.character_id}
                       type="button"
                       onClick={() => onToggleCharacter(c.character_id)}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                      className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] transition-colors ${
                         excluded
-                          ? "border-eve-border/40 bg-eve-dark text-eve-dim opacity-60"
-                          : "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
+                          ? "bg-surface-2 text-fg-tertiary line-through opacity-70"
+                          : "bg-eve-accent/15 text-eve-accent"
                       }`}
                       title={excluded ? t("journalScopeInclude") : t("journalScopeExclude")}
                     >
@@ -1119,7 +1098,7 @@ function WalletScopePicker({
           )}
           {knownCorpDivs.length > 0 && (
             <div>
-              <div className="text-[10px] text-eve-dim mb-1">
+              <div className="text-[11px] text-fg-tertiary mb-1">
                 {t("journalScopeCorpDivisions")}
               </div>
               <div className="flex flex-wrap gap-1">
@@ -1130,10 +1109,10 @@ function WalletScopePicker({
                       key={d.key}
                       type="button"
                       onClick={() => onToggleCorpDiv(d.key)}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                      className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] transition-colors ${
                         excluded
-                          ? "border-eve-border/40 bg-eve-dark text-eve-dim opacity-60"
-                          : "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
+                          ? "bg-surface-2 text-fg-tertiary line-through opacity-70"
+                          : "bg-eve-accent/15 text-eve-accent"
                       }`}
                       title={excluded ? t("journalScopeInclude") : t("journalScopeExclude")}
                     >
@@ -1151,11 +1130,11 @@ function WalletScopePicker({
 }
 
 function KPITile({ label, value, emphasis }: { label: string; value: number; emphasis: boolean }) {
-  const tone = value >= 0 ? "text-eve-profit" : "text-eve-error";
+  const tone = value >= 0 ? "text-profit" : "text-loss";
   return (
-    <div className={`rounded-sm border ${emphasis ? "border-eve-accent bg-eve-accent/5" : "border-eve-border bg-eve-panel"} p-3`}>
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`font-mono ${tone} ${emphasis ? "text-2xl font-bold" : "text-lg font-semibold"}`}>
+    <div className={`rounded-[10px] bg-surface-1 p-3 ${emphasis ? "ring-1 ring-eve-accent/30" : ""}`}>
+      <div className="text-xs text-fg-tertiary">{label}</div>
+      <div className={`tabular-nums ${tone} ${emphasis ? "text-2xl font-bold" : "text-lg font-semibold"}`}>
         {formatIskSigned(value)} ISK
       </div>
     </div>
@@ -1174,10 +1153,8 @@ function ChartLayoutBtn({
   return (
     <button
       onClick={onClick}
-      className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
-        active
-          ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-          : "bg-eve-panel border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50"
+      className={`h-6 rounded-md px-2 text-[11px] transition-colors ${
+        active ? "bg-surface-2 text-fg" : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"
       }`}
     >
       {children}
@@ -1188,7 +1165,7 @@ function ChartLayoutBtn({
 function SeriesRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[9px] text-eve-dim mb-1">{label}</div>
+      <div className="text-[11px] text-fg-tertiary mb-1">{label}</div>
       {children}
     </div>
   );
@@ -1243,10 +1220,10 @@ function LotsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={onClose}>
       <div
-        className="w-full max-w-[720px] h-full bg-eve-dark border-l border-eve-border overflow-y-auto"
+        className="w-full max-w-[720px] h-full bg-surface-2 border-l border-eve-border overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-eve-dark border-b border-eve-border p-3 flex items-center justify-between">
+        <div className="sticky top-0 bg-surface-2 border-b border-eve-border p-3 flex items-center justify-between">
           <ItemRef
             typeId={typeID}
             name={typeName}
@@ -1257,7 +1234,7 @@ function LotsDrawer({
           />
           <button
             onClick={onClose}
-            className="text-eve-dim hover:text-eve-text text-lg"
+            className="text-fg-tertiary hover:text-fg text-lg"
             title={t("close")}
           >
             ✕
@@ -1265,15 +1242,15 @@ function LotsDrawer({
         </div>
         <div className="p-3 space-y-4">
           {loading ? (
-            <div className="text-xs text-eve-dim">{t("journalLoading")}</div>
+            <div className="text-xs text-fg-tertiary">{t("journalLoading")}</div>
           ) : (
             <>
               <div>
-                <div className="text-[10px] text-eve-dim mb-1">
+                <div className="text-[11px] text-fg-tertiary mb-1">
                   {t("journalDrawerLotsSection")} ({lots.length})
                 </div>
                 <table className="w-full text-[11px]">
-                  <thead className="text-eve-dim">
+                  <thead className="text-fg-tertiary">
                     <tr>
                       <th className="px-2 py-1 text-left">{t("journalDrawerSource")}</th>
                       <th className="px-2 py-1 text-left">{t("journalDrawerSellDate")}</th>
@@ -1292,15 +1269,15 @@ function LotsDrawer({
                             ? l.sell_gross - l.net_profit - l.sell_fees
                             : 0;
                       return (
-                        <tr key={i} className="border-t border-eve-border/50">
+                        <tr key={i} className="border-t border-eve-border/40">
                           <td className="px-2 py-1">
                             <span
-                              className={`inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border ${
+                              className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
                                 l.source === "trade"
-                                  ? "border-sky-500/50 bg-sky-500/10 text-sky-300"
+                                  ? "bg-sky-500/15 text-sky-300"
                                   : l.source === "manufacture"
-                                    ? "border-amber-500/50 bg-amber-500/10 text-amber-300"
-                                    : "border-eve-dim/50 bg-eve-dim/10 text-eve-dim"
+                                    ? "bg-warn/15 text-warn"
+                                    : "bg-surface-2 text-fg-tertiary"
                               }`}
                             >
                               {l.source === "trade"
@@ -1310,11 +1287,11 @@ function LotsDrawer({
                                   : t("journalLotBadgeOrphan")}
                             </span>
                           </td>
-                          <td className="px-2 py-1 text-eve-dim">{(l.sell_date ?? "").slice(0, 10)}</td>
-                          <td className="px-2 py-1 text-right text-eve-dim">{l.matched_qty}</td>
-                          <td className="px-2 py-1 text-right text-eve-dim">{formatIsk(cost)}</td>
-                          <td className="px-2 py-1 text-right text-eve-dim">{formatIsk(l.sell_gross)}</td>
-                          <td className={`px-2 py-1 text-right font-mono ${l.net_profit >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                          <td className="px-2 py-1 text-fg-tertiary">{(l.sell_date ?? "").slice(0, 10)}</td>
+                          <td className="px-2 py-1 text-right text-fg-tertiary">{l.matched_qty}</td>
+                          <td className="px-2 py-1 text-right text-fg-tertiary">{formatIsk(cost)}</td>
+                          <td className="px-2 py-1 text-right text-fg-tertiary">{formatIsk(l.sell_gross)}</td>
+                          <td className={`px-2 py-1 text-right tabular-nums ${l.net_profit >= 0 ? "text-profit" : "text-loss"}`}>
                             {formatIskSigned(l.net_profit)}
                           </td>
                         </tr>
@@ -1326,24 +1303,24 @@ function LotsDrawer({
 
               {mfgLots.length > 0 && (
                 <div>
-                  <div className="text-[10px] text-eve-dim mb-1">
+                  <div className="text-[11px] text-fg-tertiary mb-1">
                     {t("journalDrawerMfgSection")} ({mfgLots.length})
                   </div>
                   <div className="space-y-2">
                     {mfgLots.map((m) => (
-                      <div key={m.job_id} className="rounded-sm border border-eve-border p-2 text-[11px]">
+                      <div key={m.job_id} className="rounded-md bg-surface-2/50 p-2 text-[11px]">
                         <div className="flex items-center justify-between mb-1">
                           <div>
-                            <span className="text-eve-text">
+                            <span className="text-fg">
                               {m.produced_qty}× @ {formatIsk(m.unit_cost)} ISK/u
                             </span>
-                            <span className="ml-2 text-eve-dim">
+                            <span className="ml-2 text-fg-tertiary">
                               {t("journalDrawerCompleted")}: {m.completed_date.slice(0, 10)}
                             </span>
                           </div>
                           <div className="flex items-center gap-1">
                             <span
-                              className="inline-flex px-1.5 py-0.5 rounded-sm text-[9px] border border-eve-border bg-eve-panel text-eve-dim"
+                              className="inline-flex px-1.5 py-0.5 rounded-md text-[11px] rounded-[10px] bg-surface-1 text-fg-tertiary"
                               title={t("journalMEAssumedHint")}
                             >
                               ME {m.me} ({m.me_tag})
@@ -1352,30 +1329,30 @@ function LotsDrawer({
                               <button
                                 type="button"
                                 onClick={() => void openLinkPicker(m.job_id)}
-                                className="text-[9px] px-1.5 py-0.5 rounded-sm border border-eve-accent/50 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20"
+                                className="text-[11px] px-1.5 py-0.5 rounded-md border border-eve-accent/50 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20"
                               >
                                 {t("journalLinkToPlanner")}
                               </button>
                             )}
                           </div>
                         </div>
-                        <div className="text-[10px] text-eve-dim">
+                        <div className="text-[11px] text-fg-tertiary">
                           {t("journalDrawerInstall")}: {formatIsk(m.install_cost)} · {t("journalDrawerMaterials")}: {formatIsk(m.material_cost)}
                           {m.materials_estimated && (
-                            <span className="ml-1 text-yellow-400" title={t("journalMaterialEstimatedHint")}>
+                            <span className="ml-1 text-warn" title={t("journalMaterialEstimatedHint")}>
                               ⚠ {t("journalMaterialEstimatedBadge")}
                             </span>
                           )}
                         </div>
                         {m.materials && m.materials.length > 0 && (
                           <details className="mt-1">
-                            <summary className="cursor-pointer text-[10px] text-eve-dim hover:text-eve-text">
+                            <summary className="cursor-pointer text-[11px] text-fg-tertiary hover:text-fg">
                               {t("journalDrawerMaterialBreakdown")}
                             </summary>
                             <table className="w-full mt-1 text-[10px]">
                               <tbody>
                                 {m.materials.map((mat, idx) => (
-                                  <tr key={idx} className="text-eve-dim">
+                                  <tr key={idx} className="text-fg-tertiary">
                                     <td>{mat.type_name || `Type #${mat.type_id}`}</td>
                                     <td className="text-right">{mat.qty}</td>
                                     <td className="text-right">{formatIsk(mat.total_cost)}</td>
@@ -1390,20 +1367,20 @@ function LotsDrawer({
                         )}
                         {linkingLot === m.job_id && (
                           <div className="mt-2 border-t border-eve-border pt-2">
-                            {linkError && <div className="text-[10px] text-red-400 mb-1">{linkError}</div>}
+                            {linkError && <div className="text-[10px] text-loss mb-1">{linkError}</div>}
                             {candidates.length === 0 ? (
-                              <div className="text-[10px] text-eve-dim">{t("journalNoLinkCandidates")}</div>
+                              <div className="text-[11px] text-fg-tertiary">{t("journalNoLinkCandidates")}</div>
                             ) : (
                               <ul className="space-y-1">
                                 {candidates.map((c) => (
                                   <li key={c.ledger_job_id} className="flex items-center justify-between text-[10px]">
-                                    <span className="text-eve-dim">
+                                    <span className="text-fg-tertiary">
                                       Ledger job #{c.ledger_job_id} · {c.runs} runs · start {c.started_at.slice(0, 10)}
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => void confirmLink(m.job_id, c.ledger_job_id)}
-                                      className="text-[9px] px-1.5 py-0.5 rounded-sm border border-eve-accent bg-eve-accent/20 text-eve-accent hover:bg-eve-accent/30"
+                                      className="text-[11px] px-1.5 py-0.5 rounded-md border border-eve-accent bg-eve-accent/20 text-eve-accent hover:bg-eve-accent/30"
                                     >
                                       {t("journalLinkConfirm")}
                                     </button>
@@ -1417,7 +1394,7 @@ function LotsDrawer({
                                 setLinkingLot(null);
                                 setCandidates([]);
                               }}
-                              className="mt-1 text-[9px] text-eve-dim hover:text-eve-text"
+                              className="mt-1 text-[11px] text-fg-tertiary hover:text-fg"
                             >
                               {t("dialogCancel")}
                             </button>

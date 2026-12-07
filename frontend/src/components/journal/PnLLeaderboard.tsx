@@ -48,7 +48,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
     });
 
   if (rows.length === 0) {
-    return <div className="text-center text-eve-dim text-xs py-4">{t("pnlNoData")}</div>;
+    return <div className="text-center text-fg-tertiary text-xs py-4">{t("pnlNoData")}</div>;
   }
 
   const limit = PAGE_SIZES[pageIdx];
@@ -57,7 +57,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[10px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {t("journalLeaderboard")}
         </div>
         <div className="flex gap-1">
@@ -100,7 +100,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-eve-dim">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-tertiary">
         <div className="flex flex-wrap gap-x-3">
           {metric === "roi" && setAside > 0 && (
             <span>
@@ -118,7 +118,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
           <button
             type="button"
             onClick={() => setPageIdx((i) => i + 1)}
-            className="px-2 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-eve-dim hover:text-eve-text"
+            className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg-tertiary hover:text-fg"
           >
             {pageIdx === 0
               ? t("leaderboardShowMore", { count: PAGE_SIZES[1] })
@@ -150,12 +150,12 @@ function LeaderboardColumn({
   const maxAbs = Math.max(...rows.map((r) => Math.abs(r.net_pnl)), 1);
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="bg-eve-panel px-3 py-1.5 text-[10px] text-eve-dim">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="bg-surface-1 px-3 py-1.5 text-[11px] text-fg-tertiary">
         {title}
       </div>
       {rows.length === 0 ? (
-        <div className="text-center text-eve-dim text-xs py-4">{t("pnlNoData")}</div>
+        <div className="text-center text-fg-tertiary text-xs py-4">{t("pnlNoData")}</div>
       ) : (
         <ul>
           {rows.map((row, idx) => (
@@ -208,32 +208,32 @@ function LeaderboardRow({
         : 0;
 
   return (
-    <li className="group border-t border-eve-border/50 first:border-t-0">
+    <li className="group border-t border-eve-border/40 first:border-t-0">
       <div className="flex items-start">
       <button
         type="button"
         onClick={onToggle}
-        className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-eve-panel/50 transition-colors"
+        className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-surface-2/70 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <span className="w-5 text-right text-[10px] text-eve-dim tabular-nums">{rank}</span>
+          <span className="w-5 text-right text-[11px] text-fg-tertiary tabular-nums">{rank}</span>
           <TypeIcon typeId={row.type_id} size={20} />
-          <span className="flex-1 truncate text-xs text-eve-text">
+          <span className="flex-1 truncate text-xs text-fg">
             {row.type_name || `Type #${row.type_id}`}
           </span>
           <SourceChip source={source} t={t} />
           <span
-            className={`text-xs tabular-nums ${isProfit ? "text-eve-profit" : "text-eve-error"}`}
+            className={`text-xs tabular-nums ${isProfit ? "text-profit" : "text-loss"}`}
           >
             {isProfit ? "+" : ""}
             {formatIsk(row.net_pnl)}
           </span>
-          <span className="text-[10px] text-eve-dim">{open ? "▾" : "▸"}</span>
+          <span className="text-[11px] text-fg-tertiary">{open ? "▾" : "▸"}</span>
         </div>
         <div className="mt-1 flex items-center gap-2 pl-7">
-          <div className="flex-1 h-1.5 bg-eve-dark rounded-full overflow-hidden flex">
+          <div className="flex-1 h-1.5 bg-surface-2 rounded-full overflow-hidden flex">
             <div
-              className={`h-full ${isProfit ? "bg-emerald-500" : "bg-red-500"}`}
+              className={`h-full ${isProfit ? "bg-profit" : "bg-loss"}`}
               style={{ width: `${barPct * tradeShare}%` }}
             />
             <div
@@ -241,7 +241,7 @@ function LeaderboardRow({
               style={{ width: `${barPct * (1 - tradeShare)}%` }}
             />
           </div>
-          <span className="text-[10px] text-eve-dim tabular-nums w-16 text-right">
+          <span className="text-[11px] text-fg-tertiary tabular-nums w-16 text-right">
             {row.roi_percent == null ? "—" : `${row.roi_percent.toFixed(1)}%`}
           </span>
         </div>
@@ -257,7 +257,7 @@ function LeaderboardRow({
       </div>
 
       {open && (
-        <div className="px-3 pb-2 pl-10 text-[10px] text-eve-dim space-y-0.5">
+        <div className="px-3 pb-2 pl-10 text-[11px] text-fg-tertiary space-y-0.5">
           <div className="flex flex-wrap gap-x-4">
             <span>
               {t("leaderboardCostBasis")}: {formatIsk(row.cost_basis)}
@@ -312,8 +312,8 @@ function SplitLine({
   const roi = cost > 0 ? (pnl / cost) * 100 : null;
   return (
     <div>
-      <span className="text-eve-text">{label}</span>{" "}
-      <span className={pnl >= 0 ? "text-eve-profit" : "text-eve-error"}>
+      <span className="text-fg">{label}</span>{" "}
+      <span className={pnl >= 0 ? "text-profit" : "text-loss"}>
         {pnl >= 0 ? "+" : ""}
         {formatIsk(pnl)}
       </span>{" "}
@@ -336,10 +336,10 @@ function SourceChip({
 }) {
   const cls =
     source === "trade"
-      ? "border-emerald-500/40 text-emerald-400"
+      ? "bg-emerald-500/15 text-emerald-400"
       : source === "build"
-        ? "border-sky-500/40 text-sky-400"
-        : "border-eve-border text-eve-dim";
+        ? "bg-sky-500/15 text-sky-400"
+        : "bg-surface-2 text-fg-tertiary";
   const label =
     source === "trade"
       ? t("leaderboardSourceTrade")
@@ -347,7 +347,7 @@ function SourceChip({
         ? t("leaderboardSourceBuild")
         : t("leaderboardSourceBoth");
   return (
-    <span className={`px-1 py-px rounded-sm border text-[9px] ${cls}`}>
+    <span className={`px-1 py-px rounded-md border text-[11px] ${cls}`}>
       {label}
     </span>
   );
@@ -369,10 +369,10 @@ function MetricBtn({
       type="button"
       onClick={onClick}
       title={title}
-      className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+      className={`px-2 py-0.5 text-[10px] rounded-md border transition-colors ${
         active
           ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-          : "bg-eve-dark border-eve-border text-eve-dim hover:text-eve-text"
+          : "bg-surface-2 border-eve-border text-fg-tertiary hover:text-fg"
       }`}
     >
       {label}

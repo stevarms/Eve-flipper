@@ -154,7 +154,7 @@ describe("Analytics view fetch loop", () => {
     );
     await waitFor(() => expect(getJournalByType).toHaveBeenCalled());
 
-    await user.click(screen.getByRole("button", { name: "Analytics" }));
+    await user.click(screen.getByRole("radio", { name: "Analytics" }));
     await waitFor(() => expect(getJournalAnalytics).toHaveBeenCalled());
 
     // Hold still and confirm the count stopped moving. A loop keeps climbing.
