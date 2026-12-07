@@ -153,3 +153,22 @@ export function Segmented<T extends string | number>({
     </div>
   );
 }
+
+/** "Why?" after a one-line notice: the long explanation, on hover or focus. */
+export function Why({ children, label = "Why?" }: { children: ReactNode; label?: ReactNode }) {
+  return (
+    <Tooltip delayDuration={150}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="ml-1 cursor-help text-eve-accent decoration-dotted underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none"
+        >
+          {label}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" align="start" className="max-w-md">
+        {children}
+      </TooltipContent>
+    </Tooltip>
+  );
+}

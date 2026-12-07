@@ -10,6 +10,7 @@ import { AddHoldingSheet } from "./positions/AddHoldingSheet";
 import { PositionRowDrawer } from "./positions/PositionRowDrawer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, Stat, Why } from "@/components/ui/stat";
 import { EmptyState } from "@/components/EmptyState";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 import { CopyPrice } from "@/components/ui/CopyPrice";
@@ -143,20 +144,19 @@ export function PositionsTab() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 p-4">
-      {/* Header: states the model and its exclusions in plain English. */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 max-w-3xl">
-          <h2 className="font-ui text-t-title font-semibold text-fg">{t("tabPositions")}</h2>
-          <p className="mt-0.5 font-ui text-t-cell leading-relaxed text-fg-tertiary">
-            {t("positionsSubtitle")}
-          </p>
-        </div>
+    <div className="flex h-full min-h-0 flex-col gap-3 bg-surface-0 p-4">
+      {/* Toolbar. The page header names the page; this line states the model
+          in one sentence, with the full version under "Why?". */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 text-[13px] text-fg-tertiary">
+          {t("positionsSubtitleShort")}
+          <Why>{t("positionsSubtitle")}</Why>
+        </p>
         <div className="flex shrink-0 items-center gap-2">
           <select
             value={sortKey}
             onChange={(e) => setSortKey(e.target.value as SortKey)}
-            className="h-8 rounded-sm border border-eve-border bg-surface-1 px-2 font-ui text-t-body text-fg"
+            className="h-8 rounded-md border border-eve-border bg-surface-1 px-2 text-[13px] text-fg"
             aria-label={t("positionsSortBy")}
           >
             <option value="unrealized">{t("positionsColUnrealized")}</option>
@@ -164,7 +164,7 @@ export function PositionsTab() {
             <option value="age">{t("positionsColAge")}</option>
             <option value="item">{t("colItem")}</option>
           </select>
-          <label className="inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-sm border border-eve-border bg-surface-1 px-2 font-ui text-t-body text-fg-secondary hover:text-fg">
+          <label className="inline-flex h-8 cursor-pointer select-none items-center gap-1.5 rounded-md border border-eve-border bg-surface-1 px-2 text-[13px] text-fg-secondary hover:text-fg">
             <input
               id="positions-hide-fully-listed"
               type="checkbox"
@@ -174,9 +174,7 @@ export function PositionsTab() {
             />
             {t("positionsHideFullyListed")}
             {hideFullyListed && hiddenFullyListed > 0 && (
-              <span className="font-num tnum text-t-caption text-fg-tertiary">
-                ({hiddenFullyListed})
-              </span>
+              <span className="tabular-nums text-xs text-fg-tertiary">({hiddenFullyListed})</span>
             )}
           </label>
           <Button variant="primary" size="md" onClick={() => setAdding(true)}>
@@ -189,74 +187,90 @@ export function PositionsTab() {
         </div>
       </div>
 
-      {error && (
-        <div className="rounded-sm border border-loss/50 bg-loss/10 px-3 py-2 font-ui text-t-cell text-loss">
-          {error}
-        </div>
-      )}
-      {/* Withheld stock, stated. Dropping rows silently would be the same
-          mistake as showing them: the point is that they are not real, and that
-          the ledger and your hangar disagree by a knowable amount. */}
-      {(data?.phantom_count ?? 0) > 0 && (
-        <div className="rounded-sm border border-warn/40 bg-warn/5 px-3 py-2 font-ui text-t-cell text-fg-secondary">
-          {t("positionsPhantomWithheld", {
-            count: String(data?.phantom_count ?? 0),
-            isk: formatIsk(data?.phantom_cost_basis ?? 0),
-          })}
-        </div>
-      )}
-      {(data?.reconciled_count ?? 0) > 0 && (
-        <div className="rounded-sm border border-warn/40 bg-warn/5 px-3 py-2 font-ui text-t-cell text-fg-secondary">
-          {t("positionsReconciledSummary", {
-            count: String(data?.reconciled_count ?? 0),
-            isk: formatIsk(data?.reconciled_write_off_isk ?? 0),
-          })}
-        </div>
-      )}
-      {data?.assets_failed && (
-        <div className="rounded-sm border border-warn/50 bg-warn/10 px-3 py-2 font-ui text-t-cell text-warn">
-          {t("positionsAssetsFailed")}
-        </div>
-      )}
-      {data?.pricing_failed && (
-        <div className="rounded-sm border border-warn/50 bg-warn/10 px-3 py-2 font-ui text-t-cell text-warn">
-          {t("positionsPricingFailed")}
-        </div>
-      )}
-      {data?.orders_failed && (
-        <div className="rounded-sm border border-warn/50 bg-warn/10 px-3 py-2 font-ui text-t-cell text-warn">
-          {t("positionsOrdersFailed")}
+      {error && <div className="rounded-lg bg-loss/10 px-3 py-2 text-[13px] text-loss">{error}</div>}
+      {/* Read failures are warnings: the numbers below are incomplete. */}
+      {(data?.assets_failed || data?.pricing_failed || data?.orders_failed) && (
+        <div className="space-y-0.5 rounded-lg bg-warn/10 px-3 py-2 text-[13px] text-warn">
+          {data?.assets_failed && <div>{t("positionsAssetsFailed")}</div>}
+          {data?.pricing_failed && <div>{t("positionsPricingFailed")}</div>}
+          {data?.orders_failed && <div>{t("positionsOrdersFailed")}</div>}
         </div>
       )}
 
       {data && rows.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <KPITile label={t("positionsKpiPositions")} value={String(rows.length)} />
-          <KPITile label={t("positionsKpiCost")} value={`${formatIsk(data.total_cost_basis)} ISK`} />
-          <KPITile label={t("positionsKpiValue")} value={`${formatIsk(data.total_market_value)} ISK`} />
-          <KPITile
-            label={t("positionsKpiUnrealized")}
-            value={`${data.total_unrealized >= 0 ? "+" : ""}${formatIsk(data.total_unrealized)} ISK`}
-            tone={data.total_unrealized >= 0 ? "profit" : "loss"}
-          />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Card>
+            <Stat label={t("positionsKpiPositions")} value={String(rows.length)} size="lg" />
+          </Card>
+          <Card>
+            <Stat label={t("positionsKpiCost")} value={`${formatIsk(data.total_cost_basis)} ISK`} size="lg" />
+          </Card>
+          <Card>
+            <Stat label={t("positionsKpiValue")} value={`${formatIsk(data.total_market_value)} ISK`} size="lg" />
+          </Card>
+          <Card>
+            <Stat
+              label={t("positionsKpiUnrealized")}
+              value={`${data.total_unrealized >= 0 ? "+" : ""}${formatIsk(data.total_unrealized)} ISK`}
+              tone={data.total_unrealized >= 0 ? "profit" : "loss"}
+              size="lg"
+              sub={t("positionsNetOfFees")}
+            />
+          </Card>
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-auto rounded-sm border border-eve-border bg-surface-1">
+      {/* Withheld and corrected stock, stated in one line each. Dropping rows
+          silently would be the same mistake as showing them: the ledger and the
+          hangars disagree by a knowable amount. */}
+      {((data?.phantom_count ?? 0) > 0 || (data?.reconciled_count ?? 0) > 0) && (
+        <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-fg-tertiary">
+          {(data?.phantom_count ?? 0) > 0 && (
+            <span>
+              {t("positionsPhantomShort", {
+                count: String(data?.phantom_count ?? 0),
+                isk: formatIsk(data?.phantom_cost_basis ?? 0),
+              })}
+              <Why>
+                {t("positionsPhantomWithheld", {
+                  count: String(data?.phantom_count ?? 0),
+                  isk: formatIsk(data?.phantom_cost_basis ?? 0),
+                })}
+              </Why>
+            </span>
+          )}
+          {(data?.reconciled_count ?? 0) > 0 && (
+            <span>
+              {t("positionsReconciledShort", {
+                count: String(data?.reconciled_count ?? 0),
+                isk: formatIsk(data?.reconciled_write_off_isk ?? 0),
+              })}
+              <Why>
+                {t("positionsReconciledSummary", {
+                  count: String(data?.reconciled_count ?? 0),
+                  isk: formatIsk(data?.reconciled_write_off_isk ?? 0),
+                })}
+              </Why>
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-auto rounded-[10px] bg-surface-1">
         {loading && !data && <LoadingBlock label={t("positionsLoading")} />}
         {!loading && rows.length === 0 && (
           <EmptyState reason="no_data" hints={[t("positionsEmptyHint")]} />
         )}
         {rows.length > 0 && (
           <table className="w-full">
-            <thead className="sticky top-0 z-10 bg-surface-0">
-              <tr className="font-ui text-t-caption text-fg-tertiary">
-                <th className="px-2 py-1.5 text-left font-medium">{t("colItem")}</th>
-                <th className="px-2 py-1.5 text-right font-medium">{t("positionsColQty")}</th>
-                <th className="px-2 py-1.5 text-right font-medium">{t("positionsColAvgCost")}</th>
-                <th className="px-2 py-1.5 text-right font-medium">{t("positionsColNow")}</th>
-                <th className="px-2 py-1.5 text-right font-medium">{t("positionsColUnrealized")}</th>
-                <th className="px-2 py-1.5 text-right font-medium">{t("positionsColAge")}</th>
+            <thead className="sticky top-0 z-10 bg-surface-1">
+              <tr className="border-b border-eve-border text-xs text-fg-tertiary">
+                <th className="px-3 py-2 text-left font-medium">{t("colItem")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("positionsColQty")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("positionsColAvgCost")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("positionsColNow")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("positionsColUnrealized")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("positionsColAge")}</th>
                 <th className="w-px px-2 py-1.5" />
               </tr>
             </thead>
@@ -393,7 +407,7 @@ function Row({
   const priced = row.market_price > 0;
   return (
     <tr
-      className="h-row cursor-pointer border-t border-eve-border/50 hover:bg-eve-accent/5"
+      className="h-row cursor-pointer border-b border-eve-border/40 transition-colors hover:bg-surface-2/70"
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("button, a")) return;
         onInspect(row);
@@ -411,7 +425,7 @@ function Row({
         />
         <PositionWhere locations={row.locations} assetsFailed={assetsFailed} source={row.source} t={t} />
       </td>
-      <td className="px-2 py-1 text-right font-num tnum text-t-cell text-fg-secondary">
+      <td className="px-3 py-1.5 text-right font-num tnum text-t-cell text-fg-secondary">
         {row.reconciled && row.ledger_qty ? (
           <span
             className="mr-1 text-t-caption text-warn-dim line-through"
@@ -425,10 +439,10 @@ function Row({
         ) : null}
         {formatNumber(row.qty)}
       </td>
-      <td className="px-2 py-1 text-right font-num tnum text-t-cell text-fg-secondary">
+      <td className="px-3 py-1.5 text-right font-num tnum text-t-cell text-fg-secondary">
         {formatUnitPrice(row.avg_unit_cost)}
       </td>
-      <td className="px-2 py-1 text-right font-num tnum text-t-cell text-fg">
+      <td className="px-3 py-1.5 text-right font-num tnum text-t-cell text-fg">
         {priced ? (
           <span className="inline-flex items-center justify-end gap-1">
             {formatUnitPrice(row.market_price)}
@@ -440,7 +454,7 @@ function Row({
           </span>
         )}
       </td>
-      <td className="px-2 py-1 text-right">
+      <td className="px-3 py-1.5 text-right">
         {priced ? (
           <div className="leading-tight">
             <div
@@ -461,10 +475,10 @@ function Row({
           <span className="text-fg-tertiary">—</span>
         )}
       </td>
-      <td className="px-2 py-1 text-right font-num tnum text-t-cell text-fg-secondary">
+      <td className="px-3 py-1.5 text-right font-num tnum text-t-cell text-fg-secondary">
         {t("positionsAgeDays", { n: row.days_held })}
       </td>
-      <td className="px-2 py-1 text-right">
+      <td className="px-3 py-1.5 text-right">
         {/* Status, most decision-relevant first. A holding behind a target is
             the reason it is absent from Today's queue, so it has to be legible
             here rather than only inside the drawer. */}
@@ -497,31 +511,5 @@ function Row({
         </span>
       </td>
     </tr>
-  );
-}
-
-function KPITile({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone?: "profit" | "loss";
-}) {
-  return (
-    <div className="rounded-sm border border-eve-border bg-surface-1 px-3 py-2">
-      <div className="font-ui text-t-caption text-fg-tertiary">{label}</div>
-      <div
-        className={cn(
-          "font-num tnum text-t-title",
-          tone === "profit" && "text-profit",
-          tone === "loss" && "text-loss",
-          !tone && "text-fg",
-        )}
-      >
-        {value}
-      </div>
-    </div>
   );
 }
