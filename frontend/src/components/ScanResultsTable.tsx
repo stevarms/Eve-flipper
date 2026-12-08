@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Copy } from "lucide-react";
+import { Copy, SlidersHorizontal, X } from "lucide-react";
 import {
   Fragment,
   memo,
@@ -598,7 +598,7 @@ const RATIO_COLUMNS: ReadonlySet<string> = new Set([
 ]);
 
 function scanCellToneClass(col: { key: string; numeric?: boolean }, row: FlipResult): string {
-  if (!col.numeric) return "text-eve-text";
+  if (!col.numeric) return "text-fg";
   if (PROFIT_COLUMNS.has(col.key) || RATIO_COLUMNS.has(col.key)) {
     const raw = (row as unknown as Record<string, unknown>)[col.key];
     const n = typeof raw === "number" ? raw : Number.NaN;
@@ -757,10 +757,10 @@ const ScanCacheControls = memo(function ScanCacheControls({
           void handleRebootCache();
         }}
         disabled={cacheRebooting}
-        className={`px-2 py-0.5 rounded-sm border bg-eve-dark/40 text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+        className={`px-2 py-0.5 rounded-md text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
           isCacheStale
-            ? "border-red-500/60 text-red-300 hover:bg-red-900/20"
-            : "border-eve-border/60 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+            ? "text-loss hover:bg-loss/10"
+            : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
         }`}
         title={t("cacheHardResetTitle")}
       >
@@ -768,10 +768,10 @@ const ScanCacheControls = memo(function ScanCacheControls({
       </button>
       <button
         type="button"
-        className={`px-2 py-0.5 rounded-sm border text-[11px] font-mono transition-colors ${
+        className={`px-2 py-0.5 rounded-md text-[11px] tabular-nums transition-colors ${
           isCacheStale
-            ? "border-red-500/50 text-red-300 bg-red-950/30"
-            : "border-eve-border/60 text-eve-accent bg-eve-dark/40 hover:border-eve-accent/50"
+            ? "bg-loss/15 text-loss"
+            : "text-fg-secondary hover:bg-surface-2"
         }`}
         title={cacheTooltip}
       >
@@ -2599,7 +2599,7 @@ export function ScanResultsTable({
     <div ref={keyNavRootRef} className="relative flex-1 flex flex-col min-h-0">
       {/* Toolbar */}
       <div className="shrink-0 flex items-center gap-2 px-2 py-1.5 text-xs">
-        <div className="flex items-center gap-2 text-eve-dim">
+        <div className="flex items-center gap-2 text-fg-tertiary">
           {scanning ? (
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-eve-accent animate-pulse" />
@@ -2613,7 +2613,7 @@ export function ScanResultsTable({
             )
           ) : null}
           {!scanning && results.length > 0 && hiddenCounts.total > 0 && (
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               |{" "}
               {t("hiddenVisibleSummary", {
                 visible: displaySorted.length,
@@ -2646,35 +2646,35 @@ export function ScanResultsTable({
 
         {/* Pagination */}
         {!isRegionGrouped && !isItemGrouped && displaySorted.length > PAGE_SIZE && (
-          <div className="flex items-center gap-1 text-eve-dim">
+          <div className="flex items-center gap-1 text-fg-tertiary">
             <button
               onClick={() => setPage(0)}
               disabled={safePage === 0}
-              className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               «
             </button>
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={safePage === 0}
-              className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               ‹
             </button>
-            <span className="px-2 text-eve-text font-mono tabular-nums">
+            <span className="px-2 text-fg tabular-nums tabular-nums">
               {safePage + 1} / {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={safePage >= totalPages - 1}
-              className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               ›
             </button>
             <button
               onClick={() => setPage(totalPages - 1)}
               disabled={safePage >= totalPages - 1}
-              className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               »
             </button>
@@ -2684,7 +2684,7 @@ export function ScanResultsTable({
         {results.length > 0 && !scanning && (
           <>
             {!isRegionGrouped && (
-              <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] cursor-pointer">
+              <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2/60 text-[11px] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={groupByItem}
@@ -2698,7 +2698,7 @@ export function ScanResultsTable({
               type="button"
               onClick={() => setShowHiddenRows((v) => !v)}
               title={t("showHidden")}
-              className={`px-2 py-0.5 rounded-sm border text-[13px] transition-colors ${showHiddenRows ? "border-eve-accent/60 text-eve-accent bg-eve-accent/10" : "border-eve-border/60 text-eve-text/50 bg-eve-dark/40 hover:border-eve-accent/40 hover:text-eve-accent/70"}`}
+              className={`px-2 py-0.5 rounded-md text-[13px] transition-colors ${showHiddenRows ? "bg-eve-accent/15 text-eve-accent" : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"}`}
             >
               {showHiddenRows ? (
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
@@ -2715,7 +2715,7 @@ export function ScanResultsTable({
             <button
               type="button"
               onClick={() => setIgnoredModalOpen(true)}
-              className="px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+              className="px-2 py-0.5 rounded-md text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               title={t("hiddenOpenManagerTitle")}
             >
               {t("hiddenButton", { count: hiddenCounts.total })}
@@ -2731,12 +2731,12 @@ export function ScanResultsTable({
 
         {/* Route Safety filter */}
         {results.length > 0 && !scanning && (
-          <div className="inline-flex items-center rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] overflow-hidden">
+          <div className="inline-flex items-center rounded-md bg-surface-2/60 text-[11px] overflow-hidden">
             {(["all", "green", "yellow", "red", "unknown"] as const).map((lvl) => {
               const active = routeSafetyFilter === lvl;
               const dot =
                 lvl === "all" ? null : lvl === "unknown" ? (
-                  <span className="mr-0.5 text-eve-dim">?</span>
+                  <span className="mr-0.5 text-fg-tertiary">?</span>
                 ) : (
                   <span className={`inline-block w-1.5 h-1.5 rounded-full mr-0.5 ${
                     lvl === "green" ? "bg-green-400" : lvl === "yellow" ? "bg-yellow-400" : "bg-red-400"
@@ -2747,10 +2747,10 @@ export function ScanResultsTable({
                   key={lvl}
                   type="button"
                   onClick={() => setRouteSafetyFilter(lvl)}
-                  className={`px-1.5 py-0.5 border-r last:border-r-0 border-eve-border/40 flex items-center transition-colors ${
+                  className={`px-1.5 py-0.5 flex items-center transition-colors ${
                     active
-                      ? "bg-eve-accent/15 text-eve-accent border-eve-accent/40"
-                      : "text-eve-dim hover:text-eve-text"
+                      ? "bg-eve-accent/15 text-eve-accent"
+                      : "text-fg-tertiary hover:text-fg"
                   }`}
                   title={`Route safety: ${lvl}`}
                 >
@@ -2831,8 +2831,8 @@ export function ScanResultsTable({
           </>
         )}
         {isRegionGrouped && results.length > 0 && !scanning && (
-          <div className="inline-flex items-center gap-1 px-1 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px]">
-            <span className="text-eve-dim px-1">Sort:</span>
+          <div className="inline-flex items-center gap-1 px-1 py-0.5 rounded-md bg-surface-2/60 text-[11px]">
+            <span className="text-fg-tertiary px-1">Sort:</span>
             {([
               ["period_profit", "Period"],
               ["now_profit", "Now"],
@@ -2844,10 +2844,10 @@ export function ScanResultsTable({
                   key={mode}
                   type="button"
                   onClick={() => setRegionGroupSortMode(mode)}
-                  className={`px-1.5 py-0.5 rounded-sm border transition-colors ${
+                  className={`px-1.5 py-0.5 rounded-md transition-colors ${
                     active
-                      ? "border-eve-accent/70 bg-eve-accent/15 text-eve-accent"
-                      : "border-eve-border/50 text-eve-dim hover:text-eve-text"
+                      ? "bg-eve-accent/15 text-eve-accent"
+                      : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                   }`}
                 >
                   {label}
@@ -2864,15 +2864,15 @@ export function ScanResultsTable({
               ref={filterBtnRef}
               type="button"
               onClick={() => { setFilterPanelOpen((v) => !v); setFilterSearch(""); }}
-              className={`relative px-2 py-0.5 rounded-sm border text-[11px] transition-colors ${
+              className={`relative px-2 py-0.5 rounded-md text-[11px] transition-colors ${
                 filterPanelOpen || activeCount > 0
-                  ? "border-eve-accent/70 bg-eve-accent/15 text-eve-accent"
-                  : "border-eve-border/60 bg-eve-dark/40 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  ? "bg-eve-accent/15 text-eve-accent"
+                  : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
               title="Open item filter (category · group · security)"
             >
-              ⚙ Filters{activeCount > 0 && (
-                <span className="ml-1 px-1 rounded-full bg-eve-accent text-eve-on-accent text-[9px] font-bold">{activeCount}</span>
+              <SlidersHorizontal className="mr-1 inline h-3 w-3 align-[-2px]" />Filters{activeCount > 0 && (
+                <span className="ml-1 px-1 rounded-full bg-eve-accent text-eve-on-accent text-[11px] font-bold">{activeCount}</span>
               )}
             </button>
           );
@@ -2883,7 +2883,7 @@ export function ScanResultsTable({
       {isRegionGrouped && filterPanelOpen && results.length > 0 && (
         <div
           ref={filterPanelRef}
-          className="absolute z-40 top-[calc(var(--toolbar-h,36px)+2px)] left-0 right-0 mx-2 bg-eve-panel border border-eve-border rounded-sm shadow-2xl text-xs"
+          className="absolute z-40 top-[calc(var(--toolbar-h,36px)+2px)] left-0 right-0 mx-2 bg-surface-1 rounded-[10px] shadow-2xl text-xs"
           style={{ maxHeight: "60vh", display: "flex", flexDirection: "column" }}
         >
           {/* Header */}
@@ -2892,7 +2892,7 @@ export function ScanResultsTable({
 
             {/* Security */}
             <div className="flex items-center gap-1 ml-2">
-              <span className="text-eve-dim">Sec:</span>
+              <span className="text-fg-tertiary">Sec:</span>
               {(["all", "highsec", "lowsec", "nullsec"] as const).map((s) => {
                 const labels = {
                   all: "All",
@@ -2901,15 +2901,15 @@ export function ScanResultsTable({
                   nullsec: "<0.1",
                 } as const;
                 const activeColors = {
-                  all: "border-eve-accent/70 bg-eve-accent/15 text-eve-accent",
-                  highsec: "text-green-300 border-green-500/60 bg-green-900/20",
-                  lowsec: "text-yellow-300 border-yellow-500/60 bg-yellow-900/20",
-                  nullsec: "text-red-300 border-red-500/60 bg-red-900/20",
+                  all: "bg-eve-accent/15 text-eve-accent",
+                  highsec: "bg-profit/15 text-profit",
+                  lowsec: "bg-warn/15 text-warn",
+                  nullsec: "bg-loss/15 text-loss",
                 } as const;
                 const active = securityFilter === s;
                 return (
                   <button key={s} onClick={() => setSecurityFilter(s)}
-                    className={`px-1.5 py-0.5 rounded-sm border transition-colors ${active ? activeColors[s] : "border-eve-border/50 text-eve-dim hover:text-eve-text"}`}>
+                    className={`px-1.5 py-0.5 rounded-md transition-colors ${active ? activeColors[s] : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}>
                     {labels[s]}
                   </button>
                 );
@@ -2921,7 +2921,7 @@ export function ScanResultsTable({
             {/* Reset all */}
             {(categoryFilter.size > 0 || groupFilter.size > 0 || securityFilter !== "all") && (
               <button onClick={() => { setCategoryFilter(new Set()); setGroupFilter(new Set()); setSecurityFilter("all"); }}
-                className="px-2 py-0.5 rounded-sm border border-red-500/50 text-red-300 hover:bg-red-900/20 transition-colors">
+                className="px-2 py-0.5 rounded-md text-loss hover:bg-loss/10 transition-colors">
                 Reset all
               </button>
             )}
@@ -2933,10 +2933,10 @@ export function ScanResultsTable({
               placeholder="Search categories / groups…"
               value={filterSearch}
               onChange={(e) => setFilterSearch(e.target.value)}
-              className="w-48 px-2 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-eve-text placeholder-eve-dim focus:outline-none focus:border-eve-accent"
+              className="w-48 px-2 py-0.5 rounded-md border border-eve-border bg-surface-0 text-fg placeholder:text-fg-tertiary focus:outline-none focus:border-eve-accent"
             />
 
-            <button onClick={() => setFilterPanelOpen(false)} className="text-eve-dim hover:text-eve-text ml-1">✕</button>
+            <button onClick={() => setFilterPanelOpen(false)} className="ml-1 text-fg-tertiary hover:text-fg" aria-label="Close"><X className="h-3.5 w-3.5" /></button>
           </div>
 
           {/* Scrollable body */}
@@ -2949,10 +2949,10 @@ export function ScanResultsTable({
               return (
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-eve-dim text-[10px]">Category</span>
+                    <span className="text-fg-tertiary text-[11px]">Category</span>
                     {categoryFilter.size > 0 && (
                       <button onClick={() => { setCategoryFilter(new Set()); setGroupFilter(new Set()); }}
-                        className="text-red-400 hover:text-red-300 text-[10px]">✕ clear</button>
+                        className="text-loss hover:opacity-80 text-[11px]">✕ clear</button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -2964,7 +2964,7 @@ export function ScanResultsTable({
                             setCategoryFilter((prev) => { const n = new Set(prev); if (active) n.delete(id); else n.add(id); return n; });
                             setGroupFilter(new Set());
                           }}
-                          className={`px-2 py-0.5 rounded-sm border transition-colors ${active ? "border-eve-accent/70 bg-eve-accent/15 text-eve-accent" : "border-eve-border/50 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"}`}>
+                          className={`px-2 py-0.5 rounded-md transition-colors ${active ? "bg-eve-accent/15 text-eve-accent" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}>
                           {name} <span className="opacity-60">{count}</span>
                         </button>
                       );
@@ -2982,10 +2982,10 @@ export function ScanResultsTable({
               return (
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-eve-dim text-[10px]">Group</span>
+                    <span className="text-fg-tertiary text-[11px]">Group</span>
                     {groupFilter.size > 0 && (
                       <button onClick={() => setGroupFilter(new Set())}
-                        className="text-red-400 hover:text-red-300 text-[10px]">✕ clear</button>
+                        className="text-loss hover:opacity-80 text-[11px]">✕ clear</button>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1">
@@ -2994,7 +2994,7 @@ export function ScanResultsTable({
                       return (
                         <button key={name}
                           onClick={() => setGroupFilter((prev) => { const n = new Set(prev); if (active) n.delete(name); else n.add(name); return n; })}
-                          className={`px-2 py-0.5 rounded-sm border transition-colors ${active ? "border-sky-400/70 bg-sky-900/20 text-sky-300" : "border-eve-border/50 text-eve-dim hover:border-sky-400/40 hover:text-eve-text"}`}>
+                          className={`px-2 py-0.5 rounded-md transition-colors ${active ? "bg-sky-500/15 text-sky-300" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}>
                           {name} <span className="opacity-60">{count}</span>
                         </button>
                       );
@@ -3009,23 +3009,23 @@ export function ScanResultsTable({
 
       {showColumnPanel && (
         <div className="shrink-0 px-2 pb-2">
-          <div className="border border-eve-border rounded-sm bg-eve-dark/40 p-2 text-xs">
+          <div className="rounded-[10px] bg-surface-1 p-2 text-xs">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-eve-dim">{t("columnsPanelTitle")}</span>
+              <span className="text-fg-tertiary">{t("columnsPanelTitle")}</span>
               <button
                 type="button"
                 onClick={() => {
                   columnsUserTouchedRef.current = true;
                   setHiddenColumns(new Set());
                 }}
-                className="px-2 py-0.5 rounded-sm border border-eve-border/60 hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               >
                 {t("columnsShowAll")}
               </button>
               <button
                 type="button"
                 onClick={resetColumns}
-                className="px-2 py-0.5 rounded-sm border border-eve-border/60 hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               >
                 {t("columnsReset")}
               </button>
@@ -3089,17 +3089,17 @@ export function ScanResultsTable({
                         else if (e.key === "ArrowRight") { e.preventDefault(); moveColumn(col.key, 1); }
                       }}
                       className={[
-                        "flex items-center gap-1.5 rounded-sm border px-2 py-1 cursor-grab active:cursor-grabbing select-none transition-all duration-150",
+                        "flex items-center gap-1.5 rounded-md px-2 py-1 cursor-grab active:cursor-grabbing select-none transition-all duration-150",
                         isDragged
-                          ? "opacity-30 scale-95 border-eve-accent/30 bg-eve-accent/5"
+                          ? "opacity-30 scale-95 bg-eve-accent/5"
                           : isOver
-                            ? "border-eve-accent/50 bg-eve-accent/10"
+                            ? "bg-eve-accent/15"
                             : colDraggedKey
-                              ? "border-eve-border/30 bg-eve-panel/40"
-                              : "border-eve-border/40 bg-eve-panel/60 hover:border-eve-accent/30 hover:bg-eve-accent/5",
+                              ? "bg-surface-1/40"
+                              : "bg-surface-1 hover:bg-eve-accent/10",
                       ].join(" ")}
                     >
-                      <span className="text-eve-dim/40 text-[11px] leading-none">⠿</span>
+                      <span className="text-fg-tertiary/40 text-[11px] leading-none">⠿</span>
                       <label className="flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="checkbox"
@@ -3107,7 +3107,7 @@ export function ScanResultsTable({
                           onChange={(e) => toggleColumnVisibility(col.key, e.target.checked)}
                           className="accent-eve-accent w-3 h-3"
                         />
-                        <span className={visible ? "text-eve-text" : "text-eve-dim/50 line-through"}>
+                        <span className={visible ? "text-fg" : "text-fg-tertiary/50 line-through"}>
                           {t(col.labelKey)}
                         </span>
                       </label>
@@ -3118,10 +3118,10 @@ export function ScanResultsTable({
                           e.stopPropagation();
                           toggleColumnPin(col.key);
                         }}
-                        className={`px-1 py-0.5 rounded-sm border text-[10px] ${
+                        className={`px-1 py-0.5 rounded-md text-[10px] ${
                           pinnedColumns.has(col.key)
-                            ? "border-eve-accent/70 text-eve-accent bg-eve-accent/10"
-                            : "border-eve-border/50 text-eve-dim hover:text-eve-accent"
+                            ? "bg-eve-accent/15 text-eve-accent"
+                            : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                         }`}
                         title="Pin/freeze column"
                       >
@@ -3134,7 +3134,7 @@ export function ScanResultsTable({
                         value={columnWidths[col.key] ?? columnDefaultWidthPx(col.width)}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => setColumnWidth(col.key, Number(e.target.value))}
-                        className="w-14 px-1 py-0.5 bg-eve-input border border-eve-border rounded-sm text-[10px] text-eve-text font-mono"
+                        className="w-14 px-1 py-0.5 bg-surface-0 border border-eve-border rounded-md text-[10px] text-fg tabular-nums"
                         title="Column width in pixels"
                       />
                     </div>
@@ -3227,7 +3227,7 @@ export function ScanResultsTable({
                       placeholder={
                         col.numeric ? "e.g. >100" : t("filterPlaceholder")
                       }
-                      className="w-full px-2 py-0.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-xs font-mono placeholder:text-eve-dim/50 focus:outline-none focus:border-eve-accent/50 transition-colors"
+                      className="w-full px-2 py-0.5 bg-surface-0 border border-eve-border rounded-md text-fg text-xs tabular-nums placeholder:text-fg-tertiary/50 focus:outline-none focus:border-eve-accent/50 transition-colors"
                     />
                   </th>
                 ))}
@@ -3242,7 +3242,7 @@ export function ScanResultsTable({
                     const collapsed = effectiveCollapsedRegionGroups.has(group.key);
                     return (
                       <Fragment key={`group:${group.key}`}>
-                        <tr className="border-b border-eve-border/60 bg-eve-dark/50">
+                        <tr className="border-b border-eve-border/40 bg-surface-2/50">
                           <td colSpan={columnDefs.length + 2} className="px-2 py-1.5">
                             <button
                               type="button"
@@ -3259,16 +3259,16 @@ export function ScanResultsTable({
                                   });
                                 });
                               }}
-                              className="inline-flex items-center gap-2 text-xs text-eve-text hover:text-eve-accent transition-colors"
+                              className="inline-flex items-center gap-2 text-xs text-fg hover:text-eve-accent transition-colors"
                             >
                               <span className="text-eve-accent">
                                 {collapsed ? "▶" : "▼"}
                               </span>
                               <span className="font-medium">{group.label}</span>
-                              <span className="text-eve-dim">
+                              <span className="text-fg-tertiary">
                                 {group.rows.length}
                               </span>
-                              <span className="text-eve-accent font-mono">
+                              <span className="text-eve-accent tabular-nums">
                                 {regionGroupSortMode === "trade_score"
                                   ? `Score ${group.sortValue.toFixed(1)}`
                                   : formatISK(group.sortValue)}
@@ -3288,7 +3288,7 @@ export function ScanResultsTable({
                                 return rendered;
                               })}
                               {hasMore && (
-                                <tr className="bg-eve-dark/30">
+                                <tr className="bg-surface-2/30">
                                   <td colSpan={columnDefs.length + 2} className="px-4 py-1.5 text-center">
                                     <button
                                       type="button"
@@ -3299,7 +3299,7 @@ export function ScanResultsTable({
                                           return next;
                                         })
                                       }
-                                      className="text-[11px] text-eve-dim hover:text-eve-accent transition-colors"
+                                      className="text-[11px] text-fg-tertiary hover:text-eve-accent transition-colors"
                                     >
                                       Show all {group.rows.length} items ({group.rows.length - limit} more) ↓
                                     </button>
@@ -3341,7 +3341,7 @@ export function ScanResultsTable({
                             return rendered;
                           })}
                           {hasMore && (
-                            <tr className="bg-eve-dark/30">
+                            <tr className="bg-surface-2/30">
                               <td colSpan={columnDefs.length + 2} className="px-4 py-1.5 text-center">
                                 <button
                                   type="button"
@@ -3352,7 +3352,7 @@ export function ScanResultsTable({
                                       return next;
                                     })
                                   }
-                                  className="text-[11px] text-eve-dim hover:text-eve-accent transition-colors"
+                                  className="text-[11px] text-fg-tertiary hover:text-eve-accent transition-colors"
                                 >
                                   Show all {group.rows.length} items ({group.rows.length - limit} more) ↓
                                 </button>
@@ -3368,7 +3368,7 @@ export function ScanResultsTable({
               <tr>
                 <td colSpan={columnDefs.length + 2} className="p-0">
                   {results.length > 0 && hiddenCounts.total > 0 && !showHiddenRows ? (
-                    <div className="p-6 text-center text-sm text-eve-dim">
+                    <div className="p-6 text-center text-sm text-fg-tertiary">
                       {t("hiddenAllRowsPrefix")}{" "}
                       <span className="text-eve-accent">{t("showHidden")}</span>{" "}
                       {t("hiddenAllRowsOrOpen")}{" "}
@@ -3390,20 +3390,20 @@ export function ScanResultsTable({
       {/* Summary footer */}
       {summary && displaySorted.length > 0 && (
         <div className="shrink-0 flex items-center gap-6 px-3 py-1.5 border-t border-eve-border text-xs">
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("colRealProfit")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">
+            <span className="text-eve-accent tabular-nums font-semibold">
               {formatISK(summary.totalProfit)}
             </span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("avgMargin")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">
+            <span className="text-eve-accent tabular-nums font-semibold">
               {formatMargin(summary.avgMargin)}
             </span>
           </span>
           {selectedIds.size > 0 && (
-            <span className="text-eve-dim italic">
+            <span className="text-fg-tertiary italic">
               ({t("selected", { count: selectedIds.size })})
             </span>
           )}
@@ -3419,7 +3419,7 @@ export function ScanResultsTable({
           />
           <div
             ref={contextMenuRef}
-            className="fixed z-50 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow-strong py-1 min-w-[200px]"
+            className="fixed z-50 bg-surface-1 rounded-[10px] shadow-xl py-1 min-w-[200px]"
             style={{ left: contextMenu.x, top: contextMenu.y }}
           >
             <ContextItem
@@ -3606,13 +3606,13 @@ export function ScanResultsTable({
             className="fixed inset-0 z-[60] bg-black/70"
             onClick={() => setIgnoredModalOpen(false)}
           />
-          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
+          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-[10px] bg-surface-1 shadow-xl p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm text-eve-text font-semibold">
+                <h3 className="text-sm text-fg font-semibold">
                   {t("hiddenDealsTitle")}
                 </h3>
-                <p className="text-[11px] text-eve-dim mt-0.5">
+                <p className="text-[11px] text-fg-tertiary mt-0.5">
                   {t("hiddenSummary", {
                     done: hiddenCounts.done,
                     ignored: hiddenCounts.ignored,
@@ -3623,7 +3623,7 @@ export function ScanResultsTable({
               <button
                 type="button"
                 onClick={() => setIgnoredModalOpen(false)}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs"
+                className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs"
               >
                 {t("close")}
               </button>
@@ -3634,7 +3634,7 @@ export function ScanResultsTable({
                 value={ignoredSearch}
                 onChange={(e) => setIgnoredSearch(e.target.value)}
                 placeholder={t("hiddenSearchItemOrStation")}
-                className="h-8 px-2 min-w-[240px] rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs"
+                className="h-8 px-2 min-w-[240px] rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
               />
               <div className="flex items-center gap-1">
                 {(["all", "done", "ignored"] as HiddenFilterTab[]).map((tab) => (
@@ -3642,10 +3642,10 @@ export function ScanResultsTable({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
+                    className={`px-2 py-1 rounded-md text-xs transition-colors ${
                       ignoredTab === tab
-                        ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                        : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
+                        ? "bg-eve-accent/15 text-eve-accent"
+                        : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     }`}
                   >
                     {tab === "all"
@@ -3663,7 +3663,7 @@ export function ScanResultsTable({
                   void unhideRowsByKeys([...ignoredSelectedKeys]);
                 }}
                 disabled={ignoredSelectedKeys.size === 0}
-                className="px-2 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenUnignoreSelected")}
               </button>
@@ -3673,7 +3673,7 @@ export function ScanResultsTable({
                   void clearDoneHiddenRows();
                 }}
                 disabled={hiddenCounts.done === 0}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/40 hover:text-eve-accent transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenClearDone")}
               </button>
@@ -3683,16 +3683,16 @@ export function ScanResultsTable({
                   void clearAllHiddenRows();
                 }}
                 disabled={hiddenCounts.total === 0}
-                className="px-2 py-1 rounded-sm border border-red-500/50 text-red-300 hover:bg-red-500/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md text-loss hover:bg-loss/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenClearAll")}
               </button>
             </div>
 
-            <div className="mt-3 flex-1 min-h-0 border border-eve-border/60 rounded-sm overflow-auto eve-scrollbar">
+            <div className="mt-3 flex-1 min-h-0 rounded-md overflow-auto eve-scrollbar">
               {filteredHiddenEntries.length > 0 ? (
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0 bg-eve-dark/95 border-b border-eve-border/60">
+                  <thead className="sticky top-0 bg-surface-2/95 border-b border-eve-border/40">
                     <tr>
                       <th className="w-8 px-2 py-1 text-center">
                         <input
@@ -3715,29 +3715,29 @@ export function ScanResultsTable({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("colItem")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("hiddenColRoute")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("colType")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("updated")}
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim">
+                      <th className="px-2 py-1 text-right text-fg-tertiary">
                         {t("orderDeskAction")}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredHiddenEntries.map((entry, idx) => (
+                    {filteredHiddenEntries.map((entry) => (
                       <tr
                         key={entry.key}
-                        className={`border-b border-eve-border/30 ${
-                          idx % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
+                        className={`border-b border-eve-border/40 ${
+                          "hover:bg-surface-2/70"
                         }`}
                       >
                         <td className="px-2 py-1 text-center">
@@ -3755,16 +3755,16 @@ export function ScanResultsTable({
                             className="accent-eve-accent"
                           />
                         </td>
-                        <td className="px-2 py-1 text-eve-text">{entry.typeName}</td>
-                        <td className="px-2 py-1 text-eve-dim truncate">
+                        <td className="px-2 py-1 text-fg">{entry.typeName}</td>
+                        <td className="px-2 py-1 text-fg-tertiary truncate">
                           {`${entry.buyStation} -> ${entry.sellStation}`}
                         </td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] ${
                               entry.mode === "ignored"
-                                ? "border-red-500/40 text-red-300 bg-red-950/30"
-                                : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
+                                ? "bg-loss/15 text-loss"
+                                : "bg-eve-accent/15 text-eve-accent"
                             }`}
                           >
                             {entry.mode === "ignored"
@@ -3772,7 +3772,7 @@ export function ScanResultsTable({
                               : t("hiddenFilterDone")}
                           </span>
                         </td>
-                        <td className="px-2 py-1 text-eve-dim font-mono">
+                        <td className="px-2 py-1 text-fg-tertiary tabular-nums">
                           {new Date(entry.updatedAt).toLocaleString()}
                         </td>
                         <td className="px-2 py-1 text-right">
@@ -3781,7 +3781,7 @@ export function ScanResultsTable({
                             onClick={() => {
                               void unhideRowsByKeys([entry.key]);
                             }}
-                            className="px-2 py-0.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[11px]"
+                            className="px-2 py-0.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors text-[11px]"
                           >
                             {t("hiddenUnignore")}
                           </button>
@@ -3791,7 +3791,7 @@ export function ScanResultsTable({
                   </tbody>
                 </table>
               ) : (
-                <div className="h-full flex items-center justify-center text-eve-dim text-xs">
+                <div className="h-full flex items-center justify-center text-fg-tertiary text-xs">
                   {t("hiddenNoRowsForFilter")}
                 </div>
               )}
@@ -3908,7 +3908,7 @@ function TradeScoreBadge({ score }: { score: number }) {
   const empty = "░".repeat(10 - bar);
   return (
     <span
-      className={`font-mono tabular-nums ${color}`}
+      className={`tabular-nums tabular-nums ${color}`}
       title={`Trade Score: ${s}/100\n${filled}${empty}`}
     >
       {s}
@@ -3929,17 +3929,17 @@ function RouteSafetyCell({
   onRouteSafetyClick: (from: number, to: number, e: import("react").MouseEvent) => void;
 }) {
   if (!entry) {
-    return <span className="text-eve-dim/30 text-[10px]">—</span>;
+    return <span className="text-fg-tertiary/30 text-[10px]">—</span>;
   }
   if (entry.status === "loading") {
-    return <span className="text-eve-dim/50 text-[10px] animate-pulse">·</span>;
+    return <span className="text-fg-tertiary/50 text-[10px] animate-pulse">·</span>;
   }
   if (entry.status === "unknown") {
     return (
       <button
         type="button"
         onClick={(e) => onRouteSafetyClick(from, to, e)}
-        className="inline-flex items-center gap-1 text-[11px] bg-transparent border-0 cursor-pointer p-0 text-eve-dim hover:text-eve-text transition-colors"
+        className="inline-flex items-center gap-1 text-[11px] bg-transparent border-0 cursor-pointer p-0 text-fg-tertiary hover:text-fg transition-colors"
         title={`Route safety unknown: ${entry.reason}. Click to inspect route.`}
       >
         ?
@@ -3968,7 +3968,7 @@ function RouteSafetyCell({
       title={`Route safety: ${danger}${kills > 0 ? ` — ${kills} kills` : ""}`}
     >
       <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${dotCls}`} />
-      {kills > 0 && <span className={`font-mono tabular-nums leading-none ${textCls}`}>{kills}</span>}
+      {kills > 0 && <span className={`tabular-nums tabular-nums leading-none ${textCls}`}>{kills}</span>}
     </button>
   );
 }
@@ -4000,7 +4000,7 @@ const DataRow = memo(
               : isSelected
                 ? "bg-eve-accent/5"
                 : ir.row.DayDiagnosticRejected
-                  ? "bg-red-950/20 border-l-2 border-l-red-500/60"
+                  ? "bg-loss/5 border-l-2 border-l-loss/60"
                   : "bg-surface-0"
         } ${rowHidden ? "opacity-60" : ""}`}
       >
@@ -4043,7 +4043,7 @@ const DataRow = memo(
                 {ir.row.IsContraband && (
                   <span
                     title="Contraband item: hauling through empire space can be unsafe."
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded bg-loss/15 text-loss text-[11px] leading-none font-medium"
                   >
                     CONTRA
                   </span>
@@ -4051,7 +4051,7 @@ const DataRow = memo(
                 {ir.row.DayDiagnosticRejected && (
                   <span
                     title={`Rejected by diagnostic filter: ${ir.row.DayDiagnosticReason || "unknown"}`}
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded bg-loss/15 text-loss text-[11px] leading-none font-medium"
                   >
                     REJECTED
                   </span>
@@ -4059,7 +4059,7 @@ const DataRow = memo(
                 {ir.row.DayMarketDataStatus && ir.row.DayMarketDataStatus !== "ok" && (
                   <span
                     title={`Market data status: ${ir.row.DayMarketDataStatus}`}
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-400/50 bg-amber-400/10 text-amber-300 text-[9px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-400/50 bg-amber-400/10 text-warn text-[11px] leading-none font-medium"
                   >
                     DATA
                   </span>
@@ -4068,7 +4068,7 @@ const DataRow = memo(
                 {(ir.row.DayNowProfit ?? 0) > 0 && (ir.row.DayPeriodProfit ?? 0) < 0 && (
                   <span
                     title="Price spike: current profit looks positive but historical average is below break-even. This trade may be risky."
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 text-[9px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 text-[11px] leading-none font-medium"
                   >
                     SPIKE
                   </span>
@@ -4082,7 +4082,7 @@ const DataRow = memo(
                         onToggleVariantGroup(ir.row.TypeID);
                       }}
                       title={tFn("variantChipHint")}
-                      className="shrink-0 inline-flex items-center gap-1 px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium tracking-normal hover:border-eve-accent/70 hover:bg-eve-accent/20 transition-colors"
+                      className="shrink-0 inline-flex items-center gap-1 px-1 py-px rounded bg-eve-accent/15 text-eve-accent text-[11px] leading-none font-medium tracking-normal hover:bg-eve-accent/25 transition-colors"
                     >
                       <span>
                         {tFn("variantChip", {
@@ -4097,7 +4097,7 @@ const DataRow = memo(
                   ) : (
                     <span
                       title={tFn("variantChipHint")}
-                      className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-accent/35 bg-eve-accent/10 text-eve-accent text-[9px] leading-none font-medium tracking-normal"
+                      className="shrink-0 inline-flex items-center px-1 py-px rounded bg-eve-accent/15 text-eve-accent text-[11px] leading-none font-medium tracking-normal"
                     >
                       {tFn("variantChip", { index: variant.index, total: variant.total })}
                     </span>
@@ -4120,7 +4120,7 @@ const DataRow = memo(
                   <div title={jumps.title} className="flex flex-col items-end leading-tight">
                     <span>{jumps.total.toLocaleString()}</span>
                     {jumps.pickup > 0 && jumps.trade > 0 && (
-                      <span className="text-[10px] font-normal text-eve-dim">
+                      <span className="text-[10px] font-normal text-fg-tertiary">
                         {jumps.pickup}+{jumps.trade}
                       </span>
                     )}
@@ -4201,8 +4201,8 @@ function eveCategoryName(id: number): string {
 function DRRow({ label, value, accent, dim }: { label: string; value: string; accent?: boolean; dim?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="text-eve-dim">{label}</span>
-      <span className={accent ? "text-eve-accent font-semibold" : dim ? "text-yellow-400" : "text-eve-text"}>{value}</span>
+      <span className="text-fg-tertiary">{label}</span>
+      <span className={accent ? "text-eve-accent font-semibold" : dim ? "text-yellow-400" : "text-fg"}>{value}</span>
     </div>
   );
 }
@@ -4223,9 +4223,9 @@ function calcConfidence(row: FlipResult): { score: number; label: string; color:
   if (srcPrice > 0 && tgtNow > 0 && (tgtNow - srcPrice) / srcPrice > 2) { score -= 25; reasons.push("spread >200%"); }
   score = Math.max(0, Math.min(100, score));
   const label = score >= 75 ? "High" : score >= 45 ? "Medium" : "Low";
-  const color = score >= 75 ? "text-green-300 border-green-500/60 bg-green-900/20"
-              : score >= 45 ? "text-yellow-300 border-yellow-500/60 bg-yellow-900/20"
-                            : "text-red-300 border-red-500/60 bg-red-900/20";
+  const color = score >= 75 ? "bg-profit/15 text-profit"
+              : score >= 45 ? "bg-warn/15 text-warn"
+                            : "bg-loss/15 text-loss";
   const hint = reasons.length > 0 ? `Score ${score}/100 — ${reasons.join("; ")}` : `Score ${score}/100 — no risk factors detected`;
   return { score, label, color, hint };
 }
@@ -4246,24 +4246,24 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={onClose}>
       <div
-        className="bg-eve-panel border border-eve-border rounded-sm shadow-2xl w-full max-w-lg mx-4 font-mono text-xs text-eve-text"
+        className="bg-surface-1 rounded-[10px] shadow-2xl w-full max-w-lg mx-4 tabular-nums text-xs text-fg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-3 py-2 border-b border-eve-border bg-eve-dark/60">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-eve-border bg-surface-2/60">
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-semibold text-sm text-eve-accent truncate">{row.TypeName}</span>
             {row.DayGroupName && (
-              <span className="text-[10px] text-eve-dim shrink-0">{row.DayGroupName}</span>
+              <span className="text-[11px] text-fg-tertiary shrink-0">{row.DayGroupName}</span>
             )}
           </div>
           <div className="flex items-center gap-2 ml-3 shrink-0">
             <span
-              className={`px-1.5 py-0.5 rounded-sm border text-[10px] font-bold cursor-help ${confidence.color}`}
+              className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold cursor-help ${confidence.color}`}
               title={confidence.hint}
             >
               {confidence.label} {confidence.score}
             </span>
-            <button onClick={onClose} className="text-eve-dim hover:text-eve-text">✕</button>
+            <button onClick={onClose} className="text-fg-tertiary hover:text-fg" aria-label="Close"><X className="h-4 w-4" /></button>
           </div>
         </div>
 
@@ -4272,7 +4272,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
             <div className="flex flex-wrap gap-1.5">
               {signals.map((s, i) => (
                 <span key={i} title={s.title}
-                  className="px-1.5 py-0.5 rounded-sm border border-yellow-500/60 text-yellow-400 bg-yellow-900/20 text-[10px] font-bold cursor-help">
+                  className="px-1.5 py-0.5 rounded-md border border-yellow-500/60 text-yellow-400 bg-yellow-900/20 text-[10px] font-bold cursor-help">
                   ⚠ {s.label}
                 </span>
               ))}
@@ -4280,8 +4280,8 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
           )}
 
           {(row.DayDiagnosticRejected || (row.DayMarketDataStatus && row.DayMarketDataStatus !== "ok")) && (
-            <div className="rounded-sm border border-amber-400/40 bg-amber-400/10 p-2 space-y-1 text-[11px]">
-              <div className="text-[10px] text-amber-300 font-semibold">Diagnostic</div>
+            <div className="rounded-md border border-amber-400/40 bg-amber-400/10 p-2 space-y-1 text-[11px]">
+              <div className="text-[10px] text-warn font-semibold">Diagnostic</div>
               {row.DayDiagnosticRejected && (
                 <DRRow label="Rejected by" value={row.DayDiagnosticReason || "unknown"} dim />
               )}
@@ -4298,21 +4298,21 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
             </div>
           )}
 
-          <div className="flex items-center gap-2 text-eve-dim flex-wrap">
-            <span className="text-eve-text">{row.BuyStation || row.BuySystemName}</span>
+          <div className="flex items-center gap-2 text-fg-tertiary flex-wrap">
+            <span className="text-fg">{row.BuyStation || row.BuySystemName}</span>
             <span className="text-eve-accent">→ {row.SellJumps ?? row.TotalJumps ?? 0}j →</span>
-            <span className="text-eve-text">{row.SellStation || row.SellSystemName}</span>
+            <span className="text-fg">{row.SellStation || row.SellSystemName}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] text-eve-dim font-semibold mb-1">Source (Buy)</div>
+            <div className="rounded-md bg-surface-2/60 p-2 space-y-1">
+              <div className="text-[11px] text-fg-tertiary font-semibold mb-1">Source (Buy)</div>
               <DRRow label="Price" value={formatISK(srcPrice)} />
               <DRRow label="Available" value={`${(row.SellOrderRemain ?? 0).toLocaleString()} units`} />
               <DRRow label="Region" value={row.BuyRegionName ?? "—"} />
             </div>
-            <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] text-eve-dim font-semibold mb-1">Target (Sell)</div>
+            <div className="rounded-md bg-surface-2/60 p-2 space-y-1">
+              <div className="text-[11px] text-fg-tertiary font-semibold mb-1">Target (Sell)</div>
               <DRRow label="Now price" value={formatISK(tgtNow)} />
               <DRRow label="Period avg" value={formatISK(row.DayTargetPeriodPrice ?? 0)} />
               {(row.DayTargetLowestSell ?? 0) > 0 && (
@@ -4324,8 +4324,8 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
             </div>
           </div>
 
-          <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-            <div className="text-[10px] text-eve-dim font-semibold mb-1">
+          <div className="rounded-md bg-surface-2/60 p-2 space-y-1">
+            <div className="text-[11px] text-fg-tertiary font-semibold mb-1">
               Position ({(row.UnitsToBuy ?? 0).toLocaleString()} units · {(row.Volume ?? 0).toFixed(2)} m³/unit)
             </div>
             <div className="grid grid-cols-2 gap-x-4">
@@ -4340,17 +4340,17 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
           </div>
 
           {((row.DayAssets ?? 0) > 0 || (row.DayActiveOrders ?? 0) > 0) && (
-            <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-1">
-              <div className="text-[10px] text-eve-dim font-semibold mb-1">Inventory Coverage</div>
+            <div className="rounded-md bg-surface-2/60 p-2 space-y-1">
+              <div className="text-[11px] text-fg-tertiary font-semibold mb-1">Inventory Coverage</div>
               {(row.DayAssets ?? 0) > 0 && <DRRow label="Assets in target" value={`${(row.DayAssets ?? 0).toLocaleString()} units`} />}
               {(row.DayActiveOrders ?? 0) > 0 && <DRRow label="Active sell orders" value={`${(row.DayActiveOrders ?? 0).toLocaleString()} units`} />}
             </div>
           )}
 
           {/* Trade Score + Price Spark-line */}
-          <div className="rounded-sm border border-eve-border/50 bg-eve-dark/30 p-2 space-y-2">
+          <div className="rounded-md bg-surface-2/60 p-2 space-y-2">
             <div className="flex items-center justify-between">
-              <div className="text-[10px] text-eve-dim font-semibold">
+              <div className="text-[11px] text-fg-tertiary font-semibold">
                 Trade Score
               </div>
               {row.DayTradeScore != null && (
@@ -4415,9 +4415,9 @@ function PriceSparkLine({ prices }: { prices: number[] }) {
         {/* last dot */}
         <circle cx={lastX} cy={lastY} r="3" fill={lineColor} />
       </svg>
-      <div className="flex justify-between text-[9px] text-eve-dim mt-0.5 px-1">
+      <div className="flex justify-between text-[11px] text-fg-tertiary mt-0.5 px-1">
         <span>{prices.length}d ago</span>
-        <span className="text-eve-text font-mono">
+        <span className="text-fg tabular-nums">
           {formatISK(min)} – {formatISK(max)}
         </span>
         <span>today</span>
@@ -4447,12 +4447,12 @@ function ToolbarBtn({
       onClick={onClick}
       title={title}
       disabled={disabled}
-      className={`px-2 py-0.5 rounded-sm text-xs font-medium transition-colors ${
+      className={`px-2 py-0.5 rounded-md text-xs font-medium transition-colors ${
         disabled
-          ? "text-eve-dim/50 border border-eve-border/40 cursor-not-allowed opacity-60"
+          ? "text-fg-tertiary/50 cursor-not-allowed opacity-60"
           : active
-            ? "bg-eve-accent/20 text-eve-accent border border-eve-accent/30 cursor-pointer"
-            : "text-eve-dim hover:text-eve-text border border-eve-border hover:border-eve-border-light cursor-pointer"
+            ? "bg-eve-accent/15 text-eve-accent cursor-pointer"
+            : "text-fg-secondary hover:bg-surface-2 hover:text-fg cursor-pointer"
       }`}
     >
       {label}
@@ -4470,7 +4470,7 @@ function ContextItem({
   return (
     <div
       onClick={onClick}
-      className="px-4 py-1.5 text-sm text-eve-text hover:bg-eve-accent/20 hover:text-eve-accent cursor-pointer transition-colors"
+      className="px-4 py-1.5 text-sm text-fg hover:bg-surface-2 cursor-pointer transition-colors"
     >
       {label}
     </div>
