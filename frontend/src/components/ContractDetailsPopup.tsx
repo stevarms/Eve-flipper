@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { AlertTriangle, Check, ExternalLink } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { OpenMarketButton } from "@/components/ui/OpenMarketButton";
 import { TypeIcon } from "@/components/ui/TypeIcon";
@@ -144,45 +144,45 @@ export function ContractDetailsPopup({
     <Modal open={open} onClose={onClose} title={`${t("contractDetails")} #${contractID}`}>
       <div className="p-4 flex flex-col gap-4">
         {/* Contract info */}
-        <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
+        <div className="rounded-[10px] p-3 bg-surface-1">
           <div className="flex items-start justify-between gap-3">
-            <div className="text-sm text-eve-text flex-1">
-              <span className="text-eve-dim">{t("colTitle")}:</span> {displayedTitle}
+            <div className="text-sm text-fg flex-1">
+              <span className="text-fg-tertiary">{t("colTitle")}:</span> {displayedTitle}
             </div>
             {isLoggedIn && (
               <button
                 onClick={handleOpenContract}
-                className="px-2.5 py-1 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent/40 transition-colors text-xs whitespace-nowrap"
+                className="h-7 px-2 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs whitespace-nowrap"
               >
                 <ExternalLink aria-hidden="true" className="mr-1 inline h-3 w-3" />
                 {t("openContract")}
               </button>
             )}
           </div>
-          <div className="text-sm text-eve-accent font-mono mt-1">
-            <span className="text-eve-dim">{t("iskPrice")}:</span> {formatISK(contractPrice)}
+          <div className="text-sm text-eve-accent tabular-nums mt-1">
+            <span className="text-fg-tertiary">{t("iskPrice")}:</span> {formatISK(contractPrice)}
           </div>
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div>
-              <div className="text-eve-dim">{t("contractPickupPoint")}</div>
-              <div className="text-eve-text mt-1">{pickupLocation}</div>
+              <div className="text-fg-tertiary">{t("contractPickupPoint")}</div>
+              <div className="text-fg mt-1">{pickupLocation}</div>
             </div>
             <div>
-              <div className="text-eve-dim">{t("contractLiquidationPoint")}</div>
-              <div className={`mt-1 ${hasLiquidationPoint ? "text-eve-success" : "text-eve-dim"}`}>
+              <div className="text-fg-tertiary">{t("contractLiquidationPoint")}</div>
+              <div className={`mt-1 ${hasLiquidationPoint ? "text-profit" : "text-fg-tertiary"}`}>
                 {liquidationLocation}
               </div>
             </div>
           </div>
           {hasLiquidationPoint && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded-sm border border-eve-border text-eve-dim">
+              <span className="px-2 py-0.5 rounded-md bg-surface-2 text-fg-secondary tabular-nums">
                 {t("contractRouteLabel")}: {(pickupSystemName || pickupStationName || "\u2014")} {"\u2192"} {liquidationSystemName}
               </span>
-              <span className="px-2 py-0.5 rounded-sm border border-eve-border text-eve-dim">
+              <span className="px-2 py-0.5 rounded-md bg-surface-2 text-fg-secondary tabular-nums">
                 {t("contractLiqJumps")}: {typeof liquidationJumps === "number" ? liquidationJumps : "\u2014"}
               </span>
-              <span className="px-2 py-0.5 rounded-sm border border-eve-border text-eve-dim">
+              <span className="px-2 py-0.5 rounded-md bg-surface-2 text-fg-secondary tabular-nums">
                 {t("colContractJumps")}: {typeof totalJumps === "number" ? totalJumps : "\u2014"}
               </span>
             </div>
@@ -190,12 +190,12 @@ export function ContractDetailsPopup({
         </div>
 
         {/* Warning about damage and fitted items */}
-        <div className="border border-yellow-700/50 bg-yellow-900/20 rounded-sm p-3">
+        <div className="bg-warn/10 rounded-[10px] p-3">
           <div className="flex items-start gap-2">
-            <span className="text-yellow-400 text-lg">⚠</span>
-            <div className="flex-1 text-xs text-yellow-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
+            <div className="flex-1 text-xs text-warn">
               <div className="font-semibold mb-1">{t("contractDetailsWarningTitle")}</div>
-              <div className="text-yellow-300/90">
+              <div className="text-fg-secondary">
                 • {t("contractDetailsWarningDamage")}
                 <br />
                 • {t("contractDetailsWarningFitted")}
@@ -206,12 +206,12 @@ export function ContractDetailsPopup({
 
         {loading && (
           <div className="flex items-center justify-center h-40">
-            <div className="text-eve-dim">{t("loading")}...</div>
+            <div className="text-fg-tertiary">{t("loading")}...</div>
           </div>
         )}
 
         {error && (
-          <div className="text-eve-error bg-red-900/20 border border-red-700 rounded-sm p-3 text-sm">
+          <div className="text-loss bg-loss/10 rounded-[10px] p-3 text-sm">
             {error}
           </div>
         )}
@@ -219,44 +219,44 @@ export function ContractDetailsPopup({
         {!loading && !error && details && (
           <>
             {excludeRigPriceIfShip && (
-              <div className="border border-yellow-700/50 bg-yellow-950/20 rounded-sm p-3">
-                <div className="text-xs font-semibold text-yellow-300">
+              <div className="bg-warn/10 rounded-[10px] p-3">
+                <div className="text-xs font-semibold text-warn">
                   {t("contractRigCheckoutTitle")}
                 </div>
-                <div className="text-xs text-yellow-200/90 mt-1">
+                <div className="text-xs text-fg-secondary mt-1">
                   {rigExclusionApplied ? t("contractRigCheckoutAppliedHint") : t("contractRigCheckoutNoRigHint")}
                 </div>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div>
-                    <div className="text-[11px] text-eve-dim">{t("iskPrice")}</div>
-                    <div className="mt-1 text-sm font-mono text-eve-accent">{formatISK(contractPrice)}</div>
+                    <div className="text-[11px] text-fg-tertiary">{t("iskPrice")}</div>
+                    <div className="mt-1 text-sm tabular-nums text-fg">{formatISK(contractPrice)}</div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {t("contractRigCheckoutRawValueLabel")}
                     </div>
-                    <div className="mt-1 text-sm font-mono text-eve-dim">
+                    <div className="mt-1 text-sm tabular-nums text-fg-tertiary">
                       {rawModelValue != null && rawModelValue > 0 ? formatISK(rawModelValue) : "\u2014"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {t("contractRigCheckoutValueLabel")}
                     </div>
-                    <div className="mt-1 text-sm font-mono text-eve-success">
+                    <div className="mt-1 text-sm tabular-nums text-profit">
                       {typeof contractMarketValue === "number" ? formatISK(contractMarketValue) : "\u2014"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {t("contractRigCheckoutSpreadLabel")}
                     </div>
-                    <div className={`mt-1 text-sm font-mono ${scanSpread != null && scanSpread >= 0 ? "text-eve-success" : "text-eve-error"}`}>
+                    <div className={`mt-1 text-sm tabular-nums ${scanSpread != null && scanSpread >= 0 ? "text-profit" : "text-loss"}`}>
                       {scanSpread != null ? formatSignedISK(scanSpread) : "\u2014"}
                     </div>
                   </div>
                 </div>
-                <div className="mt-2 text-[11px] text-eve-dim">
+                <div className="mt-2 text-[11px] text-fg-tertiary">
                   {t("contractRigDetectedRows")}: {Math.max(rigItemsInContract.length, excludedRigRows).toLocaleString()} ·{" "}
                   {t("contractRigDetectedQty")}: {Math.max(rigItemsTotalQty, excludedRigQty).toLocaleString()}
                   {excludedRigValueSafe > 0 && (
@@ -271,19 +271,19 @@ export function ContractDetailsPopup({
 
             {/* Items included (seller provides) */}
             {includedItems.length > 0 && (
-              <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-green-400">
-                  ✓ {t("itemsIncluded")} ({includedItems.length})
+              <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+                <div className="flex items-center gap-1.5 px-3 py-2 border-b border-eve-border/40 text-xs font-semibold text-profit">
+                  <Check className="h-3.5 w-3.5" aria-hidden /> {t("itemsIncluded")} ({includedItems.length})
                 </div>
                 <table className="w-full text-sm">
-                  <thead className="bg-eve-panel border-b border-eve-border">
+                  <thead className="border-b border-eve-border/40">
                     <tr>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colItem")}</th>
-                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim">{t("execPlanQuantity")}</th>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colType")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-fg-tertiary">{t("colItem")}</th>
+                      <th className="text-right px-3 py-1.5 text-xs text-fg-tertiary">{t("execPlanQuantity")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-fg-tertiary">{t("colType")}</th>
                     </tr>
                   </thead>
-                  <tbody className="text-eve-text">
+                  <tbody className="text-fg">
                     {includedItems.map((item, idx) => (
                       <ItemRow
                         key={`${item.record_id}-${item.item_id}-${idx}`}
@@ -298,19 +298,19 @@ export function ContractDetailsPopup({
 
             {/* Items requested (buyer must provide) */}
             {requestedItems.length > 0 && (
-              <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-yellow-400">
-                  ⚠ {t("itemsRequested")} ({requestedItems.length})
+              <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+                <div className="flex items-center gap-1.5 px-3 py-2 border-b border-eve-border/40 text-xs font-semibold text-warn">
+                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> {t("itemsRequested")} ({requestedItems.length})
                 </div>
                 <table className="w-full text-sm">
-                  <thead className="bg-eve-panel border-b border-eve-border">
+                  <thead className="border-b border-eve-border/40">
                     <tr>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colItem")}</th>
-                      <th className="text-right px-3 py-1.5 text-xs text-eve-dim">{t("execPlanQuantity")}</th>
-                      <th className="text-left px-3 py-1.5 text-xs text-eve-dim">{t("colType")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-fg-tertiary">{t("colItem")}</th>
+                      <th className="text-right px-3 py-1.5 text-xs text-fg-tertiary">{t("execPlanQuantity")}</th>
+                      <th className="text-left px-3 py-1.5 text-xs text-fg-tertiary">{t("colType")}</th>
                     </tr>
                   </thead>
-                  <tbody className="text-eve-text">
+                  <tbody className="text-fg">
                     {requestedItems.map((item, idx) => (
                       <ItemRow key={`${item.record_id}-${item.item_id}-${idx}`} item={item} />
                     ))}
@@ -342,12 +342,12 @@ function ItemRow({ item, highlightRig = false }: { item: ContractItem; highlight
   const damagePercent = item.damage ? Math.round(item.damage * 100) : 0;
 
   return (
-    <tr className={`group border-b border-eve-border last:border-b-0 ${highlightRig ? "bg-yellow-900/20" : ""}`}>
+    <tr className={`group border-b border-eve-border/40 last:border-b-0 hover:bg-surface-2/70 ${highlightRig ? "bg-warn/10" : ""}`}>
       <td className="px-3 py-1.5">
         <div className="flex items-center gap-2">
           <TypeIcon typeId={item.type_id} size={32} />
           <div className="flex-1">
-            <div className="text-eve-text flex items-center gap-2">
+            <div className="text-fg flex items-center gap-2">
               <span>{item.type_name || `Type ${item.type_id}`}</span>
               {/* A contract lists items you cannot buy from it — checking the
                   market price of each is the whole point of opening this. */}
@@ -360,30 +360,30 @@ function ItemRow({ item, highlightRig = false }: { item: ContractItem; highlight
                 <CopyButton text={item.type_name} label={t("copyItem")} reveal="hover" />
               )}
               {highlightRig && (
-                <span className="px-1.5 py-0.5 rounded-sm border border-yellow-600/70 text-[10px] text-yellow-300">
+                <span className="px-1.5 py-0.5 rounded bg-warn/15 text-[10px] font-medium text-warn">
                   {t("contractRigExcludedTag")}
                 </span>
               )}
               {item.is_contraband && (
                 <span
                   title="Contraband item: hauling through empire space can trigger faction/security penalties."
-                  className="px-1.5 py-0.5 rounded-sm border border-red-500/60 bg-red-500/10 text-[10px] text-red-300"
+                  className="px-1.5 py-0.5 rounded bg-loss/15 text-[10px] font-medium text-loss"
                 >
                   Contraband
                 </span>
               )}
             </div>
-            <div className="text-[10px] text-eve-dim/80 font-mono">type_id: {item.type_id}</div>
+            <div className="text-[11px] text-fg-tertiary/80 tabular-nums">type_id: {item.type_id}</div>
             {damagePercent > 0 && (
-              <div className="text-xs text-red-400">⚠ Damaged {damagePercent}%</div>
+              <div className="flex items-center gap-1 text-xs text-loss"><AlertTriangle className="h-3 w-3" aria-hidden /> Damaged {damagePercent}%</div>
             )}
           </div>
         </div>
       </td>
-      <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+      <td className="px-3 py-1.5 text-right tabular-nums text-eve-accent">
         {item.quantity.toLocaleString()}
       </td>
-      <td className="px-3 py-1.5 text-xs text-eve-dim">{typeLabel}</td>
+      <td className="px-3 py-1.5 text-xs text-fg-tertiary">{typeLabel}</td>
     </tr>
   );
 }

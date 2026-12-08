@@ -101,7 +101,7 @@ export function AccumulateTab() {
   const s = result?.summary;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto eve-scrollbar p-3">
+    <div className="flex-1 min-h-0 overflow-y-auto eve-scrollbar bg-surface-0 p-4">
       <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="min-w-0">
           <h1 className="font-ui text-t-title font-semibold text-fg">{t("accumTitle")}</h1>
@@ -142,7 +142,7 @@ export function AccumulateTab() {
       </header>
 
       {!result ? (
-        <section className="rounded-sm border border-eve-border bg-surface-1 px-3 py-8 text-center">
+        <section className="rounded-[10px] bg-surface-1 px-3 py-8 text-center">
           <p className="font-ui text-t-body text-fg-secondary">{t("accumNoScan")}</p>
           <p className="mx-auto mt-1 max-w-xl font-ui text-t-caption text-fg-tertiary">
             {t("accumNoScanHint")}
@@ -154,7 +154,7 @@ export function AccumulateTab() {
       ) : (
         <div className="flex flex-col gap-3">
           {result.warnings?.map((warning) => (
-            <p key={warning} className="font-ui text-t-caption text-warn-dim">
+            <p key={warning} className="rounded-[10px] bg-warn/10 px-3 py-2 font-ui text-t-caption text-warn">
               {warning}
             </p>
           ))}
@@ -169,10 +169,10 @@ export function AccumulateTab() {
           )}
 
           {result.rows.length > 0 && (
-            <section className="overflow-x-auto rounded-sm border border-eve-border bg-surface-1">
+            <section className="overflow-x-auto rounded-[10px] bg-surface-1">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-eve-border text-left font-ui text-t-caption text-fg-tertiary">
+                  <tr className="border-b border-eve-border/40 text-left font-ui text-t-caption text-fg-tertiary">
                     <th className="px-2 py-1.5 font-medium">{t("accumColItem")}</th>
                     <th className="px-2 py-1.5 text-right font-medium">{t("accumColNow")}</th>
                     <th className="px-2 py-1.5 text-right font-medium">{t("accumColYear")}</th>
@@ -197,12 +197,12 @@ export function AccumulateTab() {
           {/* What was refused. Deliberately prominent: the gates doing their
               job is the feature, and an empty accepted list needs context. */}
           {s && (
-            <section className="rounded-sm border border-eve-border bg-surface-1">
+            <section className="overflow-hidden rounded-[10px] bg-surface-1">
               <button
                 type="button"
                 onClick={() => setShowRejected((v) => !v)}
                 aria-expanded={showRejected}
-                className="flex w-full flex-wrap items-center gap-2 px-3 py-2 text-left hover:bg-surface-2"
+                className="flex w-full flex-wrap items-center gap-2 px-3 py-2 text-left hover:bg-surface-2/70"
               >
                 {showRejected ? (
                   <ChevronDown className="h-3.5 w-3.5 text-fg-tertiary" aria-hidden="true" />
@@ -226,7 +226,7 @@ export function AccumulateTab() {
               </button>
 
               {showRejected && (
-                <div className="border-t border-eve-border">
+                <div className="border-t border-eve-border/40">
                   <p className="px-3 py-1.5 font-ui text-t-caption text-fg-tertiary">
                     {t("accumRejectedHint")}
                   </p>
@@ -317,7 +317,7 @@ function WindowChip({ w }: { w: AccumulateWindow }) {
   if (w.basis !== "history") {
     return (
       <span
-        className="rounded-sm px-1 text-fg-tertiary opacity-60"
+        className="rounded px-1 text-fg-tertiary opacity-60"
         title={t("accumWindowNoneHint", { days })}
       >
         {t("accumWindowNone", { label })}
@@ -327,7 +327,7 @@ function WindowChip({ w }: { w: AccumulateWindow }) {
   return (
     <span
       className={cn(
-        "rounded-sm px-1",
+        "rounded px-1",
         w.qualifies ? "bg-profit/15 font-semibold text-profit" : "text-fg-tertiary",
       )}
       title={t(w.qualifies ? "accumWindowQualifyingHint" : "accumWindowHint", {
@@ -389,7 +389,7 @@ function AccumRow({ row }: { row: AccumulateRow }) {
   }, [addToast, row.target_price, row.type_id, row.type_name, saving, t]);
 
   return (
-    <tr className="border-b border-eve-border/40">
+    <tr className="border-b border-eve-border/40 last:border-b-0 hover:bg-surface-2/70">
       <td className="px-2 py-1.5">
         <span className="flex min-w-0 items-center gap-1.5">
           <TypeIcon typeId={row.type_id} categoryId={row.category_id} />
@@ -497,10 +497,10 @@ function AccumRow({ row }: { row: AccumulateRow }) {
               }
               aria-label={t("accumHoldSet")}
               className={cn(
-                "inline-flex h-6 items-center gap-1 rounded-sm border px-1.5 font-ui text-t-caption transition-colors",
+                "inline-flex h-6 items-center gap-1 rounded-md px-2 font-ui text-t-caption transition-colors",
                 armed
-                  ? "border-profit/40 bg-profit/10 text-profit"
-                  : "border-eve-border bg-surface-2 text-fg-secondary hover:border-eve-accent/50 hover:text-eve-accent",
+                  ? "bg-profit/15 text-profit"
+                  : "bg-surface-2 text-fg-secondary hover:bg-eve-accent/15 hover:text-eve-accent",
                 saving && "opacity-50",
               )}
             >

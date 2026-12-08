@@ -78,7 +78,7 @@ export function TabSettingsPanel({
       </div>
 
       {expanded && (
-        <div className="border-t border-eve-border/60 px-4 pb-4">
+        <div className="border-t border-eve-border/40 px-4 pb-4">
           <div className="pt-3">{children}</div>
         </div>
       )}
@@ -261,11 +261,11 @@ export function SettingsNumberInput({
       max={max}
       step={step}
       placeholder={placeholder}
-      className={`w-44 px-2 py-1 bg-eve-input border border-eve-border rounded-md text-eve-text text-sm tabular-nums
+      className={`w-44 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-sm tabular-nums
                  focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                  transition-colors
                  [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none
-                 ${disabled ? "opacity-70 cursor-not-allowed text-eve-dim" : ""}`}
+                 ${disabled ? "opacity-70 cursor-not-allowed text-fg-tertiary" : ""}`}
     />
   );
 }
@@ -281,7 +281,7 @@ export function SettingsSelect({ value, onChange, options }: SelectInputProps) {
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-md text-eve-text text-sm
+      className="w-full px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-sm
                  focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                  transition-colors"
     >
@@ -323,10 +323,10 @@ export function SettingsCheckbox({ checked, onChange, label, disabled, title }: 
           }}
           className="sr-only peer"
         />
-        <div className="w-9 h-5 bg-eve-input border border-eve-border rounded-full peer
+        <div className="w-9 h-5 bg-surface-0 border border-eve-border rounded-full peer
                       peer-checked:bg-eve-accent/30 peer-checked:border-eve-accent
                       after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-                      after:bg-eve-dim after:rounded-full after:h-4 after:w-4
+                      after:bg-fg-tertiary after:rounded-full after:h-4 after:w-4
                       after:transition-all peer-checked:after:translate-x-4 peer-checked:after:bg-eve-accent" />
         {label && <span className="text-xs text-fg-secondary">{label}</span>}
       </label>

@@ -137,7 +137,7 @@ const CONTRACT_PROFIT_COLUMNS: ReadonlySet<string> = new Set([
 const CONTRACT_RATIO_COLUMNS: ReadonlySet<string> = new Set(["MarginPercent"]);
 
 function contractCellToneClass(col: ContractColumnDef, row: ContractResult): string {
-  if (!col.numeric) return "text-eve-text";
+  if (!col.numeric) return "text-fg";
   if (CONTRACT_PROFIT_COLUMNS.has(col.key) || CONTRACT_RATIO_COLUMNS.has(col.key)) {
     const raw = (row as unknown as Record<string, unknown>)[col.key];
     const n = typeof raw === "number" ? raw : Number.NaN;
@@ -960,8 +960,8 @@ export function ContractResultsTable({
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Toolbar */}
-      <div className="shrink-0 flex items-center gap-2 px-2 py-1.5 text-xs">
-        <div className="flex items-center gap-2 text-eve-dim">
+      <div className="shrink-0 flex items-center gap-1.5 px-2 py-1.5 text-xs">
+        <div className="flex items-center gap-2 text-fg-tertiary">
           {scanning ? (
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-eve-accent animate-pulse" />
@@ -973,7 +973,7 @@ export function ContractResultsTable({
               : t("foundContracts", { count: results.length })
           ) : null}
           {!scanning && results.length > 0 && hiddenCounts.total > 0 && (
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               |{" "}
               {t("hiddenVisibleSummary", {
                 visible: displaySorted.length,
@@ -982,13 +982,13 @@ export function ContractResultsTable({
             </span>
           )}
           {!scanning && results.length > 0 && cacheSecondsLeft <= 0 && (
-            <span className="text-red-300">| {t("cacheStaleHint")}</span>
+            <span className="text-loss">| {t("cacheStaleHint")}</span>
           )}
         </div>
         <div className="flex-1" />
         {results.length > 0 && !scanning && (
           <>
-            <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] cursor-pointer">
+            <label className="inline-flex h-7 items-center gap-1.5 px-2 rounded-md text-xs text-fg-secondary hover:bg-surface-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showHiddenRows}
@@ -1000,7 +1000,7 @@ export function ContractResultsTable({
             <button
               type="button"
               onClick={() => setIgnoredModalOpen(true)}
-              className="px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+              className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               title={t("hiddenOpenManagerTitle")}
             >
               {t("hiddenButton", { count: hiddenCounts.total })}
@@ -1011,10 +1011,10 @@ export function ContractResultsTable({
                 void handleRebootCache();
               }}
               disabled={cacheRebooting}
-              className={`px-2 py-0.5 rounded-sm border bg-eve-dark/40 text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`h-7 rounded-md px-2 text-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 cacheSecondsLeft <= 0
-                  ? "border-red-500/60 text-red-300 hover:bg-red-900/20"
-                  : "border-eve-border/60 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  ? "text-loss hover:bg-loss/10"
+                  : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
               title={t("cacheHardResetTitle")}
             >
@@ -1022,10 +1022,10 @@ export function ContractResultsTable({
             </button>
             <button
               type="button"
-              className={`px-2 py-0.5 rounded-sm border text-[11px] font-mono transition-colors ${
+              className={`h-7 rounded-md px-2 text-xs tabular-nums transition-colors ${
                 cacheSecondsLeft <= 0
-                  ? "border-red-500/50 text-red-300 bg-red-950/30"
-                  : "border-eve-border/60 text-eve-accent bg-eve-dark/40 hover:border-eve-accent/50"
+                  ? "bg-loss/10 text-loss"
+                  : "bg-surface-2 text-fg-secondary hover:text-fg"
               }`}
               title={`${t("cacheTooltipScope")}: ${cacheView.scopeLabel}\n${t("cacheTooltipRegions")}: ${cacheView.regionCount}\n${t("cacheTooltipLastRefresh")}: ${new Date(cacheView.lastRefreshAt).toLocaleTimeString()}\n${t("cacheTooltipNextExpiry")}: ${new Date(cacheView.nextExpiryAt).toLocaleTimeString()}`}
             >
@@ -1035,15 +1035,15 @@ export function ContractResultsTable({
         )}
         <button
           onClick={() => setShowFilters((v) => !v)}
-          className={`px-2 py-0.5 rounded-sm text-xs font-medium transition-colors cursor-pointer
-            ${showFilters ? "bg-eve-accent/20 text-eve-accent border border-eve-accent/30" : "text-eve-dim hover:text-eve-text border border-eve-border hover:border-eve-border-light"}`}
+          className={`h-7 rounded-md px-2 text-xs transition-colors cursor-pointer
+            ${showFilters ? "bg-eve-accent/15 text-eve-accent" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}
         >
           ⊞
         </button>
         {hasActiveFilters && (
           <button
             onClick={() => setFilters({})}
-            className="px-2 py-0.5 rounded-sm text-xs font-medium text-eve-dim hover:text-eve-text border border-eve-border cursor-pointer"
+            className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors cursor-pointer"
           >
             ✕
           </button>
@@ -1051,7 +1051,7 @@ export function ContractResultsTable({
         {results.length > 0 && (
           <button
             onClick={exportCSV}
-            className="px-2 py-0.5 rounded-sm text-xs font-medium text-eve-dim hover:text-eve-text border border-eve-border cursor-pointer"
+            className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors cursor-pointer"
           >
             CSV
           </button>
@@ -1059,10 +1059,10 @@ export function ContractResultsTable({
         <button
           type="button"
           onClick={() => setShowColumnPanel((value) => !value)}
-          className={`px-2 py-0.5 rounded-sm text-xs font-medium border cursor-pointer transition-colors ${
+          className={`h-7 rounded-md px-2 text-xs cursor-pointer transition-colors ${
             showColumnPanel
-              ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
-              : "border-eve-border text-eve-dim hover:text-eve-text"
+              ? "bg-eve-accent/15 text-eve-accent"
+              : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
           }`}
         >
           Columns
@@ -1070,9 +1070,9 @@ export function ContractResultsTable({
       </div>
 
       {showColumnPanel && (
-        <div className="mx-2 mb-2 border border-eve-border bg-eve-panel/80 p-2 text-xs">
+        <div className="mx-2 mb-2 rounded-[10px] bg-surface-1 p-2 text-xs">
           <div className="mb-2 flex items-center gap-2">
-            <span className="text-[10px] text-eve-dim">Contract columns</span>
+            <span className="text-[11px] text-fg-tertiary">Contract columns</span>
             <div className="flex-1" />
             <button
               type="button"
@@ -1080,14 +1080,14 @@ export function ContractResultsTable({
                 columnsUserTouchedRef.current = true;
                 setHiddenColumns(new Set());
               }}
-              className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text"
+              className="h-6 rounded-md px-2 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg"
             >
               Show all
             </button>
             <button
               type="button"
               onClick={resetColumns}
-              className="border border-eve-border px-2 py-0.5 text-[10px] text-eve-dim hover:text-eve-text"
+              className="h-6 rounded-md px-2 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg"
             >
               Reset
             </button>
@@ -1110,23 +1110,23 @@ export function ContractResultsTable({
                       setDraggedColumnKey(null);
                     }}
                     onDragEnd={() => setDraggedColumnKey(null)}
-                    className="flex items-center gap-2 border border-eve-border/70 bg-eve-dark/60 px-2 py-1"
+                    className="flex items-center gap-2 rounded-md bg-surface-2/60 px-2 py-1"
                   >
-                    <span className="cursor-grab text-eve-dim">::</span>
+                    <span className="cursor-grab text-fg-tertiary">::</span>
                     <input
                       type="checkbox"
                       checked={visible}
                       onChange={(event) => toggleColumnVisibility(col.key, event.target.checked)}
                       className="accent-eve-accent"
                     />
-                    <button type="button" onClick={() => moveColumn(col.key, -1)} className="text-eve-dim hover:text-eve-accent">&lt;</button>
-                    <button type="button" onClick={() => moveColumn(col.key, 1)} className="text-eve-dim hover:text-eve-accent">&gt;</button>
-                    <span className="min-w-0 flex-1 truncate text-eve-text">{t(col.labelKey)}</span>
+                    <button type="button" onClick={() => moveColumn(col.key, -1)} className="text-fg-tertiary hover:text-eve-accent">&lt;</button>
+                    <button type="button" onClick={() => moveColumn(col.key, 1)} className="text-fg-tertiary hover:text-eve-accent">&gt;</button>
+                    <span className="min-w-0 flex-1 truncate text-fg">{t(col.labelKey)}</span>
                     <button
                       type="button"
                       onClick={() => toggleColumnPin(col.key)}
-                      className={`border px-1.5 py-0.5 text-[10px] ${
-                        pinned ? "border-eve-accent text-eve-accent" : "border-eve-border text-eve-dim"
+                      className={`rounded px-1.5 py-0.5 text-[10px] ${
+                        pinned ? "bg-eve-accent/15 text-eve-accent" : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"
                       }`}
                     >
                       Pin
@@ -1137,7 +1137,7 @@ export function ContractResultsTable({
                       max={520}
                       value={columnWidths[col.key] ?? contractColumnDefaultWidthPx(col.width)}
                       onChange={(event) => setColumnWidth(col.key, Number(event.target.value))}
-                      className="w-16 border border-eve-border bg-eve-input px-1 py-0.5 text-right font-mono text-eve-text"
+                      className="h-6 w-16 rounded-md border border-eve-border bg-surface-0 px-1 text-right tabular-nums text-fg outline-none focus:border-eve-accent"
                     />
                   </div>
                 );
@@ -1182,15 +1182,15 @@ export function ContractResultsTable({
                   <th
                     key={col.key}
                     style={contractColumnWidthStyle(col, col.pinned ? pinnedLeftByKey.get(col.key) : undefined)}
-                    className={`px-1 py-1 ${col.pinned ? "sticky z-20 bg-eve-dark/95 shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""}`}
+                    className={`px-1 py-1 ${col.pinned ? "sticky z-20 bg-surface-2/95 shadow-[4px_0_0_rgba(0,0,0,0.25)]" : ""}`}
                   >
                     <input
                       type="text"
                       value={filters[col.key] ?? ""}
                       onChange={(e) => setFilters((f) => ({ ...f, [col.key]: e.target.value }))}
                       placeholder={col.numeric ? "e.g. >100" : t("filterPlaceholder")}
-                      className="w-full px-2 py-0.5 bg-eve-input border border-eve-border rounded-sm
-                                 text-eve-text text-xs font-mono placeholder:text-eve-dim/50
+                      className="w-full px-2 py-0.5 bg-surface-0 border border-eve-border rounded-md
+                                 text-fg text-xs tabular-nums placeholder:text-fg-tertiary/50
                                  focus:outline-none focus:border-eve-accent/50 transition-colors"
                     />
                   </th>
@@ -1224,7 +1224,7 @@ export function ContractResultsTable({
                         {row.HasContraband && (
                           <span
                             title={`Contraband item(s) in contract${row.ContrabandQty ? `: ${row.ContrabandQty.toLocaleString()} units` : ""}. Check hauling route before accepting.`}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
+                            className="shrink-0 inline-flex items-center px-1 py-0.5 rounded bg-loss/15 text-loss text-[10px] leading-none font-medium"
                           >
                             CONTRA
                           </span>
@@ -1241,7 +1241,7 @@ export function ContractResultsTable({
               <tr>
                 <td colSpan={columnDefs.length} className="p-0">
                   {results.length > 0 && hiddenCounts.total > 0 && !showHiddenRows ? (
-                    <div className="p-6 text-center text-sm text-eve-dim">
+                    <div className="p-6 text-center text-sm text-fg-tertiary">
                       {t("hiddenAllRowsPrefix")}{" "}
                       <span className="text-eve-accent">{t("showHidden")}</span>{" "}
                       {t("hiddenAllRowsOrOpen")}{" "}
@@ -1267,17 +1267,17 @@ export function ContractResultsTable({
       {/* Summary footer */}
       {summary && displaySorted.length > 0 && (
         <div className="shrink-0 flex items-center gap-6 px-3 py-1.5 border-t border-eve-border text-xs">
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("totalProfit")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">{formatISK(summary.totalProfit)}</span>
+            <span className="text-eve-accent tabular-nums font-semibold">{formatISK(summary.totalProfit)}</span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("colContractExpectedProfit")}:{" "}
-            <span className="text-eve-success font-mono font-semibold">{formatISK(summary.totalExpected)}</span>
+            <span className="text-profit tabular-nums font-semibold">{formatISK(summary.totalExpected)}</span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("avgMargin")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">{formatMargin(summary.avgMargin)}</span>
+            <span className="text-eve-accent tabular-nums font-semibold">{formatMargin(summary.avgMargin)}</span>
           </span>
         </div>
       )}
@@ -1288,7 +1288,7 @@ export function ContractResultsTable({
           <div className="fixed inset-0 z-50" onClick={() => setContextMenu(null)} />
           <div
             ref={contextMenuRef}
-            className="fixed z-50 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow-strong py-1 min-w-[200px]"
+            className="fixed z-50 bg-surface-1 rounded-[10px] shadow-xl py-1 min-w-[200px]"
             style={{ left: contextMenu.x, top: contextMenu.y }}
           >
             <ContextItem label={t("copyItem")} onClick={() => copyText(effectiveTitle(contextMenu.row))} />
@@ -1350,16 +1350,16 @@ export function ContractResultsTable({
       {ignoredModalOpen && (
         <>
           <div
-            className="fixed inset-0 z-[60] bg-black/70"
+            className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm"
             onClick={() => setIgnoredModalOpen(false)}
           />
-          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
+          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(980px,92vw)] h-[min(680px,88vh)] rounded-[10px] bg-surface-1 shadow-xl p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm text-eve-text font-semibold">
+                <h3 className="text-sm text-fg font-semibold">
                   {t("hiddenContractsTitle")}
                 </h3>
-                <p className="text-[11px] text-eve-dim mt-0.5">
+                <p className="text-[11px] text-fg-tertiary mt-0.5">
                   {t("hiddenSummary", {
                     done: hiddenCounts.done,
                     ignored: hiddenCounts.ignored,
@@ -1370,7 +1370,7 @@ export function ContractResultsTable({
               <button
                 type="button"
                 onClick={() => setIgnoredModalOpen(false)}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs"
+                className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               >
                 {t("close")}
               </button>
@@ -1381,7 +1381,7 @@ export function ContractResultsTable({
                 value={ignoredSearch}
                 onChange={(e) => setIgnoredSearch(e.target.value)}
                 placeholder={t("hiddenSearchTitleOrStation")}
-                className="h-8 px-2 min-w-[240px] rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs"
+                className="h-7 px-2 min-w-[240px] rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent"
               />
               <div className="flex items-center gap-1">
                 {(["all", "done", "ignored"] as HiddenFilterTab[]).map((tab) => (
@@ -1389,10 +1389,10 @@ export function ContractResultsTable({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
+                    className={`h-7 px-2 rounded-md text-xs transition-colors ${
                       ignoredTab === tab
-                        ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                        : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
+                        ? "bg-eve-accent/15 text-eve-accent"
+                        : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     }`}
                   >
                     {tab === "all"
@@ -1410,7 +1410,7 @@ export function ContractResultsTable({
                   void unhideRowsByKeys([...ignoredSelectedKeys]);
                 }}
                 disabled={ignoredSelectedKeys.size === 0}
-                className="px-2 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenUnignoreSelected")}
               </button>
@@ -1420,7 +1420,7 @@ export function ContractResultsTable({
                   void clearDoneHiddenRows();
                 }}
                 disabled={hiddenCounts.done === 0}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/40 hover:text-eve-accent transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenClearDone")}
               </button>
@@ -1430,16 +1430,16 @@ export function ContractResultsTable({
                   void clearAllHiddenRows();
                 }}
                 disabled={hiddenCounts.total === 0}
-                className="px-2 py-1 rounded-sm border border-red-500/50 text-red-300 hover:bg-red-500/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-7 rounded-md px-2 text-xs text-loss hover:bg-loss/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t("hiddenClearAll")}
               </button>
             </div>
 
-            <div className="mt-3 flex-1 min-h-0 border border-eve-border/60 rounded-sm overflow-auto eve-scrollbar">
+            <div className="mt-3 flex-1 min-h-0 bg-surface-0 rounded-md overflow-auto eve-scrollbar">
               {filteredHiddenEntries.length > 0 ? (
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0 bg-eve-dark/95 border-b border-eve-border/60">
+                  <thead className="sticky top-0 bg-surface-0 border-b border-eve-border/40 text-fg-tertiary">
                     <tr>
                       <th className="w-8 px-2 py-1 text-center">
                         <input
@@ -1462,30 +1462,28 @@ export function ContractResultsTable({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("colTitle")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("colStation")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("colType")}
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         {t("updated")}
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim">
+                      <th className="px-2 py-1 text-right text-fg-tertiary">
                         {t("orderDeskAction")}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredHiddenEntries.map((entry, idx) => (
+                    {filteredHiddenEntries.map((entry) => (
                       <tr
                         key={entry.key}
-                        className={`border-b border-eve-border/30 ${
-                          idx % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                        }`}
+                        className="border-b border-eve-border/40 hover:bg-surface-2/70"
                       >
                         <td className="px-2 py-1 text-center">
                           <input
@@ -1502,14 +1500,14 @@ export function ContractResultsTable({
                             className="accent-eve-accent"
                           />
                         </td>
-                        <td className="px-2 py-1 text-eve-text truncate">{entry.title}</td>
-                        <td className="px-2 py-1 text-eve-dim">{entry.stationName}</td>
+                        <td className="px-2 py-1 text-fg truncate">{entry.title}</td>
+                        <td className="px-2 py-1 text-fg-tertiary">{entry.stationName}</td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${
                               entry.mode === "ignored"
-                                ? "border-red-500/40 text-red-300 bg-red-950/30"
-                                : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
+                                ? "bg-loss/15 text-loss"
+                                : "bg-eve-accent/15 text-eve-accent"
                             }`}
                           >
                             {entry.mode === "ignored"
@@ -1517,7 +1515,7 @@ export function ContractResultsTable({
                               : t("hiddenFilterDone")}
                           </span>
                         </td>
-                        <td className="px-2 py-1 text-eve-dim font-mono">
+                        <td className="px-2 py-1 text-fg-tertiary tabular-nums">
                           {new Date(entry.updatedAt).toLocaleString()}
                         </td>
                         <td className="px-2 py-1 text-right">
@@ -1526,7 +1524,7 @@ export function ContractResultsTable({
                             onClick={() => {
                               void unhideRowsByKeys([entry.key]);
                             }}
-                            className="px-2 py-0.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[11px]"
+                            className="h-6 rounded-md px-2 text-[11px] text-eve-accent hover:bg-eve-accent/15 transition-colors"
                           >
                             {t("hiddenUnignore")}
                           </button>
@@ -1536,7 +1534,7 @@ export function ContractResultsTable({
                   </tbody>
                 </table>
               ) : (
-                <div className="h-full flex items-center justify-center text-eve-dim text-xs">
+                <div className="h-full flex items-center justify-center text-fg-tertiary text-xs">
                   {t("hiddenNoRowsForFilter")}
                 </div>
               )}
@@ -1575,7 +1573,7 @@ function ContextItem({ label, onClick }: { label: string; onClick: () => void })
   return (
     <div
       onClick={onClick}
-      className="px-4 py-1.5 text-sm text-eve-text hover:bg-eve-accent/20 hover:text-eve-accent cursor-pointer transition-colors"
+      className="px-4 py-1.5 text-sm text-fg hover:bg-eve-accent/20 hover:text-eve-accent cursor-pointer transition-colors"
     >
       {label}
     </div>
