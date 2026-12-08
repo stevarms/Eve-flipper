@@ -4,13 +4,13 @@ import { StatCard } from "./shared";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 
 function vaultChip(vault?: SecurityVaultStatus) {
-  const base = "inline-flex items-center gap-1.5 shrink-0 rounded-sm border px-2 py-0.5 text-[10px] font-semibold";
+  const base = "inline-flex items-center gap-1.5 shrink-0 rounded px-2 py-0.5 text-[11px] font-medium";
   if (!vault?.configured) {
     return {
       label: "No vault",
       title: "Local vault is not configured",
-      className: `${base} border-eve-border bg-eve-dark text-eve-dim`,
-      dotClassName: "bg-eve-dim",
+      className: `${base} bg-surface-2 text-fg-tertiary`,
+      dotClassName: "bg-fg-tertiary",
     };
   }
   if (vault.mode === "private") {
@@ -18,23 +18,23 @@ function vaultChip(vault?: SecurityVaultStatus) {
     return {
       label: locked ? "Private locked" : "Private vault",
       title: locked ? "Private vault is locked" : "Private passphrase vault is active",
-      className: `${base} ${locked ? "border-eve-warning/50 bg-eve-warning/10 text-eve-warning" : "border-emerald-400/50 bg-emerald-400/10 text-emerald-300"}`,
-      dotClassName: locked ? "bg-eve-warning" : "bg-emerald-400",
+      className: `${base} ${locked ? "bg-warn/15 text-warn" : "bg-profit/15 text-profit"}`,
+      dotClassName: locked ? "bg-warn" : "bg-profit",
     };
   }
   if (vault.mode === "standard") {
     return {
       label: "Standard vault",
       title: "Standard local machine vault is active",
-      className: `${base} border-eve-accent/50 bg-eve-accent/10 text-eve-accent`,
+      className: `${base} bg-eve-accent/15 text-eve-accent`,
       dotClassName: "bg-eve-accent",
     };
   }
   return {
     label: "Vault",
     title: vault.mode ? `Vault mode: ${vault.mode}` : "Local vault is configured",
-    className: `${base} border-eve-border bg-eve-panel text-eve-text`,
-    dotClassName: "bg-eve-text",
+    className: `${base} bg-surface-2 text-fg`,
+    dotClassName: "bg-fg",
   };
 }
 
@@ -83,38 +83,38 @@ export function OverviewTab({
   return (
     <div className="space-y-4">
       {/* Character Header */}
-      <div className="flex items-center gap-4 p-4 bg-eve-panel border border-eve-border rounded-sm">
+      <div className="flex items-center gap-4 p-4 bg-surface-1 rounded-[10px]">
         {characterId ? (
           <img
             src={`https://images.evetech.net/characters/${characterId}/portrait?size=128`}
             alt=""
-            className="w-16 h-16 rounded-sm"
+            className="w-16 h-16 rounded-lg"
           />
         ) : (
-          <div className="w-16 h-16 rounded-sm bg-eve-dark border border-eve-border flex items-center justify-center text-xs text-eve-accent font-semibold">
+          <div className="w-16 h-16 rounded-lg bg-surface-2 flex items-center justify-center text-xs text-eve-accent font-semibold">
             ALL
           </div>
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="min-w-0 truncate text-lg font-bold text-eve-text">{isAllScope ? t("charAllCharacters") : data.character_name}</h2>
+            <h2 className="min-w-0 truncate text-lg font-semibold text-fg">{isAllScope ? t("charAllCharacters") : data.character_name}</h2>
             <span className={encryptionChip.className} title={encryptionChip.title}>
               <span className={`h-1.5 w-1.5 rounded-full ${encryptionChip.dotClassName}`} />
               {encryptionChip.label}
             </span>
           </div>
           {data.skills && !isAllScope && (
-            <div className="text-sm text-eve-dim">{formatNumber(data.skills.total_sp)} SP</div>
+            <div className="text-sm text-fg-tertiary tabular-nums">{formatNumber(data.skills.total_sp)} SP</div>
           )}
         </div>
       </div>
 
       {/* Financial Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label={t("charWallet")} value={`${formatIsk(data.wallet)} ISK`} color="text-eve-profit" />
-        <StatCard label={t("charEscrow")} value={`${formatIsk(totalBuyValue)} ISK`} color="text-eve-warning" />
+        <StatCard label={t("charWallet")} value={`${formatIsk(data.wallet)} ISK`} color="text-profit" />
+        <StatCard label={t("charEscrow")} value={`${formatIsk(totalBuyValue)} ISK`} color="text-warn" />
         <StatCard label={t("charSellOrdersValue")} value={`${formatIsk(totalSellValue)} ISK`} color="text-eve-accent" />
-        <StatCard label={t("charNetWorth")} value={`${formatIsk(netWorth)} ISK`} color="text-eve-profit" large />
+        <StatCard label={t("charNetWorth")} value={`${formatIsk(netWorth)} ISK`} color="text-profit" large />
       </div>
 
       {/* Orders Summary */}
@@ -125,7 +125,7 @@ export function OverviewTab({
         <StatCard
           label={t("charTradingProfit")}
           value={`${tradingProfit >= 0 ? "+" : ""}${formatIsk(tradingProfit)} ISK`}
-          color={tradingProfit >= 0 ? "text-eve-profit" : "text-eve-error"}
+          color={tradingProfit >= 0 ? "text-profit" : "text-loss"}
         />
       </div>
 
@@ -137,14 +137,14 @@ export function OverviewTab({
 
       {/* Corp Dashboard Section */}
       {!isAllScope && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
+        <div className="bg-surface-1 rounded-[10px] p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <svg className="w-5 h-5 text-eve-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
               <div>
-                <div className="text-sm font-medium text-eve-text">{t("corpDashboard")}</div>
+                <div className="text-sm font-medium text-fg">{t("corpDashboard")}</div>
                 {corpRolesLoading ? (
                   <LoadingBlock
                     label={t("corpRolesChecking")}
@@ -153,13 +153,13 @@ export function OverviewTab({
                   />
                 ) : corpRoles?.is_director ? (
                   <div className="flex items-center gap-1.5 text-xs">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    <span className="text-emerald-400 font-medium">{t("corpDirector")}</span>
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-profit" />
+                    <span className="text-profit font-medium">{t("corpDirector")}</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1.5 text-xs">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-eve-dim" />
-                    <span className="text-eve-dim">{t("corpNotDirector")}</span>
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-fg-tertiary" />
+                    <span className="text-fg-tertiary">{t("corpNotDirector")}</span>
                   </div>
                 )}
               </div>
@@ -169,7 +169,7 @@ export function OverviewTab({
               {import.meta.env.DEV && (
                 <button
                   onClick={() => window.open("/corp/?mode=demo", "_blank", "noopener,noreferrer")}
-                  className="px-3 py-1.5 text-xs font-medium rounded-sm border border-eve-border bg-eve-dark text-eve-dim hover:text-eve-text hover:border-eve-accent/50 transition-colors"
+                  className="h-7 px-3 text-xs font-medium rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                 >
                   {t("corpDashboardDemo")}
                 </button>
@@ -178,7 +178,7 @@ export function OverviewTab({
               {!corpRolesLoading && corpRoles?.is_director && (
                 <button
                   onClick={() => window.open("/corp/?mode=live", "_blank", "noopener,noreferrer")}
-                  className="px-3 py-1.5 text-xs font-medium rounded-sm border border-eve-accent bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20 transition-colors"
+                  className="h-7 px-3 text-xs font-semibold rounded-md bg-eve-accent text-eve-on-accent hover:opacity-90 transition-colors"
                 >
                   {t("corpDashboardLive")}
                 </button>
@@ -186,7 +186,7 @@ export function OverviewTab({
             </div>
           </div>
           {!corpRolesLoading && !corpRoles?.is_director && (
-            <div className="mt-2 text-[10px] text-eve-dim">{t("corpDemoOnly")}</div>
+            <div className="mt-2 text-[11px] text-fg-tertiary">{t("corpDemoOnly")}</div>
           )}
         </div>
       )}
