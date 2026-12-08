@@ -13,16 +13,16 @@ interface PIPlanetsTabProps {
 function statusClass(status: string): string {
   switch (status) {
     case "running":
-      return "border-green-500/35 text-green-400 bg-green-500/10";
+      return "text-profit bg-profit/10";
     case "expiring":
-      return "border-eve-warning/40 text-eve-warning bg-eve-warning/10";
+      return "text-warn bg-warn/10";
     case "expired":
     case "needs_setup":
-      return "border-eve-error/40 text-eve-error bg-eve-error/10";
+      return "text-loss bg-loss/10";
     case "detail_unavailable":
-      return "border-eve-border text-eve-dim bg-eve-panel";
+      return "text-fg-tertiary bg-surface-2";
     default:
-      return "border-eve-border text-eve-text bg-eve-panel";
+      return "text-fg bg-surface-2";
   }
 }
 
@@ -119,10 +119,10 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-xs text-eve-accent">
+          <div className="text-sm font-semibold text-fg">
             PI planets
           </div>
-          <div className="mt-1 text-[11px] text-eve-dim">
+          <div className="mt-1 text-[11px] text-fg-tertiary">
             Colony status, routed production chains and PI gross/net estimates
             from ESI + SDE schematics.
           </div>
@@ -131,7 +131,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
           type="button"
           onClick={() => load()}
           disabled={loading}
-          className="inline-flex items-center gap-2 border border-eve-border bg-eve-panel px-2.5 py-1.5 text-xs text-eve-dim hover:text-eve-accent disabled:opacity-50"
+          className="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -151,7 +151,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
         <Stat
           label="Factory net"
           value={`${formatIsk(totals.factoryNet)} ISK`}
-          tone={totals.factoryNet >= 0 ? "text-green-400" : "text-eve-error"}
+          tone={totals.factoryNet >= 0 ? "text-profit" : "text-loss"}
         />
         <Stat label="Factory input" value={`${formatIsk(totals.input)} ISK`} />
         <Stat
@@ -166,13 +166,13 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
       {(totals.idleFactories > 0 || totals.expiredExtractors > 0) && (
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {totals.expiredExtractors > 0 && (
-            <div className="border border-eve-error/40 bg-eve-error/10 px-3 py-2 text-xs text-eve-error">
+            <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
               {totals.expiredExtractors.toLocaleString()} extractor program(s)
               look expired.
             </div>
           )}
           {totals.idleFactories > 0 && (
-            <div className="border border-eve-warning/40 bg-eve-warning/10 px-3 py-2 text-xs text-eve-warning">
+            <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-warn">
               {totals.idleFactories.toLocaleString()} factory pin(s) have no
               schematic.
             </div>
@@ -181,10 +181,10 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
       )}
 
       {error && (
-        <div className="border border-eve-error/40 bg-eve-error/10 px-3 py-2 text-xs text-eve-error">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {error}
           {error.includes("403") || error.includes("401") ? (
-            <div className="mt-1 text-eve-dim">
+            <div className="mt-1 text-fg-tertiary">
               PI requires the `esi-planets.manage_planets.v1` scope. Re-login
               after updating scopes.
             </div>
@@ -193,7 +193,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
       )}
 
       {warnings.length > 0 && (
-        <div className="border border-eve-warning/40 bg-eve-warning/10 px-3 py-2 text-xs text-eve-warning">
+        <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-warn">
           {warnings.slice(0, 4).map((warning, index) => (
             <div key={`${warning}-${index}`}>{warning}</div>
           ))}
@@ -205,9 +205,9 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
       )}
 
       {planets.length > 0 && (
-        <div className="overflow-auto border border-eve-border">
+        <div className="overflow-auto rounded-[10px] bg-surface-1">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-eve-panel text-[10px] text-eve-dim">
+            <thead className="sticky top-0 bg-surface-1 text-[11px] text-fg-tertiary">
               <tr>
                 <th className="px-3 py-2 text-left font-medium">{t("piPlanetsColPlanet")}</th>
                 <th className="px-3 py-2 text-left font-medium">{t("piPlanetsColCharacter")}</th>
@@ -225,41 +225,41 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
               {planets.map((planet) => (
                 <tr
                   key={`${planet.character_id}-${planet.planet_id}`}
-                  className="border-t border-eve-border/50 hover:bg-eve-panel-hover"
+                  className="border-t border-eve-border/40 hover:bg-surface-2/70"
                 >
                   <td className="px-3 py-2">
-                    <div className="font-semibold text-eve-text">
+                    <div className="font-semibold text-fg">
                       {planet.solar_system_name ||
                         `System ${planet.solar_system_id}`}
                     </div>
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {formatPlanetType(planet.planet_type)} | upgrade{" "}
                       {planet.upgrade_level}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-eve-dim">
+                  <td className="px-3 py-2 text-fg-tertiary">
                     {planet.character_name}
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-text">
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">
                     {planet.num_pins}
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       E{planet.extractor_pins} / F{planet.factory_pins} / S
                       {planet.storage_pins}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-accent">
+                  <td className="px-3 py-2 text-right tabular-nums text-eve-accent">
                     {formatIsk(planet.stored_value_isk)}
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {planet.stored_quantity.toLocaleString()} units
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-text">
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">
                     <span
                       className={
                         (planet.net_isk_per_day ||
                           planet.estimated_daily_value_isk) >= 0
-                          ? "text-green-400"
-                          : "text-eve-error"
+                          ? "text-profit"
+                          : "text-loss"
                       }
                     >
                       {formatIsk(
@@ -267,20 +267,20 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
                           planet.estimated_daily_value_isk,
                       )}
                     </span>
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {formatIsk(planet.estimated_monthly_value_isk)} / mo
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-text">
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">
                     {formatIsk(
                       planet.gross_isk_per_day ||
                         planet.extractor_value_isk_per_day,
                     )}
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       in {formatIsk(planet.factory_input_isk_per_day || 0)}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-eve-dim">
+                  <td className="px-3 py-2 text-fg-tertiary">
                     {(planet.product_flows ?? []).slice(0, 2).map((flow) => (
                       <div
                         key={`${flow.direction}-${flow.source}-${flow.type_id}`}
@@ -290,8 +290,8 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
                         <span
                           className={
                             flow.direction === "output"
-                              ? "text-green-400"
-                              : "text-eve-warning"
+                              ? "text-profit"
+                              : "text-warn"
                           }
                         >
                           {flow.direction === "output" ? "+" : "-"}
@@ -304,25 +304,25 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
                       <span>-</span>
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-text">
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">
                     {planet.routed_pins}
-                    <div className="text-[10px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       {planet.routed_quantity.toLocaleString()} units -{" "}
                       {Math.round(planet.cycle_health_score || 0)}%
                     </div>
                   </td>
                   <td className="px-3 py-2">
                     <span
-                      className={`inline-flex px-2 py-0.5 border text-[10px] ${statusClass(planet.status)}`}
+                      className={`inline-flex rounded-md px-2 py-0.5 text-[11px] ${statusClass(planet.status)}`}
                     >
                       {planet.status.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-eve-dim">
+                  <td className="px-3 py-2 text-fg-tertiary">
                     {formatTime(planet.next_expiry)}
                     {planet.warnings && planet.warnings.length > 0 && (
                       <div
-                        className="mt-1 text-[10px] text-eve-warning"
+                        className="mt-1 text-[11px] text-warn"
                         title={planet.estimate_basis}
                       >
                         {planet.warnings.slice(0, 2).join("; ")}
@@ -336,7 +336,7 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
         </div>
       )}
 
-      <div className="text-[10px] leading-relaxed text-eve-dim">
+      <div className="text-[11px] leading-relaxed text-fg-tertiary">
         Estimate note: net/day uses extractor cycle output plus factory
         schematic output minus schematic inputs when routes/contents are
         visible. ESI still does not expose a historical PI ledger, so
@@ -350,18 +350,18 @@ export function PIPlanetsTab({ characterScope, formatIsk }: PIPlanetsTabProps) {
 function Stat({
   label,
   value,
-  tone = "text-eve-text",
+  tone = "text-fg",
 }: {
   label: string;
   value: string;
   tone?: string;
 }) {
   return (
-    <div className="border border-eve-border bg-eve-panel/40 px-3 py-2">
-      <div className="text-[10px] text-eve-dim">
+    <div className="rounded-[10px] bg-surface-1 px-3 py-2">
+      <div className="text-xs text-fg-tertiary">
         {label}
       </div>
-      <div className={`mt-1 font-mono text-sm ${tone}`}>{value}</div>
+      <div className={`mt-1 tabular-nums text-sm font-semibold ${tone}`}>{value}</div>
     </div>
   );
 }
