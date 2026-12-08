@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Copy } from "lucide-react";
+import { Copy, X } from "lucide-react";
+import { Segmented } from "@/components/ui/stat";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { CopyPrice } from "@/components/ui/CopyPrice";
 import { OpenMarketButton } from "@/components/ui/OpenMarketButton";
@@ -587,7 +588,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceStationHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium"
+          className="ml-1 inline-flex items-center px-1 py-0.5 rounded bg-profit/15 text-profit text-[10px] leading-none font-medium"
         >
           {t("priceAuditSourceStation")}
         </span>
@@ -597,7 +598,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceRegionHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium"
+          className="ml-1 inline-flex items-center px-1 py-0.5 rounded bg-warn/15 text-warn text-[10px] leading-none font-medium"
         >
           {t("priceAuditSourceRegion")}
         </span>
@@ -607,7 +608,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       return (
         <span
           title={t("priceAuditSourceAvgHint")}
-          className="ml-1 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
+          className="ml-1 inline-flex items-center px-1 py-0.5 rounded bg-loss/15 text-loss text-[10px] leading-none font-medium"
         >
           {t("priceAuditSourceAvg")}
         </span>
@@ -626,37 +627,28 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 p-3 gap-3">
+    <div className="flex-1 flex flex-col min-h-0 bg-surface-0 p-4 gap-3">
       {/* Top: mode toggle + inputs */}
-      <div className="shrink-0 rounded-sm border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40 p-3">
-        <div className="flex items-center gap-4 mb-3">
-          <span className="text-[10px] text-eve-dim">
+      <div className="shrink-0 rounded-[10px] bg-surface-1 p-3">
+        <div className="flex items-center gap-3 mb-3">
+          <span className="text-xs text-fg-tertiary">
             {t("priceAuditMode")}
           </span>
-          {(["single", "allocate"] as Mode[]).map((m) => (
-            <label
-              key={m}
-              className="flex items-center gap-1 cursor-pointer select-none"
-            >
-              <input
-                type="radio"
-                checked={mode === m}
-                onChange={() => setMode(m)}
-                className="accent-eve-accent"
-              />
-              <span className="text-xs text-eve-text">
-                {m === "single"
-                  ? t("priceAuditModeSingle")
-                  : t("priceAuditModeAllocate")}
-              </span>
-            </label>
-          ))}
+          <Segmented<Mode>
+            value={mode}
+            onChange={setMode}
+            ariaLabel={t("priceAuditMode")}
+            options={[
+              { value: "single", label: t("priceAuditModeSingle") },
+              { value: "allocate", label: t("priceAuditModeAllocate") },
+            ]}
+          />
         </div>
 
         {mode === "single" ? (
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[220px]">
-              <label className="text-[11px] text-eve-dim font-medium block mb-1">
+              <label className="text-xs text-fg-tertiary block mb-1">
                 {t("system")}
               </label>
               <SystemAutocomplete
@@ -665,7 +657,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               />
             </div>
             <div className="min-w-[260px]">
-              <label className="text-[11px] text-eve-dim font-medium block mb-1">
+              <label className="text-xs text-fg-tertiary block mb-1">
                 {t("colStationName")}
               </label>
               <select
@@ -676,7 +668,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   const match = stations.find((s) => s.id === id);
                   if (match) setStationName(match.name);
                 }}
-                className="w-full h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs"
+                className="w-full h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs tabular-nums outline-none focus:border-eve-accent"
               >
                 {stations.length === 0 && (
                   <option value={stationId}>
@@ -691,7 +683,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[10px] text-eve-dim mr-1">
+              <span className="text-xs text-fg-tertiary mr-1">
                 {t("tradeHubs")}
               </span>
               {STATION_TRADING_HUBS.map((hub) => {
@@ -706,10 +698,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                       setStationId(hub.stationID);
                       setSystemAndReload(hub.systemName);
                     }}
-                    className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                    className={`h-7 px-2 text-xs rounded-md transition-colors ${
                       active
-                        ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                        : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                        ? "bg-eve-accent/15 text-eve-accent"
+                        : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     }`}
                   >
                     {hub.shortLabel}
@@ -721,7 +713,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
         ) : (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[10px] text-eve-dim">
+              <span className="text-xs text-fg-tertiary">
                 {t("priceAuditStrategy")}
               </span>
               {(
@@ -739,10 +731,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                     type="button"
                     onClick={() => setStrategy(key)}
                     title={t((label + "Hint") as any)}
-                    className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                    className={`h-7 px-2 text-xs rounded-md transition-colors ${
                       active
-                        ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                        : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                        ? "bg-eve-accent/15 text-eve-accent"
+                        : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     }`}
                   >
                     {t(label)}
@@ -759,7 +751,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   onChange={(e) => setNoUnallocated(e.target.checked)}
                   className="accent-eve-accent"
                 />
-                <span className="text-[11px] text-eve-text">
+                <span className="text-xs text-fg-secondary">
                   {t("priceAuditNoUnallocated")}
                 </span>
               </label>
@@ -767,7 +759,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
             <div className="flex flex-wrap items-end gap-4">
               <div>
-                <label className="text-[11px] text-eve-dim font-medium block mb-1">
+                <label className="text-xs text-fg-tertiary block mb-1">
                   {t("priceAuditHubs")}
                 </label>
                 <div className="flex flex-wrap items-center gap-1">
@@ -778,10 +770,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                         key={hub.key}
                         type="button"
                         onClick={() => toggleHub(hub.key)}
-                        className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                        className={`h-7 px-2 text-xs rounded-md transition-colors ${
                           active
-                            ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                            : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                            ? "bg-eve-accent/15 text-eve-accent"
+                            : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                         }`}
                       >
                         {hub.shortLabel}
@@ -794,7 +786,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               {selectedHubs.length > 0 && (
                 <div>
                   <label
-                    className="text-[11px] text-eve-dim font-medium block mb-1"
+                    className="text-xs text-fg-tertiary block mb-1"
                     title={t("priceAuditHubCapsHint")}
                   >
                     {t("priceAuditHubCaps")}
@@ -802,7 +794,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   <div className="flex flex-wrap items-center gap-2">
                     {selectedHubs.map((hub) => (
                       <div key={hub.key} className="flex items-center gap-1">
-                        <span className="text-[11px] text-eve-dim">
+                        <span className="text-[11px] text-fg-tertiary">
                           {hub.shortLabel}
                         </span>
                         <input
@@ -829,9 +821,9 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                                 Number.isFinite(v) && v >= 0 ? v : 0,
                             }));
                           }}
-                          className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+                          className="w-20 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs tabular-nums outline-none focus:border-eve-accent"
                         />
-                        <span className="text-[11px] text-eve-dim">m³</span>
+                        <span className="text-[11px] text-fg-tertiary">m³</span>
                       </div>
                     ))}
                   </div>
@@ -840,13 +832,13 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
               {strategy === "percent" ? (
                 <div className="flex-1 min-w-0">
-                  <label className="text-[11px] text-eve-dim font-medium block mb-1">
+                  <label className="text-xs text-fg-tertiary block mb-1">
                     {t("priceAuditHubPercents")}
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
                     {selectedHubs.map((hub) => (
                       <div key={hub.key} className="flex items-center gap-1">
-                        <span className="text-[11px] text-eve-dim">
+                        <span className="text-[11px] text-fg-tertiary">
                           {hub.shortLabel}
                         </span>
                         <input
@@ -863,13 +855,13 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                                 Number.isFinite(v) && v >= 0 ? v : 0,
                             }));
                           }}
-                          className="w-16 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+                          className="w-16 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs tabular-nums outline-none focus:border-eve-accent"
                         />
-                        <span className="text-[11px] text-eve-dim">%</span>
+                        <span className="text-[11px] text-fg-tertiary">%</span>
                       </div>
                     ))}
                     {selectedHubs.length === 0 && (
-                      <span className="text-[11px] text-eve-dim italic">
+                      <span className="text-[11px] text-fg-tertiary italic">
                         {t("priceAuditNoHubs")}
                       </span>
                     )}
@@ -878,7 +870,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               ) : (
                 <div>
                   <label
-                    className="text-[11px] text-eve-dim font-medium block mb-1"
+                    className="text-xs text-fg-tertiary block mb-1"
                     title={t("priceAuditDaysOfStockHint")}
                   >
                     {t("priceAuditDaysOfStock")}
@@ -895,7 +887,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                       );
                       setDaysOfStock(v);
                     }}
-                    className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+                    className="w-20 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs tabular-nums outline-none focus:border-eve-accent"
                   />
                 </div>
               )}
@@ -904,7 +896,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                 <>
                   <div>
                     <label
-                      className="text-[11px] text-eve-dim font-medium block mb-1"
+                      className="text-xs text-fg-tertiary block mb-1"
                       title={t("priceAuditFlowWindowHint")}
                     >
                       {t("priceAuditFlowWindow")}
@@ -921,12 +913,12 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                         );
                         setHistoryDays(v);
                       }}
-                      className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+                      className="w-20 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs tabular-nums outline-none focus:border-eve-accent"
                     />
                   </div>
                   <div>
                     <label
-                      className="text-[11px] text-eve-dim font-medium block mb-1"
+                      className="text-xs text-fg-tertiary block mb-1"
                       title={t("priceAuditFlowMetricHint")}
                     >
                       {t("priceAuditFlowMetric")}
@@ -942,10 +934,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                               ? t("priceAuditFlowMetricMedianHint")
                               : t("priceAuditFlowMetricMeanHint")
                           }
-                          className={`px-2 h-8 text-[11px] rounded-sm border transition-colors ${
+                          className={`h-7 px-2 text-xs rounded-md transition-colors ${
                             flowMetric === m
-                              ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                              : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                              ? "bg-eve-accent/15 text-eve-accent"
+                              : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                           }`}
                         >
                           {m === "median"
@@ -965,26 +957,26 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
       {/* Body: paste (left) + results (right) */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(280px,360px)_1fr] gap-3">
         {/* Left: paste */}
-        <div className="flex flex-col min-h-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-3">
-          <label className="text-[11px] text-eve-dim font-medium mb-1">
+        <div className="flex flex-col min-h-0 rounded-[10px] bg-surface-1 p-3">
+          <label className="text-xs font-medium text-fg-secondary mb-1">
             {t("priceAuditPasteLabel")}
           </label>
-          <p className="text-[11px] text-eve-dim mb-2">
+          <p className="text-[11px] text-fg-tertiary mb-2">
             {t("priceAuditPasteHint")}
           </p>
           <textarea
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
-            className="flex-1 min-h-0 p-2 rounded-sm border border-eve-border bg-eve-input text-eve-text font-mono text-xs resize-none"
+            className="flex-1 min-h-0 p-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs resize-none placeholder:text-fg-tertiary/60 outline-none focus:border-eve-accent"
             placeholder={"Tritanium\t1000\nPyerite\t500"}
           />
-          <div className="mt-2 flex items-center justify-between text-[11px] text-eve-dim">
+          <div className="mt-2 flex items-center justify-between text-[11px] tabular-nums text-fg-tertiary">
             <span>{t("priceAuditParsedCount", { count: parsedCount })}</span>
             <button
               type="button"
               onClick={() => void handleFetch()}
               disabled={fetching || parsedCount === 0}
-              className="px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {fetching ? t("priceAuditFetching") : t("priceAuditFetchBtn")}
             </button>
@@ -992,18 +984,18 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
         </div>
 
         {/* Right: results */}
-        <div className="flex flex-col min-h-0 rounded-sm border border-eve-border/60 bg-eve-panel/40">
+        <div className="flex flex-col min-h-0 rounded-[10px] bg-surface-1 overflow-hidden">
           {mode === "single" ? (
             singleResults.length === 0 ? (
-              <div className="flex-1 flex items-center justify-center text-sm text-eve-dim p-6 text-center">
+              <div className="flex-1 flex items-center justify-center text-sm text-fg-tertiary p-6 text-center">
                 {t("priceAuditEmptyState")}
               </div>
             ) : (
               <>
                 <div className="flex-1 min-h-0 overflow-auto">
                   <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-eve-dark z-10">
-                      <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+                    <thead className="sticky top-0 bg-surface-1 z-10">
+                      <tr className="text-fg-tertiary border-b border-eve-border/40">
                         <th className="px-3 py-2 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -1026,11 +1018,9 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                       {resolvedRows.map((r, i) => (
                         <tr
                           key={`${r.type_id ?? r.name}-${i}`}
-                          className={`border-b border-eve-border/50 hover:bg-eve-accent/5 ${
-                            i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                          }`}
+                          className="border-b border-eve-border/40 hover:bg-surface-2/70"
                         >
-                          <td className="max-w-[260px] px-3 py-1.5 text-eve-text">
+                          <td className="max-w-[260px] px-3 py-1.5 text-fg">
                             <span className="flex min-w-0 items-center gap-1">
                               <span className="truncate">{r.type_name ?? r.name}</span>
                               {sourceBadge(r.source)}
@@ -1046,13 +1036,13 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                               />
                             </span>
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+                          <td className="px-3 py-1.5 text-right tabular-nums text-fg">
                             {r.qty.toLocaleString()}
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-eve-dim">
+                          <td className="px-3 py-1.5 text-right tabular-nums text-fg-secondary">
                             {formatPrice(r.low_sell)}
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+                          <td className="px-3 py-1.5 text-right tabular-nums font-medium text-fg">
                             <span className="inline-flex items-center justify-end gap-1">
                               {formatPrice(r.suggested_price)}
                               <CopyPrice value={r.suggested_price ?? 0} label={t("copyPrice")} />
@@ -1065,9 +1055,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                                 removeSingleRow(r.type_id ?? 0, r.name)
                               }
                               title={t("priceAuditRemoveRow")}
-                              className="text-eve-dim hover:text-red-300 transition-colors"
+                              aria-label={t("priceAuditRemoveRow")}
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-fg-tertiary hover:bg-loss/10 hover:text-loss transition-colors"
                             >
-                              ×
+                              <X className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </td>
                         </tr>
@@ -1076,13 +1067,13 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   </table>
 
                   {unresolvedRows.length > 0 && (
-                    <div className="border-t border-red-500/40 bg-red-950/20 p-2">
-                      <div className="text-[10px] text-red-300 mb-1">
+                    <div className="m-3 rounded-[10px] bg-loss/10 px-3 py-2">
+                      <div className="text-xs font-medium text-loss mb-1">
                         {t("priceAuditUnresolvedHeader", {
                           count: unresolvedRows.length,
                         })}
                       </div>
-                      <ul className="text-[11px] font-mono text-red-200 space-y-0.5">
+                      <ul className="text-[11px] text-fg-secondary space-y-0.5">
                         {unresolvedRows.map((r, i) => (
                           <li key={`u-${i}`}>{r.name}</li>
                         ))}
@@ -1091,10 +1082,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   )}
                 </div>
 
-                <div className="shrink-0 flex items-center justify-between gap-3 px-3 py-2 border-t border-eve-border/60">
-                  <div className="text-[11px] text-eve-dim">
+                <div className="shrink-0 flex items-center justify-between gap-3 px-3 py-2 border-t border-eve-border/40">
+                  <div className="text-[11px] text-fg-tertiary">
                     {fallbackCount > 0 && (
-                      <span className="text-amber-300">
+                      <span className="text-warn">
                         {t("priceAuditFallbackWarning", { count: fallbackCount })}
                       </span>
                     )}
@@ -1103,16 +1094,16 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                     type="button"
                     onClick={() => void handleCopySingle()}
                     disabled={copyableCount === 0}
-                    className="px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1 h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
-                    <Copy aria-hidden="true" className="mr-1 inline h-3 w-3" />
+                    <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                     {t("priceAuditCopyBtn", { count: copyableCount })}
                   </button>
                 </div>
               </>
             )
           ) : /* mode === "allocate" */ allocateResults.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center text-sm text-eve-dim p-6 text-center">
+            <div className="flex-1 flex items-center justify-center text-sm text-fg-tertiary p-6 text-center">
               {t("priceAuditEmptyStateAllocate")}
             </div>
           ) : (
@@ -1120,16 +1111,16 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
               {allocateBuckets.map((bucket) => (
                 <div
                   key={bucket.stationID}
-                  className="border-b border-eve-border/60 last:border-b-0"
+                  className="border-b border-eve-border/40 last:border-b-0"
                 >
-                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-3 py-2 bg-eve-dark border-b border-eve-border/60">
+                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 px-3 py-2 bg-surface-1 border-b border-eve-border/40">
                     <div className="min-w-0">
                       <div className="flex items-baseline gap-3 flex-wrap">
-                        <span className="text-xs font-semibold text-eve-accent">
+                        <span className="text-xs font-semibold text-fg">
                           {bucket.systemName}
                         </span>
                         <span
-                          className="text-[11px] font-mono text-eve-text"
+                          className="text-[11px] tabular-nums text-fg-secondary"
                           title={t("priceAuditHubTotalHint")}
                         >
                           {t("priceAuditHubTotal", {
@@ -1138,10 +1129,10 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                         </span>
                         {bucket.capM3 > 0 ? (
                           <span
-                            className={`text-[11px] font-mono ${
+                            className={`text-[11px] tabular-nums ${
                               bucket.usedM3 > bucket.capM3 * 0.98
-                                ? "text-amber-300"
-                                : "text-eve-dim"
+                                ? "text-warn"
+                                : "text-fg-tertiary"
                             }`}
                             title={t("priceAuditHubCapUsedHint")}
                           >
@@ -1156,7 +1147,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                           </span>
                         ) : bucket.usedM3 > 0 ? (
                           <span
-                            className="text-[11px] font-mono text-eve-dim"
+                            className="text-[11px] tabular-nums text-fg-tertiary"
                             title={t("priceAuditHubVolumeHint")}
                           >
                             {t("priceAuditHubVolume", {
@@ -1167,16 +1158,16 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                           </span>
                         ) : null}
                       </div>
-                      <div className="text-[10px] text-eve-dim truncate">
+                      <div className="text-[11px] text-fg-tertiary truncate">
                         {bucket.stationName}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => void handleCopyBucket(bucket)}
-                      className="shrink-0 px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs"
+                      className="shrink-0 inline-flex items-center gap-1 h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     >
-                      <Copy aria-hidden="true" className="mr-1 inline h-3 w-3" />
+                      <Copy aria-hidden="true" className="h-3.5 w-3.5" />
                       {t("priceAuditCopyBucketBtn", {
                         hub: bucket.systemName,
                         count: bucket.rows.length,
@@ -1185,7 +1176,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   </div>
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-eve-dim text-[10px] border-b border-eve-border/60">
+                      <tr className="text-fg-tertiary border-b border-eve-border/40">
                         <th className="px-3 py-1.5 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -1207,16 +1198,14 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                       {bucket.rows.map((row, i) => (
                         <tr
                           key={`${bucket.stationID}-${row.typeName}-${i}`}
-                          className={`border-b border-eve-border/50 hover:bg-eve-accent/5 ${
-                            i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
-                          }`}
+                          className="border-b border-eve-border/40 hover:bg-surface-2/70"
                         >
-                          <td className="px-3 py-1.5 text-eve-text">
+                          <td className="px-3 py-1.5 text-fg">
                             {row.typeName}
                             {sourceBadge(row.source)}
                           </td>
                           <td
-                            className="px-3 py-1.5 text-right font-mono text-eve-accent cursor-help"
+                            className="px-3 py-1.5 text-right tabular-nums text-fg cursor-help"
                             title={t("priceAuditAllocShareTooltip", {
                               qty: row.qty.toLocaleString(),
                               total: row.totalQty.toLocaleString(),
@@ -1233,7 +1222,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                           >
                             {row.qty.toLocaleString()}
                             {row.totalQty > 0 && row.totalQty !== row.qty && (
-                              <span className="ml-1 text-eve-dim text-[10px]">
+                              <span className="ml-1 text-fg-tertiary text-[11px]">
                                 (
                                 {(
                                   (row.qty / row.totalQty) *
@@ -1246,7 +1235,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                             )}
                           </td>
                           <td
-                            className="px-3 py-1.5 text-right font-mono text-eve-dim cursor-help"
+                            className="px-3 py-1.5 text-right tabular-nums text-fg-secondary cursor-help"
                             title={formatFlowTooltip(row.dailyVolumes, row.dailyFlow)}
                           >
                             {row.dailyFlow > 0
@@ -1255,7 +1244,7 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                                 })
                               : "—"}
                           </td>
-                          <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+                          <td className="px-3 py-1.5 text-right tabular-nums font-medium text-fg">
                             {formatPrice(row.price)}
                           </td>
                         </tr>
@@ -1267,15 +1256,15 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
 
               {(allocateUnallocated.length > 0 ||
                 allocateUnresolved.length > 0) && (
-                <div className="border-t border-red-500/40 bg-red-950/20 p-2">
+                <div className="m-3 rounded-[10px] bg-loss/10 px-3 py-2">
                   {allocateUnallocated.length > 0 && (
                     <>
-                      <div className="text-[10px] text-red-300 mb-1">
+                      <div className="text-xs font-medium text-loss mb-1">
                         {t("priceAuditUnallocatedHeader", {
                           count: allocateUnallocated.length,
                         })}
                       </div>
-                      <ul className="text-[11px] font-mono text-red-200 space-y-0.5 mb-2">
+                      <ul className="text-[11px] text-fg-secondary space-y-0.5 mb-2">
                         {allocateUnallocated.map((r, i) => (
                           <li key={`una-${i}`}>
                             {r.type_name ?? r.name}: {r.unallocated.toLocaleString()}{" "}
@@ -1287,12 +1276,12 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
                   )}
                   {allocateUnresolved.length > 0 && (
                     <>
-                      <div className="text-[10px] text-red-300 mb-1">
+                      <div className="text-xs font-medium text-loss mb-1">
                         {t("priceAuditUnresolvedHeader", {
                           count: allocateUnresolved.length,
                         })}
                       </div>
-                      <ul className="text-[11px] font-mono text-red-200 space-y-0.5">
+                      <ul className="text-[11px] text-fg-secondary space-y-0.5">
                         {allocateUnresolved.map((r, i) => (
                           <li key={`unr-${i}`}>{r.name}</li>
                         ))}

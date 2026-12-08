@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, Plus, X } from "lucide-react";
 import { ItemRef } from "@/components/ui/ItemRef";
+import { Segmented } from "@/components/ui/stat";
 import { useI18n } from "@/lib/i18n";
 import {
   createStockpile,
@@ -503,18 +505,18 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
 
   if (!isLoggedIn) {
     return (
-      <div className="m-4 text-sm text-eve-dim">
+      <div className="m-4 text-sm text-fg-tertiary">
         Sign in with EVE SSO to use stockpile scanning.
       </div>
     );
   }
 
   return (
-    <div className="p-3 space-y-3">
+    <div className="min-h-full bg-surface-0 p-4 space-y-3">
       {/* Config selector row */}
       <div className="flex items-center gap-2 flex-wrap">
         <select
-          className="bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm"
+          className="h-7 rounded-md border border-eve-border bg-surface-1 px-2 text-xs text-fg outline-none focus:border-eve-accent"
           value={selectedId ?? ""}
           disabled={stockpiles.length === 0}
           onChange={(e) => {
@@ -532,36 +534,37 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
         </select>
         <button
           type="button"
-          className="px-2 py-1 text-xs bg-eve-accent text-black font-semibold rounded"
+          className={`inline-flex items-center gap-1 h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50`}
           onClick={() => setCreating(true)}
         >
-          + {t("stockpileNewButton")}
+          <Plus className="h-3.5 w-3.5" aria-hidden />
+          {t("stockpileNewButton")}
         </button>
         {selected && (
           <>
             <button
               type="button"
-              className="px-2 py-1 text-xs border border-eve-border rounded"
+              className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
               onClick={() => setRenaming(true)}
             >
               {t("stockpileRenameButton")}
             </button>
             <button
               type="button"
-              className="px-2 py-1 text-xs border border-red-800 text-red-300 rounded"
+              className="h-7 rounded-md px-2 text-xs text-loss hover:bg-loss/10"
               onClick={handleDelete}
             >
               {t("stockpileDeleteButton")}
             </button>
           </>
         )}
-        {listLoading && <span className="text-xs text-eve-dim">…</span>}
+        {listLoading && <span className="text-xs text-fg-tertiary">…</span>}
       </div>
 
       {/* Empty state when nothing exists */}
       {stockpiles.length === 0 && !listLoading && (
-        <div className="m-4 text-center text-sm text-eve-dim">
-          <div className="font-semibold text-eve-text mb-1">{t("stockpileEmptyTitle")}</div>
+        <div className="rounded-[10px] bg-surface-1 p-6 text-center text-xs text-fg-tertiary">
+          <div className="text-sm text-fg mb-1">{t("stockpileEmptyTitle")}</div>
           <div>{t("stockpileEmptyBody")}</div>
         </div>
       )}
@@ -570,10 +573,10 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
       {selected && (
         <div className="space-y-4">
           {/* Header info */}
-          <div className="text-xs text-eve-dim">
+          <div className="text-xs text-fg-tertiary">
             <span className="mr-3">
               {t("stockpileSourceLabel")}:{" "}
-              <span className="text-eve-text">
+              <span className="text-fg">
                 {selected.source === "corporation"
                   ? t("stockpileSourceCorporation")
                   : t("stockpileSourceCharacter")}
@@ -581,26 +584,26 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
             </span>
             <span>
               {t("stockpileStationLabel")}:{" "}
-              <span className="text-eve-text">
+              <span className="text-fg">
                 {selected.station_name ?? `#${selected.station_id}`}
               </span>
             </span>
           </div>
 
           {/* Paste import */}
-          <div>
-            <label className="block text-xs text-eve-dim mb-1">{t("stockpilePasteLabel")}</label>
+          <div className="rounded-[10px] bg-surface-1 p-3">
+            <label className="block text-xs font-medium text-fg-secondary mb-1.5">{t("stockpilePasteLabel")}</label>
             <textarea
-              className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm font-mono"
+              className="w-full rounded-md border border-eve-border bg-surface-0 px-2 py-1.5 text-xs text-fg placeholder:text-fg-tertiary/60 outline-none focus:border-eve-accent"
               rows={4}
               value={pasteText}
               placeholder={t("stockpilePastePlaceholder")}
               onChange={(e) => setPasteText(e.target.value)}
             />
-            <div className="mt-1">
+            <div className="mt-2">
               <button
                 type="button"
-                className="px-2 py-1 text-xs bg-eve-accent text-black font-semibold rounded disabled:opacity-50"
+                className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
                 onClick={runImport}
                 disabled={importing || !pasteText.trim()}
               >
@@ -613,7 +616,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
-              className="px-3 py-1.5 text-sm bg-eve-accent text-black font-semibold rounded disabled:opacity-50"
+              className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
               onClick={runScan}
               disabled={scanning || !selected.items || selected.items.length === 0}
             >
@@ -621,7 +624,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
             </button>
             {scanResult && scanResult.items.length > 0 && (
               <>
-                <label className="text-xs text-eve-dim flex items-center gap-1 cursor-pointer">
+                <label className="text-xs text-fg-secondary flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showAll}
@@ -631,7 +634,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                 </label>
                 <button
                   type="button"
-                  className="px-2 py-1 text-xs border border-eve-border rounded"
+                  className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-40"
                   onClick={addAllShortfallsToMultibuy}
                   disabled={scanResult.summary.rows_short === 0}
                 >
@@ -642,8 +645,8 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
           </div>
 
           {scanResult?.warnings && scanResult.warnings.length > 0 && (
-            <div className="text-xs text-yellow-300">
-              <div className="font-semibold">{t("stockpileWarningsHeading")}</div>
+            <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-warn">
+              <div className="font-medium">{t("stockpileWarningsHeading")}</div>
               <ul className="list-disc list-inside">
                 {scanResult.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
@@ -662,30 +665,30 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
           {/* Merged items table */}
           <div>
             {selectedLoading ? (
-              <div className="text-xs text-eve-dim">…</div>
+              <div className="text-xs text-fg-tertiary">…</div>
             ) : mergedRows.length === 0 ? (
-              <div className="text-xs text-eve-dim">{t("stockpileItemsEmpty")}</div>
+              <div className="rounded-[10px] bg-surface-1 p-4 text-xs text-fg-tertiary">{t("stockpileItemsEmpty")}</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead className="text-left text-xs text-eve-dim border-b border-eve-border">
+              <div className="overflow-x-auto rounded-[10px] bg-surface-1">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="text-left text-fg-tertiary">
                     <tr>
-                      <th className="py-1 pr-3">
+                      <th className="px-3 py-1.5">
                         <SortHeader label={t("stockpileTypeCol")} col="name" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} />
                       </th>
-                      <th className="py-1 pr-3 text-right">
+                      <th className="px-3 py-1.5 text-right">
                         <SortHeader label={t("stockpileThresholdCol")} col="threshold" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} align="right" />
                       </th>
-                      <th className="py-1 pr-3 text-right">
+                      <th className="px-3 py-1.5 text-right">
                         <SortHeader label={t("stockpileCurrentCol")} col="current" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} align="right" />
                       </th>
-                      <th className="py-1 pr-3 text-right">
+                      <th className="px-3 py-1.5 text-right">
                         <SortHeader label={t("stockpileShortfallCol")} col="shortfall" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} align="right" />
                       </th>
-                      <th className="py-1 pr-3 text-right">
+                      <th className="px-3 py-1.5 text-right">
                         <SortHeader label={t("stockpileRefillCostCol")} col="refill" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} align="right" />
                       </th>
-                      <th className="py-1 text-right">{scanResult ? t("stockpileMultibuyAddedLabel") : ""}</th>
+                      <th className="px-3 py-1.5 text-right">{scanResult ? t("stockpileMultibuyAddedLabel") : ""}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -695,17 +698,17 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                         <>
                           <tr
                             key={`hdr-${group}`}
-                            className="bg-eve-panel/50 border-t border-eve-border cursor-pointer"
+                            className="bg-surface-2/40 border-t border-eve-border/40 cursor-pointer hover:bg-surface-2/70"
                             onClick={() => toggleGroup(group)}
                           >
-                            <td colSpan={4} className="py-1 pr-3 text-xs font-semibold text-eve-accent">
-                              <span className="inline-block w-3 text-eve-dim">{collapsed ? "▸" : "▾"}</span>{" "}
+                            <td colSpan={4} className="px-3 py-1.5 text-xs font-medium text-fg-secondary">
+                              <span className="inline-flex w-3 align-[-2px] text-fg-tertiary">{collapsed ? <ChevronRight className="h-3 w-3" aria-hidden /> : <ChevronDown className="h-3 w-3" aria-hidden />}</span>{" "}
                               {group}{" "}
-                              <span className="text-eve-dim font-normal normal-case ml-1">
+                              <span className="text-fg-tertiary font-normal normal-case ml-1">
                                 ({rows.length})
                               </span>
                             </td>
-                            <td className="py-1 pr-3 text-right text-xs text-eve-dim">
+                            <td className="px-3 py-1.5 text-right text-xs tabular-nums text-fg-secondary">
                               {scanResult ? fmtISKOrDash(subtotalRefill) : ""}
                             </td>
                             <td />
@@ -715,8 +718,8 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                               const inQueue = multibuyQueue.get(row.typeId);
                               const hasShortfall = (row.shortfall ?? 0) > 0;
                               return (
-                                <tr key={row.typeId} className="border-b border-eve-border/50">
-                                  <td className="max-w-[260px] py-1 pr-3">
+                                <tr key={row.typeId} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+                                  <td className="max-w-[260px] px-3 py-1.5 text-fg">
                                     <ItemRef
                                       typeId={row.typeId}
                                       name={row.typeName}
@@ -726,30 +729,30 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                                       marketLabel={t("openMarketHint")}
                                     />
                                   </td>
-                                  <td className="py-1 pr-3 text-right">
+                                  <td className="px-3 py-1.5 text-right">
                                     <ThresholdInput
                                       value={row.threshold}
                                       onCommit={(n) => updateItemThreshold(row.typeId, row.typeName, n)}
                                     />
                                   </td>
-                                  <td className="py-1 pr-3 text-right">
-                                    {row.current == null ? <span className="text-eve-dim">—</span> : fmtInt(row.current)}
+                                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">
+                                    {row.current == null ? <span className="text-fg-tertiary">—</span> : fmtInt(row.current)}
                                     {row.onHandValue != null && row.onHandValue > 0 && (
-                                      <div className="text-[10px] text-eve-dim">{formatISK(row.onHandValue)}</div>
+                                      <div className="text-[11px] text-fg-tertiary">{formatISK(row.onHandValue)}</div>
                                     )}
                                   </td>
-                                  <td className={`py-1 pr-3 text-right ${hasShortfall ? "text-yellow-300 font-semibold" : "text-eve-dim"}`}>
+                                  <td className={`px-3 py-1.5 text-right tabular-nums ${hasShortfall ? "text-warn font-semibold" : "text-fg-tertiary"}`}>
                                     {row.shortfall == null ? "—" : fmtInt(row.shortfall)}
                                   </td>
-                                  <td className="py-1 pr-3 text-right">
+                                  <td className="px-3 py-1.5 text-right tabular-nums text-fg">
                                     {fmtISKOrDash(row.refillCost)}
                                   </td>
-                                  <td className="py-1 pr-1">
+                                  <td className="px-3 py-1.5">
                                     {scanResult ? (
                                       <div className="inline-flex items-center gap-1 justify-end w-full">
                                         <button
                                           type="button"
-                                          className="px-1.5 py-0.5 text-xs border border-eve-border rounded disabled:opacity-30"
+                                          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-30"
                                           onClick={() =>
                                             bumpMultibuy(
                                               row.typeId,
@@ -763,7 +766,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                                           −
                                         </button>
                                         <input
-                                          className="w-20 bg-eve-panel border border-eve-border rounded px-1 py-0.5 text-xs text-right"
+                                          className="h-6 w-20 rounded-md border border-eve-border bg-surface-0 px-1.5 text-xs text-right tabular-nums text-fg outline-none focus:border-eve-accent"
                                           type="number"
                                           min={0}
                                           step={1}
@@ -774,7 +777,7 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                                         />
                                         <button
                                           type="button"
-                                          className="px-1.5 py-0.5 text-xs border border-eve-border rounded"
+                                          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
                                           onClick={() =>
                                             bumpMultibuy(
                                               row.typeId,
@@ -788,16 +791,17 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
                                         </button>
                                         <button
                                           type="button"
-                                          className="text-xs text-red-300 hover:text-red-200 ml-1"
+                                          className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded-md text-fg-tertiary hover:bg-loss/10 hover:text-loss"
                                           onClick={() => removeItem(row.typeId)}
+                                          aria-label={t("stockpileRowRemove")}
                                         >
-                                          ×
+                                          <X className="h-3.5 w-3.5" aria-hidden />
                                         </button>
                                       </div>
                                     ) : (
                                       <button
                                         type="button"
-                                        className="text-xs text-red-300 hover:text-red-200"
+                                        className="text-xs text-fg-tertiary hover:text-loss"
                                         onClick={() => removeItem(row.typeId)}
                                       >
                                         {t("stockpileRowRemove")}
@@ -820,24 +824,24 @@ export default function IndustryStockpilePanel({ isLoggedIn }: Props) {
 
       {/* Floating multibuy pill */}
       {multibuyEntries.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-40 bg-eve-panel border border-eve-accent shadow-lg rounded-full px-3 py-1.5 text-xs flex items-center gap-2">
-          <span className="font-semibold text-eve-accent">
+        <div className="fixed bottom-4 right-4 z-40 bg-surface-1 ring-1 ring-eve-accent/40 shadow-lg rounded-full pl-3 pr-1.5 py-1.5 text-xs flex items-center gap-2">
+          <span className="font-medium tabular-nums text-fg">
             {multibuyEntries.length} {multibuyEntries.length === 1 ? "row" : "rows"}
           </span>
           <button
             type="button"
-            className="px-2 py-0.5 bg-eve-accent text-black font-semibold rounded"
+            className="h-6 rounded-full bg-eve-accent px-2.5 font-semibold text-eve-on-accent hover:opacity-90"
             onClick={copyMultibuy}
           >
             {t("multibuyCopyBtn")}
           </button>
           <button
             type="button"
-            className="text-eve-dim hover:text-eve-text"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full text-fg-tertiary hover:bg-surface-2 hover:text-fg"
             onClick={clearMultibuy}
             aria-label="clear"
           >
-            ×
+            <X className="h-3.5 w-3.5" aria-hidden />
           </button>
         </div>
       )}
@@ -895,12 +899,12 @@ function SortHeader({
   return (
     <button
       type="button"
-      className={`w-full ${align === "right" ? "text-right" : "text-left"} text-xs font-semibold ${
-        active ? "text-eve-accent" : "text-eve-dim"
-      } hover:text-eve-text`}
+      className={`w-full ${align === "right" ? "text-right" : "text-left"} text-xs font-medium ${
+        active ? "text-fg" : "text-fg-tertiary"
+      } hover:text-fg`}
       onClick={() => onToggle(col)}
     >
-      {label} <span className="text-[10px]">{arrow}</span>
+      {label}{arrow && <span className="ml-0.5 text-eve-accent">{arrow}</span>}
     </button>
   );
 }
@@ -912,26 +916,26 @@ function StockpileSummaryTiles({
   summary: import("@/lib/types").StockpileScanSummary;
 }) {
   const tiles = [
-    { label: "Inventory value", value: summary.total_inventory_value, color: "text-eve-accent" },
-    { label: "Refill cost", value: summary.total_refill_cost, color: "text-yellow-300" },
+    { label: "Inventory value", value: summary.total_inventory_value },
+    { label: "Refill cost", value: summary.total_refill_cost },
   ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
       {tiles.map((t) => (
-        <div key={t.label} className="border border-eve-border rounded p-2">
-          <div className="text-[10px] text-eve-dim">{t.label}</div>
-          <div className={`text-lg font-semibold ${t.color}`}>{formatISK(t.value)}</div>
+        <div key={t.label} className="rounded-[10px] bg-surface-1 p-3">
+          <div className="text-[11px] text-fg-tertiary">{t.label}</div>
+          <div className="text-lg font-semibold tabular-nums text-fg">{formatISK(t.value)}</div>
         </div>
       ))}
-      <div className="border border-eve-border rounded p-2">
-        <div className="text-[10px] text-eve-dim">Rows short</div>
-        <div className="text-lg font-semibold">
+      <div className="rounded-[10px] bg-surface-1 p-3">
+        <div className="text-[11px] text-fg-tertiary">Rows short</div>
+        <div className="text-lg font-semibold tabular-nums text-fg">
           {summary.rows_short}
-          <span className="text-eve-dim text-sm"> / {summary.row_count}</span>
+          <span className="text-fg-tertiary text-sm"> / {summary.row_count}</span>
         </div>
       </div>
       {summary.pricing_failed && (
-        <div className="col-span-full text-[10px] text-yellow-300">
+        <div className="col-span-full rounded-[10px] bg-warn/10 px-3 py-2 text-[11px] text-warn">
           Jita 4-4 sell price fetch failed — value/cost columns may be 0.
         </div>
       )}
@@ -956,8 +960,8 @@ function RefillByGroupChart({ data }: { data: Record<string, number> }) {
   const valueW = 90;
 
   return (
-    <div className="border border-eve-border rounded p-2">
-      <div className="text-[10px] text-eve-dim mb-1">
+    <div className="rounded-[10px] bg-surface-1 p-3">
+      <div className="text-xs font-medium text-fg-secondary mb-2">
         Refill cost by group
       </div>
       <svg width="100%" height={chartH} viewBox={`0 0 500 ${chartH}`} preserveAspectRatio="none">
@@ -971,7 +975,7 @@ function RefillByGroupChart({ data }: { data: Record<string, number> }) {
                 x={labelW - 6}
                 y={rowH * 0.75}
                 textAnchor="end"
-                className="fill-eve-text"
+                className="fill-fg-secondary"
                 fontSize={11}
               >
                 {name.length > 22 ? `${name.slice(0, 20)}…` : name}
@@ -980,7 +984,7 @@ function RefillByGroupChart({ data }: { data: Record<string, number> }) {
               <text
                 x={labelW + w + 4}
                 y={rowH * 0.75}
-                className="fill-eve-dim"
+                className="fill-fg-tertiary"
                 fontSize={10}
               >
                 {formatISK(value)}
@@ -1006,7 +1010,7 @@ function ThresholdInput({
   }, [value]);
   return (
     <input
-      className="w-32 bg-eve-panel border border-eve-border rounded px-1 py-0.5 text-sm text-right"
+      className="h-6 w-28 rounded-md border border-eve-border bg-surface-0 px-1.5 text-xs text-right tabular-nums text-fg outline-none focus:border-eve-accent"
       type="number"
       min={0}
       step={1}
@@ -1051,20 +1055,20 @@ function RenameStockpileModal({
   };
   return (
     <ModalShell onClose={onClose}>
-      <div className="text-sm font-semibold mb-2">{t("stockpileRenameButton")}</div>
-      <label className="block text-xs text-eve-dim mb-1">{t("stockpileNameLabel")}</label>
+      <div className="text-sm font-semibold text-fg mb-3">{t("stockpileRenameButton")}</div>
+      <label className="block text-xs text-fg-tertiary mb-1">{t("stockpileNameLabel")}</label>
       <input
-        className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-3"
+        className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-3"
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <div className="flex justify-end gap-2">
-        <button type="button" className="px-3 py-1 text-xs border border-eve-border rounded" onClick={onClose}>
+        <button type="button" className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg" onClick={onClose}>
           Cancel
         </button>
         <button
           type="button"
-          className="px-3 py-1 text-xs bg-eve-accent text-black font-semibold rounded disabled:opacity-50"
+          className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
           onClick={save}
           disabled={saving || !name.trim()}
         >
@@ -1231,41 +1235,36 @@ function CreateStockpileModal({
 
   return (
     <ModalShell onClose={onClose}>
-      <div className="text-sm font-semibold mb-3">+ {t("stockpileNewButton")}</div>
+      <div className="text-sm font-semibold text-fg mb-3">{t("stockpileNewButton")}</div>
 
-      <label className="block text-xs text-eve-dim mb-1">{t("stockpileNameLabel")}</label>
+      <label className="block text-xs text-fg-tertiary mb-1">{t("stockpileNameLabel")}</label>
       <input
-        className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-3"
+        className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-3"
         value={name}
         onChange={(e) => setName(e.target.value)}
         autoFocus
       />
 
-      <label className="block text-xs text-eve-dim mb-1">{t("stockpileSourceLabel")}</label>
-      <div className="inline-flex rounded-sm border border-eve-border overflow-hidden mb-3">
-        {(["character", "corporation"] as const).map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={`px-2 py-1 text-xs ${
-              source === s ? "bg-eve-accent/20 text-eve-accent" : "bg-eve-panel text-eve-dim"
-            }`}
-            onClick={() => setSource(s)}
-          >
-            {s === "character"
-              ? t("stockpileSourceCharacter")
-              : t("stockpileSourceCorporation")}
-          </button>
-        ))}
+      <label className="block text-xs text-fg-tertiary mb-1">{t("stockpileSourceLabel")}</label>
+      <div className="mb-3">
+        <Segmented
+          value={source}
+          onChange={setSource}
+          ariaLabel={t("stockpileSourceLabel")}
+          options={[
+            { value: "character", label: t("stockpileSourceCharacter") },
+            { value: "corporation", label: t("stockpileSourceCorporation") },
+          ]}
+        />
       </div>
 
       {source === "character" ? (
         <>
-          <label className="block text-xs text-eve-dim mb-1">
+          <label className="block text-xs text-fg-tertiary mb-1">
             {t("stockpileCharacterPickLabel")}
           </label>
           <select
-            className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-3"
+            className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-3"
             value={characterId}
             onChange={(e) => setCharacterId(Number(e.target.value))}
           >
@@ -1278,11 +1277,11 @@ function CreateStockpileModal({
         </>
       ) : (
         <>
-          <label className="block text-xs text-eve-dim mb-1">
+          <label className="block text-xs text-fg-tertiary mb-1">
             {t("stockpileCorporationLabel")}
           </label>
           <select
-            className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-3"
+            className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-3"
             value={corpId}
             onChange={(e) => setCorpId(Number(e.target.value))}
             disabled={corpOptions.length === 0}
@@ -1308,12 +1307,12 @@ function CreateStockpileModal({
           visually obvious — previous version put a single "Station or
           structure" label above the SystemAutocomplete, which read as if
           the autocomplete itself searched station names. */}
-      <div className="border border-eve-border rounded p-2 mb-3">
-        <div className="text-xs text-eve-dim mb-2 font-semibold">
+      <div className="rounded-[10px] bg-surface-2/40 p-3 mb-3">
+        <div className="text-xs font-medium text-fg-secondary mb-2">
           {t("stockpileLocationHeading")}
         </div>
 
-        <label className="block text-[11px] text-eve-dim mb-1">
+        <label className="block text-xs text-fg-tertiary mb-1">
           {t("stockpileSystemLabel")}
         </label>
         <div className="mb-2">
@@ -1326,20 +1325,20 @@ function CreateStockpileModal({
           />
         </div>
 
-        <label className="block text-[11px] text-eve-dim mb-1">
+        <label className="block text-xs text-fg-tertiary mb-1">
           {t("stockpileStationLabel")}
         </label>
         {stationsLoading ? (
-          <div className="text-xs text-eve-dim mb-2">{t("stockpileStationsLoading")}</div>
+          <div className="text-xs text-fg-tertiary mb-2">{t("stockpileStationsLoading")}</div>
         ) : stationOptions.length === 0 ? (
-          <div className="text-xs text-eve-dim mb-2">
+          <div className="text-xs text-fg-tertiary mb-2">
             {systemName
               ? t("stockpileNoStationsInSystem")
               : t("stockpileStationPickPromptSystem")}
           </div>
         ) : (
           <select
-            className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-2"
+            className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-2"
             value={manualId ? 0 : stationId}
             onChange={(e) => {
               setStationId(Number(e.target.value));
@@ -1357,11 +1356,11 @@ function CreateStockpileModal({
 
         {/* Manual ID fallback — always visible so the user has an escape hatch
             when a citadel isn't discoverable (no assets/orders there yet). */}
-        <label className="block text-[11px] text-eve-dim mb-1">
+        <label className="block text-xs text-fg-tertiary mb-1">
           {t("stockpileManualStationIdLabel")}
         </label>
         <input
-          className="w-full bg-eve-panel border border-eve-border rounded px-2 py-1 text-sm mb-1 font-mono"
+          className="h-7 w-full rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none focus:border-eve-accent mb-1 tabular-nums"
           placeholder={t("stockpileManualStationIdPlaceholder")}
           value={manualId}
           onChange={(e) => {
@@ -1372,27 +1371,27 @@ function CreateStockpileModal({
             else if (v === "") setStationId(0);
           }}
         />
-        <div className="text-[10px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {t("stockpileManualStationIdHint")}
         </div>
       </div>
 
       {!canSave && stationId <= 0 && !!systemName && (
-        <div className="text-[11px] text-yellow-300 mb-2">
+        <div className="text-[11px] text-warn mb-2">
           {t("stockpileMissingStation")}
         </div>
       )}
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          className="px-3 py-1 text-xs border border-eve-border rounded"
+          className="h-7 rounded-md px-2 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
           onClick={onClose}
         >
           Cancel
         </button>
         <button
           type="button"
-          className="px-3 py-1 text-xs bg-eve-accent text-black font-semibold rounded disabled:opacity-50"
+          className="h-7 rounded-md bg-eve-accent px-3 text-xs font-semibold text-eve-on-accent hover:opacity-90 disabled:opacity-50"
           onClick={create}
           disabled={!canSave || saving}
         >
@@ -1409,11 +1408,11 @@ function CreateStockpileModal({
 function ModalShell({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
   return (
     <div
-      className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-eve-bg border border-eve-border rounded-sm p-4 w-full max-w-md"
+        className="bg-surface-1 rounded-[10px] shadow-xl p-4 w-full max-w-md"
         onClick={(e) => e.stopPropagation()}
       >
         {children}

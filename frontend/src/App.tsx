@@ -2545,7 +2545,7 @@ function App() {
             <PositionsTab />
           </TabPanel>
           <TabPanel active={tab === "stockpiles"}>
-            <Suspense fallback={<div className="m-2 text-xs text-eve-dim">Loading stockpiles...</div>}>
+            <Suspense fallback={<div className="m-4 text-xs text-fg-tertiary">Loading stockpiles...</div>}>
               <IndustryStockpilePanel isLoggedIn={authStatus.logged_in} />
             </Suspense>
           </TabPanel>
