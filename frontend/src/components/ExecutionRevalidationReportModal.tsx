@@ -19,13 +19,13 @@ interface ExecutionRevalidationReportModalProps {
 function statusClass(status: ExecutionRevalidationStatus): string {
   switch (status) {
     case "SAFE":
-      return "border-green-500/50 bg-green-950/30 text-green-300";
+      return "bg-profit/15 text-profit";
     case "CHANGED":
-      return "border-yellow-500/50 bg-yellow-950/30 text-yellow-300";
+      return "bg-warn/15 text-warn";
     case "DANGER":
-      return "border-red-500/50 bg-red-950/30 text-red-300";
+      return "bg-loss/15 text-loss";
     default:
-      return "border-eve-border bg-eve-panel text-eve-dim";
+      return "border-eve-border bg-surface-1 text-fg-tertiary";
   }
 }
 
@@ -54,9 +54,9 @@ function finalSignalText(status: ExecutionRevalidationStatus): string {
 }
 
 function moveClass(oldValue: number, newValue: number, higherIsBetter: boolean): string {
-  if (newValue === oldValue) return "text-eve-dim";
+  if (newValue === oldValue) return "text-fg-tertiary";
   const improved = higherIsBetter ? newValue > oldValue : newValue < oldValue;
-  return improved ? "text-green-300" : "text-red-300";
+  return improved ? "text-profit" : "text-loss";
 }
 
 function copyableRows(report: ExecutionRevalidationReport): ExecutionRevalidationRow[] {
@@ -124,41 +124,41 @@ export function ExecutionRevalidationReportModal({
       defaultFullscreen
     >
       <div className="p-4 flex flex-col gap-4">
-        <div className={`border rounded-sm p-3 ${statusClass(signal)}`}>
+        <div className={`rounded-[10px] p-3 ${statusClass(signal)}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[11px] opacity-80">Final signal</div>
-              <div className="font-mono text-lg">{signal}</div>
+              <div className="tabular-nums text-lg">{signal}</div>
             </div>
             <div className="text-sm">{finalSignalText(signal)}</div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
-          <div className="border border-green-500/40 bg-green-950/20 rounded-sm p-3">
-            <div className="text-eve-dim">Safe</div>
-            <div className="text-green-300 font-mono text-xl">{report.safe}</div>
+          <div className="rounded-[10px] bg-profit/10 p-3">
+            <div className="text-fg-tertiary">Safe</div>
+            <div className="text-profit tabular-nums text-xl">{report.safe}</div>
           </div>
-          <div className="border border-yellow-500/40 bg-yellow-950/20 rounded-sm p-3">
-            <div className="text-eve-dim">Changed</div>
-            <div className="text-yellow-300 font-mono text-xl">{report.changed}</div>
+          <div className="rounded-[10px] bg-warn/10 p-3">
+            <div className="text-fg-tertiary">Changed</div>
+            <div className="text-warn tabular-nums text-xl">{report.changed}</div>
           </div>
-          <div className="border border-red-500/40 bg-red-950/20 rounded-sm p-3">
-            <div className="text-eve-dim">Danger</div>
-            <div className="text-red-300 font-mono text-xl">{report.danger}</div>
+          <div className="rounded-[10px] bg-loss/10 p-3">
+            <div className="text-fg-tertiary">Danger</div>
+            <div className="text-loss tabular-nums text-xl">{report.danger}</div>
           </div>
-          <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim">Old profit</div>
-            <div className="text-eve-text font-mono">{formatISK(report.totalOldProfit)}</div>
+          <div className="rounded-[10px] bg-surface-1 p-3">
+            <div className="text-fg-tertiary">Old profit</div>
+            <div className="text-fg tabular-nums">{formatISK(report.totalOldProfit)}</div>
           </div>
-          <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim">Now profit</div>
-            <div className="text-eve-text font-mono">{formatISK(report.totalNowProfit)}</div>
+          <div className="rounded-[10px] bg-surface-1 p-3">
+            <div className="text-fg-tertiary">Now profit</div>
+            <div className="text-fg tabular-nums">{formatISK(report.totalNowProfit)}</div>
           </div>
-          <div className="border border-eve-border bg-eve-panel rounded-sm p-3">
-            <div className="text-eve-dim">Delta</div>
+          <div className="rounded-[10px] bg-surface-1 p-3">
+            <div className="text-fg-tertiary">Delta</div>
             <div
-              className={`font-mono ${report.totalDeltaProfit >= 0 ? "text-green-300" : "text-red-300"}`}
+              className={`tabular-nums ${report.totalDeltaProfit >= 0 ? "text-profit" : "text-loss"}`}
             >
               {signedIsk(report.totalDeltaProfit)}
             </div>
@@ -170,25 +170,25 @@ export function ExecutionRevalidationReportModal({
             type="button"
             onClick={() => void copyMultibuy()}
             disabled={executableRows.length === 0}
-            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             Copy non-danger multibuy
           </button>
           <button
             type="button"
             onClick={() => void copyReport()}
-            className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-accent/50 transition-colors text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs font-semibold"
           >
             Copy report
           </button>
-          <span className="text-xs text-eve-dim">
+          <span className="text-xs text-fg-tertiary">
             Recomputed against the current market order cache/ESI state. ESI can still cache market data.
           </span>
         </div>
 
-        <div className="border border-eve-border rounded-sm overflow-auto">
+        <div className="rounded-[10px] bg-surface-1 overflow-auto">
           <table className="w-full min-w-[1280px] text-xs">
-            <thead className="bg-eve-panel border-b border-eve-border text-eve-dim">
+            <thead className="bg-surface-1 border-b border-eve-border text-fg-tertiary">
               <tr>
                 <th className="text-left px-2 py-2">Status</th>
                 <th className="text-left px-2 py-2">Action</th>
@@ -204,26 +204,26 @@ export function ExecutionRevalidationReportModal({
             </thead>
             <tbody>
               {report.rows.map((row) => (
-                <tr key={row.key} className="group border-b border-eve-border/50 last:border-b-0">
+                <tr key={row.key} className="group border-b border-eve-border/40 last:border-b-0">
                   <td className="px-2 py-2">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-sm border font-mono text-[11px] ${statusClass(row.status)}`}
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md tabular-nums text-[11px] ${statusClass(row.status)}`}
                     >
                       {row.status}
                     </span>
                   </td>
                   <td className="px-2 py-2">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-sm border font-mono text-[11px] ${
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md tabular-nums text-[11px] ${
                         row.avoid
-                          ? "border-red-500/50 bg-red-950/30 text-red-300"
-                          : "border-green-500/50 bg-green-950/30 text-green-300"
+                          ? "bg-loss/15 text-loss"
+                          : "bg-profit/15 text-profit"
                       }`}
                     >
                       {row.avoid ? "AVOID" : "OK"}
                     </span>
                   </td>
-                  <td className="max-w-[280px] px-2 py-2 text-eve-text">
+                  <td className="max-w-[280px] px-2 py-2 text-fg">
                     <ItemRef
                       typeId={row.row.TypeID}
                       name={row.row.TypeName}
@@ -235,42 +235,42 @@ export function ExecutionRevalidationReportModal({
                       subtitle={`${row.row.BuyStation} -> ${row.row.SellStation}`}
                     />
                   </td>
-                  <td className="px-2 py-2 text-right font-mono text-eve-text">
+                  <td className="px-2 py-2 text-right tabular-nums text-fg">
                     <div
-                      className={row.qtyChanged ? "text-yellow-300" : "text-eve-text"}
+                      className={row.qtyChanged ? "text-warn" : "text-fg"}
                     >
                       {row.oldQty.toLocaleString()} -&gt; {row.nowQty.toLocaleString()}
                     </div>
                     {row.qtyChanged && (
-                      <div className="text-[10px] text-yellow-300/80">changed</div>
+                      <div className="text-[10px] text-warn/80">changed</div>
                     )}
                   </td>
-                  <td className="px-2 py-2 text-right font-mono">
-                    <div className="text-eve-dim">{formatISK(row.oldBuy)}</div>
+                  <td className="px-2 py-2 text-right tabular-nums">
+                    <div className="text-fg-tertiary">{formatISK(row.oldBuy)}</div>
                     <div className={moveClass(row.oldBuy, row.nowBuy, false)}>
                       {formatISK(row.nowBuy)}
                     </div>
                   </td>
-                  <td className="px-2 py-2 text-right font-mono">
-                    <div className="text-eve-dim">{formatISK(row.oldSell)}</div>
+                  <td className="px-2 py-2 text-right tabular-nums">
+                    <div className="text-fg-tertiary">{formatISK(row.oldSell)}</div>
                     <div className={moveClass(row.oldSell, row.nowSell, true)}>
                       {formatISK(row.nowSell)}
                     </div>
                   </td>
-                  <td className="px-2 py-2 text-right font-mono text-eve-dim">
+                  <td className="px-2 py-2 text-right tabular-nums text-fg-tertiary">
                     {formatISK(row.oldProfit)}
                   </td>
-                  <td className="px-2 py-2 text-right font-mono text-eve-text">
+                  <td className="px-2 py-2 text-right tabular-nums text-fg">
                     {formatISK(row.nowProfit)}
                   </td>
                   <td
-                    className={`px-2 py-2 text-right font-mono ${
-                      row.deltaProfit >= 0 ? "text-green-300" : "text-red-300"
+                    className={`px-2 py-2 text-right tabular-nums ${
+                      row.deltaProfit >= 0 ? "text-profit" : "text-loss"
                     }`}
                   >
                     {signedIsk(row.deltaProfit)}
                   </td>
-                  <td className="px-2 py-2 text-eve-dim max-w-[320px]">
+                  <td className="px-2 py-2 text-fg-tertiary max-w-[320px]">
                     {row.reasons.join(", ")}
                   </td>
                 </tr>

@@ -142,17 +142,17 @@ function statusTone(status: string): string {
   switch (status) {
     case "sold":
     case "reconciled":
-      return "border-green-500/40 text-green-300 bg-green-950/20";
+      return "text-profit bg-profit/15";
     case "cancelled":
-      return "border-red-500/40 text-red-300 bg-red-950/20";
+      return "text-loss bg-loss/15";
     case "hauled":
-      return "border-blue-400/40 text-blue-300 bg-blue-950/20";
+      return "bg-sky-500/15 text-sky-300";
     case "listed":
-      return "border-cyan-400/40 text-cyan-300 bg-cyan-950/20";
+      return "bg-cyan-500/15 text-cyan-300";
     case "bought":
-      return "border-eve-accent/40 text-eve-accent bg-eve-accent/10";
+      return "bg-eve-accent/15 text-eve-accent";
     default:
-      return "border-eve-border text-eve-dim bg-eve-dark";
+      return "bg-surface-2 text-fg-tertiary";
   }
 }
 
@@ -659,17 +659,17 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
 
   return (
     <Modal open={open} onClose={onClose} title="Paper Trade Journal" width="max-w-7xl">
-      <div className="p-4 space-y-3 text-xs text-eve-text">
+      <div className="p-4 space-y-3 text-xs text-fg">
         <div className="flex flex-wrap items-center gap-2">
           {(["active", "all", "planned", "bought", "hauled", "listed", "sold", "reconciled", "cancelled"] as StatusFilter[]).map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setFilter(item)}
-              className={`px-2 py-1 rounded-sm border transition-colors ${
+              className={`px-2 py-1 rounded-md transition-colors ${
                 filter === item
-                  ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                  : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-text"
+                  ? "bg-eve-accent/15 text-eve-accent"
+                  : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
             >
               {item === "active" ? "Active" : item === "all" ? "All" : statusLabel(item)}
@@ -679,17 +679,17 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="ml-auto px-2 py-1 rounded-sm border border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
+            className="ml-auto px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
           >
             {loading ? t("loading") : t("paperTradeRefresh")}
           </button>
           <button
             type="button"
             onClick={() => setNewTradeOpen((v) => !v)}
-            className={`px-2 py-1 rounded-sm border ${
+            className={`px-2 py-1 rounded-md ${
               newTradeOpen
-                ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                ? "bg-eve-accent/15 text-eve-accent"
+                : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
             }`}
           >
             New trade
@@ -698,14 +698,14 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
             type="button"
             onClick={() => void loadLiveDrafts()}
             disabled={liveDraftLoading}
-            className="px-2 py-1 rounded-sm border border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
+            className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
           >
             {liveDraftLoading ? "Loading drafts..." : "Live drafts"}
           </button>
           <select
             value={reconcileScope}
             onChange={(e) => setReconcileScope(e.target.value === "all" ? "all" : "active")}
-            className="h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-dim"
+            className="h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg-tertiary"
           >
             <option value="active">Active char</option>
             <option value="all">All chars</option>
@@ -714,22 +714,22 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
             type="button"
             onClick={() => void runLiveReconcile()}
             disabled={reconciling}
-            className="px-2 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 disabled:opacity-50"
+            className="px-2 py-1 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 disabled:opacity-50"
           >
             {reconciling ? "Syncing…" : "Live sync"}
           </button>
         </div>
 
-        <div className="border border-eve-accent/35 bg-eve-accent/10 px-3 py-2 text-[11px] text-eve-dim">
+        <div className="rounded-[10px] bg-eve-accent/10 px-3 py-2 text-[11px] text-fg-tertiary">
           <span className="font-semibold text-eve-accent">Mission Control trades land here.</span>{" "}
           Use this journal to track planned deals through bought, hauled, listed, sold and reconciled states. Live sync checks ESI transactions, active orders and assets; it never places market orders.
         </div>
 
         {newTradeOpen && (
-          <div className="border border-eve-border rounded-sm bg-eve-dark/50 p-3 space-y-3">
+          <div className="rounded-[10px] bg-surface-1 p-3 space-y-3">
             {liveDrafts.length > 0 && (
-              <div className="border border-eve-border/70 rounded-sm overflow-hidden">
-                <div className="px-2 py-1 bg-eve-panel text-[10px] text-eve-dim">
+              <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+                <div className="px-2 py-1 bg-surface-1 text-[11px] text-fg-tertiary">
                   Live candidates
                 </div>
                 <div className="max-h-36 overflow-auto eve-scrollbar divide-y divide-eve-border/40">
@@ -738,13 +738,13 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                       key={item.id}
                       type="button"
                       onClick={() => useLiveDraft(item)}
-                      className="w-full px-2 py-1.5 text-left hover:bg-eve-panel/70 transition-colors"
+                      className="w-full px-2 py-1.5 text-left hover:bg-surface-2/70 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-eve-text truncate">{item.label}</span>
+                        <span className="text-fg truncate">{item.label}</span>
                         <span className="text-[10px] text-eve-accent">{liveDraftSourceLabel(item.source)}</span>
                       </div>
-                      <div className="text-[10px] text-eve-dim truncate">{item.detail}</div>
+                      <div className="text-[11px] text-fg-tertiary truncate">{item.detail}</div>
                     </button>
                   ))}
                 </div>
@@ -772,7 +772,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
               <TextInput label="Notes" value={newTradeDraft.notes} onChange={(v) => patchNewTrade("notes", v)} className="md:col-span-2 xl:col-span-4" />
             </div>
             <div className="flex items-center justify-between gap-2">
-              <div className="font-mono text-[10px] text-eve-dim">
+              <div className="tabular-nums text-[11px] text-fg-tertiary">
                 Est {formatISK((parseDraftNumber(newTradeDraft.planned_sell_price) - parseDraftNumber(newTradeDraft.planned_buy_price)) * Math.max(0, Math.floor(parseDraftNumber(newTradeDraft.planned_quantity))))}
               </div>
               <div className="flex gap-2">
@@ -780,7 +780,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                   type="button"
                   onClick={() => setNewTradeDraft(emptyNewTradeDraft())}
                   disabled={creatingTrade}
-                  className="px-2 py-1 rounded-sm border border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-text disabled:opacity-50"
+                  className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
                 >
                   Reset
                 </button>
@@ -788,7 +788,7 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                   type="button"
                   onClick={() => void createManualTrade()}
                   disabled={creatingTrade}
-                  className="px-3 py-1 rounded-sm border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20 disabled:opacity-50"
+                  className="px-3 py-1 rounded-md bg-eve-accent text-eve-on-accent hover:opacity-90 disabled:opacity-50"
                 >
                   {creatingTrade ? "Adding..." : "Add trade"}
                 </button>
@@ -810,21 +810,21 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
         </div>
 
         {reconcileWarnings.length > 0 && (
-          <div className="border border-eve-border bg-eve-dark/70 text-eve-dim rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-surface-1 text-fg-tertiary px-3 py-2">
             {reconcileWarnings.slice(0, 3).join(" | ")}
             {reconcileWarnings.length > 3 ? ` | +${reconcileWarnings.length - 3}` : ""}
           </div>
         )}
 
         {error && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 px-3 py-2">
             {error}
           </div>
         )}
 
-        <div className="border border-eve-border rounded-sm overflow-auto max-h-[62vh] eve-scrollbar">
+        <div className="rounded-[10px] bg-surface-1 overflow-auto max-h-[62vh] eve-scrollbar">
           <table className="w-full min-w-[1440px]">
-            <thead className="sticky top-0 bg-eve-panel text-eve-dim text-[10px]">
+            <thead className="sticky top-0 bg-surface-1 text-fg-tertiary text-[11px]">
               <tr>
                 <th className="px-2 py-1 text-left">Status</th>
                 <th className="px-2 py-1 text-left">Item / route</th>
@@ -847,10 +847,10 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                 return (
                   <tr key={trade.id} className="group border-t border-eve-border/40 align-top">
                     <td className="px-2 py-2">
-                      <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] ${statusTone(trade.status)}`}>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded-md text-[10px] ${statusTone(trade.status)}`}>
                         {statusLabel(trade.status)}
                       </span>
-                      <div className="mt-1 text-[10px] text-eve-dim font-mono">{shortDate(trade.updated_at)}</div>
+                      <div className="mt-1 text-[11px] text-fg-tertiary tabular-nums">{shortDate(trade.updated_at)}</div>
                     </td>
                     <td className="px-2 py-2 min-w-[260px]">
                       <ItemRef
@@ -862,10 +862,10 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                         reveal="hover"
                         marketLabel={t("openMarketHint")}
                       />
-                      <div className="text-eve-dim mt-0.5 truncate">
+                      <div className="text-fg-tertiary mt-0.5 truncate">
                         {trade.buy_station || trade.buy_system_name || "-"} {"->"} {trade.sell_station || trade.sell_system_name || "-"}
                       </div>
-                      <div className="text-[10px] text-eve-dim mt-0.5">
+                      <div className="text-[11px] text-fg-tertiary mt-0.5">
                         Plan {trade.planned_quantity.toLocaleString()} @ {formatISK(trade.planned_buy_price)} {"->"} {formatISK(trade.planned_sell_price)}
                       </div>
                     </td>
@@ -901,22 +901,22 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
                         />
                       </div>
                     </td>
-                    <td className={`px-2 py-2 text-right font-mono ${trade.expected_profit_isk >= 0 ? "text-green-400" : "text-red-300"}`}>
+                    <td className={`px-2 py-2 text-right tabular-nums ${trade.expected_profit_isk >= 0 ? "text-profit" : "text-loss"}`}>
                       <div>{formatISK(trade.expected_profit_isk)}</div>
-                      <div className="text-[10px] text-eve-dim">{formatMargin(trade.planned_roi_percent || trade.roi_percent || 0)}</div>
+                      <div className="text-[11px] text-fg-tertiary">{formatMargin(trade.planned_roi_percent || trade.roi_percent || 0)}</div>
                     </td>
-                    <td className={`px-2 py-2 text-right font-mono ${trade.realized_profit_isk >= 0 ? "text-green-400" : "text-red-300"}`}>
+                    <td className={`px-2 py-2 text-right tabular-nums ${trade.realized_profit_isk >= 0 ? "text-profit" : "text-loss"}`}>
                       <div>{formatISK(trade.realized_profit_isk)}</div>
-                      <div className="text-[10px] text-eve-dim">{formatMargin(trade.status === "sold" || trade.status === "reconciled" ? trade.roi_percent : 0)}</div>
+                      <div className="text-[11px] text-fg-tertiary">{formatMargin(trade.status === "sold" || trade.status === "reconciled" ? trade.roi_percent : 0)}</div>
                     </td>
                     <td className="px-2 py-2 min-w-[180px]">
-                      {live ? <LiveReconcileCell row={live} /> : <span className="text-eve-dim">-</span>}
+                      {live ? <LiveReconcileCell row={live} /> : <span className="text-fg-tertiary">-</span>}
                     </td>
                     <td className="px-2 py-2">
                       <input
                         value={draft.notes}
                         onChange={(e) => patchDraft(trade.id, "notes", e.target.value)}
-                        className="w-full min-w-[160px] h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text"
+                        className="w-full min-w-[160px] h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg"
                       />
                     </td>
                     <td className="px-2 py-2 text-right">
@@ -951,8 +951,8 @@ export function PaperTradeJournalPopup({ open, onClose }: Props) {
               })}
               {!loading && trades.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="px-3 py-12 text-center text-eve-dim">
-                    <div className="text-eve-text">No saved trades for this filter.</div>
+                  <td colSpan={11} className="px-3 py-12 text-center text-fg-tertiary">
+                    <div className="text-fg">No saved trades for this filter.</div>
                     <div className="mt-1 text-[11px]">
                       Create one from Mission Control with Create Journal Trade, or use New trade / Live drafts here.
                     </div>
@@ -972,22 +972,22 @@ function LiveReconcileCell({ row }: { row: PaperTradeReconcileRow }) {
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-1">
-        <span className={`inline-flex px-1.5 py-0.5 rounded-sm border text-[10px] ${tone}`}>
+        <span className={`inline-flex px-1.5 py-0.5 rounded-md text-[10px] ${tone}`}>
           {row.confidence === "none" ? "No match" : row.confidence}
         </span>
         {row.suggested_status && row.confidence !== "none" && (
-          <span className="text-[10px] text-eve-dim">{statusLabel(row.suggested_status)}</span>
+          <span className="text-[11px] text-fg-tertiary">{statusLabel(row.suggested_status)}</span>
         )}
       </div>
-      <div className="font-mono text-[10px] text-eve-dim">
+      <div className="tabular-nums text-[11px] text-fg-tertiary">
         B {formatQty(row.matched_buy_qty)}
         {row.avg_buy_price > 0 ? ` @ ${formatISK(row.avg_buy_price)}` : ""} / S {formatQty(row.matched_sell_qty)}
         {row.avg_sell_price > 0 ? ` @ ${formatISK(row.avg_sell_price)}` : ""}
       </div>
-      <div className="font-mono text-[10px] text-eve-dim">
+      <div className="tabular-nums text-[11px] text-fg-tertiary">
         OB {formatQty(row.open_buy_qty)} / OS {formatQty(row.open_sell_qty)} / A {formatQty(row.asset_qty)}
       </div>
-      <div className="text-[10px] text-eve-dim line-clamp-2">{row.reason}</div>
+      <div className="text-[11px] text-fg-tertiary line-clamp-2">{row.reason}</div>
     </div>
   );
 }
@@ -995,13 +995,13 @@ function LiveReconcileCell({ row }: { row: PaperTradeReconcileRow }) {
 function confidenceTone(confidence: string): string {
   switch (confidence) {
     case "high":
-      return "border-green-500/40 text-green-300 bg-green-950/20";
+      return "text-profit bg-profit/15";
     case "medium":
-      return "border-eve-accent/40 text-eve-accent bg-eve-accent/10";
+      return "bg-eve-accent/15 text-eve-accent";
     case "low":
-      return "border-blue-400/40 text-blue-300 bg-blue-950/20";
+      return "bg-sky-500/15 text-sky-300";
     default:
-      return "border-eve-border text-eve-dim bg-eve-dark";
+      return "bg-surface-2 text-fg-tertiary";
   }
 }
 
@@ -1025,7 +1025,7 @@ function NumberInput({
       value={value}
       title={title}
       onChange={(e) => onChange(e.target.value)}
-      className="w-28 h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-right font-mono"
+      className="w-28 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-right tabular-nums"
     />
   );
 }
@@ -1046,10 +1046,10 @@ function ActionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`px-2 py-1 rounded-sm border text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+      className={`px-2 py-1 rounded-md text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
         danger
-          ? "border-red-500/50 text-red-300 hover:bg-red-500/10"
-          : "border-eve-border/70 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+          ? "text-loss hover:bg-loss/10"
+          : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
       }`}
     >
       {children}
@@ -1070,11 +1070,11 @@ function TextInput({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-[10px] text-eve-dim mb-1">{label}</span>
+      <span className="block text-[11px] text-fg-tertiary mb-1">{label}</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text"
+        className="w-full h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg"
       />
     </label>
   );
@@ -1093,11 +1093,11 @@ function SelectInput({
 }) {
   return (
     <label className="block">
-      <span className="block text-[10px] text-eve-dim mb-1">{label}</span>
+      <span className="block text-[11px] text-fg-tertiary mb-1">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text"
+        className="w-full h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg"
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>
@@ -1119,11 +1119,11 @@ function Metric({
   tone?: "profit" | "loss";
 }) {
   const color =
-    tone === "profit" ? "text-green-400" : tone === "loss" ? "text-red-300" : "text-eve-text";
+    tone === "profit" ? "text-profit" : tone === "loss" ? "text-loss" : "text-fg";
   return (
-    <div className="border border-eve-border rounded-sm bg-eve-dark/60 px-3 py-2">
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`mt-1 font-mono text-sm ${color}`}>{value}</div>
+    <div className="rounded-[10px] bg-surface-1 px-3 py-2">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`mt-1 tabular-nums text-sm ${color}`}>{value}</div>
     </div>
   );
 }

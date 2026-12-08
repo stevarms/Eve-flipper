@@ -54,48 +54,48 @@ function OrderSideBlock({
 }) {
   if (!plan) return null;
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="px-3 py-2 bg-surface-1 border-b border-eve-border text-xs font-semibold text-eve-accent">
         {title}
       </div>
       <table className="w-full text-sm">
-        <tbody className="text-eve-text">
+        <tbody className="text-fg">
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim w-40">{t("execPlanBestPrice")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.best_price)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary w-40">{t("execPlanBestPrice")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.best_price)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanStationEffectivePrice")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.expected_price)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanStationEffectivePrice")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.expected_price)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanSlippage")}</td>
-            <td className="px-3 py-1.5 font-mono">{plan.slippage_percent.toFixed(2)}%</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanSlippage")}</td>
+            <td className="px-3 py-1.5 tabular-nums">{plan.slippage_percent.toFixed(2)}%</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanTotalCost")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.total_cost)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanTotalCost")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.total_cost)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanCanFill")}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanCanFill")}</td>
             <td className="px-3 py-1.5">{plan.can_fill ? "✓" : "✗"}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanDepth")}</td>
-            <td className="px-3 py-1.5 font-mono">{plan.total_depth.toLocaleString()}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanDepth")}</td>
+            <td className="px-3 py-1.5 tabular-nums">{plan.total_depth.toLocaleString()}</td>
           </tr>
           {plan.optimal_slices > 1 && (
             <tr className="border-b border-eve-border">
-              <td className="px-3 py-1.5 text-eve-dim">{t("execPlanSlices")}</td>
-              <td className="px-3 py-1.5 font-mono">
+              <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanSlices")}</td>
+              <td className="px-3 py-1.5 tabular-nums">
                 {plan.optimal_slices} × ~{formatISK(plan.total_cost / plan.optimal_slices)}{" "}
-                <span className="text-eve-dim text-xs">({t("execPlanGap")} ~{plan.suggested_min_gap} min)</span>
+                <span className="text-fg-tertiary text-xs">({t("execPlanGap")} ~{plan.suggested_min_gap} min)</span>
               </td>
             </tr>
           )}
           <tr>
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanStationPlaceAt")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanStationPlaceAt")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">
               {isBuy ? "≤ " : "≥ "}
               {formatISK(plan.expected_price)}
             </td>
@@ -104,9 +104,9 @@ function OrderSideBlock({
       </table>
       {plan.depth_levels && plan.depth_levels.length > 0 && (
         <div className="px-3 py-2 border-t border-eve-border bg-eve-bg/50">
-          <div className="text-[10px] text-eve-dim mb-1.5">{t("execPlanFillCurve")}</div>
+          <div className="text-[11px] text-fg-tertiary mb-1.5">{t("execPlanFillCurve")}</div>
           <FillCurveChart levels={plan.depth_levels} expectedPrice={plan.expected_price} isBuy={isBuy} />
-          <p className="text-[10px] text-eve-dim leading-tight mt-1.5">{t("execPlanFillCurveHint")}</p>
+          <p className="text-[11px] text-fg-tertiary leading-tight mt-1.5">{t("execPlanFillCurveHint")}</p>
         </div>
       )}
     </div>
@@ -209,7 +209,7 @@ function FillCurveChart({
       )}
 
       {/* Step line — full depth */}
-      <path d={stepPath} fill="none" stroke="currentColor" className="text-eve-dim" strokeWidth={1} />
+      <path d={stepPath} fill="none" stroke="currentColor" className="text-fg-tertiary" strokeWidth={1} />
 
       {/* Filled portion highlighted */}
       {filledLevels.length > 0 && (() => {
@@ -391,34 +391,34 @@ export function StationTradingExecutionCalculator({
       width="max-w-3xl"
     >
       <div className="p-4 flex flex-col gap-4">
-        <div className="flex items-center gap-1.5 border-b border-eve-border/50 pb-2">
+        <div className="flex items-center gap-1.5 border-b border-eve-border/40 pb-2">
           <span className="truncate font-ui text-t-emphasis text-fg">{typeName}</span>
           <OpenMarketButton typeId={typeID} />
           <CopyButton text={typeName} label={t("copyItem")} />
         </div>
-        <p className="text-xs text-eve-dim">{t("execPlanStationHint")}</p>
+        <p className="text-xs text-fg-tertiary">{t("execPlanStationHint")}</p>
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm text-eve-dim">
+          <label className="flex items-center gap-2 text-sm text-fg-tertiary">
             <span>{t("execPlanQuantity")}:</span>
             <input
               type="number"
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-              className="w-28 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+              className="w-28 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
             />
           </label>
           <button
             type="button"
             onClick={handleCalculate}
             disabled={loading}
-            className="px-3 py-1.5 bg-eve-accent/20 border border-eve-accent rounded-sm text-eve-accent hover:bg-eve-accent/30 disabled:opacity-50 text-sm font-medium"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 disabled:opacity-50 text-sm font-medium"
           >
             {loading ? "..." : t("execPlanCalculate")}
           </button>
         </div>
 
-        {error && <div className="text-eve-error text-sm">{error}</div>}
+        {error && <div className="text-loss text-sm">{error}</div>}
 
         {/* Left = place BUY limit at BID (we pay bid when filled). Right = place SELL limit at ASK (we receive ask when filled). */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -441,59 +441,59 @@ export function StationTradingExecutionCalculator({
           const imp = planBuy?.impact ?? planSell?.impact!;
           const p = imp.params;
           return (
-            <details className="group border border-eve-border rounded-sm overflow-hidden" open={false}>
+            <details className="group rounded-[10px] bg-surface-1 overflow-hidden" open={false}>
               <summary className="list-none cursor-pointer">
-                <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent flex items-center gap-2 hover:bg-eve-panel/80">
+                <div className="px-3 py-2 bg-surface-1 border-b border-eve-border text-xs font-semibold text-eve-accent flex items-center gap-2 hover:bg-surface-2/70">
                   <span className="group-open:rotate-90 transition-transform">▶</span>
                   {t("execPlanImpactFromHistory")}
                 </div>
               </summary>
-              <p className="px-3 py-2 text-xs text-eve-dim border-b border-eve-border bg-eve-bg/30">
+              <p className="px-3 py-2 text-xs text-fg-tertiary border-b border-eve-border bg-eve-bg/30">
                 {t("execPlanImpactBlockIntro")}
               </p>
               <table className="w-full text-sm">
-                <tbody className="text-eve-text">
+                <tbody className="text-fg">
                   <tr className="border-b border-eve-border">
-                    <td className="px-3 py-1.5 text-eve-dim w-44">{t("execPlanImpactAmihud")}</td>
-                    <td className="px-3 py-1.5 font-mono">{p.amihud.toExponential(4)}</td>
+                    <td className="px-3 py-1.5 text-fg-tertiary w-44">{t("execPlanImpactAmihud")}</td>
+                    <td className="px-3 py-1.5 tabular-nums">{p.amihud.toExponential(4)}</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[10px] text-eve-dim italic">{t("execPlanImpactAmihudHuman")}</td>
+                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[11px] text-fg-tertiary italic">{t("execPlanImpactAmihudHuman")}</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td className="px-3 py-1.5 text-eve-dim w-44">{t("execPlanImpactSigmaLabel")}</td>
-                    <td className="px-3 py-1.5 font-mono">{(p.sigma * 100).toFixed(2)}%</td>
+                    <td className="px-3 py-1.5 text-fg-tertiary w-44">{t("execPlanImpactSigmaLabel")}</td>
+                    <td className="px-3 py-1.5 tabular-nums">{(p.sigma * 100).toFixed(2)}%</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[10px] text-eve-dim italic">{t("execPlanImpactSigmaHuman")}</td>
+                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[11px] text-fg-tertiary italic">{t("execPlanImpactSigmaHuman")}</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td className="px-3 py-1.5 text-eve-dim w-44">{t("execPlanImpactAvgVolume")}</td>
-                    <td className="px-3 py-1.5 font-mono">{Math.round(p.avg_daily_volume).toLocaleString()}</td>
+                    <td className="px-3 py-1.5 text-fg-tertiary w-44">{t("execPlanImpactAvgVolume")}</td>
+                    <td className="px-3 py-1.5 tabular-nums">{Math.round(p.avg_daily_volume).toLocaleString()}</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[10px] text-eve-dim italic">{t("execPlanImpactAvgVolumeHuman")}</td>
+                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[11px] text-fg-tertiary italic">{t("execPlanImpactAvgVolumeHuman")}</td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td className="px-3 py-1.5 text-eve-dim w-44">{t("execPlanImpactForQ")}</td>
-                    <td className="px-3 py-1.5 font-mono text-eve-accent">
+                    <td className="px-3 py-1.5 text-fg-tertiary w-44">{t("execPlanImpactForQ")}</td>
+                    <td className="px-3 py-1.5 tabular-nums text-eve-accent">
                       ≈ {imp.recommended_impact_pct.toFixed(2)}%
-                      {imp.recommended_impact_isk > 0 && <span className="text-eve-dim ml-2">({formatISK(imp.recommended_impact_isk)})</span>}
+                      {imp.recommended_impact_isk > 0 && <span className="text-fg-tertiary ml-2">({formatISK(imp.recommended_impact_isk)})</span>}
                     </td>
                   </tr>
                   <tr className="border-b border-eve-border">
-                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[10px] text-eve-dim italic">{t("execPlanImpactForQHuman")}</td>
+                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[11px] text-fg-tertiary italic">{t("execPlanImpactForQHuman")}</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-1.5 text-eve-dim w-44">{t("execPlanImpactTwapLabel")}</td>
-                    <td className="px-3 py-1.5 font-mono">{imp.optimal_slices} {t("execPlanSlices")}</td>
+                    <td className="px-3 py-1.5 text-fg-tertiary w-44">{t("execPlanImpactTwapLabel")}</td>
+                    <td className="px-3 py-1.5 tabular-nums">{imp.optimal_slices} {t("execPlanSlices")}</td>
                   </tr>
                   <tr>
-                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[10px] text-eve-dim italic">{t("execPlanImpactTwapHuman")}</td>
+                    <td colSpan={2} className="px-3 py-0.5 pb-1.5 text-[11px] text-fg-tertiary italic">{t("execPlanImpactTwapHuman")}</td>
                   </tr>
                 </tbody>
               </table>
-              <div className="px-3 py-1.5 text-[10px] text-eve-dim border-t border-eve-border">
+              <div className="px-3 py-1.5 text-[11px] text-fg-tertiary border-t border-eve-border">
                 {t("execPlanImpactDaysUsed", { days: p.days_used })}
               </div>
             </details>
@@ -502,12 +502,12 @@ export function StationTradingExecutionCalculator({
 
         {planBuy && planSell && (
           <>
-            <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-              <div className="text-xs text-eve-dim mb-2">
+            <div className="rounded-[10px] bg-surface-1 p-3 bg-surface-1">
+              <div className="text-xs text-fg-tertiary mb-2">
                 {t("execPlanStationPlaceOrders")}
               </div>
-              <div className="flex flex-col gap-1 text-sm text-eve-text">
-                <span className="text-eve-dim text-xs">{t("execPlanStationPlaceOrdersHint")}</span>
+              <div className="flex flex-col gap-1 text-sm text-fg">
+                <span className="text-fg-tertiary text-xs">{t("execPlanStationPlaceOrdersHint")}</span>
                 <span>
                   {t("execPlanStationPlaceOrdersSpread", {
                     bid: formatISK(planSell.best_price),
@@ -529,27 +529,27 @@ export function StationTradingExecutionCalculator({
                 </span>
               </div>
             </div>
-            <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-              <div className="text-xs text-eve-dim mb-2">
+            <div className="rounded-[10px] bg-surface-1 p-3 bg-surface-1">
+              <div className="text-xs text-fg-tertiary mb-2">
                 {t("execPlanStationSummary")}
               </div>
               <div className="flex flex-col gap-1 text-sm">
                 {canFillBoth ? (
-                  <span className="text-green-400">✓ {t("execPlanCanFill")}</span>
+                  <span className="text-profit">✓ {t("execPlanCanFill")}</span>
                 ) : (
-                  <span className="text-eve-error">
+                  <span className="text-loss">
                     ✗ {!planSell.can_fill ? t("execPlanBuy") : t("execPlanSell")} — {t("execPlanCanFill")} {t("execPlanCannotFill")}
                   </span>
                 )}
                 {sellTaxPct > 0 && (
-                  <span className="text-eve-dim text-xs">
+                  <span className="text-fg-tertiary text-xs">
                     {t("execPlanAfterSalesTax", { pct: sellTaxPct })}
                   </span>
                 )}
-                <span className="text-eve-dim text-xs">
+                <span className="text-fg-tertiary text-xs">
                   {t("execPlanStationLimitOrderSummary")}
                 </span>
-                <span className="text-eve-text">
+                <span className="text-fg">
                   {t("execPlanStationSummary", {
                     qty: quantity.toLocaleString(),
                     buyCost: formatISK(effectiveBuyCost),
@@ -565,7 +565,7 @@ export function StationTradingExecutionCalculator({
           </>
         )}
 
-        <p className="text-[10px] text-eve-dim border-t border-eve-border pt-2">
+        <p className="text-[11px] text-fg-tertiary border-t border-eve-border pt-2">
           {t("execPlanStationImpactNote")}
         </p>
       </div>

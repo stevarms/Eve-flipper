@@ -220,13 +220,13 @@ function reportSignal(report: ExecutionRevalidationReport): ExecutionRevalidatio
 function signalClass(status: ExecutionRevalidationRow["status"]): string {
   switch (status) {
     case "SAFE":
-      return "border-green-500/50 bg-green-950/30 text-green-300";
+      return "bg-profit/15 text-profit";
     case "CHANGED":
-      return "border-yellow-500/50 bg-yellow-950/30 text-yellow-300";
+      return "bg-warn/15 text-warn";
     case "DANGER":
-      return "border-red-500/50 bg-red-950/30 text-red-300";
+      return "bg-loss/15 text-loss";
     default:
-      return "border-eve-border bg-eve-panel text-eve-dim";
+      return "border-eve-border bg-surface-1 text-fg-tertiary";
   }
 }
 
@@ -390,10 +390,10 @@ export function BatchBuilderPopup({
       width="max-w-5xl"
     >
       <div className="p-4 flex flex-col gap-3">
-        <p className="text-xs text-eve-dim">{t("batchBuilderHint")}</p>
+        <p className="text-xs text-fg-tertiary">{t("batchBuilderHint")}</p>
 
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-xs text-eve-dim">
+          <label className="flex flex-col gap-1 text-xs text-fg-tertiary">
             <span>{t("batchBuilderCargoLabel")}</span>
             <input
               type="number"
@@ -403,9 +403,9 @@ export function BatchBuilderPopup({
               onChange={(e) =>
                 setCargoLimitM3(Math.max(0, Number.parseInt(e.target.value || "0", 10) || 0))
               }
-              className="w-36 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono text-sm"
+              className="w-36 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums text-sm"
             />
-            <span className="text-[10px] text-eve-dim/80">{t("batchBuilderCargoHint")}</span>
+            <span className="text-[11px] text-fg-tertiary/80">{t("batchBuilderCargoHint")}</span>
           </label>
 
           <button
@@ -414,7 +414,7 @@ export function BatchBuilderPopup({
               void copyManifest();
             }}
             disabled={batch.lines.length === 0}
-            className="px-3 py-1.5 rounded-sm border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             {t("batchBuilderCopyManifest")}
           </button>
@@ -425,18 +425,18 @@ export function BatchBuilderPopup({
               void revalidateRoute();
             }}
             disabled={routeRows.length === 0 || revalidating}
-            className="px-3 py-1.5 rounded-sm border border-yellow-500/60 text-yellow-300 hover:bg-yellow-500/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
+            className="px-3 py-1.5 rounded-md bg-warn/15 text-warn hover:bg-warn/25 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold"
           >
             {revalidating ? "Revalidating..." : "Revalidate before undock"}
           </button>
         </div>
 
         {revalidationReport && freshSignal && (
-          <div className={`border rounded-sm p-3 text-xs ${signalClass(freshSignal)}`}>
+          <div className={`rounded-[10px] p-3 text-xs ${signalClass(freshSignal)}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="opacity-80">Fresh quote signal</div>
-                <div className="font-mono text-base">{freshSignal}</div>
+                <div className="tabular-nums text-base">{freshSignal}</div>
               </div>
               <div>
                 {signalCopy(freshSignal)} {revalidationReport.safe} safe /{" "}
@@ -447,35 +447,35 @@ export function BatchBuilderPopup({
         )}
 
         {batch.lines.length === 0 ? (
-          <div className="border border-eve-border rounded-sm p-3 text-sm text-eve-dim">
+          <div className="rounded-[10px] bg-surface-1 p-3 text-sm text-fg-tertiary">
             {t("batchBuilderNoCandidates")}
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
-              <div className="border border-eve-border rounded-sm p-2 bg-eve-panel">
-                <div className="text-eve-dim">{t("batchBuilderTotalVolume")}</div>
-                <div className="text-eve-accent font-mono mt-0.5">
+              <div className="rounded-[10px] p-2 bg-surface-1">
+                <div className="text-fg-tertiary">{t("batchBuilderTotalVolume")}</div>
+                <div className="text-eve-accent tabular-nums mt-0.5">
                   {batch.totalVolume.toLocaleString(undefined, { maximumFractionDigits: 1 })} m3
                 </div>
               </div>
-              <div className="border border-eve-border rounded-sm p-2 bg-eve-panel">
-                <div className="text-eve-dim">{t("batchBuilderTotalProfit")}</div>
-                <div className="text-green-400 font-mono mt-0.5">{formatISK(batch.totalProfit)}</div>
+              <div className="rounded-[10px] p-2 bg-surface-1">
+                <div className="text-fg-tertiary">{t("batchBuilderTotalProfit")}</div>
+                <div className="text-profit tabular-nums mt-0.5">{formatISK(batch.totalProfit)}</div>
               </div>
-              <div className="border border-eve-border rounded-sm p-2 bg-eve-panel">
-                <div className="text-eve-dim">{t("batchBuilderTotalCapital")}</div>
-                <div className="text-eve-text font-mono mt-0.5">{formatISK(batch.totalCapital)}</div>
+              <div className="rounded-[10px] p-2 bg-surface-1">
+                <div className="text-fg-tertiary">{t("batchBuilderTotalCapital")}</div>
+                <div className="text-fg tabular-nums mt-0.5">{formatISK(batch.totalCapital)}</div>
               </div>
-              <div className="border border-eve-border rounded-sm p-2 bg-eve-panel">
-                <div className="text-eve-dim">{t("batchBuilderCargoUsage")}</div>
-                <div className="text-yellow-300 font-mono mt-0.5">
+              <div className="rounded-[10px] p-2 bg-surface-1">
+                <div className="text-fg-tertiary">{t("batchBuilderCargoUsage")}</div>
+                <div className="text-warn tabular-nums mt-0.5">
                   {batch.usedPercent != null
                     ? `${batch.usedPercent.toFixed(1)}%`
                     : t("batchBuilderCargoUnlimited")}
                 </div>
                 {batch.remainingM3 != null && (
-                  <div className="text-[11px] text-eve-dim mt-0.5">
+                  <div className="text-[11px] text-fg-tertiary mt-0.5">
                     {t("batchBuilderCargoRemaining")}:{" "}
                     {batch.remainingM3.toLocaleString(undefined, {
                       maximumFractionDigits: 1,
@@ -486,9 +486,9 @@ export function BatchBuilderPopup({
               </div>
             </div>
 
-            <div className="border border-eve-border rounded-sm overflow-auto">
+            <div className="rounded-[10px] bg-surface-1 overflow-auto">
               <table className="w-full min-w-[780px] text-xs">
-                <thead className="bg-eve-panel border-b border-eve-border text-eve-dim">
+                <thead className="bg-surface-1 border-b border-eve-border text-fg-tertiary">
                   <tr>
                     <th className="text-left px-2 py-1.5">{t("batchBuilderColItem")}</th>
                     <th className="text-right px-2 py-1.5">{t("batchBuilderColQty")}</th>
@@ -505,9 +505,9 @@ export function BatchBuilderPopup({
                   {batch.lines.map((line) => (
                     <tr
                       key={routeLineKey(line.row)}
-                      className="group border-b border-eve-border/50 last:border-b-0"
+                      className="group border-b border-eve-border/40 last:border-b-0"
                     >
-                      <td className="max-w-[240px] px-2 py-1.5 text-eve-text">
+                      <td className="max-w-[240px] px-2 py-1.5 text-fg">
                         <ItemRef
                           typeId={line.row.TypeID}
                           name={line.row.TypeName}
@@ -518,28 +518,28 @@ export function BatchBuilderPopup({
                           marketLabel={t("openMarketHint")}
                         />
                       </td>
-                      <td className="px-2 py-1.5 text-right font-mono text-eve-text">
+                      <td className="px-2 py-1.5 text-right tabular-nums text-fg">
                         {line.units.toLocaleString()}
                       </td>
-                      <td className="px-2 py-1.5 text-right font-mono text-eve-dim">
+                      <td className="px-2 py-1.5 text-right tabular-nums text-fg-tertiary">
                         {line.volume.toLocaleString(undefined, { maximumFractionDigits: 1 })}
                       </td>
-                      <td className="px-2 py-1.5 text-right font-mono text-eve-dim">
+                      <td className="px-2 py-1.5 text-right tabular-nums text-fg-tertiary">
                         {formatISK(line.capital)}
                       </td>
-                      <td className="px-2 py-1.5 text-right font-mono text-green-400">
+                      <td className="px-2 py-1.5 text-right tabular-nums text-profit">
                         {formatISK(line.profit)}
                       </td>
-                      <td className="px-2 py-1.5 text-right font-mono text-yellow-300">
+                      <td className="px-2 py-1.5 text-right tabular-nums text-warn">
                         {formatISK(line.iskPerM3)}
                       </td>
                       {revalidationReport && (
                         <td className="px-2 py-1.5 text-right">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-sm border font-mono text-[11px] ${
+                            className={`inline-flex items-center px-2 py-0.5 rounded-md tabular-nums text-[11px] ${
                               line.revalidationStatus
                                 ? signalClass(line.revalidationStatus)
-                                : "border-eve-border bg-eve-panel text-eve-dim"
+                                : "border-eve-border bg-surface-1 text-fg-tertiary"
                             }`}
                             title={line.reasons?.join(", ") || "Built from scan row"}
                           >

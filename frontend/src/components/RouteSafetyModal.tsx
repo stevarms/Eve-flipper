@@ -33,15 +33,15 @@ function formatTime(iso: string): string {
 
 function SecBadge({ sec }: { sec: number }) {
   const cls =
-    sec >= 0.5 ? "text-green-400" : sec >= 0.1 ? "text-yellow-400" : "text-red-400";
-  return <span className={`font-mono tabular-nums ${cls}`}>{sec.toFixed(1)}</span>;
+    sec >= 0.5 ? "text-profit" : sec >= 0.1 ? "text-warn" : "text-loss";
+  return <span className={`tabular-nums tabular-nums ${cls}`}>{sec.toFixed(1)}</span>;
 }
 
 function DangerDot({ level }: { level: "green" | "yellow" | "red" }) {
   const cls = {
-    green: "bg-green-400",
-    yellow: "bg-yellow-400",
-    red: "bg-red-400",
+    green: "bg-profit",
+    yellow: "bg-warn",
+    red: "bg-loss",
   }[level];
   return <span className={`inline-block w-2 h-2 rounded-full ${cls}`} />;
 }
@@ -49,7 +49,7 @@ function DangerDot({ level }: { level: "green" | "yellow" | "red" }) {
 function ThreatBadge({ label, color }: { label: string; color: string }) {
   return (
     <span
-      className={`inline-block text-[9px] font-bold px-1 py-0.5 rounded ${color}`}
+      className={`inline-block text-[11px] font-bold px-1 py-0.5 rounded ${color}`}
     >
       {label}
     </span>
@@ -59,11 +59,11 @@ function ThreatBadge({ label, color }: { label: string; color: string }) {
 function KillCard({ km }: { km: KillSummary }) {
   const topShips = km.AttackerShips.slice(0, 4);
   return (
-    <div className="flex items-start gap-2 py-1.5 px-2 rounded hover:bg-eve-panel/60 transition-colors group">
+    <div className="flex items-start gap-2 py-1.5 px-2 rounded hover:bg-surface-2/70 transition-colors group">
       {/* Left: victim */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-red-400 font-medium text-xs">{km.VictimShip || "Unknown"}</span>
+          <span className="text-loss font-medium text-xs">{km.VictimShip || "Unknown"}</span>
           {km.IsSmartbomb && (
             <ThreatBadge label="SMARTBOMB" color="bg-orange-900/70 text-orange-300" />
           )}
@@ -72,11 +72,11 @@ function KillCard({ km }: { km: KillSummary }) {
           )}
         </div>
         {topShips.length > 0 && (
-          <div className="text-[11px] text-eve-dim mt-0.5">
-            <span className="text-eve-dim/60">by </span>
+          <div className="text-[11px] text-fg-tertiary mt-0.5">
+            <span className="text-fg-tertiary/60">by </span>
             {topShips.join(", ")}
             {km.AttackerCount > topShips.length && (
-              <span className="text-eve-dim/50"> +{km.AttackerCount - topShips.length}</span>
+              <span className="text-fg-tertiary/50"> +{km.AttackerCount - topShips.length}</span>
             )}
           </div>
         )}
@@ -84,11 +84,11 @@ function KillCard({ km }: { km: KillSummary }) {
       {/* Right: meta */}
       <div className="flex flex-col items-end gap-0.5 shrink-0">
         {km.ISKValue > 0 && (
-          <span className="text-eve-accent font-mono text-xs">{formatISK(km.ISKValue)}</span>
+          <span className="text-eve-accent tabular-nums text-xs">{formatISK(km.ISKValue)}</span>
         )}
         <div className="flex items-center gap-1.5">
           {km.KillTime && (
-            <span className="text-eve-dim/60 text-[10px]">{formatTime(km.KillTime)}</span>
+            <span className="text-fg-tertiary/60 text-[10px]">{formatTime(km.KillTime)}</span>
           )}
           <a
             href={km.ZKBLink}
@@ -122,8 +122,8 @@ function SystemRow({
       <tr
         className={`border-b border-eve-border text-xs transition-colors ${
           isDangerous
-            ? "bg-red-950/20 hover:bg-red-950/30 cursor-pointer"
-            : "hover:bg-eve-panel/30"
+            ? "bg-loss/5 hover:bg-loss/10 cursor-pointer"
+            : "hover:bg-surface-2/70"
         }`}
         onClick={() => isDangerous && onExpand()}
       >
@@ -131,7 +131,7 @@ function SystemRow({
         <td className="px-3 py-2">
           <div className="flex items-center gap-2">
             <DangerDot level={s.DangerLevel} />
-            <span className={`font-medium ${isDangerous ? "text-eve-text" : "text-eve-dim"}`}>
+            <span className={`font-medium ${isDangerous ? "text-fg" : "text-fg-tertiary"}`}>
               {s.SystemName}
             </span>
             <div className="flex gap-1">
@@ -149,32 +149,32 @@ function SystemRow({
           <SecBadge sec={s.Security} />
         </td>
         {/* Kills */}
-        <td className="px-3 py-2 text-center font-mono tabular-nums">
+        <td className="px-3 py-2 text-center tabular-nums tabular-nums">
           {s.KillsTotal > 0 ? (
             <span
               className={
                 s.DangerLevel === "red"
-                  ? "text-red-400 font-semibold"
-                  : "text-yellow-400"
+                  ? "text-loss font-semibold"
+                  : "text-warn"
               }
             >
               {s.KillsTotal}
             </span>
           ) : (
-            <span className="text-eve-dim/40">—</span>
+            <span className="text-fg-tertiary/40">—</span>
           )}
         </td>
         {/* ISK */}
-        <td className="px-3 py-2 text-right font-mono tabular-nums text-eve-accent/80">
+        <td className="px-3 py-2 text-right tabular-nums tabular-nums text-eve-accent/80">
           {s.TotalISK > 0 ? formatISK(s.TotalISK) : (
-            <span className="text-eve-dim/40">—</span>
+            <span className="text-fg-tertiary/40">—</span>
           )}
         </td>
         {/* Expand arrow */}
         <td className="px-2 py-2 text-center w-6">
           {isDangerous && (
             <span
-              className={`text-eve-dim/60 text-[10px] transition-transform inline-block ${
+              className={`text-fg-tertiary/60 text-[10px] transition-transform inline-block ${
                 isExpanded ? "rotate-90" : ""
               }`}
             >
@@ -186,8 +186,8 @@ function SystemRow({
 
       {/* Loading state */}
       {details === "loading" && (
-        <tr className="border-b border-eve-border/50 bg-eve-panel/20">
-          <td colSpan={5} className="px-3 py-2 pl-9 text-eve-dim text-[11px]">
+        <tr className="border-b border-eve-border/40 bg-surface-1/20">
+          <td colSpan={5} className="px-3 py-2 pl-9 text-fg-tertiary text-[11px]">
             Loading kill details…
           </td>
         </tr>
@@ -195,9 +195,9 @@ function SystemRow({
 
       {/* Kill cards */}
       {isExpanded && (details as KillSummary[]).length > 0 && (
-        <tr className="border-b border-eve-border/50 bg-eve-panel/20">
+        <tr className="border-b border-eve-border/40 bg-surface-1/20">
           <td colSpan={5} className="px-2 pb-1 pt-0">
-            <div className="pl-6 border-l border-red-900/40 ml-3 mt-1">
+            <div className="pl-6 border-l border-loss/30 ml-3 mt-1">
               {(details as KillSummary[]).map((km) => (
                 <KillCard key={km.KillmailID} km={km} />
               ))}
@@ -254,21 +254,21 @@ export function RouteSafetyModal({ systems, onClose }: Props) {
   return (
     <Modal open onClose={onClose} title="Route Safety — Last Hour" width="max-w-2xl">
       {/* Summary bar */}
-      <div className="px-3 py-2.5 border-b border-eve-border bg-eve-panel/50 flex items-center gap-4 flex-wrap text-xs">
+      <div className="px-3 py-2.5 border-b border-eve-border bg-surface-1/50 flex items-center gap-4 flex-wrap text-xs">
         <div className="flex items-center gap-1.5">
           <DangerDot level={overallDanger} />
-          <span className="text-eve-dim">{systems.length} systems</span>
+          <span className="text-fg-tertiary">{systems.length} systems</span>
         </div>
         {dangerousSystems > 0 ? (
-          <span className="text-red-400 font-medium">{dangerousSystems} dangerous</span>
+          <span className="text-loss font-medium">{dangerousSystems} dangerous</span>
         ) : (
-          <span className="text-green-400">Route clear</span>
+          <span className="text-profit">Route clear</span>
         )}
         {totalKills > 0 && (
-          <span className="text-eve-dim">{totalKills} kills</span>
+          <span className="text-fg-tertiary">{totalKills} kills</span>
         )}
         {totalISK > 0 && (
-          <span className="text-eve-accent font-mono">{formatISK(totalISK)} destroyed</span>
+          <span className="text-eve-accent tabular-nums">{formatISK(totalISK)} destroyed</span>
         )}
         {hasSmartbomb && (
           <ThreatBadge label="SMARTBOMBS ACTIVE" color="bg-orange-900/70 text-orange-300" />
@@ -281,7 +281,7 @@ export function RouteSafetyModal({ systems, onClose }: Props) {
       {/* Table */}
       <table className="w-full text-xs">
         <thead>
-          <tr className="border-b border-eve-border text-eve-dim">
+          <tr className="border-b border-eve-border text-fg-tertiary">
             <th className="text-left px-3 py-2 font-medium">System</th>
             <th className="text-center px-3 py-2 font-medium">Sec</th>
             <th className="text-center px-3 py-2 font-medium">Kills</th>

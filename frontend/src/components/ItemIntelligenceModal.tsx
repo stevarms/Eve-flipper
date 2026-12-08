@@ -33,15 +33,15 @@ function formatVolume(value: number): string {
 }
 
 function metricTone(value: number): string {
-  if (value > 0) return "text-green-400";
-  if (value < 0) return "text-eve-error";
-  return "text-eve-dim";
+  if (value > 0) return "text-profit";
+  if (value < 0) return "text-loss";
+  return "text-fg-tertiary";
 }
 
 function scoreTone(value: number): string {
-  if (value >= 70) return "text-green-400";
-  if (value >= 45) return "text-eve-warning";
-  return "text-eve-error";
+  if (value >= 70) return "text-profit";
+  if (value >= 45) return "text-warn";
+  return "text-loss";
 }
 
 function formatDays(value: number): string {
@@ -55,7 +55,7 @@ function MetricCell({
   label,
   value,
   hint,
-  tone = "text-eve-text",
+  tone = "text-fg",
 }: {
   label: string;
   value: ReactNode;
@@ -63,13 +63,13 @@ function MetricCell({
   tone?: string;
 }) {
   return (
-    <div className="min-h-[68px] border border-eve-border bg-eve-panel/35 px-3 py-2">
-      <div className="text-[10px] text-eve-dim">
+    <div className="min-h-[68px] rounded-[10px] bg-surface-1 px-3 py-2">
+      <div className="text-[11px] text-fg-tertiary">
         {label}
       </div>
-      <div className={`mt-1 font-mono text-sm ${tone}`}>{value}</div>
+      <div className={`mt-1 tabular-nums text-sm ${tone}`}>{value}</div>
       {hint && (
-        <div className="mt-1 text-[10px] text-eve-dim leading-snug">{hint}</div>
+        <div className="mt-1 text-[11px] text-fg-tertiary leading-snug">{hint}</div>
       )}
     </div>
   );
@@ -88,19 +88,19 @@ function ResultRow({
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full text-left px-3 py-2 border-b border-eve-border/50 transition-colors ${
+      className={`w-full text-left px-3 py-2 border-b border-eve-border/40 transition-colors ${
         active
           ? "bg-eve-accent/12 text-eve-accent"
-          : "text-eve-text hover:bg-eve-panel-hover"
+          : "text-fg hover:bg-surface-2/70-hover"
       }`}
     >
       <div className="flex items-center gap-2">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-eve-border bg-black/40 text-[9px] font-semibold text-eve-dim">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-2 text-[11px] font-semibold text-fg-tertiary">
           {item.type_id}
         </div>
         <div className="min-w-0">
           <div className="truncate text-xs font-semibold">{item.type_name}</div>
-          <div className="mt-0.5 truncate text-[10px] text-eve-dim">
+          <div className="mt-0.5 truncate text-[11px] text-fg-tertiary">
             {item.group_name || `Group ${item.group_id}`} |{" "}
             {formatVolume(item.volume)}
           </div>
@@ -207,16 +207,16 @@ export function ItemIntelligenceModal({
       width="max-w-7xl"
       allowFullscreen
     >
-      <div className="flex h-full min-h-[70vh] flex-col bg-eve-dark">
-        <div className="border-b border-eve-border bg-eve-panel/60 px-4 py-3">
+      <div className="flex h-full min-h-[70vh] flex-col bg-surface-2">
+        <div className="border-b border-eve-border bg-surface-1/60 px-4 py-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
             <label className="flex-1 min-w-0">
-              <span className="block text-[10px] text-eve-dim">
+              <span className="block text-[11px] text-fg-tertiary">
                 Item search
               </span>
-              <div className="mt-1 flex items-center border border-eve-border bg-eve-input">
+              <div className="mt-1 flex items-center rounded-md border border-eve-border bg-surface-0">
                 <Search
-                  className="ml-3 h-4 w-4 shrink-0 text-eve-dim"
+                  className="ml-3 h-4 w-4 shrink-0 text-fg-tertiary"
                   aria-hidden="true"
                 />
                 <input
@@ -227,7 +227,7 @@ export function ItemIntelligenceModal({
                     setSelected(null);
                   }}
                   placeholder="Search by item name or type ID"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-eve-text outline-none placeholder:text-eve-dim"
+                  className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary"
                 />
                 {searchLoading && (
                   <Loader2
@@ -237,7 +237,7 @@ export function ItemIntelligenceModal({
                 )}
               </div>
             </label>
-            <div className="text-[11px] leading-relaxed text-eve-dim lg:max-w-[420px]">
+            <div className="text-[11px] leading-relaxed text-fg-tertiary lg:max-w-[420px]">
               Personal item page: market depth, history signal, owned stock and
               active orders in one place.
             </div>
@@ -247,11 +247,11 @@ export function ItemIntelligenceModal({
         <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)]">
           <aside className="min-h-[220px] border-b border-eve-border lg:border-b-0 lg:border-r">
             {query.trim().length < 2 ? (
-              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-eve-dim">
+              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-fg-tertiary">
                 Type at least two characters to search the SDE item database.
               </div>
             ) : results.length === 0 && !searchLoading ? (
-              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-eve-dim">
+              <div className="flex h-full items-center justify-center px-4 text-center text-xs text-fg-tertiary">
                 No matching items.
               </div>
             ) : (
@@ -270,27 +270,27 @@ export function ItemIntelligenceModal({
 
           <main className="min-h-0 overflow-auto p-4">
             {error && (
-              <div className="mb-3 border border-eve-error/45 bg-eve-error/10 px-3 py-2 text-xs text-eve-error">
+              <div className="mb-3 border border-loss/45 bg-loss/10 px-3 py-2 text-xs text-loss">
                 {error}
               </div>
             )}
 
             {!selected ? (
-              <div className="flex h-full min-h-[360px] items-center justify-center text-sm text-eve-dim">
+              <div className="flex h-full min-h-[360px] items-center justify-center text-sm text-fg-tertiary">
                 Select an item to inspect market and character context.
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="flex flex-col gap-3 border-b border-eve-border pb-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-eve-border bg-black text-[11px] font-semibold text-eve-dim">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-surface-2 text-[11px] font-semibold text-fg-tertiary">
                       {selected.type_id}
                     </div>
                     <div className="min-w-0">
-                      <h3 className="truncate text-lg font-semibold text-eve-accent">
+                      <h3 className="truncate text-lg font-semibold text-fg">
                         {selected.type_name}
                       </h3>
-                      <div className="mt-1 text-xs text-eve-dim">
+                      <div className="mt-1 text-xs text-fg-tertiary">
                         Type {selected.type_id} |{" "}
                         {selected.group_name || `Group ${selected.group_id}`} |{" "}
                         {formatVolume(selected.volume)}
@@ -308,7 +308,7 @@ export function ItemIntelligenceModal({
                 </div>
 
                 {intelLoading && !intel ? (
-                  <div className="flex min-h-[280px] items-center justify-center gap-2 text-sm text-eve-dim">
+                  <div className="flex min-h-[280px] items-center justify-center gap-2 text-sm text-fg-tertiary">
                     <Loader2
                       className="h-4 w-4 animate-spin text-eve-accent"
                       aria-hidden="true"
@@ -322,7 +322,7 @@ export function ItemIntelligenceModal({
                     return (
                       <>
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-fg-secondary">
                             <AlertTriangle
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -353,11 +353,11 @@ export function ItemIntelligenceModal({
                               ).replace(/_/g, " ")}
                               tone={
                                 intel.restock?.suggested_action === "avoid"
-                                  ? "text-eve-error"
+                                  ? "text-loss"
                                   : intel.restock?.suggested_action ===
                                       "restock"
-                                    ? "text-green-400"
-                                    : "text-eve-warning"
+                                    ? "text-profit"
+                                    : "text-warn"
                               }
                               hint={intel.restock?.reason}
                             />
@@ -405,7 +405,7 @@ export function ItemIntelligenceModal({
                               {intel.restock?.risk_flags?.map((flag) => (
                                 <span
                                   key={flag}
-                                  className="border border-eve-warning/35 bg-eve-warning/10 px-2 py-1 text-[10px] text-eve-warning"
+                                  className="rounded bg-warn/10 px-2 py-1 text-[10px] text-warn"
                                 >
                                   {flag}
                                 </span>
@@ -415,7 +415,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-fg-secondary">
                             <BarChart3 className="h-4 w-4" aria-hidden="true" />
                             Market snapshot
                           </div>
@@ -504,9 +504,9 @@ export function ItemIntelligenceModal({
                             />
                           </div>
                           {(intel.market.depth_bands?.length ?? 0) > 0 && (
-                            <div className="mt-2 overflow-hidden border border-eve-border">
+                            <div className="mt-2 overflow-hidden rounded-[10px] bg-surface-1">
                               <table className="w-full text-xs">
-                                <thead className="bg-eve-panel text-[10px] text-eve-dim">
+                                <thead className="bg-surface-1 text-[11px] text-fg-tertiary">
                                   <tr>
                                     <th className="px-3 py-2 text-left font-medium">
                                       Band
@@ -529,21 +529,21 @@ export function ItemIntelligenceModal({
                                   {intel.market.depth_bands?.map((band) => (
                                     <tr
                                       key={band.band}
-                                      className="border-t border-eve-border/50"
+                                      className="border-t border-eve-border/40"
                                     >
-                                      <td className="px-3 py-2 text-eve-text">
+                                      <td className="px-3 py-2 text-fg">
                                         {band.band}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-text">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg">
                                         {formatUnits(band.sell_units)}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-dim">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">
                                         {formatISK(band.sell_value_isk)}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-text">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg">
                                         {formatUnits(band.buy_units)}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-dim">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">
                                         {formatISK(band.buy_value_isk)}
                                       </td>
                                     </tr>
@@ -555,7 +555,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-fg-secondary">
                             <Package className="h-4 w-4" aria-hidden="true" />
                             30d history
                           </div>
@@ -610,7 +610,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-fg-secondary">
                             <WalletCards
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -664,13 +664,13 @@ export function ItemIntelligenceModal({
                               }
                               tone={
                                 intel.restock?.signal === "good_edge"
-                                  ? "text-green-400"
+                                  ? "text-profit"
                                   : intel.restock?.signal === "avoid"
-                                    ? "text-eve-error"
+                                    ? "text-loss"
                                     : intel.character.assets <= 0 &&
                                         intel.character.active_sell_orders <= 0
-                                      ? "text-eve-warning"
-                                      : "text-green-400"
+                                      ? "text-warn"
+                                      : "text-profit"
                               }
                               hint={intel.restock?.reason}
                             />
@@ -678,7 +678,7 @@ export function ItemIntelligenceModal({
                         </section>
 
                         <section>
-                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-accent">
+                          <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-fg-secondary">
                             <WalletCards
                               className="h-4 w-4"
                               aria-hidden="true"
@@ -761,9 +761,9 @@ export function ItemIntelligenceModal({
                             />
                           </div>
                           {recentTrades.length > 0 && (
-                            <div className="mt-2 overflow-hidden border border-eve-border">
+                            <div className="mt-2 overflow-hidden rounded-[10px] bg-surface-1">
                               <table className="w-full text-xs">
-                                <thead className="bg-eve-panel text-[10px] text-eve-dim">
+                                <thead className="bg-surface-1 text-[11px] text-fg-tertiary">
                                   <tr>
                                     <th className="px-3 py-2 text-left font-medium">
                                       Date
@@ -789,26 +789,26 @@ export function ItemIntelligenceModal({
                                   {recentTrades.map((trade, index) => (
                                     <tr
                                       key={`${trade.date}-${trade.side}-${index}`}
-                                      className="border-t border-eve-border/50"
+                                      className="border-t border-eve-border/40"
                                     >
-                                      <td className="px-3 py-2 text-eve-dim">
+                                      <td className="px-3 py-2 text-fg-tertiary">
                                         {trade.date.slice(0, 10)}
                                       </td>
                                       <td
-                                        className={`px-3 py-2 ${trade.side === "buy" ? "text-eve-warning" : "text-green-400"}`}
+                                        className={`px-3 py-2 ${trade.side === "buy" ? "text-warn" : "text-profit"}`}
                                       >
                                         {trade.side}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-text">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg">
                                         {formatUnits(trade.quantity)}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-dim">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">
                                         {formatISK(trade.unit_price)}
                                       </td>
-                                      <td className="px-3 py-2 text-right font-mono text-eve-text">
+                                      <td className="px-3 py-2 text-right tabular-nums text-fg">
                                         {formatISK(trade.value_isk)}
                                       </td>
-                                      <td className="px-3 py-2 text-eve-dim">
+                                      <td className="px-3 py-2 text-fg-tertiary">
                                         {trade.location_name || "-"}
                                       </td>
                                     </tr>
@@ -820,15 +820,15 @@ export function ItemIntelligenceModal({
                         </section>
 
                         {diagnostics.length > 0 && (
-                          <section className="border border-eve-warning/35 bg-eve-warning/10 px-3 py-2">
-                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-eve-warning">
+                          <section className="rounded-[10px] bg-warn/10 px-3 py-2">
+                            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-warn">
                               <AlertTriangle
                                 className="h-4 w-4"
                                 aria-hidden="true"
                               />
                               Data notes
                             </div>
-                            <div className="space-y-1 text-xs text-eve-text">
+                            <div className="space-y-1 text-xs text-fg">
                               {diagnostics.map((note, index) => (
                                 <div key={`${note}-${index}`}>{note}</div>
                               ))}
