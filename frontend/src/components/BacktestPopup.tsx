@@ -303,12 +303,12 @@ export function BacktestPopup({
 
   return (
     <Modal open={open} onClose={onClose} title="Paper Backtest" width="max-w-7xl" allowFullscreen>
-      <div className="p-4 space-y-4 text-xs text-eve-text">
+      <div className="p-4 space-y-4 text-xs text-fg">
         {/* Orientation, because the control grid alone does not say what this
             screen is for. Every label carries its own tooltip; this says which
             three settings actually decide whether the answer means anything. */}
-        <div className="rounded-sm border border-eve-border bg-eve-panel/60 px-3 py-2 leading-relaxed text-eve-dim">
-          <span className="text-eve-text">
+        <div className="rounded-[10px] bg-surface-1 px-3 py-2 leading-relaxed text-fg-tertiary">
+          <span className="text-fg">
             Replays the {rowsForBacktest.length} selected {rowsForBacktest.length === 1 ? "row" : "rows"} against
             past market data and reports what the strategy would have made.
           </span>{" "}
@@ -318,29 +318,29 @@ export function BacktestPopup({
               This replays <em>station trading</em>: a buy order posted at the best bid and a
               sell order posted at the best ask, at one station, against the real order
               books recorded at that moment. You are the one being crossed, so the spread
-              is your margin. Set <span className="text-eve-text">Window days</span> for
+              is your margin. Set <span className="text-fg">Window days</span> for
               how far back to look.
             </div>
           ) : (
             <div className="mt-1">
-              Start with <span className="text-eve-text">Mode</span>: <em>Hold cycle</em> buys and sells
+              Start with <span className="text-fg">Mode</span>: <em>Hold cycle</em> buys and sells
               days apart, so it tests a price move; <em>Instant flip</em> buys and sells at once, so it
-              tests a spread. Then set <span className="text-eve-text">Window days</span> for how far back
+              tests a spread. Then set <span className="text-fg">Window days</span> for how far back
               to look.
             </div>
           )}
           <div className="mt-1">
             The three that decide whether the result is believable are{" "}
-            <span className="text-eve-text">Volume %</span>,{" "}
-            <span className="text-eve-text">Buy markup %</span> and{" "}
-            <span className="text-eve-text">Sell haircut %</span> —{" "}
+            <span className="text-fg">Volume %</span>,{" "}
+            <span className="text-fg">Buy markup %</span> and{" "}
+            <span className="text-fg">Sell haircut %</span> —{" "}
             {stationMode
               ? "how much of the item's daily flow you claim, and the tick you give away on each side to sit at the front of the queue. A spread you can see is not a spread you can capture, and these are where that shows up."
               : "they charge the strategy for not getting perfect fills at perfect prices."}{" "}
             Leaving them at their most generous is how a backtest flatters a strategy that
             would have lost money.
           </div>
-          <div className="mt-1 text-eve-dim/80">
+          <div className="mt-1 text-fg-tertiary/80">
             Hover any label for what it does.
           </div>
         </div>
@@ -506,7 +506,7 @@ export function BacktestPopup({
             type="button"
             onClick={() => void run()}
             disabled={loading || rowsForBacktest.length === 0}
-            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Running..." : "Run"}
           </button>
@@ -519,13 +519,13 @@ export function BacktestPopup({
                 type="button"
                 onClick={() => void checkCoverage()}
                 disabled={coverageLoading || rowsForBacktest.length === 0}
-                className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
+                className="px-3 py-1.5 rounded-md bg-surface-2 text-fg font-semibold hover:bg-surface-2/70 disabled:opacity-50"
               >
                 {coverageLoading ? "Checking..." : "Check coverage"}
               </button>
             </Tooltip>
           )}
-          <div className="text-eve-dim">
+          <div className="text-fg-tertiary">
             {rowsForBacktest.length} / {rows.length} rows
           </div>
         </div>
@@ -536,11 +536,11 @@ export function BacktestPopup({
                 with, because it needs stored books rather than history every
                 item has. Say so here rather than letting an empty result look
                 like a verdict on the strategy. */}
-            <div className="rounded-sm border border-eve-border bg-eve-panel/60 px-3 py-2 leading-relaxed text-eve-dim">
+            <div className="rounded-[10px] bg-surface-1 px-3 py-2 leading-relaxed text-fg-tertiary">
               This replays order books that were stored earlier, so it can only cover
               items and regions you have snapshots for — recorded live while the app was
               running, or backfilled from the archive below. Press{" "}
-              <span className="text-eve-text">Check coverage</span> first: if a row has
+              <span className="text-fg">Check coverage</span> first: if a row has
               no stored books, it produces no trades, and that is missing data rather
               than a bad strategy.
             </div>
@@ -570,12 +570,12 @@ export function BacktestPopup({
         )}
 
         {error && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
             {error}
           </div>
         )}
         {result?.warnings?.length ? (
-          <div className="border border-amber-500/40 bg-amber-950/20 text-amber-200 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-warn/10 text-warn px-3 py-2">
             {result.warnings.join("; ")}
           </div>
         ) : null}
@@ -604,7 +604,7 @@ export function BacktestPopup({
             </div>
 
             {summary.open_trades > 0 && (
-              <div className="border border-amber-500/40 bg-amber-950/20 text-amber-200 rounded-sm px-3 py-2">
+              <div className="rounded-[10px] bg-warn/10 text-warn px-3 py-2">
                 Net includes open mark-to-market positions. For closed-trade validation, use Realized or disable Include open MTM.
               </div>
             )}
@@ -612,13 +612,13 @@ export function BacktestPopup({
             <EquityChart points={result.equity ?? []} />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
+              <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+                <div className="px-3 py-2 border-b border-eve-border/40 text-fg-tertiary text-[11px]">
                   Items
                 </div>
                 <div className="max-h-64 overflow-auto">
                   <table className="w-full">
-                    <thead className="text-eve-dim bg-eve-panel sticky top-0">
+                    <thead className="text-fg-tertiary bg-surface-1 sticky top-0">
                       <tr>
                         <th className="px-2 py-1 text-left">Item</th>
                         <th className="px-2 py-1 text-right">PnL</th>
@@ -640,11 +640,11 @@ export function BacktestPopup({
                               marketLabel={t("openMarketHint")}
                             />
                           </td>
-                          <td className={`px-2 py-1 text-right font-mono ${item.total_pnl >= 0 ? "text-green-400" : "text-red-300"}`}>
+                          <td className={`px-2 py-1 text-right tabular-nums ${item.total_pnl >= 0 ? "text-profit" : "text-loss"}`}>
                             {formatISK(item.total_pnl)}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatMargin(item.win_rate)}</td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatMargin(item.fill_rate)}</td>
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatMargin(item.win_rate)}</td>
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatMargin(item.fill_rate)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -652,13 +652,13 @@ export function BacktestPopup({
                 </div>
               </div>
 
-              <div className="border border-eve-border rounded-sm overflow-hidden">
-                <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
+              <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+                <div className="px-3 py-2 border-b border-eve-border/40 text-fg-tertiary text-[11px]">
                   Ledger tail
                 </div>
                 <div className="max-h-64 overflow-auto">
                   <table className="w-full">
-                    <thead className="text-eve-dim bg-eve-panel sticky top-0">
+                    <thead className="text-fg-tertiary bg-surface-1 sticky top-0">
                       <tr>
                         <th className="px-2 py-1 text-left">Exit</th>
                         <th className="px-2 py-1 text-left">Item</th>
@@ -671,7 +671,7 @@ export function BacktestPopup({
                     <tbody>
                       {ledger.map((tr, idx) => (
                         <tr key={`${tr.type_id}:${tr.entry_date}:${idx}`} className="group border-t border-eve-border/40">
-                          <td className="px-2 py-1 text-eve-dim">{tr.exit_date}{tr.status === "open" ? " *" : ""}</td>
+                          <td className="px-2 py-1 text-fg-tertiary">{tr.exit_date}{tr.status === "open" ? " *" : ""}</td>
                           <td className="max-w-[200px] px-2 py-1">
                             <ItemRef
                               typeId={tr.type_id}
@@ -683,16 +683,16 @@ export function BacktestPopup({
                               marketLabel={t("openMarketHint")}
                             />
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                             {formatTradeQty(tr)}
                           </td>
-                          <td className={`px-2 py-1 text-right font-mono ${(tr.fill_percent ?? 100) >= 100 ? "text-eve-dim" : "text-amber-300"}`}>
+                          <td className={`px-2 py-1 text-right tabular-nums ${(tr.fill_percent ?? 100) >= 100 ? "text-fg-tertiary" : "text-warn"}`}>
                             {formatMargin(tr.fill_percent ?? (tr.fillable ? 100 : 0))}
                           </td>
-                          <td className={`px-2 py-1 text-right font-mono ${tr.pnl >= 0 ? "text-green-400" : "text-red-300"}`}>
+                          <td className={`px-2 py-1 text-right tabular-nums ${tr.pnl >= 0 ? "text-profit" : "text-loss"}`}>
                             {formatISK(tr.pnl)}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatMargin(tr.roi_percent)}</td>
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatMargin(tr.roi_percent)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -702,7 +702,7 @@ export function BacktestPopup({
             </div>
           </>
         ) : (
-          <div className="border border-eve-border bg-eve-dark/40 rounded-sm px-3 py-6 text-center text-eve-dim">
+          <div className="rounded-md bg-surface-2/60 rounded-md px-3 py-6 text-center text-fg-tertiary">
             Run a backtest on the selected or visible scan rows.
           </div>
         )}
@@ -725,14 +725,14 @@ function BacktestDiagnosticsPanel({ result }: { result: FlipBacktestResult }) {
     (diagnostics.replay_errors ?? 0);
 
   return (
-    <section className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim text-[10px]">Execution diagnostics</div>
-        <div className="text-[10px] text-eve-dim">
+    <section className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-eve-border/40">
+        <div className="text-fg-tertiary text-[11px]">Execution diagnostics</div>
+        <div className="text-[11px] text-fg-tertiary">
           {assumptions.data_source} / {assumptions.price_model}
         </div>
       </div>
-      <div className="p-3 space-y-3 bg-eve-panel/40">
+      <div className="p-3 space-y-3">
         <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-2">
           <DiagMetric label="Candidates" value={diagnostics.candidate_entries.toLocaleString()} />
           <DiagMetric label="Executed" value={diagnostics.executed_trades.toLocaleString()} />
@@ -765,7 +765,7 @@ function BacktestDiagnosticsPanel({ result }: { result: FlipBacktestResult }) {
         </div>
 
         {skipped > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-[10px] text-eve-dim">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-2 text-[11px] text-fg-tertiary">
             <span>no pair {diagnostics.skipped_no_pair}</span>
             <span>unfillable {diagnostics.skipped_unfillable}</span>
             <span>ROI {diagnostics.skipped_below_roi}</span>
@@ -789,14 +789,14 @@ function DiagMetric({
   tone?: "muted" | "profit" | "loss" | "warn";
 }) {
   const color =
-    tone === "profit" ? "text-eve-profit" :
-    tone === "loss" ? "text-eve-error" :
-    tone === "warn" ? "text-amber-300" :
-    "text-eve-text";
+    tone === "profit" ? "text-profit" :
+    tone === "loss" ? "text-loss" :
+    tone === "warn" ? "text-warn" :
+    "text-fg";
   return (
-    <div className="border border-eve-border/70 bg-eve-dark/55 rounded-sm px-2 py-2">
-      <div className="text-[9px] text-eve-dim">{label}</div>
-      <div className={`mt-0.5 font-mono text-sm ${color}`}>{value}</div>
+    <div className="rounded-md bg-surface-2/60 rounded-md px-2 py-2">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`mt-0.5 tabular-nums text-sm ${color}`}>{value}</div>
     </div>
   );
 }
@@ -804,8 +804,8 @@ function DiagMetric({
 function AssumptionRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2 min-w-0">
-      <span className="shrink-0 w-16 text-eve-dim text-[10px]">{label}</span>
-      <span className="min-w-0 text-eve-text/90 truncate">{value}</span>
+      <span className="shrink-0 w-16 text-fg-tertiary text-[11px]">{label}</span>
+      <span className="min-w-0 text-fg/90 truncate">{value}</span>
     </div>
   );
 }
@@ -859,14 +859,14 @@ function OrderbookMaintenancePanel({
   const topLocations = stats?.top_locations ?? [];
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim text-[10px]">Orderbook DB</div>
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-eve-border/40">
+        <div className="text-fg-tertiary text-[11px]">Orderbook DB</div>
         <button
           type="button"
           onClick={onRefresh}
           disabled={statsLoading}
-          className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
+          className="px-2 py-1 rounded-md bg-surface-2 text-fg font-semibold hover:bg-surface-2/70 disabled:opacity-50"
         >
           {statsLoading ? "Refreshing…" : "Refresh stats"}
         </button>
@@ -877,7 +877,7 @@ function OrderbookMaintenancePanel({
             ~400k rows per snapshot and nothing outside this tab reads it
             back, so scans keep only the types you actually deal in. Turning
             it off freezes what you already have instead of aging it out. */}
-        <div className="border border-eve-border/60 bg-eve-dark/40 rounded-sm px-3 py-2 space-y-1">
+        <div className="rounded-md bg-surface-2/60 rounded-md px-3 py-2 space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CheckControl
               label="Record orderbooks while scanning"
@@ -886,13 +886,13 @@ function OrderbookMaintenancePanel({
             />
             <span
               className={`font-semibold text-[10px] ${
-                recording?.enabled ? "text-emerald-400" : "text-eve-dim"
+                recording?.enabled ? "text-profit" : "text-fg-tertiary"
               }`}
             >
               {recordingBusy ? "Saving…" : recording?.enabled ? "Recording" : "Not recording"}
             </span>
           </div>
-          <div className="text-[10px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {!recording?.enabled
               ? "Replay needs archived books. With this off, scans stop collecting them and whatever you already have is kept as-is rather than aged out."
               : recording.tracked_type_count > 0
@@ -901,19 +901,19 @@ function OrderbookMaintenancePanel({
           </div>
         </div>
         {recordingError && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
             {recordingError}
           </div>
         )}
 
         <FuzzworkImportPanel onImported={onRefresh} />
         {statsError && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
             {statsError}
           </div>
         )}
         {!statsLoading && !statsError && !stats && (
-          <div className="text-eve-dim">Stats not loaded</div>
+          <div className="text-fg-tertiary">Stats not loaded</div>
         )}
 
         {stats && (
@@ -927,7 +927,7 @@ function OrderbookMaintenancePanel({
               <Metric label="Approx size" value={formatBytes(stats.approx_bytes)} />
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-eve-dim">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
               <span>Oldest {formatCapture(stats.oldest_captured_at)}</span>
               <span>Newest {formatCapture(stats.newest_captured_at)}</span>
             </div>
@@ -966,7 +966,7 @@ function OrderbookMaintenancePanel({
             type="button"
             onClick={onPreview}
             disabled={cleanupLoading}
-            className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-surface-2 text-fg font-semibold hover:bg-surface-2/70 disabled:opacity-50"
           >
             {cleanupLoading ? "Working..." : "Preview cleanup"}
           </button>
@@ -974,23 +974,23 @@ function OrderbookMaintenancePanel({
             type="button"
             onClick={onCleanup}
             disabled={cleanupLoading}
-            className="px-3 py-1.5 rounded-sm bg-red-500/80 text-black font-semibold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-loss/15 text-loss font-semibold hover:bg-loss/25 disabled:opacity-50"
           >
             Cleanup
           </button>
         </div>
 
         {cleanupError && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
             {cleanupError}
           </div>
         )}
         {cleanup && (
-          <div className="border border-eve-border/60 bg-eve-dark/40 rounded-sm px-3 py-2">
-            <div className="font-mono">
+          <div className="rounded-md bg-surface-2/60 rounded-md px-3 py-2">
+            <div className="tabular-nums">
               {cleanup.dry_run ? "Preview" : "Deleted"}: {formatWhole(cleanup.snapshots_deleted)} snapshots / {formatWhole(cleanup.levels_deleted)} levels
             </div>
-            <div className="text-[10px] text-eve-dim">
+            <div className="text-[11px] text-fg-tertiary">
               Cutoff {formatCapture(cleanup.cutoff)} / remaining {formatCapture(cleanup.oldest_remaining)} to {formatCapture(cleanup.newest_remaining)}
             </div>
           </div>
@@ -1072,23 +1072,23 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
   };
 
   return (
-    <div className="border border-eve-border/60 bg-eve-dark/40 rounded-sm px-3 py-2 space-y-2">
+    <div className="rounded-md bg-surface-2/60 rounded-md px-3 py-2 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-eve-dim text-[10px]">
+        <div className="text-fg-tertiary text-[11px]">
           Backfill from archive
         </div>
         {busy === "import" && (
           <button
             type="button"
             onClick={() => abortRef.current?.abort()}
-            className="px-2 py-1 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold"
+            className="px-2 py-1 rounded-md bg-surface-2 text-fg font-semibold hover:bg-surface-2/70"
           >
             Stop
           </button>
         )}
       </div>
 
-      <div className="text-[10px] text-eve-dim leading-relaxed">
+      <div className="text-[11px] text-fg-tertiary leading-relaxed">
         ESI never serves historical order books, so replay can only reach back to
         the day you switched recording on. market.fuzzwork.co.uk has archived the
         whole game&apos;s book roughly every half hour since mid-2023. Only the
@@ -1140,7 +1140,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
           type="button"
           onClick={() => void run(true)}
           disabled={!!busy}
-          className="px-3 py-1.5 rounded-sm border border-eve-border bg-eve-panel text-eve-text font-semibold disabled:opacity-50"
+          className="px-3 py-1.5 rounded-md bg-surface-2 text-fg font-semibold hover:bg-surface-2/70 disabled:opacity-50"
         >
           {busy === "estimate" ? "Checking..." : "Estimate"}
         </button>
@@ -1149,7 +1149,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
             type="button"
             onClick={() => void run(false)}
             disabled={!!busy}
-            className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-semibold disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 disabled:opacity-50"
           >
             {busy === "import"
               ? "Importing..."
@@ -1157,22 +1157,22 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
           </button>
         )}
         {plan && !busy && (
-          <span className="text-[10px] text-eve-dim">
+          <span className="text-[11px] text-fg-tertiary">
             Minutes, not seconds -- one file at a time, on purpose.
           </span>
         )}
       </div>
 
-      {progress && <div className="font-mono text-eve-accent">{progress}</div>}
+      {progress && <div className="tabular-nums text-eve-accent">{progress}</div>}
 
       {error && (
-        <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+        <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
           {error}
         </div>
       )}
 
       {plan && !result && (
-        <div className="text-[10px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {formatWhole(plan.planned)} snapshots covering {formatWhole(plan.interest_types)} of
           your types. Nothing has been downloaded yet.
         </div>
@@ -1180,7 +1180,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
 
       {result && (
         <div className="space-y-1">
-          <div className="font-mono">
+          <div className="tabular-nums">
             Stored {formatWhole(result.stored)} of {formatWhole(result.fetched)} fetched
             {result.orders_kept > 0 && " / " + formatWhole(result.orders_kept) + " orders kept"}
           </div>
@@ -1188,7 +1188,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
               declines a snapshot that duplicates one already held, and a file
               can simply contain none of your types in this region. Saying so
               stops a low number reading as a failed import. */}
-          <div className="text-[10px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {result.skipped > 0 &&
               formatWhole(result.skipped) + " skipped (already held, or none of your types). "}
             {result.failed > 0 && formatWhole(result.failed) + " failed. "}
@@ -1200,7 +1200,7 @@ function FuzzworkImportPanel({ onImported }: { onImported: () => void }) {
                 "."}
           </div>
           {(result.warnings ?? []).map((warning) => (
-            <div key={warning} className="text-[10px] text-amber-300">
+            <div key={warning} className="text-[10px] text-warn">
               {warning}
             </div>
           ))}
@@ -1220,12 +1220,12 @@ function OrderbookTopTable({
   rows: Array<{ id: number; snapshots: number; levels: number; volume: number }>;
 }) {
   return (
-    <div className="border border-eve-border/60 rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-dark/60 text-eve-dim text-[10px]">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="px-3 py-2 border-b border-eve-border/40 text-fg-tertiary text-[11px]">
         {title}
       </div>
       <table className="w-full">
-        <thead className="text-eve-dim bg-eve-panel">
+        <thead className="text-fg-tertiary bg-surface-1">
           <tr>
             <th className="px-2 py-1 text-left">{firstLabel}</th>
             <th className="px-2 py-1 text-right">Snaps</th>
@@ -1236,15 +1236,15 @@ function OrderbookTopTable({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={4} className="px-2 py-2 text-eve-dim text-center">No data</td>
+              <td colSpan={4} className="px-2 py-2 text-fg-tertiary text-center">No data</td>
             </tr>
           ) : (
             rows.map((row) => (
               <tr key={row.id} className="border-t border-eve-border/40">
-                <td className="px-2 py-1 font-mono">{row.id}</td>
-                <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.snapshots)}</td>
-                <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.levels)}</td>
-                <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.volume)}</td>
+                <td className="px-2 py-1 tabular-nums">{row.id}</td>
+                <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.snapshots)}</td>
+                <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.levels)}</td>
+                <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.volume)}</td>
               </tr>
             ))
           )}
@@ -1273,29 +1273,29 @@ function CoveragePanel({
     : [];
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim text-[10px]">Orderbook coverage</div>
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-eve-border/40">
+        <div className="text-fg-tertiary text-[11px]">Orderbook coverage</div>
         {coverage?.summary ? (
-          <div className="font-mono text-[10px] text-eve-dim">
+          <div className="tabular-nums text-[11px] text-fg-tertiary">
             {coverage.summary.rows_ready}/{coverage.summary.rows_tested} ready
           </div>
         ) : null}
       </div>
 
       <div className="p-3 space-y-3">
-        {loading && <div className="text-eve-dim">Checking recorded books...</div>}
+        {loading && <div className="text-fg-tertiary">Checking recorded books...</div>}
         {error && (
-          <div className="border border-red-500/50 bg-red-950/30 text-red-300 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-loss/10 text-loss px-3 py-2">
             {error}
           </div>
         )}
         {!loading && !error && !coverage && (
-          <div className="text-eve-dim">Not checked</div>
+          <div className="text-fg-tertiary">Not checked</div>
         )}
 
         {coverage?.warnings?.length ? (
-          <div className="border border-amber-500/40 bg-amber-950/20 text-amber-200 rounded-sm px-3 py-2">
+          <div className="rounded-[10px] bg-warn/10 text-warn px-3 py-2">
             {coverage.warnings.join("; ")}
           </div>
         ) : null}
@@ -1315,16 +1315,16 @@ function CoveragePanel({
               <Metric label="No pairs" value={formatWhole(coverage.summary.rows_no_pairs)} tone={coverage.summary.rows_no_pairs > 0 ? "loss" : "neutral"} />
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-eve-dim">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
               <span>Oldest {formatCapture(coverage.summary.oldest_capture)}</span>
               <span>Newest {formatCapture(coverage.summary.newest_capture)}</span>
               <span>Window {coverage.summary.backtest_days}d</span>
               <span>Max age {coverage.summary.max_age_minutes}m</span>
             </div>
 
-            <div className="max-h-44 overflow-auto border border-eve-border/60 rounded-sm">
+            <div className="max-h-44 overflow-auto rounded-md bg-surface-2/40">
               <table className="w-full">
-                <thead className="text-eve-dim bg-eve-panel sticky top-0">
+                <thead className="text-fg-tertiary bg-surface-1 sticky top-0">
                   <tr>
                     <th className="px-2 py-1 text-left">Item</th>
                     <th className="px-2 py-1 text-left">Status</th>
@@ -1338,14 +1338,14 @@ function CoveragePanel({
                   {rows.slice(0, 24).map((row, idx) => (
                     <tr key={`${row.type_id}:${row.status}:${idx}`} className="border-t border-eve-border/40">
                       <td className="px-2 py-1 truncate max-w-[220px]">{row.type_name || row.type_id}</td>
-                      <td className={`px-2 py-1 ${row.status === "ready" ? "text-green-400" : "text-amber-200"}`}>
+                      <td className={`px-2 py-1 ${row.status === "ready" ? "text-profit" : "text-warn"}`}>
                         {coverageStatusLabel(row.status)}
-                        {row.reason ? <span className="text-eve-dim"> · {row.reason}</span> : null}
+                        {row.reason ? <span className="text-fg-tertiary"> · {row.reason}</span> : null}
                       </td>
-                      <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.source_books)}</td>
-                      <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.target_books)}</td>
-                      <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(row.paired_books)}</td>
-                      <td className="px-2 py-1 text-right font-mono text-eve-dim">{formatWhole(Math.min(row.source_depth, row.target_depth))}</td>
+                      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.source_books)}</td>
+                      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.target_books)}</td>
+                      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(row.paired_books)}</td>
+                      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">{formatWhole(Math.min(row.source_depth, row.target_depth))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1456,7 +1456,7 @@ function NumberControl({
         step={step}
         value={value}
         onChange={(e) => onChange(clampNumber(Number(e.target.value), min, max, value))}
-        className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+        className="w-full px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg outline-none focus:border-eve-accent"
       />
     </label>
   );
@@ -1481,7 +1481,7 @@ function SelectControl({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+        className="w-full px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg outline-none focus:border-eve-accent"
       >
         {options.map(([optionValue, optionLabel]) => (
           <option key={optionValue} value={optionValue}>{optionLabel}</option>
@@ -1503,7 +1503,7 @@ function CheckControl({
   onChange: (value: boolean) => void;
 }) {
   const box = (
-    <label className="inline-flex items-center gap-2 text-eve-dim">
+    <label className="inline-flex items-center gap-2 text-fg-tertiary">
       <input
         type="checkbox"
         checked={checked}
@@ -1538,7 +1538,7 @@ function ControlLabel({ label, hint }: { label: string; hint?: string }) {
     </span>
   );
   return (
-    <div className="text-eve-dim text-[10px] truncate">
+    <div className="text-fg-tertiary text-[11px] truncate">
       {hint ? <Tooltip content={hint} maxWidth="340px">{text}</Tooltip> : text}
     </div>
   );
@@ -1629,9 +1629,9 @@ function EquityChart({ points }: { points: FlipBacktestEquityPoint[] }) {
   }, [points]);
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-eve-dark/60">
-        <div className="text-eve-dim text-[10px]">Equity curve</div>
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-eve-border/40">
+        <div className="text-fg-tertiary text-[11px]">Equity curve</div>
         <div className="flex items-center gap-3">
           <LegendDot color={cssColor("--eve-accent", "#e69500")} label="Equity" />
           <LegendDot color={cssColor("--eve-success", "#3fb950")} label="Realized" />
@@ -1641,7 +1641,7 @@ function EquityChart({ points }: { points: FlipBacktestEquityPoint[] }) {
       {points.length > 0 ? (
         <div ref={containerRef} className="w-full h-[220px]" />
       ) : (
-        <div className="h-[160px] flex items-center justify-center text-eve-dim">
+        <div className="h-[160px] flex items-center justify-center text-fg-tertiary">
           No equity data
         </div>
       )}
@@ -1653,17 +1653,17 @@ function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-1">
       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-      <span className="text-[10px] text-eve-dim">{label}</span>
+      <span className="text-[11px] text-fg-tertiary">{label}</span>
     </div>
   );
 }
 
 function Metric({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "profit" | "loss" }) {
-  const valueClass = tone === "profit" ? "text-green-400" : tone === "loss" ? "text-red-300" : "text-eve-text";
+  const valueClass = tone === "profit" ? "text-profit" : tone === "loss" ? "text-loss" : "text-fg";
   return (
-    <div className="border border-eve-border/60 bg-eve-dark/60 rounded-sm px-2 py-1.5">
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`font-mono font-semibold ${valueClass}`}>{value}</div>
+    <div className="rounded-md bg-surface-2/60 rounded-md px-2 py-1.5">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`tabular-nums font-semibold ${valueClass}`}>{value}</div>
     </div>
   );
 }

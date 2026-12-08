@@ -341,7 +341,7 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] text-eve-dim">{label}</span>
+      <span className="text-[11px] text-fg-tertiary">{label}</span>
       {children}
     </label>
   );
@@ -427,16 +427,16 @@ function Metric({
 }) {
   const toneClass =
     tone === "good"
-      ? "text-green-400"
+      ? "text-profit"
       : tone === "bad"
-        ? "text-red-300"
+        ? "text-loss"
         : tone === "warn"
-          ? "text-yellow-300"
-          : "text-eve-text";
+          ? "text-warn"
+          : "text-fg";
   return (
-    <div className="border border-eve-border bg-eve-dark/50 px-3 py-2">
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`mt-1 font-mono text-sm ${toneClass}`}>{value}</div>
+    <div className="rounded-md bg-surface-2/60 px-3 py-2">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`mt-1 tabular-nums text-sm ${toneClass}`}>{value}</div>
     </div>
   );
 }
@@ -452,16 +452,16 @@ function InfoRow({
 }) {
   const toneClass =
     tone === "good"
-      ? "text-green-400"
+      ? "text-profit"
       : tone === "bad"
-        ? "text-red-300"
+        ? "text-loss"
         : tone === "warn"
-          ? "text-yellow-300"
-          : "text-eve-text";
+          ? "text-warn"
+          : "text-fg";
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-eve-dim">{label}</span>
-      <span className={`font-mono text-right break-words max-w-[65%] ${toneClass}`}>{value}</span>
+      <span className="text-fg-tertiary">{label}</span>
+      <span className={`tabular-nums text-right break-words max-w-[65%] ${toneClass}`}>{value}</span>
     </div>
   );
 }
@@ -474,8 +474,8 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <div className="border border-eve-border bg-eve-dark/50">
-      <div className="px-3 py-2 border-b border-eve-border text-xs text-eve-accent">{title}</div>
+    <div className="rounded-[10px] bg-surface-1">
+      <div className="px-3 py-2 border-b border-eve-border/40 text-xs font-medium text-fg-secondary">{title}</div>
       <div className="p-3 space-y-2 text-sm">{children}</div>
     </div>
   );
@@ -1080,7 +1080,7 @@ export function TradeExecutionAutopilotPopup({
               onChange={(value) => setQuantity(intInput(value))}
               min={1}
               integer
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums"
             />
           </Field>
           {!isStationMode ? (
@@ -1089,7 +1089,7 @@ export function TradeExecutionAutopilotPopup({
                 <select
                   value={shipKey}
                   onChange={(e) => setShipKey(e.target.value as ShipKey)}
-                  className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text"
+                  className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent"
                 >
                   {SHIP_PROFILES.map((profile) => (
                     <option key={profile.key} value={profile.key}>
@@ -1104,19 +1104,19 @@ export function TradeExecutionAutopilotPopup({
                   disabled={shipKey !== "custom"}
                   onChange={(value) => setCustomCargo(Math.max(0, value))}
                   min={0}
-                  className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono disabled:opacity-45"
+                  className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums disabled:opacity-45"
                 />
               </Field>
             </>
           ) : (
             <>
               <Field label="Execution model">
-                <div className="px-2 py-1.5 bg-eve-dark border border-eve-border text-eve-text">
+                <div className="px-2 py-1.5 bg-surface-2 text-fg">
                   Maker buy order {"->"} listed sell order
                 </div>
               </Field>
               <Field label="Fill estimate">
-                <div className="px-2 py-1.5 bg-eve-dark border border-eve-border text-eve-text font-mono">
+                <div className="px-2 py-1.5 bg-surface-2 text-fg tabular-nums">
                   {fillTimeDaysForRow(row, quantity).toFixed(2)}d
                 </div>
               </Field>
@@ -1126,7 +1126,7 @@ export function TradeExecutionAutopilotPopup({
             <select
               value={routeMode}
               onChange={(e) => setRouteMode(e.target.value as RouteMode)}
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent"
             >
               <option value="fastest">{isStationMode ? "Fast fill" : "Fastest"}</option>
               <option value="safest">{isStationMode ? "Safer spread" : "Safest"}</option>
@@ -1141,7 +1141,7 @@ export function TradeExecutionAutopilotPopup({
               value={maxISK}
               onChange={(value) => setMaxISK(Math.max(0, value))}
               min={0}
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums"
             />
           </Field>
           <Field label="Reserve wallet %">
@@ -1150,7 +1150,7 @@ export function TradeExecutionAutopilotPopup({
               onChange={(value) => setReservePct(clamp(value, 0, 100))}
               min={0}
               max={100}
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums"
             />
           </Field>
           <Field label="Max exposure / item %">
@@ -1159,7 +1159,7 @@ export function TradeExecutionAutopilotPopup({
               onChange={(value) => setMaxExposurePct(clamp(value, 0, 100))}
               min={0}
               max={100}
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums"
             />
           </Field>
           <Field label={character?.wallet ? "Wallet from ESI" : "Wallet override"}>
@@ -1167,7 +1167,7 @@ export function TradeExecutionAutopilotPopup({
               value={walletOverride || character?.wallet || 0}
               onChange={(value) => setWalletOverride(Math.max(0, value))}
               min={0}
-              className="px-2 py-1.5 bg-eve-input border border-eve-border text-eve-text font-mono"
+              className="px-2 py-1.5 rounded-md bg-surface-0 border border-eve-border text-fg outline-none focus:border-eve-accent tabular-nums"
             />
           </Field>
         </div>
@@ -1177,7 +1177,7 @@ export function TradeExecutionAutopilotPopup({
             type="button"
             onClick={handleCalculate}
             disabled={loading}
-            className="px-3 py-1.5 bg-eve-accent text-eve-on-accent border border-eve-accent font-semibold text-xs disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 text-xs disabled:opacity-50"
           >
             {loading ? "Calculating..." : "Recalculate"}
           </button>
@@ -1185,29 +1185,29 @@ export function TradeExecutionAutopilotPopup({
             type="button"
             onClick={createJournalTrade}
             disabled={creating || !!createdTrade || !mission || mission.executableQty <= 0}
-            className="px-3 py-1.5 bg-eve-panel border border-eve-accent/60 text-eve-accent font-semibold text-xs disabled:opacity-50"
+            className="px-3 py-1.5 rounded-md bg-eve-accent/15 text-eve-accent font-semibold hover:bg-eve-accent/25 text-xs disabled:opacity-50"
           >
             {creating ? "Saving…" : createdTrade ? "Journal trade created" : "Create journal trade"}
           </button>
           {isLoggedIn && (
             <>
               <OpenMarketButton typeId={row.TypeID} size="md" />
-              <button type="button" onClick={() => void runEveAction("buy")} className="px-3 py-1.5 bg-eve-dark border border-eve-border text-eve-dim hover:text-eve-text text-xs">
+              <button type="button" onClick={() => void runEveAction("buy")} className="px-3 py-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg text-xs">
                 {isStationMode ? "Station waypoint" : "Buy waypoint"}
               </button>
               {!isStationMode && (
-                <button type="button" onClick={() => void runEveAction("sell")} className="px-3 py-1.5 bg-eve-dark border border-eve-border text-eve-dim hover:text-eve-text text-xs">
+                <button type="button" onClick={() => void runEveAction("sell")} className="px-3 py-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg text-xs">
                   Sell waypoint
                 </button>
               )}
             </>
           )}
-          <span className="text-xs text-eve-dim">
+          <span className="text-xs text-fg-tertiary">
             {characterLoading ? "Loading character runtime..." : "No market orders are placed by this tool."}
           </span>
         </div>
 
-        {error && <div className="text-sm text-red-300">{error}</div>}
+        {error && <div className="text-sm text-loss">{error}</div>}
 
         {mission && (
           <>
@@ -1235,43 +1235,43 @@ export function TradeExecutionAutopilotPopup({
                 {contextHints.map((hint) => (
                   <div
                     key={hint.title}
-                    className={`border rounded-sm px-3 py-2 ${
+                    className={`rounded-[10px] px-3 py-2 ${
                       hint.tone === "warn"
-                        ? "border-amber-500/40 bg-amber-950/20"
+                        ? "bg-warn/10"
                         : hint.tone === "good"
-                          ? "border-emerald-500/40 bg-emerald-950/20"
-                          : "border-eve-border bg-eve-dark/45"
+                          ? "bg-profit/10"
+                          : "bg-surface-2/60"
                     }`}
                   >
-                    <div className="text-[10px] text-eve-accent">{hint.title}</div>
-                    <div className="mt-1 text-xs text-eve-dim leading-relaxed">{hint.body}</div>
+                    <div className="text-xs font-medium text-fg">{hint.title}</div>
+                    <div className="mt-1 text-xs text-fg-tertiary leading-relaxed">{hint.body}</div>
                   </div>
                 ))}
               </div>
             )}
 
             {tradingEdgeEnabled && (
-              <div className="border border-eve-border bg-eve-panel/70 p-3">
+              <div className="rounded-[10px] bg-surface-1 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-[10px] text-eve-accent">Trading Edge recommendation</div>
-                    <div className="mt-1 text-xs text-eve-dim">
+                    <div className="text-xs font-medium text-fg-secondary">Trading Edge recommendation</div>
+                    <div className="mt-1 text-xs text-fg-tertiary">
                       Personal expected-vs-actual model from reconciled journal trades.
                     </div>
                   </div>
-                  <div className="text-[10px] text-eve-dim">
+                  <div className="text-[11px] text-fg-tertiary">
                     {edgeLoading ? "loading" : edgeRecommendation ? `source: ${edgeRecommendation.source}` : "no model"}
                   </div>
                 </div>
                 {edgeError ? (
-                  <div className="mt-2 text-xs text-red-300">{edgeError}</div>
+                  <div className="mt-2 text-xs text-loss">{edgeError}</div>
                 ) : edgeRecommendation ? (
                   <div className="mt-3 grid grid-cols-1 lg:grid-cols-[1.2fr_2fr] gap-3">
-                    <div className="border border-eve-border bg-eve-dark/50 p-3">
-                      <div className={`text-sm font-semibold ${edgeTone[edgeRecommendation.label_code] === "good" ? "text-green-400" : edgeTone[edgeRecommendation.label_code] === "bad" ? "text-red-300" : edgeTone[edgeRecommendation.label_code] === "warn" ? "text-yellow-300" : "text-eve-text"}`}>
+                    <div className="rounded-md bg-surface-2/60 p-3">
+                      <div className={`text-sm font-semibold ${edgeTone[edgeRecommendation.label_code] === "good" ? "text-profit" : edgeTone[edgeRecommendation.label_code] === "bad" ? "text-loss" : edgeTone[edgeRecommendation.label_code] === "warn" ? "text-warn" : "text-fg"}`}>
                         {edgeLabel[edgeRecommendation.label_code] ?? edgeRecommendation.label_code}
                       </div>
-                      <div className="mt-1 text-xs text-eve-dim leading-relaxed">{edgeRecommendation.advice}</div>
+                      <div className="mt-1 text-xs text-fg-tertiary leading-relaxed">{edgeRecommendation.advice}</div>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
                       <Metric label="Sample" value={`${edgeRecommendation.sample_trades} trades`} />
@@ -1281,21 +1281,21 @@ export function TradeExecutionAutopilotPopup({
                       <Metric label="Max qty" value={shortNumber(edgeRecommendation.max_recommended_qty)} />
                     </div>
                     <div className="lg:col-span-2 flex flex-wrap items-center gap-2 text-[10px]">
-                      <span className="text-eve-dim">Reasons:</span>
+                      <span className="text-fg-tertiary">Reasons:</span>
                       {(edgeRecommendation.reasons.length > 0 ? edgeRecommendation.reasons : ["not enough personal history"]).map((reason) => (
-                        <span key={reason} className="px-2 py-0.5 border border-eve-border bg-eve-dark/60 text-eve-dim">
+                        <span key={reason} className="px-2 py-0.5 rounded-md bg-surface-2/60 text-fg-tertiary">
                           {reason}
                         </span>
                       ))}
                       {edgeRecommendation.max_exposure_isk > 0 && (
-                        <span className="px-2 py-0.5 border border-eve-accent/35 bg-eve-accent/10 text-eve-accent">
+                        <span className="px-2 py-0.5 rounded bg-eve-accent/15 text-eve-accent">
                           exposure guide {formatISK(edgeRecommendation.max_exposure_isk)}
                         </span>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-2 text-xs text-eve-dim">
+                  <div className="mt-2 text-xs text-fg-tertiary">
                     No personal journal history yet. Create and reconcile trades to train the model.
                   </div>
                 )}
@@ -1336,7 +1336,7 @@ export function TradeExecutionAutopilotPopup({
               <Panel title="Fill assumption">
                 <InfoRow label="Source" value={mission.fillAssumption.source} />
                 <InfoRow label="Horizon" value={`${mission.fillAssumption.days.toFixed(2)}d`} />
-                <div className="text-xs text-eve-dim leading-relaxed">{mission.fillAssumption.detail}</div>
+                <div className="text-xs text-fg-tertiary leading-relaxed">{mission.fillAssumption.detail}</div>
               </Panel>
 
               <Panel title="Worst-case model">
@@ -1357,25 +1357,25 @@ export function TradeExecutionAutopilotPopup({
                 <InfoRow label="Fees estimate" value={formatISK(mission.buyFees + mission.sellFees)} tone="warn" />
               </Panel>
 
-              <div className="border border-eve-border bg-eve-dark/50">
-                <div className="px-3 py-2 border-b border-eve-border text-xs text-eve-accent">{isStationMode ? "Order variants" : "Route variants"}</div>
+              <div className="rounded-[10px] bg-surface-1">
+                <div className="px-3 py-2 border-b border-eve-border/40 text-xs font-medium text-fg-secondary">{isStationMode ? "Order variants" : "Route variants"}</div>
                 <div className="p-3 space-y-2">
                   {mission.variants.map((variant) => (
                     <button
                       key={variant.key}
                       type="button"
                       onClick={() => setRouteMode(variant.key)}
-                      className={`w-full text-left border px-3 py-2 ${
+                      className={`w-full text-left rounded-md px-3 py-2 ${
                         routeMode === variant.key
-                          ? "border-eve-accent bg-eve-accent/10"
-                          : "border-eve-border bg-eve-dark/40 hover:border-eve-accent/40"
+                          ? "bg-eve-accent/15 ring-1 ring-eve-accent/40"
+                          : "bg-surface-2/60 hover:bg-surface-2"
                       }`}
                     >
                       <div className="flex justify-between text-sm">
-                        <span className="text-eve-text">{variant.label}</span>
-                        <span className="font-mono text-eve-accent">{formatISK(variant.riskAdjustedIskPerHour)}/h</span>
+                        <span className="text-fg">{variant.label}</span>
+                        <span className="tabular-nums text-eve-accent">{formatISK(variant.riskAdjustedIskPerHour)}/h</span>
                       </div>
-                      <div className="mt-1 text-[11px] text-eve-dim">
+                      <div className="mt-1 text-[11px] text-fg-tertiary">
                         {variant.minutes.toFixed(0)} min, {isStationMode ? "undercut/price risk" : "risk penalty"} {variant.riskPenaltyPct.toFixed(1)}%
                       </div>
                     </button>
@@ -1383,15 +1383,15 @@ export function TradeExecutionAutopilotPopup({
                 </div>
               </div>
 
-              <div className="border border-eve-border bg-eve-dark/50">
-                <div className="px-3 py-2 border-b border-eve-border text-xs text-eve-accent">Character context</div>
+              <div className="rounded-[10px] bg-surface-1">
+                <div className="px-3 py-2 border-b border-eve-border/40 text-xs font-medium text-fg-secondary">Character context</div>
                 <div className="p-3 space-y-2 text-sm">
-                  <div className="flex justify-between"><span className="text-eve-dim">Wallet used</span><span className="font-mono text-eve-text">{mission.wallet > 0 ? formatISK(mission.wallet) : "-"}</span></div>
-                  <div className="flex justify-between"><span className="text-eve-dim">Assets</span><span className="font-mono text-eve-text">{shortNumber(characterExposure.assets)}</span></div>
-                  <div className="flex justify-between"><span className="text-eve-dim">{t("autopilotColBuyOrders")}</span><span className="font-mono text-eve-text">{shortNumber(characterExposure.buyOrders)}</span></div>
-                  <div className="flex justify-between"><span className="text-eve-dim">{t("autopilotColSellOrders")}</span><span className="font-mono text-eve-text">{shortNumber(characterExposure.sellOrders)}</span></div>
-                  <div className="flex justify-between"><span className="text-eve-dim">{isStationMode ? "Open order capital" : "Collateral guide"}</span><span className="font-mono text-eve-text">{formatISK(isStationMode ? mission.capitalFrozen : mission.collateral)}</span></div>
-                  <div className="flex justify-between"><span className="text-eve-dim">{isStationMode ? "Price-risk reserve" : "Risk premium guide"}</span><span className="font-mono text-eve-text">{formatISK(mission.riskPremium)}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">Wallet used</span><span className="tabular-nums text-fg">{mission.wallet > 0 ? formatISK(mission.wallet) : "-"}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">Assets</span><span className="tabular-nums text-fg">{shortNumber(characterExposure.assets)}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">{t("autopilotColBuyOrders")}</span><span className="tabular-nums text-fg">{shortNumber(characterExposure.buyOrders)}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">{t("autopilotColSellOrders")}</span><span className="tabular-nums text-fg">{shortNumber(characterExposure.sellOrders)}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">{isStationMode ? "Open order capital" : "Collateral guide"}</span><span className="tabular-nums text-fg">{formatISK(isStationMode ? mission.capitalFrozen : mission.collateral)}</span></div>
+                  <div className="flex justify-between"><span className="text-fg-tertiary">{isStationMode ? "Price-risk reserve" : "Risk premium guide"}</span><span className="tabular-nums text-fg">{formatISK(mission.riskPremium)}</span></div>
                 </div>
               </div>
             </div>
@@ -1399,21 +1399,21 @@ export function TradeExecutionAutopilotPopup({
             <Panel title="Journal expected vs actual">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div className="space-y-2">
-                  <div className="text-[10px] text-eve-dim">Plan</div>
+                  <div className="text-[11px] text-fg-tertiary">Plan</div>
                   <InfoRow label="Qty" value={shortNumber(mission.executableQty)} />
                   <InfoRow label="Buy" value={formatISK(mission.buyFill.avg)} />
                   <InfoRow label="Sell" value={formatISK(mission.sellFill.avg)} />
                   <InfoRow label="Expected PnL" value={formatISK(mission.expectedProfit)} tone={mission.expectedProfit >= 0 ? "good" : "bad"} />
                 </div>
                 <div className="space-y-2">
-                  <div className="text-[10px] text-eve-dim">Actual after ESI sync</div>
+                  <div className="text-[11px] text-fg-tertiary">Actual after ESI sync</div>
                   <InfoRow label="Buy fill" value="pending" />
                   <InfoRow label="Sell fill" value="pending" />
                   <InfoRow label="Real PnL" value="pending" />
                   <InfoRow label="Loss bucket" value="slippage / fees / partial fill / price moved" />
                 </div>
                 <div className="space-y-2">
-                  <div className="text-[10px] text-eve-dim">Journal state</div>
+                  <div className="text-[11px] text-fg-tertiary">Journal state</div>
                   <InfoRow label="Entry" value={createdTrade ? `#${createdTrade.id}` : "not created"} tone={createdTrade ? "good" : "warn"} />
                   <InfoRow label="Status" value={createdTrade?.status ?? "planned draft"} />
                   <InfoRow label="Workflow" value="planned -> bought -> listed -> sold -> reconciled" />
@@ -1421,7 +1421,7 @@ export function TradeExecutionAutopilotPopup({
                     <button
                       type="button"
                       onClick={openJournal}
-                      className="mt-1 px-3 py-1.5 bg-eve-panel border border-eve-accent/60 text-eve-accent font-semibold text-xs"
+                      className="mt-1 px-3 py-1.5 rounded-md bg-eve-accent/15 text-eve-accent font-semibold hover:bg-eve-accent/25 text-xs"
                     >
                       Open journal
                     </button>
@@ -1431,7 +1431,7 @@ export function TradeExecutionAutopilotPopup({
             </Panel>
 
             {mission.warnings.length > 0 && (
-              <div className="border border-yellow-500/40 bg-yellow-950/20 px-3 py-2 text-sm text-yellow-200">
+              <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-sm text-warn">
                 {mission.warnings.map((warning) => (
                   <div key={warning}>{warning}</div>
                 ))}
