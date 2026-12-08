@@ -6,6 +6,7 @@ import { useI18n, type TranslationKey } from "../lib/i18n";
 import { formatISK as formatIskLib } from "../lib/format";
 import type { DemandRegion, RegionOpportunities, TradeOpportunity } from "../lib/types";
 import { EmptyState } from "./EmptyState";
+import { AlertTriangle, CheckCircle2, Flame, Package, Radar, RefreshCw, Skull, TrendingUp, Users } from "lucide-react";
 
 interface WarTrackerProps {
   onError?: (msg: string) => void;
@@ -67,21 +68,22 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
   const normalZones = hotZones.filter(z => z.status === "normal");
 
   return (
-    <div className="flex-1 flex flex-col gap-4 p-4 overflow-auto">
+    <div className="flex-1 flex flex-col gap-4 bg-surface-0 p-4 overflow-auto">
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-eve-accent flex items-center gap-2">
-            🗺️ {t("warTrackerTitle") || "War Tracker"}
+          <h2 className="text-sm font-semibold text-fg flex items-center gap-2">
+            <Radar size={15} className="text-fg-tertiary" aria-hidden="true" />
+            {t("warTrackerTitle") || "War Tracker"}
           </h2>
-          <p className="text-xs text-eve-dim mt-1">
+          <p className="text-xs text-fg-tertiary mt-1">
             {t("warTrackerDesc") || "Monitor kill activity across EVE regions to find war profit opportunities"}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {fromCache && (
-            <span className="text-xs text-eve-dim px-2 py-1 bg-eve-dark rounded-sm">
-              📦 {t("fromCache") || "From cache"}
+            <span className="text-xs text-fg-tertiary px-2 py-1 bg-surface-2 rounded-md">
+              {t("fromCache") || "From cache"}
             </span>
           )}
           {refreshing && refreshProgress && (
@@ -92,23 +94,25 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
           <button
             onClick={handleRefresh}
             disabled={refreshing || loading}
-            className="px-3 py-1.5 text-xs bg-eve-accent text-eve-on-accent rounded-sm hover:bg-eve-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="h-7 px-3 text-xs font-semibold bg-eve-accent text-eve-on-accent rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
           >
             {refreshing ? t("refreshing") || "Refreshing…" : t("scan") || "Scan"}
           </button>
           <button
             onClick={loadData}
             disabled={loading}
-            className="px-3 py-1.5 text-xs bg-eve-panel border border-eve-border text-eve-text rounded-sm hover:border-eve-accent/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            aria-label={t("refresh" as TranslationKey) || "Reload"}
+            title="Reload"
           >
-            {loading ? "..." : "↻"}
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-sm text-red-400 text-sm">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {error}
         </div>
       )}
@@ -116,7 +120,7 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
       {/* Loading (non-refresh) */}
       {loading && !refreshing && hotZones.length === 0 && (
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-eve-dim text-sm animate-pulse">
+          <div className="text-fg-tertiary text-sm animate-pulse">
             {t("loadingRegions") || "Loading region data..."}
           </div>
         </div>
@@ -124,21 +128,21 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
 
       {hotZones.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-sm">
-            <div className="text-2xl font-bold text-red-500">{warZones.length}</div>
-            <div className="text-xs text-red-400">🔥 {t("warZones") || "War Zones"}</div>
+          <div className="rounded-[10px] bg-loss/10 p-3">
+            <div className="text-2xl font-bold tabular-nums text-loss">{warZones.length}</div>
+            <div className="flex items-center gap-1 text-xs text-loss"><Flame size={12} aria-hidden="true" /> {t("warZones") || "War Zones"}</div>
           </div>
-          <div className="p-3 bg-orange-500/10 border border-orange-500/30 rounded-sm">
-            <div className="text-2xl font-bold text-orange-500">{conflictZones.length}</div>
-            <div className="text-xs text-orange-400">⚠️ {t("conflicts") || "Conflicts"}</div>
+          <div className="rounded-[10px] bg-orange-400/10 p-3">
+            <div className="text-2xl font-bold tabular-nums text-orange-400">{conflictZones.length}</div>
+            <div className="flex items-center gap-1 text-xs text-orange-400"><AlertTriangle size={12} aria-hidden="true" /> {t("conflicts") || "Conflicts"}</div>
           </div>
-          <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-sm">
-            <div className="text-2xl font-bold text-yellow-500">{elevatedZones.length}</div>
-            <div className="text-xs text-yellow-400">📈 {t("elevated") || "Elevated"}</div>
+          <div className="rounded-[10px] bg-warn/10 p-3">
+            <div className="text-2xl font-bold tabular-nums text-warn">{elevatedZones.length}</div>
+            <div className="flex items-center gap-1 text-xs text-warn"><TrendingUp size={12} aria-hidden="true" /> {t("elevated") || "Elevated"}</div>
           </div>
-          <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-sm">
-            <div className="text-2xl font-bold text-green-500">{normalZones.length}</div>
-            <div className="text-xs text-green-400">✅ {t("normal") || "Normal"}</div>
+          <div className="rounded-[10px] bg-profit/10 p-3">
+            <div className="text-2xl font-bold tabular-nums text-profit">{normalZones.length}</div>
+            <div className="flex items-center gap-1 text-xs text-profit"><CheckCircle2 size={12} aria-hidden="true" /> {t("normal") || "Normal"}</div>
           </div>
         </div>
       )}
@@ -149,8 +153,8 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
           {/* War Zones */}
           {warZones.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-red-500 flex items-center gap-2 sticky top-0 bg-eve-panel py-1">
-                🔥 {t("warZonesTitle") || "Active War Zones"} ({warZones.length})
+              <h3 className="text-sm font-semibold text-loss flex items-center gap-2 sticky top-0 bg-surface-0 py-1">
+                <Flame size={14} aria-hidden="true" /> {t("warZonesTitle") || "Active War Zones"} ({warZones.length})
               </h3>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {warZones.map(zone => (
@@ -163,8 +167,8 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
           {/* Conflicts */}
           {conflictZones.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-orange-500 flex items-center gap-2 sticky top-0 bg-eve-panel py-1">
-                ⚠️ {t("conflictsTitle") || "Active Conflicts"} ({conflictZones.length})
+              <h3 className="text-sm font-semibold text-orange-400 flex items-center gap-2 sticky top-0 bg-surface-0 py-1">
+                <AlertTriangle size={14} aria-hidden="true" /> {t("conflictsTitle") || "Active Conflicts"} ({conflictZones.length})
               </h3>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {conflictZones.map(zone => (
@@ -177,8 +181,8 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
           {/* Elevated */}
           {elevatedZones.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-yellow-500 flex items-center gap-2 sticky top-0 bg-eve-panel py-1">
-                📈 {t("elevatedTitle") || "Elevated Activity"} ({elevatedZones.length})
+              <h3 className="text-sm font-semibold text-warn flex items-center gap-2 sticky top-0 bg-surface-0 py-1">
+                <TrendingUp size={14} aria-hidden="true" /> {t("elevatedTitle") || "Elevated Activity"} ({elevatedZones.length})
               </h3>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {elevatedZones.map(zone => (
@@ -191,8 +195,8 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
           {/* Normal - collapsed by default */}
           {normalZones.length > 0 && (
             <details className="space-y-2">
-              <summary className="text-sm font-semibold text-green-500 flex items-center gap-2 cursor-pointer sticky top-0 bg-eve-panel py-1">
-                ✅ {t("normalTitle") || "Normal Activity"} ({normalZones.length})
+              <summary className="text-sm font-semibold text-profit flex items-center gap-2 cursor-pointer sticky top-0 bg-surface-0 py-1">
+                <CheckCircle2 size={14} aria-hidden="true" /> {t("normalTitle") || "Normal Activity"} ({normalZones.length})
               </summary>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-2">
                 {normalZones.map(zone => (
@@ -219,11 +223,11 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
 
       {/* Empty state — hidden while refreshing */}
       {!loading && !refreshing && hotZones.length === 0 && !error && (
-        <div className="flex-1 flex flex-col items-center justify-center text-eve-dim">
+        <div className="flex-1 flex flex-col items-center justify-center text-fg-tertiary">
           <EmptyState reason="no_data" titleOverride={t("noDataYet") || "No data yet"} />
           <button
             onClick={handleRefresh}
-            className="mt-2 px-4 py-2 text-sm bg-eve-accent text-eve-on-accent rounded-sm hover:bg-eve-accent-hover transition-colors"
+            className="mt-2 h-8 px-4 text-xs font-semibold bg-eve-accent text-eve-on-accent rounded-md hover:opacity-90 transition-opacity"
           >
             {t("loadRegionData") || "Load Region Data"}
           </button>
@@ -232,7 +236,7 @@ export function WarTracker({ onError, onOpenRegionArbitrage }: WarTrackerProps) 
 
       {/* Refreshing state (when no data yet) */}
       {refreshing && hotZones.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center text-eve-dim">
+        <div className="flex-1 flex flex-col items-center justify-center text-fg-tertiary">
           <div className="text-4xl mb-4 animate-pulse">🛰️</div>
           <div className="text-sm animate-pulse">
             {refreshProgress || t("refreshing") || "Refreshing…"}
@@ -253,10 +257,10 @@ interface RegionCardProps {
 function RegionCard({ zone, formatISK, onClick }: RegionCardProps) {
   const getStatusBorder = (status: string) => {
     switch (status) {
-      case "war": return "border-red-500/50 hover:border-red-500";
-      case "conflict": return "border-orange-500/50 hover:border-orange-500";
-      case "elevated": return "border-yellow-500/50 hover:border-yellow-500";
-      default: return "border-eve-border hover:border-eve-accent/50";
+      case "war": return "ring-1 ring-inset ring-loss/40";
+      case "conflict": return "ring-1 ring-inset ring-orange-400/40";
+      case "elevated": return "ring-1 ring-inset ring-warn/30";
+      default: return "";
     }
   };
 
@@ -265,7 +269,7 @@ function RegionCard({ zone, formatISK, onClick }: RegionCardProps) {
 
   return (
     <div 
-      className={`p-3 bg-eve-dark/50 border rounded-sm transition-colors cursor-pointer ${getStatusBorder(zone.status)}`}
+      className={`p-3 bg-surface-1 rounded-[10px] hover:bg-surface-2/70 transition-colors cursor-pointer ${getStatusBorder(zone.status)}`}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -273,35 +277,35 @@ function RegionCard({ zone, formatISK, onClick }: RegionCardProps) {
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="font-semibold text-eve-text">{zone.region_name}</div>
-          <div className="text-xs text-eve-dim mt-0.5">
+          <div className="font-semibold text-fg">{zone.region_name}</div>
+          <div className="text-xs text-fg-tertiary mt-0.5">
             {zone.kills_today.toLocaleString()} kills/day
-            <span className={`ml-2 ${zone.hot_score >= 1.2 ? 'text-red-400' : 'text-eve-dim'}`}>
+            <span className={`ml-2 ${zone.hot_score >= 1.2 ? 'text-loss' : 'text-fg-tertiary'}`}>
               ({hotScoreDisplay} vs avg)
             </span>
           </div>
         </div>
         <div className={`text-lg font-bold ${
-          zone.status === "war" ? "text-red-500" :
-          zone.status === "conflict" ? "text-orange-500" :
-          zone.status === "elevated" ? "text-yellow-500" : "text-green-500"
+          zone.status === "war" ? "text-loss" :
+          zone.status === "conflict" ? "text-orange-400" :
+          zone.status === "elevated" ? "text-warn" : "text-profit"
         }`}>
           {zone.hot_score.toFixed(1)}x
         </div>
       </div>
       
       <div className="mt-2 flex flex-wrap gap-2 text-xs">
-        <div className="px-2 py-0.5 bg-eve-panel rounded-sm">
-          👥 {zone.active_players.toLocaleString()} active
+        <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-2 rounded-md text-fg-secondary">
+          <Users size={11} aria-hidden="true" /> {zone.active_players.toLocaleString()} active
         </div>
-        <div className="px-2 py-0.5 bg-eve-panel rounded-sm">
-          💀 {formatISK(zone.isk_destroyed)} ISK lost
+        <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-2 rounded-md text-fg-secondary">
+          <Skull size={11} aria-hidden="true" /> {formatISK(zone.isk_destroyed)} ISK lost
         </div>
       </div>
 
       {zone.top_ships && zone.top_ships.length > 0 && (
-        <div className="mt-2 text-xs text-eve-dim">
-          <span className="text-eve-text">Top losses:</span>{" "}
+        <div className="mt-2 text-xs text-fg-tertiary">
+          <span className="text-fg">Top losses:</span>{" "}
           {zone.top_ships.slice(0, 3).join(", ")}
         </div>
       )}
@@ -348,10 +352,10 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
 
   const getStatusInfo = (status: string) => {
     switch (status) {
-      case "war": return { icon: "🔥", label: t("statusWar") || "Active War", color: "text-red-500", bg: "bg-red-500/10" };
-      case "conflict": return { icon: "⚠️", label: t("statusConflict") || "Conflict Zone", color: "text-orange-500", bg: "bg-orange-500/10" };
-      case "elevated": return { icon: "📈", label: t("statusElevated") || "Elevated Activity", color: "text-yellow-500", bg: "bg-yellow-500/10" };
-      default: return { icon: "✅", label: t("statusNormal") || "Normal Activity", color: "text-green-500", bg: "bg-green-500/10" };
+      case "war": return { icon: <Flame size={22} aria-hidden="true" />, label: t("statusWar") || "Active War", color: "text-loss", bg: "bg-loss/10" };
+      case "conflict": return { icon: <AlertTriangle size={22} aria-hidden="true" />, label: t("statusConflict") || "Conflict Zone", color: "text-orange-400", bg: "bg-orange-400/10" };
+      case "elevated": return { icon: <TrendingUp size={22} aria-hidden="true" />, label: t("statusElevated") || "Elevated Activity", color: "text-warn", bg: "bg-warn/10" };
+      default: return { icon: <CheckCircle2 size={22} aria-hidden="true" />, label: t("statusNormal") || "Normal Activity", color: "text-profit", bg: "bg-profit/10" };
     }
   };
 
@@ -367,17 +371,17 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" onClick={onClose}>
       <div 
-        className="bg-eve-panel border border-eve-border rounded-sm max-w-3xl w-full mx-2 sm:mx-0 max-h-[95vh] sm:max-h-[90vh] flex flex-col shadow-2xl"
+        className="bg-surface-1 rounded-[10px] max-w-3xl w-full mx-2 sm:mx-0 max-h-[95vh] sm:max-h-[90vh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - fixed at top */}
-        <div className="shrink-0 bg-eve-panel border-b border-eve-border p-4 flex items-start justify-between">
+        <div className="shrink-0 bg-surface-1 border-b border-eve-border p-4 flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">{statusInfo.icon}</span>
-              <h2 className="text-xl font-bold text-eve-text">{region.region_name}</h2>
+              <span className={statusInfo.color}>{statusInfo.icon}</span>
+              <h2 className="text-xl font-bold text-fg">{region.region_name}</h2>
             </div>
-            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs mt-2 ${statusInfo.bg} ${statusInfo.color}`}>
+            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs mt-2 ${statusInfo.bg} ${statusInfo.color}`}>
               {statusInfo.label}
             </div>
             {/* Security and distance info */}
@@ -388,26 +392,26 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
                   {opportunities.security_blocks?.map((block, i) => (
                     <span
                       key={i}
-                      className={`w-3 h-3 rounded-sm ${
-                        block === "high" ? "bg-green-500" :
-                        block === "low" ? "bg-yellow-500" : "bg-red-500"
+                      className={`w-3 h-3 rounded-md ${
+                        block === "high" ? "bg-profit" :
+                        block === "low" ? "bg-warn" : "bg-loss"
                       }`}
                       title={block === "high" ? "Highsec" : block === "low" ? "Lowsec" : "Nullsec"}
                     />
                   ))}
-                  <span className="text-eve-dim ml-1">
+                  <span className="text-fg-tertiary ml-1">
                     {opportunities.security_class === "highsec" ? "Highsec" :
                      opportunities.security_class === "lowsec" ? "Lowsec" : "Nullsec"}
                   </span>
                 </div>
                 {/* Distance from Jita */}
                 {opportunities.jumps_from_jita > 0 && (
-                  <div className="flex items-center gap-1 text-eve-dim">
+                  <div className="flex items-center gap-1 text-fg-tertiary">
                     <span>•</span>
                     <span className="text-eve-accent font-medium">{opportunities.jumps_from_jita}</span>
                     <span>{t("jumpsFromJita") || "jumps from Jita"}</span>
                     {opportunities.main_system && (
-                      <span className="text-eve-text">→ {opportunities.main_system}</span>
+                      <span className="text-fg">→ {opportunities.main_system}</span>
                     )}
                   </div>
                 )}
@@ -416,7 +420,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-eve-dark/50 rounded-sm transition-colors text-eve-dim hover:text-eve-text"
+            className="p-2 hover:bg-surface-2/70 rounded-md transition-colors text-fg-tertiary hover:text-fg"
           >
             ✕
           </button>
@@ -426,33 +430,33 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
         <div className="flex-1 overflow-auto p-4 space-y-4">
           {/* Stats Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3 bg-eve-dark/50 rounded-sm">
+            <div className="p-3 bg-surface-2/50 rounded-md">
               <div className={`text-2xl font-bold ${statusInfo.color}`}>{region.hot_score.toFixed(1)}x</div>
-              <div className="text-xs text-eve-dim">{t("activityIndex") || "Activity Index"}</div>
+              <div className="text-xs text-fg-tertiary">{t("activityIndex") || "Activity Index"}</div>
             </div>
-            <div className="p-3 bg-eve-dark/50 rounded-sm">
-              <div className="text-2xl font-bold text-eve-text">{region.kills_today.toLocaleString()}</div>
-              <div className="text-xs text-eve-dim">{t("killsPerDay") || "Kills/Day"}</div>
+            <div className="p-3 bg-surface-2/50 rounded-md">
+              <div className="text-2xl font-bold text-fg">{region.kills_today.toLocaleString()}</div>
+              <div className="text-xs text-fg-tertiary">{t("killsPerDay") || "Kills/Day"}</div>
             </div>
-            <div className="p-3 bg-eve-dark/50 rounded-sm">
-              <div className="text-2xl font-bold text-eve-text">{region.active_players.toLocaleString()}</div>
-              <div className="text-xs text-eve-dim">{t("activePlayers") || "Active Players"}</div>
+            <div className="p-3 bg-surface-2/50 rounded-md">
+              <div className="text-2xl font-bold text-fg">{region.active_players.toLocaleString()}</div>
+              <div className="text-xs text-fg-tertiary">{t("activePlayers") || "Active Players"}</div>
             </div>
-            <div className="p-3 bg-eve-dark/50 rounded-sm">
+            <div className="p-3 bg-surface-2/50 rounded-md">
               <div className="text-2xl font-bold text-eve-accent">{hotScoreDisplay}</div>
-              <div className="text-xs text-eve-dim">{t("vsBaseline") || "vs Average"}</div>
+              <div className="text-xs text-fg-tertiary">{t("vsBaseline") || "vs Average"}</div>
             </div>
           </div>
 
           {/* Loading/Error States */}
           {loading && (
-            <div className="text-center p-8 text-eve-dim">
+            <div className="text-center p-8 text-fg-tertiary">
               <div className="animate-pulse">{t("loadingOpportunities") || "Loading trade opportunities..."}</div>
             </div>
           )}
 
           {error && (
-            <div className="text-center p-4 bg-red-500/10 border border-red-500/30 rounded-sm text-red-400 text-sm">
+            <div className="text-center rounded-[10px] bg-loss/10 p-4 text-xs text-loss">
               {error}
             </div>
           )}
@@ -462,19 +466,19 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
             <>
               {/* Total Potential */}
               {opportunities.total_potential > 0 && (
-                <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-sm">
+                <div className="p-4 bg-profit/10 rounded-[10px]">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-semibold text-green-400 flex items-center gap-2">
+                      <h3 className="text-sm font-semibold text-profit flex items-center gap-2">
                         💰 {t("dailyProfitPotential") || "Daily Profit Potential"}
                       </h3>
-                      <p className="text-xs text-eve-dim mt-1">
+                      <p className="text-xs text-fg-tertiary mt-1">
                         {opportunities.ships?.[0]?.data_source === "killmail"
                           ? (t("basedOnKillmailData") || "Based on real killmail fitting data")
                           : (t("basedOnDestroyedShips") || "Based on destroyed ships and demand")}
                       </p>
                     </div>
-                    <div className="text-2xl font-bold text-green-400">
+                    <div className="text-2xl font-bold text-profit">
                       {formatISK(opportunities.total_potential)} ISK
                     </div>
                   </div>
@@ -484,9 +488,9 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               {/* Ships Opportunities */}
               {opportunities.ships && opportunities.ships.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-semibold text-eve-text flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
                     🚀 {t("shipOpportunities") || "Ship Opportunities"}
-                    <span className="text-xs text-eve-dim font-normal">({opportunities.ships.length})</span>
+                    <span className="text-xs text-fg-tertiary font-normal">({opportunities.ships.length})</span>
                   </h3>
                   <div className="space-y-2">
                     {opportunities.ships.slice(0, 5).map((opp, i) => (
@@ -499,9 +503,9 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               {/* Modules Opportunities */}
               {opportunities.modules && opportunities.modules.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-semibold text-eve-text flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
                     🔧 {t("moduleOpportunities") || "Module Opportunities"}
-                    <span className="text-xs text-eve-dim font-normal">({opportunities.modules.length})</span>
+                    <span className="text-xs text-fg-tertiary font-normal">({opportunities.modules.length})</span>
                   </h3>
                   <div className="space-y-2">
                     {opportunities.modules.slice(0, 5).map((opp, i) => (
@@ -514,9 +518,9 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               {/* Ammo Opportunities */}
               {opportunities.ammo && opportunities.ammo.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-sm font-semibold text-eve-text flex items-center gap-2">
-                    📦 {t("ammoOpportunities") || "Ammo & Consumables"}
-                    <span className="text-xs text-eve-dim font-normal">({opportunities.ammo.length})</span>
+                  <h3 className="text-sm font-semibold text-fg flex items-center gap-2">
+                    <Package size={14} className="inline -mt-0.5 mr-1" aria-hidden="true" />{t("ammoOpportunities") || "Ammo & Consumables"}
+                    <span className="text-xs text-fg-tertiary font-normal">({opportunities.ammo.length})</span>
                   </h3>
                   <div className="space-y-2">
                     {opportunities.ammo.slice(0, 5).map((opp, i) => (
@@ -530,7 +534,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               {(!opportunities.ships || opportunities.ships.length === 0) &&
                (!opportunities.modules || opportunities.modules.length === 0) &&
                (!opportunities.ammo || opportunities.ammo.length === 0) && (
-                <div className="text-center p-4 bg-eve-dark/30 rounded-sm text-eve-dim text-sm">
+                <div className="text-center p-4 bg-surface-2/30 rounded-md text-fg-tertiary text-sm">
                   {t("noOpportunities") || "No significant trade opportunities found. Prices may be similar to Jita."}
                 </div>
               )}
@@ -540,16 +544,16 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
         </div>
 
         {/* Footer - fixed at bottom with stats and actions */}
-        <div className="shrink-0 bg-eve-panel border-t border-eve-border">
+        <div className="shrink-0 bg-surface-1 border-t border-eve-border">
           {/* Top Destroyed Ships + Total ISK in one row */}
-          <div className="p-3 border-b border-eve-border/50 flex items-center justify-between gap-4">
+          <div className="p-3 border-b border-eve-border/40 flex items-center justify-between gap-4">
             {/* Top Ships */}
             {region.top_ships && region.top_ships.length > 0 && (
               <div className="flex items-center gap-2 flex-1 min-w-0">
-                <span className="text-xs text-eve-dim shrink-0">💀</span>
+                <Skull size={12} className="shrink-0 text-fg-tertiary" aria-hidden="true" />
                 <div className="flex flex-wrap gap-1">
                   {region.top_ships.slice(0, 5).map((ship, i) => (
-                    <span key={i} className="px-1.5 py-0.5 bg-eve-dark/50 border border-eve-border/50 rounded-sm text-[10px] text-eve-text">
+                    <span key={i} className="px-1.5 py-0.5 bg-surface-2 rounded-md text-[11px] text-fg">
                       {ship}
                     </span>
                   ))}
@@ -558,7 +562,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
             )}
             {/* Total ISK */}
             <div className="text-right shrink-0">
-              <div className="text-[10px] text-eve-dim">{t("totalIskDestroyed") || "ISK Destroyed"}</div>
+              <div className="text-[11px] text-fg-tertiary">{t("totalIskDestroyed") || "ISK Destroyed"}</div>
               <div className="text-sm font-bold text-eve-accent">{formatISK(region.isk_destroyed)}</div>
             </div>
           </div>
@@ -567,7 +571,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
           <div className="p-3 flex flex-wrap gap-2">
             <button
               onClick={onOpenArbitrage}
-              className="flex-1 px-4 py-2 bg-eve-accent text-eve-on-accent font-semibold rounded-sm hover:bg-eve-accent-hover transition-colors text-sm"
+              className="flex-1 h-8 px-4 bg-eve-accent text-eve-on-accent font-semibold rounded-md hover:opacity-90 transition-opacity text-xs"
             >
               🔍 {t("findArbitrageOpportunities") || "Find Arbitrage in Region"}
             </button>
@@ -575,7 +579,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               href={`https://zkillboard.com/region/${region.region_id}/`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-eve-panel border border-eve-border text-eve-text rounded-sm hover:border-eve-accent/50 transition-colors text-sm"
+              className="h-8 px-4 bg-surface-2 text-fg-secondary rounded-md hover:text-fg transition-colors text-xs"
             >
               📊 Zkillboard
             </a>
@@ -583,7 +587,7 @@ function RegionDetailPopup({ region, onClose, onOpenArbitrage, formatISK }: Regi
               href={`https://evemaps.dotlan.net/map/${region.region_name.replace(/ /g, "_")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-eve-panel border border-eve-border text-eve-text rounded-sm hover:border-eve-accent/50 transition-colors text-sm"
+              className="h-8 px-4 bg-surface-2 text-fg-secondary rounded-md hover:text-fg transition-colors text-xs"
             >
               🗺️ Dotlan
             </a>
@@ -603,20 +607,20 @@ interface OpportunityCardProps {
 
 function OpportunityCard({ opportunity, formatPrice, t }: OpportunityCardProps) {
   const noSupply = opportunity.region_price <= 0;
-  const profitColor = opportunity.profit_percent >= 50 ? "text-green-400" : 
-                      opportunity.profit_percent >= 20 ? "text-yellow-400" : "text-eve-accent";
+  const profitColor = opportunity.profit_percent >= 50 ? "text-profit" : 
+                      opportunity.profit_percent >= 20 ? "text-warn" : "text-eve-accent";
   
   // Рекомендуемая цена если нет предложения (Jita + 30%)
   const suggestedPrice = noSupply ? opportunity.jita_price * 1.3 : opportunity.region_price;
   
   return (
-    <div className={`group p-3 border rounded-sm hover:border-eve-accent/30 transition-colors ${
-      noSupply ? "bg-green-500/10 border-green-500/30" : "bg-eve-dark/50 border-eve-border/50"
+    <div className={`group p-3 rounded-md transition-colors ${
+      noSupply ? "bg-profit/10" : "bg-surface-2/50 hover:bg-surface-2"
     }`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium text-eve-text truncate" title={opportunity.type_name}>
+            <span className="font-medium text-fg truncate" title={opportunity.type_name}>
               {opportunity.type_name || `Type #${opportunity.type_id}`}
             </span>
             <OpenMarketButton
@@ -628,28 +632,28 @@ function OpportunityCard({ opportunity, formatPrice, t }: OpportunityCardProps) 
               <CopyButton text={opportunity.type_name} label={t("copyItem")} reveal="hover" />
             )}
             {opportunity.data_source === "killmail" && (
-              <span className="px-1.5 py-0.5 bg-blue-500/20 text-blue-400 text-[10px] rounded-sm font-medium shrink-0">
+              <span className="px-1.5 py-0.5 bg-sky-500/15 text-sky-300 text-[11px] rounded-md font-medium shrink-0">
                 LIVE
               </span>
             )}
             {noSupply && (
-              <span className="px-1.5 py-0.5 bg-green-500/20 text-green-400 text-[10px] rounded-sm font-medium shrink-0">
+              <span className="px-1.5 py-0.5 bg-profit/15 text-profit text-[11px] rounded-md font-medium shrink-0">
                 {t("noCompetition") || "NO COMPETITION"}
               </span>
             )}
           </div>
           <div className="flex items-center gap-3 mt-1 text-xs">
-            <span className="text-eve-dim">
-              Jita: <span className="text-eve-text">{formatPrice(opportunity.jita_price)}</span>
+            <span className="text-fg-tertiary">
+              Jita: <span className="text-fg">{formatPrice(opportunity.jita_price)}</span>
             </span>
-            <span className="text-eve-dim">→</span>
+            <span className="text-fg-tertiary">→</span>
             {noSupply ? (
-              <span className="text-green-400">
+              <span className="text-profit">
                 {t("sellFor") || "Sell for"}: <span className="font-medium">{formatPrice(suggestedPrice)}+</span>
               </span>
             ) : (
-              <span className="text-eve-dim">
-                {t("region") || "Region"}: <span className="text-eve-text">{formatPrice(opportunity.region_price)}</span>
+              <span className="text-fg-tertiary">
+                {t("region") || "Region"}: <span className="text-fg">{formatPrice(opportunity.region_price)}</span>
               </span>
             )}
           </div>
@@ -658,16 +662,16 @@ function OpportunityCard({ opportunity, formatPrice, t }: OpportunityCardProps) 
           <div className={`font-bold ${profitColor}`}>
             +{opportunity.profit_percent.toFixed(0)}%
           </div>
-          <div className="text-xs text-eve-dim">
+          <div className="text-xs text-fg-tertiary">
             +{formatPrice(opportunity.profit_per_unit)}/unit
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between mt-2 pt-2 border-t border-eve-border/30 text-xs">
-        <span className="text-eve-dim">
-          {t("demand") || "Demand"}: <span className="text-eve-text">{opportunity.kills_per_day}/day</span>
+      <div className="flex items-center justify-between mt-2 pt-2 border-t border-eve-border/40 text-xs">
+        <span className="text-fg-tertiary">
+          {t("demand") || "Demand"}: <span className="text-fg">{opportunity.kills_per_day}/day</span>
         </span>
-        <span className="text-green-400 font-medium">
+        <span className="text-profit font-medium">
           ≈ {formatPrice(opportunity.daily_profit)} ISK/day
         </span>
       </div>

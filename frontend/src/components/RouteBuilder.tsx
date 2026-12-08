@@ -197,14 +197,14 @@ function routeHopToFlipResult(hop: RouteHop | null): FlipResult | null {
 }
 
 function RouteRiskText({ route }: { route: RouteResult }) {
-  if (!route.HaulingRiskKnown) return <span className="text-eve-dim">\u2014</span>;
+  if (!route.HaulingRiskKnown) return <span className="text-fg-tertiary">\u2014</span>;
   const danger = route.HaulingDanger ?? "green";
   const cls =
     danger === "red"
-      ? "text-red-300"
+      ? "text-loss"
       : danger === "yellow"
-        ? "text-yellow-300"
-        : "text-green-300";
+        ? "text-warn"
+        : "text-profit";
   const score = Number(route.HaulingRiskScore ?? 0);
   return (
     <span className={cls} title={`${route.HaulingKills ?? 0} kills / ${formatISK(route.HaulingISK ?? 0)} destroyed`}>
@@ -534,7 +534,7 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-surface-0">
       {/* Settings Panel - unified design */}
       <div className="shrink-0 m-2">
         <TabSettingsPanel
@@ -587,7 +587,7 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
                   value={targetSystemName}
                   onChange={(e) => handleTargetSystemChange(e.target.value)}
                   placeholder={t("routeTargetSystemPlaceholder")}
-                  className="w-full px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm
+                  className="w-full h-7 px-2 bg-surface-0 border border-eve-border rounded-md text-fg text-xs
                              focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                              transition-colors"
                 />
@@ -647,20 +647,20 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
               <button
                 onClick={handleSearch}
                 disabled={!params.system_name}
-                className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
+                className={`px-5 py-1.5 rounded-md text-xs font-semibold transition-all
                   ${scanning
-                    ? "bg-eve-error/80 text-white hover:bg-eve-error"
-                    : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
+                    ? "bg-loss/80 text-white hover:bg-loss"
+                    : "bg-eve-accent text-eve-on-accent hover:opacity-90"
                   }
-                  disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed disabled:shadow-none`}
+                  disabled:bg-surface-0 disabled:text-fg-tertiary disabled:cursor-not-allowed disabled:shadow-none`}
               >
                 {scanning ? t("stop") : t("routeFind")}
               </button>
-              {progress && <span className="text-[10px] text-eve-dim">{progress}</span>}
+              {progress && <span className="text-[11px] text-fg-tertiary">{progress}</span>}
             </div>
           </div>
           {results.length > 0 && (
-            <div className="mt-2 text-xs text-eve-dim">
+            <div className="mt-2 text-xs text-fg-tertiary">
               {t("routeFound", { count: results.length })}
             </div>
           )}
@@ -671,8 +671,8 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
       <div className="flex-1 min-h-0 overflow-auto">
         {results.length > 0 ? (
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-eve-panel z-10">
-              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+            <thead className="sticky top-0 bg-surface-1 z-10">
+              <tr className="text-fg-tertiary text-[11px] border-b border-eve-border">
                 <th className="px-3 py-2 text-left font-medium">#</th>
                 <th className="px-3 py-2 text-left font-medium">{t("routeColumn")}</th>
                 <SortTh k="hops" cur={sortKey} dir={sortDir} onClick={toggleSort} align="right" label={t("routeHopsCol")} />
@@ -690,20 +690,20 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
                 <tr
                   key={i}
                   onDoubleClick={() => setSelectedRoute(route)}
-                  className="cursor-pointer hover:bg-eve-accent/10 border-b border-eve-border/30 transition-colors"
+                  className="cursor-pointer hover:bg-surface-2/70 border-b border-eve-border/40 transition-colors"
                 >
-                  <td className="px-3 py-2 text-eve-dim font-mono">{i + 1}</td>
-                  <td className="px-3 py-2 text-eve-text max-w-[400px] truncate" title={routeSummary(route)}>
+                  <td className="px-3 py-2 text-fg-tertiary tabular-nums">{i + 1}</td>
+                  <td className="px-3 py-2 text-fg max-w-[400px] truncate" title={routeSummary(route)}>
                     {routeSummary(route)}
                   </td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-dim">{route.HopCount}</td>
-                  <td className="px-3 py-2 text-right font-mono text-green-400">{formatISK(route.TotalProfit)}</td>
-                  <td className="px-3 py-2 text-right font-mono text-green-300">{formatISK(route.ProfitPerHour ?? 0)}</td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-dim">{route.TotalJumps}</td>
-                  <td className="px-3 py-2 text-right font-mono text-yellow-400">{formatISK(route.ProfitPerJump)}</td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-dim">{formatMinutes(route.ExecutionMinutes)}</td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-dim">{formatDays(route.FillTimeDays)}</td>
-                  <td className="px-3 py-2 text-right font-mono">
+                  <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">{route.HopCount}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-profit">{formatISK(route.TotalProfit)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-profit">{formatISK(route.ProfitPerHour ?? 0)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">{route.TotalJumps}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-warn">{formatISK(route.ProfitPerJump)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">{formatMinutes(route.ExecutionMinutes)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">{formatDays(route.FillTimeDays)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">
                     <RouteRiskText route={route} />
                   </td>
                 </tr>
@@ -711,7 +711,7 @@ export function RouteBuilder({ params, onChange, loadedResults, isLoggedIn = fal
             </tbody>
           </table>
         ) : !scanning ? (
-          <div className="flex items-center justify-center h-full text-eve-dim text-xs">
+          <div className="flex items-center justify-center h-full text-fg-tertiary text-xs">
             {progress || t("routePrompt")}
           </div>
         ) : null}
@@ -758,14 +758,14 @@ function SortTh({
   const active = cur === k;
   return (
     <th
-      className={`px-3 py-2 font-medium cursor-pointer select-none hover:text-eve-accent transition-colors ${
+      className={`px-3 py-2 font-medium cursor-pointer select-none hover:text-fg transition-colors ${
         align === "right" ? "text-right" : "text-left"
-      } ${active ? "text-eve-accent" : ""}`}
+      } ${active ? "text-fg" : ""}`}
       onClick={() => onClick(k)}
     >
       {label}
       {active && (
-        <span className="ml-1 text-[9px]">{dir === "asc" ? "\u25B2" : "\u25BC"}</span>
+        <span className="ml-0.5 text-eve-accent">{dir === "asc" ? "\u25B2" : "\u25BC"}</span>
       )}
     </th>
   );
@@ -898,7 +898,7 @@ function RouteDetailPopup({
       onClick={onClose}
     >
       <div
-        className="bg-eve-panel border border-eve-border rounded-sm max-w-4xl w-full mx-2 sm:mx-4 max-h-[90vh] sm:max-h-[80vh] flex flex-col shadow-2xl"
+        className="bg-surface-1 rounded-[10px] max-w-4xl w-full mx-2 sm:mx-4 max-h-[90vh] sm:max-h-[80vh] flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -908,7 +908,7 @@ function RouteDetailPopup({
           </h2>
           <button
             onClick={onClose}
-            className="text-eve-dim hover:text-eve-text text-lg leading-none"
+            className="text-fg-tertiary hover:text-fg text-lg leading-none"
           >
             ✕
           </button>
@@ -925,12 +925,12 @@ function RouteDetailPopup({
           {route.Hops.map((hop, i) => (
             <div key={i}>
               {/* Hop card */}
-              <div className="bg-eve-dark/50 border border-eve-border/50 rounded-sm p-3">
+              <div className="bg-surface-2 rounded-md p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="w-6 h-6 flex items-center justify-center rounded-full bg-eve-accent/20 text-eve-accent text-[11px] font-bold">
                     {i + 1}
                   </span>
-                  <span className="text-xs font-medium text-eve-text">
+                  <span className="text-xs font-medium text-fg">
                     {hop.StationName || hop.SystemName}
                   </span>
                   <div className="ml-auto flex items-center gap-1.5">
@@ -957,40 +957,40 @@ function RouteDetailPopup({
 
                 <div className="ml-8 space-y-1 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-eve-dim">{t("routeBuy")}:</span>
-                    <span className="text-eve-text font-medium">{hop.TypeName}</span>
+                    <span className="text-fg-tertiary">{t("routeBuy")}:</span>
+                    <span className="text-fg font-medium">{hop.TypeName}</span>
                     <OpenMarketButton typeId={hop.TypeID} label={t("openMarketHint")} />
                     <CopyButton text={hop.TypeName} label={t("copyItem")} />
-                    <span className="text-eve-dim">×{hop.Units}</span>
-                    <span className="text-eve-dim">@</span>
-                    <span className="font-mono text-eve-text">{formatISKFull(hop.BuyPrice)} ISK</span>
+                    <span className="text-fg-tertiary">×{hop.Units}</span>
+                    <span className="text-fg-tertiary">@</span>
+                    <span className="tabular-nums text-fg">{formatISKFull(hop.BuyPrice)} ISK</span>
                     <CopyPrice value={hop.BuyPrice} label={t("copyPrice")} />
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-eve-dim">→ {t("routeDeliverTo")}:</span>
-                    <span className="text-eve-text">{hop.DestStationName || hop.DestSystemName}</span>
-                    <span className="text-eve-dim font-mono">
+                    <span className="text-fg-tertiary">→ {t("routeDeliverTo")}:</span>
+                    <span className="text-fg">{hop.DestStationName || hop.DestSystemName}</span>
+                    <span className="text-fg-tertiary tabular-nums">
                       ({hop.Jumps + (hop.EmptyJumps ?? 0)} {t("routeJumpsUnit")})
                     </span>
                     {(hop.EmptyJumps ?? 0) > 0 && (
-                      <span className="text-eve-dim text-[11px]">
+                      <span className="text-fg-tertiary text-[11px]">
                         {t("routeEmptyLeg", { count: hop.EmptyJumps ?? 0 })}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-eve-dim">{t("routeSell")}:</span>
-                    <span className="font-mono text-eve-text">@ {formatISKFull(hop.SellPrice)} ISK</span>
+                    <span className="text-fg-tertiary">{t("routeSell")}:</span>
+                    <span className="tabular-nums text-fg">@ {formatISKFull(hop.SellPrice)} ISK</span>
                     <CopyPrice value={hop.SellPrice} label={t("copyPrice")} />
-                    <span className="text-eve-dim">→</span>
-                    <span className="font-mono text-green-400">+{formatISKFull(hop.Profit)} ISK</span>
-                    <span className="text-eve-dim">time</span>
-                    <span className="font-mono text-eve-dim">{formatMinutes(hop.ExecutionMinutes)}</span>
+                    <span className="text-fg-tertiary">→</span>
+                    <span className="tabular-nums text-profit">+{formatISKFull(hop.Profit)} ISK</span>
+                    <span className="text-fg-tertiary">time</span>
+                    <span className="tabular-nums text-fg-tertiary">{formatMinutes(hop.ExecutionMinutes)}</span>
                     {hop.CargoTrips && hop.CargoTrips > 1 && (
-                      <span className="font-mono text-yellow-300">{hop.CargoTrips} trips</span>
+                      <span className="tabular-nums text-warn">{hop.CargoTrips} trips</span>
                     )}
-                    <span className="text-eve-dim">fill</span>
-                    <span className="font-mono text-eve-dim">{formatDays(hop.FillTimeDays)}</span>
+                    <span className="text-fg-tertiary">fill</span>
+                    <span className="tabular-nums text-fg-tertiary">{formatDays(hop.FillTimeDays)}</span>
                   </div>
                 </div>
               </div>
@@ -1012,7 +1012,7 @@ function RouteDetailPopup({
         </div>
 
         {/* Summary + actions footer */}
-        <div className="px-4 py-3 border-t border-eve-border bg-eve-dark/30 space-y-3">
+        <div className="px-4 py-3 border-t border-eve-border bg-surface-2/30 space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <RouteMetricChip label={t("routeTotalProfit")} value={`${formatISKFull(route.TotalProfit)} ISK`} tone="profit" />
             <RouteMetricChip label="ISK/hour" value={formatISK(route.ProfitPerHour ?? 0)} tone="profit" />
@@ -1051,30 +1051,30 @@ function RouteDetailPopup({
             <button
               onClick={handleOpenDotlanRoute}
               disabled={!dotlanURL}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs text-fg-secondary bg-surface-2/60 hover:text-fg hover:bg-surface-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <span className="text-[11px] leading-none">{"\u2197"}</span>
               <span>{t("openDotlanRoute")}</span>
-              {dotlanOpenCount > 0 && <span className="text-eve-dim">({dotlanOpenCount})</span>}
+              {dotlanOpenCount > 0 && <span className="text-fg-tertiary">({dotlanOpenCount})</span>}
             </button>
             <button
               onClick={handleCopyDotlanURL}
               disabled={!dotlanURL}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs text-fg-secondary bg-surface-2/60 hover:text-fg hover:bg-surface-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>DOTLAN URL</span>
             </button>
             <button
               onClick={handleCopySystems}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-dim border border-eve-border bg-eve-dark/60 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark transition-all"
+              className="inline-flex h-7 items-center gap-1.5 px-2.5 rounded-md text-xs text-fg-secondary bg-surface-2/60 hover:text-fg hover:bg-surface-2 transition-colors"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>{t("copyRouteSystems")}</span>
             </button>
             <button
               onClick={handleCopyRoute}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[11px] font-semibold text-eve-on-accent bg-eve-accent border border-eve-accent hover:bg-eve-accent-hover shadow-eve-glow transition-all"
+              className="inline-flex h-7 items-center gap-1.5 px-3 rounded-md text-xs font-semibold text-eve-on-accent bg-eve-accent hover:opacity-90 transition-opacity"
             >
               <Copy aria-hidden="true" className="h-3 w-3" />
               <span>{t("copyRoute")}</span>
@@ -1114,14 +1114,14 @@ function RouteDetailActionButton({
 }) {
   const styleByTone =
     tone === "accent"
-      ? "text-eve-accent border-eve-accent/40 bg-eve-accent/10 hover:bg-eve-accent/20 hover:border-eve-accent/60"
-      : "text-eve-dim border-eve-border bg-eve-dark/40 hover:text-eve-text hover:border-eve-accent/30 hover:bg-eve-dark/70";
+      ? "text-eve-accent bg-eve-accent/10 hover:bg-eve-accent/20"
+      : "text-fg-secondary bg-surface-2/60 hover:text-fg hover:bg-surface-2";
   return (
     <button
       type="button"
       onClick={onClick}
       title={title}
-      className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-[10px] font-semibold border transition-all ${styleByTone}`}
+      className={`inline-flex h-6 items-center gap-1.5 px-2 rounded-md text-[11px] font-medium transition-colors ${styleByTone}`}
     >
       {children}
     </button>
@@ -1148,7 +1148,7 @@ function RouteExecutionSummary({
   const trips = Math.max(1, route.CargoTrips ?? 1);
   const hasCapacity = Number(routeCargoCapacity ?? 0) > 0;
   const fitsSingleRun = hasCapacity && maxHopCargo > 0 && maxHopCargo <= Number(routeCargoCapacity) && trips <= 1;
-  const fitTone = !hasCapacity ? "text-eve-dim" : fitsSingleRun ? "text-green-300" : "text-yellow-300";
+  const fitTone = !hasCapacity ? "text-fg-tertiary" : fitsSingleRun ? "text-profit" : "text-warn";
   const fitLabel = !hasCapacity
     ? t("routeExecNoCargoCap")
     : fitsSingleRun
@@ -1156,12 +1156,12 @@ function RouteExecutionSummary({
       : t("routeExecSplit", { count: trips });
   const riskTone =
     route.HaulingDanger === "red"
-      ? "text-red-300"
+      ? "text-loss"
       : route.HaulingDanger === "yellow"
-        ? "text-yellow-300"
+        ? "text-warn"
         : route.HaulingRiskKnown
-          ? "text-green-300"
-          : "text-eve-dim";
+          ? "text-profit"
+          : "text-fg-tertiary";
   const modeLabel =
     routeMode === "fastest"
       ? t("routeModeFastest")
@@ -1180,14 +1180,14 @@ function RouteExecutionSummary({
     : t("routeExecRiskUnknown");
 
   return (
-    <section className="border-y border-eve-border/60 bg-eve-dark/35 px-3 py-3">
+    <section className="border-y border-eve-border/60 bg-surface-2/35 px-3 py-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] text-eve-dim">{t("routeExecSummary")}</div>
+          <div className="text-[11px] text-fg-tertiary">{t("routeExecSummary")}</div>
           <div className={`mt-1 text-sm font-semibold ${fitTone}`}>{fitLabel}</div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] text-eve-dim">{t("routeMode")}</div>
+          <div className="text-[11px] text-fg-tertiary">{t("routeMode")}</div>
           <div className="mt-1 text-xs font-semibold text-eve-accent">{modeLabel}</div>
         </div>
       </div>
@@ -1197,25 +1197,25 @@ function RouteExecutionSummary({
         <RouteExecutionMetric label={t("routeExecCapacity")} value={hasCapacity ? formatM3(routeCargoCapacity) : t("routeExecUnlimited")} />
         <RouteExecutionMetric label={t("routeExecLargestLeg")} value={formatM3(maxHopCargo)} />
         <RouteExecutionMetric label={t("routeExecTotalCargo")} value={formatM3(totalCargo)} />
-        <RouteExecutionMetric label={t("routeExecTrips")} value={String(trips)} valueClass={trips > 1 ? "text-yellow-300" : "text-eve-text"} />
+        <RouteExecutionMetric label={t("routeExecTrips")} value={String(trips)} valueClass={trips > 1 ? "text-warn" : "text-fg"} />
         <RouteExecutionMetric label={t("routeExecTime")} value={formatMinutes(route.ExecutionMinutes)} />
-        <RouteExecutionMetric label="ISK/hour" value={formatISK(route.ProfitPerHour ?? 0)} valueClass="text-green-300" />
+        <RouteExecutionMetric label="ISK/hour" value={formatISK(route.ProfitPerHour ?? 0)} valueClass="text-profit" />
         <RouteExecutionMetric label={t("routeExecRisk")} value={riskValue} valueClass={riskTone} />
         <RouteExecutionMetric label={t("routeCourierCollateral")} value={route.CourierCollateralISK ? formatISK(route.CourierCollateralISK) : "\u2014"} />
-        <RouteExecutionMetric label={t("routeCourierReward")} value={route.CourierRewardFloorISK ? formatISK(route.CourierRewardFloorISK) : "\u2014"} valueClass={route.CourierViable === false ? "text-red-300" : "text-yellow-300"} />
-        <RouteExecutionMetric label={t("routeCourierNet")} value={route.CourierProfitAfterRewardISK != null ? formatISK(route.CourierProfitAfterRewardISK) : "\u2014"} valueClass={(route.CourierProfitAfterRewardISK ?? 0) >= 0 ? "text-green-300" : "text-red-300"} />
+        <RouteExecutionMetric label={t("routeCourierReward")} value={route.CourierRewardFloorISK ? formatISK(route.CourierRewardFloorISK) : "\u2014"} valueClass={route.CourierViable === false ? "text-loss" : "text-warn"} />
+        <RouteExecutionMetric label={t("routeCourierNet")} value={route.CourierProfitAfterRewardISK != null ? formatISK(route.CourierProfitAfterRewardISK) : "\u2014"} valueClass={(route.CourierProfitAfterRewardISK ?? 0) >= 0 ? "text-profit" : "text-loss"} />
         <RouteExecutionMetric label={t("routeCourierPremium")} value={route.CourierRiskPremiumPercent ? `${route.CourierRiskPremiumPercent.toFixed(1)}%` : "\u2014"} />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-eve-dim">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
         <span>{modeNote}</span>
-        <span>{t("routeExecLiquidity")}: <span className="font-mono text-eve-text">{route.LiquidityScore ? route.LiquidityScore.toFixed(0) : "\u2014"}</span></span>
-        <span>{t("routeExecFill")}: <span className="font-mono text-eve-text">{formatDays(route.FillTimeDays)}</span></span>
+        <span>{t("routeExecLiquidity")}: <span className="tabular-nums text-fg">{route.LiquidityScore ? route.LiquidityScore.toFixed(0) : "\u2014"}</span></span>
+        <span>{t("routeExecFill")}: <span className="tabular-nums text-fg">{formatDays(route.FillTimeDays)}</span></span>
         {route.HaulingSafetyMultiplier && route.HaulingSafetyMultiplier > 1 && (
-          <span>{t("routeExecSafetyMult")}: <span className="font-mono text-yellow-300">x{route.HaulingSafetyMultiplier.toFixed(2)}</span></span>
+          <span>{t("routeExecSafetyMult")}: <span className="tabular-nums text-warn">x{route.HaulingSafetyMultiplier.toFixed(2)}</span></span>
         )}
         {(route.CourierCollateralISK ?? 0) > 0 && (
-          <span>{t("routeCourierViability")}: <span className={`font-mono ${route.CourierViable ? "text-green-300" : "text-red-300"}`}>{route.CourierViable ? t("yes") : t("no")}</span></span>
+          <span>{t("routeCourierViability")}: <span className={`tabular-nums ${route.CourierViable ? "text-profit" : "text-loss"}`}>{route.CourierViable ? t("yes") : t("no")}</span></span>
         )}
       </div>
     </section>
@@ -1225,7 +1225,7 @@ function RouteExecutionSummary({
 function RouteExecutionMetric({
   label,
   value,
-  valueClass = "text-eve-text",
+  valueClass = "text-fg",
 }: {
   label: string;
   value: string;
@@ -1233,8 +1233,8 @@ function RouteExecutionMetric({
 }) {
   return (
     <div className="min-w-0">
-      <div className="text-[10px] text-eve-dim truncate">{label}</div>
-      <div className={`font-mono text-xs font-semibold truncate ${valueClass}`} title={value}>{value}</div>
+      <div className="text-[11px] text-fg-tertiary truncate">{label}</div>
+      <div className={`tabular-nums text-xs font-semibold truncate ${valueClass}`} title={value}>{value}</div>
     </div>
   );
 }
@@ -1250,16 +1250,16 @@ function RouteMetricChip({
 }) {
   const valueClass =
     tone === "profit"
-      ? "text-green-400"
+      ? "text-profit"
       : tone === "ppj" || tone === "warn"
-        ? "text-yellow-400"
+        ? "text-warn"
         : tone === "danger"
-          ? "text-red-300"
-          : "text-eve-text";
+          ? "text-loss"
+          : "text-fg";
   return (
-    <div className="border border-eve-border/60 bg-eve-dark/70 px-2 py-1.5 rounded-sm">
-      <div className="text-[10px] text-eve-dim">{label}</div>
-      <div className={`text-xs font-mono font-semibold ${valueClass}`}>{value}</div>
+    <div className="rounded-md bg-surface-2/60 px-2 py-1.5 rounded-md">
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`text-xs tabular-nums font-semibold ${valueClass}`}>{value}</div>
     </div>
   );
 }
