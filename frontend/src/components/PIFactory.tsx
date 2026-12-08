@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { Copy } from "lucide-react";
+import { Copy, Factory, X } from "lucide-react";
 import { CopyPrice } from "@/components/ui/CopyPrice";
 import { ItemRef } from "@/components/ui/ItemRef";
 import {
@@ -353,13 +353,13 @@ export function PIFactory({ isLoggedIn }: Props) {
   }, [planResp]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 p-3 gap-3">
+    <div className="flex-1 flex flex-col min-h-0 bg-surface-0 p-4 gap-3">
       {/* Top: settings row */}
-      <div className="shrink-0 rounded-sm border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40 p-3">
+      <div className="shrink-0 rounded-[10px] bg-surface-1 p-3">
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex items-center gap-2">
-            <span className="text-eve-accent text-base">🏭</span>
-            <h3 className="text-sm font-semibold text-eve-text">
+            <Factory size={15} className="text-fg-tertiary" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-fg">
               {t("tabPIFactory")}
             </h3>
           </div>
@@ -375,7 +375,7 @@ export function PIFactory({ isLoggedIn }: Props) {
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px]">
-            <label className="text-[11px] text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-fg-tertiary font-medium block mb-1">
               {t("system")}
             </label>
             <SystemAutocomplete
@@ -384,7 +384,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             />
           </div>
           <div className="min-w-[240px]">
-            <label className="text-[11px] text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-fg-tertiary font-medium block mb-1">
               {t("colStationName")}
             </label>
             <select
@@ -395,7 +395,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                 const match = stations.find((s) => s.id === id);
                 if (match) setStationName(match.name);
               }}
-              className="w-full h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs"
+              className="w-full h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent"
             >
               {stations.length === 0 && (
                 <option value={settings.stationId}>
@@ -410,7 +410,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <span className="text-[10px] text-eve-dim mr-1">
+            <span className="text-[11px] text-fg-tertiary mr-1">
               {t("tradeHubs")}
             </span>
             {STATION_TRADING_HUBS.map((hub) => {
@@ -430,10 +430,10 @@ export function PIFactory({ isLoggedIn }: Props) {
                     }));
                     void loadStationsForSystem(hub.systemName);
                   }}
-                  className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                  className={`h-6 px-2 text-[11px] rounded-md transition-colors ${
                     active
-                      ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                      ? "bg-surface-2 text-fg"
+                      : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"
                   }`}
                 >
                   {hub.shortLabel}
@@ -443,7 +443,7 @@ export function PIFactory({ isLoggedIn }: Props) {
           </div>
           <div>
             <label
-              className="text-[11px] text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-fg-tertiary font-medium block mb-1"
               title={t("piFactoryPocoTaxHint")}
             >
               {t("piFactoryPocoTax")}
@@ -460,11 +460,11 @@ export function PIFactory({ isLoggedIn }: Props) {
                   pocoTaxPct: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                 }))
               }
-              className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+              className="w-20 h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
             />
           </div>
           <div>
-            <label className="text-[11px] text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-fg-tertiary font-medium block mb-1">
               {t("piFactorySalesTax")}
             </label>
             <input
@@ -479,11 +479,11 @@ export function PIFactory({ isLoggedIn }: Props) {
                   salesTaxPct: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                 }))
               }
-              className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+              className="w-20 h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
             />
           </div>
           <div>
-            <label className="text-[11px] text-eve-dim font-medium block mb-1">
+            <label className="text-[11px] text-fg-tertiary font-medium block mb-1">
               {t("piFactoryBrokerFee")}
             </label>
             <div className="flex items-center gap-1">
@@ -499,7 +499,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                     brokerFeePct: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                   }))
                 }
-                className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+                className="w-20 h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
               />
               {isLoggedIn && (
                 <button
@@ -507,7 +507,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                   onClick={handleImportFees}
                   disabled={importingFees}
                   title={t("esiFeeSyncHint")}
-                  className="h-8 px-2 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="h-8 px-2 rounded-md bg-surface-2 text-fg-secondary hover:text-fg transition-colors text-[11px] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {importingFees ? t("esiFeeSyncPending") : t("esiFeeSync")}
                 </button>
@@ -516,7 +516,7 @@ export function PIFactory({ isLoggedIn }: Props) {
           </div>
           <div>
             <label
-              className="text-[11px] text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-fg-tertiary font-medium block mb-1"
               title={t("piFactoryBufferDaysHint")}
             >
               {t("piFactoryBufferDays")}
@@ -533,12 +533,12 @@ export function PIFactory({ isLoggedIn }: Props) {
                   bufferDays: Math.max(1, Math.min(90, Number(e.target.value) || 7)),
                 }))
               }
-              className="w-20 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+              className="w-20 h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
             />
           </div>
           <div>
             <label
-              className="text-[11px] text-eve-dim font-medium block mb-1"
+              className="text-[11px] text-fg-tertiary font-medium block mb-1"
               title={t("piFactoryLaunchpadHint")}
             >
               {t("piFactoryLaunchpad")}
@@ -554,14 +554,14 @@ export function PIFactory({ isLoggedIn }: Props) {
                   launchpadM3: Math.max(0, Number(e.target.value) || 0),
                 }))
               }
-              className="w-24 h-8 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+              className="w-24 h-8 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
             />
           </div>
           <button
             type="button"
             onClick={() => void handleFetch()}
             disabled={fetching || portfolio.length === 0}
-            className="ml-auto px-3 py-1.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="ml-auto h-8 px-3 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-opacity text-xs disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {fetching ? t("piFactoryFetching") : t("piFactoryFetchBtn")}
           </button>
@@ -572,8 +572,8 @@ export function PIFactory({ isLoggedIn }: Props) {
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(240px,300px)_1fr] gap-3">
         {/* Left: schematic picker only — the portfolio itself lives as the
             factory cards on the right, so we don't duplicate that list here. */}
-        <div className="flex flex-col min-h-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-2">
-          <div className="text-[10px] text-eve-dim px-1 mb-1 shrink-0">
+        <div className="flex flex-col min-h-0 rounded-[10px] bg-surface-1 p-2">
+          <div className="text-[11px] text-fg-tertiary px-1 mb-1 shrink-0">
             {t("piFactoryAddSchematic")}
           </div>
           <input
@@ -581,7 +581,7 @@ export function PIFactory({ isLoggedIn }: Props) {
             value={schematicFilter}
             onChange={(e) => setSchematicFilter(e.target.value)}
             placeholder={t("piFactorySchematicFilter")}
-            className="shrink-0 w-full h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs mb-1"
+            className="shrink-0 w-full h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent mb-1"
           />
           <div className="flex-1 min-h-0 flex flex-col gap-0.5 overflow-auto">
             {filteredSchematics.map((s) => (
@@ -589,18 +589,18 @@ export function PIFactory({ isLoggedIn }: Props) {
                 key={s.id}
                 type="button"
                 onClick={() => addFactory(s.id)}
-                className="text-left px-2 py-1 rounded-sm hover:bg-eve-accent/10 text-[11px] text-eve-text flex items-center justify-between gap-2"
+                className="text-left px-2 py-1 rounded-md hover:bg-surface-2/70 text-[11px] text-fg flex items-center justify-between gap-2"
               >
                 <span className="truncate">{s.name}</span>
                 {s.output_tier && (
-                  <span className="shrink-0 text-[9px] text-eve-dim">
+                  <span className="shrink-0 text-[11px] text-fg-tertiary">
                     {s.output_tier}
                   </span>
                 )}
               </button>
             ))}
             {filteredSchematics.length === 0 && (
-              <div className="p-2 text-center text-[11px] text-eve-dim">
+              <div className="p-2 text-center text-[11px] text-fg-tertiary">
                 {schematics.length === 0
                   ? t("piFactoryLoadingSchematics")
                   : t("piFactoryNoMatchingSchematics")}
@@ -612,13 +612,13 @@ export function PIFactory({ isLoggedIn }: Props) {
         {/* Right: factory cards + shopping list */}
         <div className="flex flex-col min-h-0 gap-4 overflow-auto">
           {portfolio.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center text-sm text-eve-dim p-6 text-center">
+            <div className="flex-1 flex items-center justify-center text-sm text-fg-tertiary p-6 text-center">
               {t("piFactoryEmptyState")}
             </div>
           ) : (
             <>
               {aggregates && (
-                <div className="shrink-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-[11px]">
+                <div className="shrink-0 rounded-[10px] bg-surface-1 p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 text-[11px]">
                   <Stat
                     label={t("piFactoryTotalBuild")}
                     value={formatISK(aggregates.build)}
@@ -687,13 +687,13 @@ export function PIFactory({ isLoggedIn }: Props) {
               ))}
 
               {planResp && planResp.shopping.length > 0 && (
-                <div className="shrink-0 rounded-sm border border-eve-border/60 bg-eve-panel/40 p-3">
+                <div className="shrink-0 rounded-[10px] bg-surface-1 p-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div>
-                      <div className="text-xs font-semibold text-eve-accent">
+                      <div className="text-xs font-medium text-fg-secondary">
                         {t("piFactoryShoppingList")}
                       </div>
-                      <div className="text-[10px] text-eve-dim">
+                      <div className="text-[11px] text-fg-tertiary">
                         {t("piFactoryShoppingSubtitle", {
                           days: String(planResp.buffer_days),
                           station: stationName,
@@ -722,7 +722,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                     <button
                       type="button"
                       onClick={() => void handleCopyShopping()}
-                      className="px-3 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs"
+                      className="inline-flex h-7 items-center px-2 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs"
                     >
                       <Copy aria-hidden="true" className="mr-1 inline h-3 w-3" />
                       {t("priceAuditCopyBtn", {
@@ -732,7 +732,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                   </div>
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+                      <tr className="text-fg-tertiary text-[11px] border-b border-eve-border">
                         <th className="px-2 py-1 text-left font-medium">
                           {t("colItem")}
                         </th>
@@ -760,9 +760,9 @@ export function PIFactory({ isLoggedIn }: Props) {
                       {planResp.shopping.map((r, i) => (
                         <tr
                           key={`${r.type_id}-${i}`}
-                          className={`border-b border-eve-border/50 ${i % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"}`}
+                          className="border-b border-eve-border/40 hover:bg-surface-2/70"
                         >
-                          <td className="max-w-[240px] px-2 py-1 text-eve-text">
+                          <td className="max-w-[240px] px-2 py-1 text-fg">
                             <ItemRef
                               typeId={r.type_id}
                               name={r.type_name}
@@ -772,22 +772,22 @@ export function PIFactory({ isLoggedIn }: Props) {
                               marketLabel={t("openMarketHint")}
                             />
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                             {r.qty_per_day.toLocaleString(undefined, {
                               maximumFractionDigits: 1,
                             })}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-accent">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg">
                             {r.qty_buffer.toLocaleString()}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                             {r.volume_buffer
                               ? r.volume_buffer.toLocaleString(undefined, {
                                   maximumFractionDigits: 1,
                                 })
                               : "—"}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                             {r.sell_price != null ? (
                               <span className="inline-flex items-center justify-end gap-1">
                                 {formatISK(r.sell_price)}
@@ -797,7 +797,7 @@ export function PIFactory({ isLoggedIn }: Props) {
                               "—"
                             )}
                           </td>
-                          <td className="px-2 py-1 text-right font-mono text-eve-accent">
+                          <td className="px-2 py-1 text-right tabular-nums text-fg">
                             {r.cost_buffer != null
                               ? formatISK(r.cost_buffer)
                               : "—"}
@@ -834,21 +834,21 @@ function Stat({
 }) {
   const cls =
     tone === "good"
-      ? "text-emerald-300"
+      ? "text-profit"
       : tone === "bad"
-        ? "text-red-300"
-        : "text-eve-accent";
+        ? "text-loss"
+        : "text-fg";
   const lHint = labelHint ?? hint;
   return (
     <div>
       <div
-        className={`text-[10px] text-eve-dim ${lHint ? "cursor-help" : ""}`}
+        className={`text-[11px] text-fg-tertiary ${lHint ? "cursor-help" : ""}`}
         title={lHint}
       >
         {label}
       </div>
       <div
-        className={`font-mono text-sm ${cls} ${valueHint ? "cursor-help" : ""}`}
+        className={`tabular-nums text-sm font-semibold ${cls} ${valueHint ? "cursor-help" : ""}`}
         title={valueHint}
       >
         {value}
@@ -863,19 +863,19 @@ function Stat({
 const TIER_STYLES: Record<string, { stripe: string; badge: string }> = {
   P1: {
     stripe: "bg-emerald-500/70",
-    badge: "border-emerald-500/60 bg-emerald-500/10 text-emerald-300",
+    badge: "bg-emerald-500/15 text-emerald-300",
   },
   P2: {
     stripe: "bg-sky-500/70",
-    badge: "border-sky-500/60 bg-sky-500/10 text-sky-300",
+    badge: "bg-sky-500/15 text-sky-300",
   },
   P3: {
     stripe: "bg-violet-500/70",
-    badge: "border-violet-500/60 bg-violet-500/10 text-violet-300",
+    badge: "bg-violet-500/15 text-violet-300",
   },
   P4: {
     stripe: "bg-amber-500/70",
-    badge: "border-amber-500/60 bg-amber-500/10 text-amber-300",
+    badge: "bg-amber-500/15 text-amber-300",
   },
 };
 
@@ -964,7 +964,7 @@ function FactoryCard({
         setDropEdge(null);
         onDropReorder(position);
       }}
-      className={`relative shrink-0 overflow-hidden rounded-sm border-2 border-eve-border bg-eve-dark/60 shadow-md shadow-black/20 p-3 pl-4 transition-opacity ${
+      className={`relative shrink-0 overflow-hidden rounded-[10px] bg-surface-1 p-3 pl-4 transition-opacity ${
         isDragging ? "opacity-40" : ""
       }`}
     >
@@ -983,12 +983,12 @@ function FactoryCard({
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-bold text-eve-text truncate">
+            <span className="text-sm font-bold text-fg truncate">
               {result?.schematic_name ?? cfg.name}
             </span>
             {tier && tierStyle && (
               <span
-                className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] leading-none font-semibold ${tierStyle.badge}`}
+                className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] leading-none font-semibold ${tierStyle.badge}`}
               >
                 {tier}
               </span>
@@ -996,7 +996,7 @@ function FactoryCard({
           </div>
           {result && (
             <div
-              className="text-[10px] text-eve-dim cursor-help"
+              className="text-[11px] text-fg-tertiary cursor-help"
               title={t("piFactoryCycleInfoHint")}
             >
               {t("piFactoryCycleInfo", {
@@ -1010,7 +1010,7 @@ function FactoryCard({
           )}
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-[10px] text-eve-dim">
+          <label className="text-[11px] text-fg-tertiary">
             {t("piFactoryFactories")}
           </label>
           <input
@@ -1026,25 +1026,26 @@ function FactoryCard({
                 ),
               })
             }
-            className="w-16 h-7 px-2 rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs font-mono"
+            className="w-16 h-7 px-2 rounded-md border border-eve-border bg-surface-0 text-fg text-xs outline-none focus:border-eve-accent tabular-nums"
           />
           <button
             type="button"
             onClick={onRemove}
             title={t("piFactoryRemove")}
-            className="h-7 w-7 flex items-center justify-center rounded-sm border border-eve-border text-eve-dim hover:text-red-300 hover:border-red-400/60 transition-colors text-sm"
+            className="h-7 w-7 flex items-center justify-center rounded-md text-fg-tertiary hover:bg-loss/10 hover:text-loss transition-colors text-sm"
+            aria-label={t("piFactoryRemove")}
           >
-            ×
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {result?.unresolved ? (
-        <div className="text-[11px] text-red-300">
+        <div className="text-[11px] text-loss">
           {result.unresolved_reason ?? t("piFactoryUnresolved")}
         </div>
       ) : !result ? (
-        <div className="text-[11px] text-eve-dim italic">
+        <div className="text-[11px] text-fg-tertiary italic">
           {t("piFactoryPendingFetch")}
         </div>
       ) : (
@@ -1060,7 +1061,7 @@ function FactoryCard({
               <col style={{ width: 110 }} />
             </colgroup>
             <thead>
-              <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+              <tr className="text-fg-tertiary text-[11px] border-b border-eve-border">
                 <th className="px-2 py-1 text-left font-medium truncate">
                   {t("piFactoryInput")}
                 </th>
@@ -1093,11 +1094,11 @@ function FactoryCard({
             <tbody>
               {result.inputs.map((r, i) => (
                 <tr key={`${r.type_id}-${i}`}>
-                  <td className="px-2 py-1 text-eve-text truncate" title={r.type_name}>
+                  <td className="px-2 py-1 text-fg truncate" title={r.type_name}>
                     {r.type_name}
                   </td>
                   <td
-                    className="px-2 py-1 text-right font-mono text-eve-dim"
+                    className="px-2 py-1 text-right tabular-nums text-fg-tertiary"
                     title={t("piFactoryQtyPerDayHint")}
                   >
                     {r.qty_per_day.toLocaleString(undefined, {
@@ -1105,7 +1106,7 @@ function FactoryCard({
                     })}
                   </td>
                   <td
-                    className="px-2 py-1 text-right font-mono text-eve-dim"
+                    className="px-2 py-1 text-right tabular-nums text-fg-tertiary"
                     title={
                       r.unit_volume
                         ? t("piFactoryUnitVolumeHint", {
@@ -1123,13 +1124,13 @@ function FactoryCard({
                       : "—"}
                   </td>
                   <td
-                    className="px-2 py-1 text-right font-mono text-eve-dim"
+                    className="px-2 py-1 text-right tabular-nums text-fg-tertiary"
                     title={t("piFactorySellPriceHint")}
                   >
                     {r.sell_price ? formatISK(r.sell_price) : "—"}
                   </td>
                   <td
-                    className="px-2 py-1 text-right font-mono text-eve-accent"
+                    className="px-2 py-1 text-right tabular-nums text-fg"
                     title={t("piFactoryCostPerDayHint")}
                   >
                     {formatISK(r.cost_per_day ?? 0)}
@@ -1137,7 +1138,7 @@ function FactoryCard({
                 </tr>
               ))}
               <tr
-                className="border-t border-eve-border/60"
+                className="border-t border-eve-border/40"
                 title={t("piFactoryOutputRowHint")}
               >
                 <td
@@ -1146,12 +1147,12 @@ function FactoryCard({
                 >
                   → {result.output.type_name}
                 </td>
-                <td className="px-2 py-1 text-right font-mono text-eve-accent">
+                <td className="px-2 py-1 text-right tabular-nums text-fg">
                   {result.output.qty_per_day.toLocaleString(undefined, {
                     maximumFractionDigits: 1,
                   })}
                 </td>
-                <td className="px-2 py-1 text-right font-mono text-eve-dim">
+                <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
                   {result.output.volume_per_day
                     ? result.output.volume_per_day.toLocaleString(undefined, {
                         maximumFractionDigits: 1,
@@ -1159,7 +1160,7 @@ function FactoryCard({
                     : "—"}
                 </td>
                 <td
-                  className="px-2 py-1 text-right font-mono text-eve-dim"
+                  className="px-2 py-1 text-right tabular-nums text-fg-tertiary"
                   title={t("piFactorySellPriceHint")}
                 >
                   {result.output.sell_price
@@ -1167,7 +1168,7 @@ function FactoryCard({
                     : "—"}
                 </td>
                 <td
-                  className="px-2 py-1 text-right font-mono text-eve-accent"
+                  className="px-2 py-1 text-right tabular-nums text-fg"
                   title={t("piFactoryGrossRevHint")}
                 >
                   {formatISK(result.gross_rev_per_day)}
@@ -1271,21 +1272,21 @@ function MetricCell({
 }) {
   const cls =
     tone === "good"
-      ? "text-emerald-300"
+      ? "text-profit"
       : tone === "bad"
-        ? "text-red-300"
-        : "text-eve-text";
+        ? "text-loss"
+        : "text-fg";
   const lHint = labelHint ?? hint;
   return (
     <div>
       <div
-        className={`text-[10px] text-eve-dim ${lHint ? "cursor-help" : ""}`}
+        className={`text-[11px] text-fg-tertiary ${lHint ? "cursor-help" : ""}`}
         title={lHint}
       >
         {label}
       </div>
       <div
-        className={`font-mono ${cls} ${valueHint ? "cursor-help" : ""}`}
+        className={`tabular-nums ${cls} ${valueHint ? "cursor-help" : ""}`}
         title={valueHint}
       >
         {value}
