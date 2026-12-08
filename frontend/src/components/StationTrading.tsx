@@ -59,7 +59,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StationRowDrawer } from "./station/StationRowDrawer";
 import { TypeIcon } from "@/components/ui/TypeIcon";
 import { getStationsWhenReady } from "@/lib/stationLookup";
-import { ExternalLink } from "lucide-react";
+import { AlertTriangle, BarChart3, ExternalLink, ShieldAlert, ShoppingCart, X } from "lucide-react";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { CopyPrice } from "@/components/ui/CopyPrice";
 import { OpenMarketButton, type CopyOnOpen } from "@/components/ui/OpenMarketButton";
@@ -318,7 +318,7 @@ interface PersistedStationLocation {
 
 
 const settingsSectionClass =
-  "rounded-sm border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40";
+  "rounded-[10px] bg-surface-1";
 
 function stationColumnDefaultWidthPx(width: string): number {
   const parsed = Number(width.match(/min-w-\[(\d+)px\]/)?.[1] ?? 90);
@@ -2108,15 +2108,15 @@ export function StationTrading({
   const actionBadgeClass = (action?: StationCommandRow["recommended_action"]) => {
     switch (action) {
       case "new_entry":
-        return "text-emerald-300 border-emerald-500/40 bg-emerald-500/10";
+        return "bg-profit/15 text-profit";
       case "reprice":
-        return "text-eve-accent border-eve-accent/40 bg-eve-accent/10";
+        return "bg-eve-accent/15 text-eve-accent";
       case "cancel":
-        return "text-red-300 border-red-500/40 bg-red-500/10";
+        return "bg-loss/15 text-loss";
       case "hold":
-        return "text-eve-dim border-eve-border/60 bg-eve-dark/70";
+        return "bg-surface-2 text-fg-secondary";
       default:
-        return "text-eve-dim border-eve-border/40 bg-eve-dark/50";
+        return "bg-surface-2/60 text-fg-tertiary";
     }
   };
 
@@ -2455,15 +2455,15 @@ export function StationTrading({
   ) => {
     void index;
     let base = "border-b border-eve-border/40 bg-surface-0 transition-colors hover:bg-surface-2/70";
-    if (row.IsHighRiskFlag) base += " border-l-2 border-l-eve-error";
-    else if (row.IsExtremePriceFlag) base += " border-l-2 border-l-yellow-500";
+    if (row.IsHighRiskFlag) base += " border-l-2 border-l-loss";
+    else if (row.IsExtremePriceFlag) base += " border-l-2 border-l-warn";
     if (showOperatorColumns && commandRow) {
       if (commandRow.recommended_action === "cancel") {
-        base += " bg-red-950/20";
+        base += " bg-loss/5";
       } else if (commandRow.recommended_action === "reprice") {
         base += " bg-eve-accent/5";
       } else if (commandRow.recommended_action === "new_entry") {
-        base += " bg-emerald-900/10";
+        base += " bg-profit/5";
       }
     }
     return base;
@@ -2471,24 +2471,24 @@ export function StationTrading({
 
   // Get CTS color class
   const getCTSColor = (cts: number) => {
-    if (cts >= 70) return "text-green-400";
-    if (cts >= 40) return "text-yellow-400";
-    return "text-red-400";
+    if (cts >= 70) return "text-profit";
+    if (cts >= 40) return "text-warn";
+    return "text-loss";
   };
 
   // Discount Score uses the same thresholds as CTS — both are 0-100
   // composites and users learn one color scale.
   const getDSColor = (ds: number) => {
-    if (ds >= 70) return "text-green-400";
-    if (ds >= 40) return "text-yellow-400";
-    return "text-red-400";
+    if (ds >= 70) return "text-profit";
+    if (ds >= 40) return "text-warn";
+    return "text-loss";
   };
 
   // Get SDS color class
   const getSDSColor = (sds: number) => {
-    if (sds >= 50) return "text-red-400";
-    if (sds >= 30) return "text-yellow-400";
-    return "text-green-400";
+    if (sds >= 50) return "text-loss";
+    if (sds >= 30) return "text-warn";
+    return "text-profit";
   };
 
   // Build station options for select
@@ -2649,7 +2649,7 @@ export function StationTrading({
 
             <TabsContent value="general" className={`${settingsSectionClass} p-3`}>
                 <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10px] text-eve-dim mr-1">
+                  <span className="text-[11px] text-fg-tertiary mr-1">
                     {t("tradeHubs")}
                   </span>
                   {STATION_TRADING_HUBS.map((hub) => {
@@ -2679,10 +2679,10 @@ export function StationTrading({
                             });
                           }
                         }}
-                        className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                        className={`px-2 py-0.5 text-[11px] rounded-md transition-colors ${
                           active
-                            ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                            : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                            ? "bg-eve-accent/15 text-eve-accent"
+                            : "border-eve-border text-fg-tertiary hover:text-fg hover:border-eve-border/80"
                         }`}
                         title={`${hub.systemName} — ${hub.shortLabel}`}
                       >
@@ -2716,13 +2716,13 @@ export function StationTrading({
 
                   <SettingsField label={t("stationSelect")}>
                     {loadingStations || loadingStructures ? (
-                      <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                      <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                         {loadingStructures
                           ? t("loadingStructures")
                           : t("loadingStations")}
                       </div>
                     ) : allStations.length === 0 ? (
-                      <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                      <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                         {stations.length === 0 && !isLoggedIn
                           ? t("noNpcStationsLoginHint")
                           : stations.length === 0 &&
@@ -2834,8 +2834,8 @@ export function StationTrading({
 
                 <div className="mt-2">
                   <SettingsField label={t("splitTradeFees")}>
-                    <div className="h-[34px] px-2.5 py-1.5 bg-eve-input border border-eve-border rounded text-eve-text text-sm flex items-center justify-between">
-                      <span className="text-eve-dim text-xs">
+                    <div className="h-[34px] px-2.5 py-1.5 bg-surface-0 border border-eve-border rounded text-fg text-sm flex items-center justify-between">
+                      <span className="text-fg-tertiary text-xs">
                         {t("splitTradeFeesHint")}
                       </span>
                       <input
@@ -2942,7 +2942,7 @@ export function StationTrading({
               <button
                 type="button"
                 onClick={() => setShowAdvanced((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
+                className="w-full flex items-center justify-between gap-3 text-[11px] text-fg-tertiary hover:text-eve-accent font-medium transition-colors"
               >
                 <span className="flex items-center gap-1.5">
                   <span
@@ -2955,7 +2955,7 @@ export function StationTrading({
                   {t("advancedFilters")}
                 </span>
                 {activeAdvancedCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-sm border border-eve-accent/40 text-eve-accent text-[10px] font-mono">
+                  <span className="px-1.5 py-0.5 rounded-full bg-eve-accent/15 text-eve-accent text-[11px] tabular-nums">
                     {activeAdvancedCount}
                   </span>
                 )}
@@ -3088,8 +3088,8 @@ export function StationTrading({
           </Tabs>
 
           {/* Scan button inside settings */}
-          <div className="mt-3 pt-3 border-t border-eve-border/30 flex items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-eve-dim hover:text-eve-text transition-colors text-xs">
+          <div className="mt-3 pt-3 border-t border-eve-border/40 flex items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-fg-tertiary hover:text-fg transition-colors text-xs">
               <input
                 type="checkbox"
                 checked={autoRefreshEnabled}
@@ -3107,13 +3107,13 @@ export function StationTrading({
             <button
               onClick={handleScan}
               disabled={!canScan}
-              className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
+              className={`px-5 py-1.5 rounded-md text-xs font-semibold transition-all
                 ${
                   scanning
-                    ? "bg-eve-error/80 text-white hover:bg-eve-error"
-                    : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
+                    ? "bg-loss/80 text-white hover:bg-loss"
+                    : "bg-eve-accent text-eve-on-accent hover:opacity-90"
                 }
-                disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed disabled:shadow-none`}
+                disabled:bg-surface-0 disabled:text-fg-tertiary disabled:cursor-not-allowed disabled:shadow-none`}
             >
               {scanning ? t("stop") : t("scan")}
             </button>
@@ -3123,11 +3123,11 @@ export function StationTrading({
 
       {/* Status */}
       <div className="shrink-0 px-2 py-1.5">
-        <div className="rounded-sm border border-eve-border/70 bg-gradient-to-r from-eve-dark/85 via-eve-panel/80 to-eve-dark/85 px-2 py-1.5 text-xs text-eve-dim flex flex-wrap items-center gap-2">
+        <div className="rounded-[10px] bg-surface-1 px-2 py-1.5 text-xs text-fg-tertiary flex flex-wrap items-center gap-2">
           {scanning ? (
             <div className="flex items-center gap-2 min-h-[22px]">
               <span className="w-2 h-2 rounded-full bg-eve-accent animate-pulse" />
-              <span className="text-eve-text">{progress}</span>
+              <span className="text-fg">{progress}</span>
             </div>
           ) : results.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -3170,14 +3170,14 @@ export function StationTrading({
               )}
             </div>
           ) : (
-            <div className="min-h-[22px] flex items-center text-eve-dim">
+            <div className="min-h-[22px] flex items-center text-fg-tertiary">
               {t("stationPrompt")}
             </div>
           )}
           <div className="flex-1" />
           {!scanning && results.length > 0 && (
             <div className="flex items-center gap-2 mr-1">
-              <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] cursor-pointer">
+              <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-2/60 text-[11px] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showHiddenRows}
@@ -3189,7 +3189,7 @@ export function StationTrading({
             <button
               type="button"
               onClick={() => setIgnoredModalOpen(true)}
-              className="px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+              className="px-2 py-0.5 rounded-md text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               title="Open hidden rows manager"
             >
               Ignored ({hiddenCounts.total + ignoredCategoryIds.size})
@@ -3198,7 +3198,7 @@ export function StationTrading({
               type="button"
               onClick={() => setBacktestOpen(true)}
               disabled={backtestRows.length === 0}
-              className="px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] hover:border-eve-accent/50 hover:text-eve-accent transition-colors disabled:opacity-40"
+              className="px-2 py-0.5 rounded-md text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors disabled:opacity-40"
               title="Paper backtest these rows against recorded order books"
             >
               BT
@@ -3206,7 +3206,7 @@ export function StationTrading({
             <button
               type="button"
               onClick={exportCSV}
-              className="px-2 py-0.5 rounded-sm border border-eve-border/60 bg-eve-dark/40 text-[11px] hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+              className="px-2 py-0.5 rounded-md text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
               title={t("exportCSV")}
             >
               CSV
@@ -3217,10 +3217,10 @@ export function StationTrading({
                   void handleRebootCache();
                 }}
                 disabled={cacheRebooting}
-              className={`px-2 py-0.5 rounded-sm border bg-eve-dark/40 text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`px-2 py-0.5 rounded-md text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 cacheSecondsLeft != null && cacheSecondsLeft <= 0
-                  ? "border-red-500/60 text-red-300 hover:bg-red-900/20"
-                  : "border-eve-border/60 text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  ? "text-loss hover:bg-loss/10"
+                  : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
               title={t("cacheHardResetTitle")}
             >
@@ -3228,10 +3228,10 @@ export function StationTrading({
               </button>
             <button
               type="button"
-              className={`px-2 py-0.5 rounded-sm border text-[11px] font-mono transition-colors ${
+              className={`px-2 py-0.5 rounded-md text-[11px] tabular-nums transition-colors ${
                 cacheSecondsLeft != null && cacheSecondsLeft <= 0
-                  ? "border-red-500/50 text-red-300 bg-red-950/30"
-                  : "border-eve-border/60 text-eve-accent bg-eve-dark/40 hover:border-eve-accent/50"
+                  ? "bg-loss/15 text-loss"
+                  : "text-fg-secondary hover:bg-surface-2"
               }`}
               title={
                 cacheMeta
@@ -3242,40 +3242,40 @@ export function StationTrading({
                 {cacheBadgeText}
               </button>
               {cacheSecondsLeft != null && cacheSecondsLeft <= 0 && (
-                <span className="text-red-300 text-[11px]">{t("cacheStaleHint")}</span>
+                <span className="text-loss text-[11px]">{t("cacheStaleHint")}</span>
               )}
             </div>
           )}
           {!scanning && displayRows.length > STATION_PAGE_SIZE && (
-            <div className="flex items-center gap-1 text-eve-dim ml-1 pl-1 border-l border-eve-border/40">
+            <div className="flex items-center gap-1 text-fg-tertiary ml-1 pl-1 border-l border-eve-border/40">
               <button
                 onClick={() => setPage(0)}
                 disabled={safePage === 0}
-                className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 «
               </button>
               <button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={safePage === 0}
-                className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 ‹
               </button>
-              <span className="px-2 text-eve-text font-mono tabular-nums">
+              <span className="px-2 text-fg tabular-nums">
                 {safePage + 1} / {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                 disabled={safePage >= totalPages - 1}
-                className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 ›
               </button>
               <button
                 onClick={() => setPage(totalPages - 1)}
                 disabled={safePage >= totalPages - 1}
-                className="px-1.5 py-0.5 rounded-sm hover:text-eve-text disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="px-1.5 py-0.5 rounded-md hover:text-fg disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
               >
                 »
               </button>
@@ -3293,19 +3293,19 @@ export function StationTrading({
         {operatorPanelVisible && (
           <>
             <aside
-              className="relative min-h-0 rounded-sm border border-eve-border/70 bg-eve-panel/70 p-3 flex flex-col"
+              className="relative min-h-0 rounded-[10px] bg-surface-1 p-3 flex flex-col"
               style={{ width: `${operatorPanelWidth}%` }}
             >
               <button
                 type="button"
                 onClick={() => setOperatorPanelCollapsed(true)}
-                className="absolute -left-3 top-1/2 -translate-y-1/2 h-12 w-3 rounded-l-sm border border-r-0 border-eve-border/60 bg-eve-dark/90 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="absolute -left-3 top-1/2 -translate-y-1/2 h-12 w-3 rounded-l-md bg-surface-2 text-fg-tertiary hover:text-fg transition-colors"
                 title="Collapse Mass Order Operations"
               >
                 ‹
               </button>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-eve-dim">
+                <span className="text-xs text-fg-tertiary">
                   Mass order operations
                 </span>
                 <div className="flex items-center gap-1">
@@ -3316,7 +3316,7 @@ export function StationTrading({
                         clampOperatorPanelWidth(w - 5),
                       )
                     }
-                    className="px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                    className="px-1.5 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                     title="Narrow panel"
                   >
                     −
@@ -3324,7 +3324,7 @@ export function StationTrading({
                   <button
                     type="button"
                     onClick={() => setOperatorPanelWidth(OPERATOR_PANEL_DEFAULT)}
-                    className="px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-[10px] font-mono"
+                    className="px-1.5 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-[10px] tabular-nums"
                     title="Reset to 50/50"
                   >
                     {Math.round(operatorPanelWidth)}%
@@ -3336,7 +3336,7 @@ export function StationTrading({
                         clampOperatorPanelWidth(w + 5),
                       )
                     }
-                    className="px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                    className="px-1.5 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                     title="Widen panel"
                   >
                     +
@@ -3344,9 +3344,9 @@ export function StationTrading({
                 </div>
               </div>
 
-              <div className="mt-2 rounded-sm border border-eve-border/50 bg-eve-dark/40 p-2 space-y-2">
+              <div className="mt-2 rounded-md bg-surface-2/60 p-2 space-y-2">
                 <div className="flex items-center gap-2 text-[10px]">
-                  <span className="text-eve-dim shrink-0">
+                  <span className="text-fg-tertiary shrink-0">
                     Strategy
                   </span>
                   <div className="flex flex-wrap items-center gap-1">
@@ -3356,10 +3356,10 @@ export function StationTrading({
                           key={preset}
                           type="button"
                           onClick={() => setBatchPreset(preset)}
-                          className={`px-2 py-0.5 rounded-sm border transition-colors text-[11px] ${
+                          className={`px-2 py-0.5 rounded-md transition-colors text-[11px] ${
                             batchPreset === preset
-                              ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                              : "border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent"
+                              ? "bg-eve-accent/15 text-eve-accent"
+                              : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                           }`}
                         >
                           {preset}
@@ -3373,7 +3373,7 @@ export function StationTrading({
                   <button
                     type="button"
                     onClick={selectActionableRows}
-                    className="px-2 py-0.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors"
+                    className="px-2 py-0.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors"
                     title="Select all actionable rows by current preset"
                   >
                     Actionable
@@ -3381,7 +3381,7 @@ export function StationTrading({
                   <button
                     type="button"
                     onClick={toggleBatchPage}
-                    className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                    className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                     title="Toggle all rows on current page"
                   >
                     Page
@@ -3390,7 +3390,7 @@ export function StationTrading({
                     type="button"
                     onClick={clearBatchSelection}
                     disabled={selectedBatchKeys.size === 0}
-                    className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Clear selected rows"
                   >
                     Clear
@@ -3399,7 +3399,7 @@ export function StationTrading({
                     type="button"
                     onClick={copyBatchPlan}
                     disabled={selectedBatchKeys.size === 0}
-                    className="px-2 py-0.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-2 py-0.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Copy batch execution plan to clipboard"
                   >
                     Copy
@@ -3407,27 +3407,27 @@ export function StationTrading({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  <span className="text-eve-dim text-[10px] mr-1">
+                  <span className="text-fg-tertiary text-[11px] mr-1">
                     Plan filter
                   </span>
                   <button
                     type="button"
                     onClick={() => selectByPlannedAction("reprice")}
-                    className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                    className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                   >
                     Reprice
                   </button>
                   <button
                     type="button"
                     onClick={() => selectByPlannedAction("cancel")}
-                    className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                    className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => selectByPlannedAction("new_entry")}
-                    className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors"
+                    className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                   >
                     New
                   </button>
@@ -3436,27 +3436,27 @@ export function StationTrading({
 
               {batchSummary && (
                 <div className="mt-2 grid grid-cols-2 gap-1 text-[10px]">
-                  <div className="rounded-sm border border-eve-border/40 bg-eve-dark/40 px-2 py-1">
-                    <span className="text-eve-dim">Preset</span>
-                    <span className="ml-1 text-eve-accent font-mono">{batchPreset}</span>
+                  <div className="rounded-md bg-surface-2/60 px-2 py-1">
+                    <span className="text-fg-tertiary">Preset</span>
+                    <span className="ml-1 text-eve-accent tabular-nums">{batchPreset}</span>
                   </div>
-                  <div className="rounded-sm border border-eve-border/40 bg-eve-dark/40 px-2 py-1">
-                    <span className="text-eve-dim">Rows</span>
-                    <span className="ml-1 text-eve-accent font-mono">{batchSummary.count}</span>
+                  <div className="rounded-md bg-surface-2/60 px-2 py-1">
+                    <span className="text-fg-tertiary">Rows</span>
+                    <span className="ml-1 text-eve-accent tabular-nums">{batchSummary.count}</span>
                   </div>
-                  <div className="rounded-sm border border-eve-border/40 bg-eve-dark/40 px-2 py-1">
-                    <span className="text-eve-dim">Actions</span>
-                    <span className="ml-1 text-eve-accent font-mono">
+                  <div className="rounded-md bg-surface-2/60 px-2 py-1">
+                    <span className="text-fg-tertiary">Actions</span>
+                    <span className="ml-1 text-eve-accent tabular-nums">
                       n{batchSummary.new_entry} r{batchSummary.reprice} c{batchSummary.cancel} h{batchSummary.hold}
                     </span>
                   </div>
-                  <div className="rounded-sm border border-eve-border/40 bg-eve-dark/40 px-2 py-1">
-                    <span className="text-eve-dim">Changed</span>
-                    <span className="ml-1 text-eve-accent font-mono">{batchSummary.changed}</span>
+                  <div className="rounded-md bg-surface-2/60 px-2 py-1">
+                    <span className="text-fg-tertiary">Changed</span>
+                    <span className="ml-1 text-eve-accent tabular-nums">{batchSummary.changed}</span>
                   </div>
-                  <div className="col-span-2 rounded-sm border border-eve-border/40 bg-eve-dark/40 px-2 py-1">
-                    <span className="text-eve-dim">Delta/day</span>
-                    <span className="ml-1 text-eve-accent font-mono">
+                  <div className="col-span-2 rounded-md bg-surface-2/60 px-2 py-1">
+                    <span className="text-fg-tertiary">Delta/day</span>
+                    <span className="ml-1 text-eve-accent tabular-nums">
                       {batchSummary.totalDelta >= 0 ? "+" : ""}
                       {formatISK(batchSummary.totalDelta)}
                     </span>
@@ -3464,48 +3464,48 @@ export function StationTrading({
                 </div>
               )}
 
-              <details className="mt-2 text-[10px] text-eve-dim">
-                <summary className="cursor-pointer select-none hover:text-eve-text transition-colors">
+              <details className="mt-2 text-[11px] text-fg-tertiary">
+                <summary className="cursor-pointer select-none hover:text-fg transition-colors">
                   Shortcuts
                 </summary>
-                <div className="mt-1 font-mono">
+                <div className="mt-1 tabular-nums">
                   `Ctrl+Shift+A` actionable | `Ctrl+Shift+C` copy | `Ctrl+Shift+X` clear
                 </div>
               </details>
 
-              <div className="mt-2 flex-1 min-h-0 overflow-auto border border-eve-border/40 rounded-sm bg-eve-dark/50 eve-scrollbar">
+              <div className="mt-2 flex-1 min-h-0 overflow-auto border border-eve-border/40 rounded-md bg-surface-2/50 eve-scrollbar">
                 {operatorBatchRows.length > 0 ? (
                   <table className="w-full text-[11px]">
-                    <thead className="sticky top-0 z-10 bg-eve-dark/95 border-b border-eve-border/50">
+                    <thead className="sticky top-0 z-10 bg-surface-2/95 border-b border-eve-border/40">
                       <tr>
-                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-left text-fg-tertiary font-medium">
                           Plan
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-left text-fg-tertiary font-medium">
                           Rec
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-left text-fg-tertiary font-medium">
                           Item
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-left text-fg-tertiary font-medium">
                           Station
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-right text-fg-tertiary font-medium">
                           Delta/day
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-right text-fg-tertiary font-medium">
                           Profit P50/P95
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-right text-fg-tertiary font-medium">
                           ETA P50/P95
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-right text-fg-tertiary font-medium">
                           Desk
                         </th>
-                        <th className="px-2 py-1 text-right text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-right text-fg-tertiary font-medium">
                           Prio
                         </th>
-                        <th className="px-2 py-1 text-left text-eve-dim font-medium">
+                        <th className="px-2 py-1 text-left text-fg-tertiary font-medium">
                           Reason
                         </th>
                       </tr>
@@ -3516,11 +3516,11 @@ export function StationTrading({
                         return (
                           <tr
                             key={row.key}
-                            className="border-b border-eve-border/20 hover:bg-eve-accent/5 transition-colors"
+                            className="border-b border-eve-border/40 hover:bg-surface-2/70 transition-colors"
                           >
                             <td className="px-2 py-1">
                               <span
-                                className={`inline-flex items-center px-1 py-px rounded-sm border ${actionBadgeClass(
+                                className={`inline-flex items-center px-1 py-px rounded-md border ${actionBadgeClass(
                                   row.plannedAction,
                                 )}`}
                               >
@@ -3529,53 +3529,53 @@ export function StationTrading({
                             </td>
                             <td className="px-2 py-1">
                               <span
-                                className={`inline-flex items-center px-1 py-px rounded-sm border ${
+                                className={`inline-flex items-center px-1 py-px rounded-md border ${
                                   row.plannedAction === row.command.recommended_action
-                                    ? "border-eve-border/40 text-eve-dim"
+                                    ? "border-eve-border/40 text-fg-tertiary"
                                     : actionBadgeClass(row.command.recommended_action)
                                 }`}
                               >
                                 {actionLabel(row.command.recommended_action)}
                               </span>
                             </td>
-                            <td className="px-2 py-1 text-eve-text max-w-[220px] truncate">
+                            <td className="px-2 py-1 text-fg max-w-[220px] truncate">
                               {row.trade.TypeName}
                             </td>
-                            <td className="px-2 py-1 text-eve-dim max-w-[220px] truncate">
+                            <td className="px-2 py-1 text-fg-tertiary max-w-[220px] truncate">
                               {row.trade.StationName}
                             </td>
                             <td
-                              className={`px-2 py-1 text-right font-mono ${
+                              className={`px-2 py-1 text-right tabular-nums ${
                                 row.command.expected_delta_daily_profit >= 0
-                                  ? "text-emerald-300"
-                                  : "text-red-300"
+                                  ? "text-profit"
+                                  : "text-loss"
                               }`}
                             >
                               {row.command.expected_delta_daily_profit >= 0 ? "+" : ""}
                               {formatISK(row.command.expected_delta_daily_profit)}
                             </td>
-                            <td className="px-2 py-1 text-right text-eve-accent font-mono">
+                            <td className="px-2 py-1 text-right text-eve-accent tabular-nums">
                               {formatBandISK(row.command.forecast?.daily_profit)}
                             </td>
-                            <td className="px-2 py-1 text-right text-eve-dim font-mono">
+                            <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
                               {row.command.forecast?.eta_days
                                 ? `${formatDays(row.command.forecast.eta_days.p50)} / ${formatDays(
                                     row.command.forecast.eta_days.p95,
                                   )}`
                                 : "\u2014"}
                             </td>
-                            <td className="px-2 py-1 text-right text-eve-dim font-mono">
+                            <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
                               {desk
                                 ? `${desk.is_buy_order ? "BUY" : "SELL"} ${formatISK(
                                     desk.suggested_price,
                                   )}`
                                 : "\u2014"}
                             </td>
-                            <td className="px-2 py-1 text-right text-eve-accent font-mono">
+                            <td className="px-2 py-1 text-right text-eve-accent tabular-nums">
                               {row.command.priority}
                             </td>
                             <td
-                              className="px-2 py-1 text-eve-dim max-w-[280px] truncate"
+                              className="px-2 py-1 text-fg-tertiary max-w-[280px] truncate"
                               title={row.command.action_reason || "no action explanation"}
                             >
                               {row.command.action_reason || "\u2014"}
@@ -3586,7 +3586,7 @@ export function StationTrading({
                     </tbody>
                   </table>
                 ) : (
-                  <div className="px-3 py-2 text-[11px] text-eve-dim">
+                  <div className="px-3 py-2 text-[11px] text-fg-tertiary">
                     Select rows in table or use "Select actionable".
                   </div>
                 )}
@@ -3595,14 +3595,14 @@ export function StationTrading({
 
             <div
               onMouseDown={startOperatorSplitDrag}
-              className={`w-2 shrink-0 rounded-sm border cursor-col-resize transition-colors ${
+              className={`w-2 shrink-0 rounded-md cursor-col-resize transition-colors ${
                 operatorSplitDragging
-                  ? "border-eve-accent bg-eve-accent/20"
-                  : "border-eve-border/60 bg-eve-dark/70 hover:border-eve-accent/50"
+                  ? "bg-eve-accent/25"
+                  : "bg-surface-2/70 hover:bg-eve-accent/15"
               }`}
               title="Drag to resize panels"
             >
-              <div className="h-full flex items-center justify-center text-eve-dim text-[10px]">
+              <div className="h-full flex items-center justify-center text-fg-tertiary text-[11px]">
                 ⋮
               </div>
             </div>
@@ -3613,7 +3613,7 @@ export function StationTrading({
           <button
             type="button"
             onClick={() => setOperatorPanelCollapsed(false)}
-            className="shrink-0 h-full w-6 rounded-sm border border-eve-border/60 bg-eve-dark/80 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+            className="shrink-0 h-full w-6 rounded-md bg-surface-2/60 text-fg-tertiary hover:bg-surface-2 hover:text-fg transition-colors"
             title="Expand Mass Order Operations"
           >
             <span className="block -rotate-90 text-[10px]">
@@ -3637,10 +3637,10 @@ export function StationTrading({
           <button
             type="button"
             onClick={() => setShowColumnPanel((value) => !value)}
-            className={`px-2 py-1 rounded-sm border transition-colors ${
+            className={`px-2 py-1 rounded-md transition-colors ${
               showColumnPanel
-                ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                : "border-eve-border text-eve-dim hover:text-eve-accent"
+                ? "bg-eve-accent/15 text-eve-accent"
+                : "border-eve-border text-fg-tertiary hover:text-eve-accent"
             }`}
           >
             Columns
@@ -3648,13 +3648,13 @@ export function StationTrading({
           <button
             type="button"
             onClick={resetStationColumns}
-            className="px-2 py-1 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent transition-colors"
+            className="px-2 py-1 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent transition-colors"
           >
             Reset columns
           </button>
         </div>
         {showColumnPanel && (
-          <div className="shrink-0 mb-2 border border-eve-border/60 bg-eve-dark/45 rounded-sm p-2">
+          <div className="shrink-0 mb-2 rounded-md bg-surface-2/60 rounded-md p-2">
             <div className="flex flex-wrap gap-2">
               {baseStationColumnDefs
                 .slice()
@@ -3663,22 +3663,22 @@ export function StationTrading({
                   const visible = !stationHiddenColumns.has(col.key);
                   const pinned = stationPinnedColumns.has(col.key);
                   return (
-                    <div key={col.key} className="flex items-center gap-1.5 rounded-sm border border-eve-border/50 bg-eve-panel/60 px-2 py-1">
+                    <div key={col.key} className="flex items-center gap-1.5 rounded-[10px] bg-surface-1 px-2 py-1">
                       <input
                         type="checkbox"
                         checked={visible}
                         onChange={(event) => toggleStationColumnVisibility(col.key, event.target.checked)}
                         className="accent-eve-accent w-3 h-3"
                       />
-                      <span className={`text-[11px] ${visible ? "text-eve-text" : "text-eve-dim/50 line-through"}`}>
+                      <span className={`text-[11px] ${visible ? "text-fg" : "text-fg-tertiary/50 line-through"}`}>
                         {t(col.labelKey)}
                       </span>
-                      <button type="button" onClick={() => moveStationColumn(col.key, -1)} className="text-eve-dim hover:text-eve-accent">‹</button>
-                      <button type="button" onClick={() => moveStationColumn(col.key, 1)} className="text-eve-dim hover:text-eve-accent">›</button>
+                      <button type="button" onClick={() => moveStationColumn(col.key, -1)} className="text-fg-tertiary hover:text-eve-accent">‹</button>
+                      <button type="button" onClick={() => moveStationColumn(col.key, 1)} className="text-fg-tertiary hover:text-eve-accent">›</button>
                       <button
                         type="button"
                         onClick={() => toggleStationColumnPin(col.key)}
-                        className={`px-1 py-0.5 rounded-sm border text-[10px] ${pinned ? "border-eve-accent/70 text-eve-accent bg-eve-accent/10" : "border-eve-border/50 text-eve-dim hover:text-eve-accent"}`}
+                        className={`px-1 py-0.5 rounded-md text-[10px] ${pinned ? "bg-eve-accent/15 text-eve-accent" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"}`}
                       >
                         PIN
                       </button>
@@ -3688,7 +3688,7 @@ export function StationTrading({
                         max={420}
                         value={stationColumnWidths[col.key] ?? stationColumnDefaultWidthPx(col.width)}
                         onChange={(event) => setStationColumnWidth(col.key, Number(event.target.value))}
-                        className="w-14 px-1 py-0.5 bg-eve-input border border-eve-border rounded-sm text-[10px] text-eve-text font-mono"
+                        className="w-14 px-1 py-0.5 bg-surface-0 border border-eve-border rounded-md text-[10px] text-fg tabular-nums"
                       />
                     </div>
                   );
@@ -3721,16 +3721,16 @@ export function StationTrading({
               ></th>
               <th
                 style={{ width: 32, minWidth: 32, maxWidth: 32 }}
-                className="px-1 py-2 text-center text-[10px] text-eve-dim"
+                className="px-1 py-2 text-center text-[11px] text-fg-tertiary"
                 title={t("execPlanTitle")}
               >
-                📊
+                <BarChart3 className="inline h-3.5 w-3.5" />
               </th>
               {/* Unconditional — the button below dims rather than vanishing when
                   logged out, so the colSpan arithmetic stays constant. */}
               <th
                 style={{ width: 32, minWidth: 32, maxWidth: 32 }}
-                className="px-1 py-2 text-center text-[10px] text-eve-dim"
+                className="px-1 py-2 text-center text-[11px] text-fg-tertiary"
                 title={t("openMarketShiftHint")}
               >
                 <ExternalLink aria-hidden="true" className="mx-auto h-3.5 w-3.5" />
@@ -3847,7 +3847,7 @@ export function StationTrading({
                         })}
                         className="cursor-help"
                       >
-                        🚨
+                        <ShieldAlert className="inline h-3.5 w-3.5 text-loss" />
                       </span>
                     ) : row.IsExtremePriceFlag ? (
                       <span
@@ -3867,7 +3867,7 @@ export function StationTrading({
                         })}
                         className="cursor-help"
                       >
-                        ⚠️
+                        <AlertTriangle className="inline h-3.5 w-3.5 text-warn" />
                       </span>
                     ) : null}
                   </td>
@@ -3879,10 +3879,10 @@ export function StationTrading({
                       <button
                         type="button"
                         onClick={() => setExecPlanRow(row)}
-                        className="text-eve-dim hover:text-eve-accent transition-colors text-sm"
+                        className="text-fg-tertiary hover:text-eve-accent transition-colors text-sm"
                         title={t("execPlanTitle")}
                       >
-                        📊
+                        <BarChart3 className="inline h-3.5 w-3.5" />
                       </button>
                     )}
                   </td>
@@ -3903,17 +3903,17 @@ export function StationTrading({
                     <>
                       <td className="px-2 py-1 text-left">
                         <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${actionBadgeClass(commandRow?.recommended_action)}`}
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] ${actionBadgeClass(commandRow?.recommended_action)}`}
                           title={commandRow?.action_reason || "no action explanation"}
                         >
                           {actionLabel(commandRow?.recommended_action)}
                         </span>
                       </td>
                       <td
-                        className={`px-2 py-1 text-right font-mono ${
+                        className={`px-2 py-1 text-right tabular-nums ${
                           (commandRow?.expected_delta_daily_profit ?? 0) >= 0
-                            ? "text-emerald-300"
-                            : "text-red-300"
+                            ? "text-profit"
+                            : "text-loss"
                         }`}
                       >
                         {commandRow
@@ -3938,11 +3938,11 @@ export function StationTrading({
                     style={stationColumnWidthStyle(col, col.pinned ? stationPinnedLeftByKey.get(col.key) : undefined)}
                     className={`px-2 py-1 ${col.width} truncate ${col.pinned ? "sticky z-10 bg-inherit shadow-[2px_0_0_rgba(230,149,0,0.12)]" : ""} ${
                       col.key === "CTS"
-                        ? `font-mono font-bold ${getCTSColor(row.CTS)}`
+                        ? `tabular-nums font-bold ${getCTSColor(row.CTS)}`
                         : col.key === "DS"
-                          ? `font-mono font-bold ${getDSColor(row.DS ?? 0)}`
+                          ? `tabular-nums font-bold ${getDSColor(row.DS ?? 0)}`
                           : col.key === "SDS"
-                            ? `font-mono ${getSDSColor(row.SDS)}`
+                            ? `tabular-nums ${getSDSColor(row.SDS)}`
                             : /* Semantic colour: the primary metric and ROI are
                                  green when they earn and red when they don't.
                                  Everything else numeric stays neutral so the
@@ -3957,7 +3957,7 @@ export function StationTrading({
                                   }`
                                 : col.numeric
                                   ? "font-num tnum text-fg-secondary"
-                                  : "text-eve-text"
+                                  : "text-fg"
                     }`}
                   >
                     {col.key === "TypeName" ? (
@@ -3975,7 +3975,7 @@ export function StationTrading({
                         {row.IsContraband && (
                           <span
                             title="Contraband item: hauling through empire space can be unsafe."
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-red-500/50 bg-red-500/10 text-red-300 text-[9px] leading-none font-medium"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded bg-loss/15 text-loss text-[11px] leading-none font-medium"
                           >
                             CONTRA
                           </span>
@@ -3985,7 +3985,7 @@ export function StationTrading({
                             title={t("hasOpenBuyOrdersHint", {
                               qty: String(row.CharacterBuyOrders ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-emerald-500/50 bg-emerald-500/10 text-emerald-300 text-[9px] leading-none font-medium"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded bg-profit/15 text-profit text-[11px] leading-none font-medium"
                           >
                             BUY
                           </span>
@@ -3995,7 +3995,7 @@ export function StationTrading({
                             title={t("hasOpenSellOrdersHint", {
                               qty: String(row.CharacterSellOrders ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-500/50 bg-amber-500/10 text-amber-300 text-[9px] leading-none font-medium"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded bg-warn/15 text-warn text-[11px] leading-none font-medium"
                           >
                             SELL
                           </span>
@@ -4005,7 +4005,7 @@ export function StationTrading({
                             title={t("ownedQtyHint", {
                               qty: String(row.CharacterAssets ?? 0),
                             })}
-                            className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-sky-500/50 bg-sky-500/10 text-sky-300 text-[9px] leading-none font-medium"
+                            className="shrink-0 inline-flex items-center px-1 py-px rounded bg-sky-500/15 text-sky-300 text-[11px] leading-none font-medium"
                           >
                             OWN
                           </span>
@@ -4053,7 +4053,7 @@ export function StationTrading({
                         <span className="truncate">{formatCell(col, row)}</span>
                         <span
                           title={t("regionAvgSdeBadgeHint")}
-                          className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-eve-dim/50 bg-eve-dim/10 text-eve-dim text-[9px] leading-none font-medium"
+                          className="shrink-0 inline-flex items-center px-1 py-px rounded bg-surface-2 text-fg-tertiary text-[11px] leading-none font-medium"
                         >
                           SDE
                         </span>
@@ -4073,7 +4073,7 @@ export function StationTrading({
                   className="p-0"
                 >
                   {results.length > 0 && hiddenCounts.total > 0 && !showHiddenRows ? (
-                    <div className="p-6 text-center text-sm text-eve-dim">
+                    <div className="p-6 text-center text-sm text-fg-tertiary">
                       All rows are hidden by filters. Enable{" "}
                       <span className="text-eve-accent">Show hidden</span> or open{" "}
                       <span className="text-eve-accent">Ignored ({hiddenCounts.total})</span>.
@@ -4093,45 +4093,45 @@ export function StationTrading({
       {/* Summary */}
       {summary && displayRows.length > 0 && (
         <div className="shrink-0 flex items-center gap-6 px-3 py-1.5 border-t border-eve-border text-xs">
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("totalProfit")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">
+            <span className="text-eve-accent tabular-nums font-semibold">
               {formatISK(summary.totalProfit)}
             </span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("avgMargin")}:{" "}
-            <span className="text-eve-accent font-mono font-semibold">
+            <span className="text-eve-accent tabular-nums font-semibold">
               {formatMargin(summary.avgMargin)}
             </span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("avgCTS")}:{" "}
             <span
-              className={`font-mono font-semibold ${getCTSColor(summary.avgCTS)}`}
+              className={`tabular-nums font-semibold ${getCTSColor(summary.avgCTS)}`}
             >
               {summary.avgCTS.toFixed(1)}
             </span>
           </span>
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("avgDS")}:{" "}
             <span
-              className={`font-mono font-semibold ${getDSColor(summary.avgDS)}`}
+              className={`tabular-nums font-semibold ${getDSColor(summary.avgDS)}`}
               title={t("avgDSHint")}
             >
               {summary.avgDS.toFixed(1)}
             </span>
           </span>
           {showOperatorColumns && commandSummary && (
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               actions:{" "}
-              <span className="text-eve-accent font-mono font-semibold">
+              <span className="text-eve-accent tabular-nums font-semibold">
                 {commandSummary.new_entry_count} new / {commandSummary.reprice_count} reprice / {commandSummary.cancel_count} cancel
               </span>
             </span>
           )}
           {showOperatorColumns && selectedBatchKeys.size > 0 && (
-            <span className="text-eve-dim italic">
+            <span className="text-fg-tertiary italic">
               (selected {selectedBatchKeys.size})
             </span>
           )}
@@ -4147,7 +4147,7 @@ export function StationTrading({
           />
           <div
             ref={contextMenuRef}
-            className="fixed z-50 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow-strong py-1 min-w-[200px]"
+            className="fixed z-50 bg-surface-1 rounded-[10px] shadow-xl py-1 min-w-[200px]"
             style={{ left: contextMenu.x, top: contextMenu.y }}
           >
             <ContextItem
@@ -4194,7 +4194,7 @@ export function StationTrading({
               label={
                 watchlistIds.has(contextMenu.row.TypeID)
                   ? t("untrackItem")
-                  : `⭐ ${t("trackItem")}`
+                  : t("trackItem")
               }
               onClick={() => {
                 const row = contextMenu.row;
@@ -4287,7 +4287,7 @@ export function StationTrading({
             )}
             {multibuyQueue.has(contextMenu.row.TypeID) ? (
               <ContextItem
-                label={`🛒 ${t("multibuyRemove")}`}
+                label={t("multibuyRemove")}
                 onClick={() => {
                   removeFromMultibuy(contextMenu.row.TypeID);
                   setContextMenu(null);
@@ -4295,7 +4295,7 @@ export function StationTrading({
               />
             ) : (
               <ContextItem
-                label={`🛒 ${t("multibuyAdd")}`}
+                label={t("multibuyAdd")}
                 onClick={() => {
                   addToMultibuy(contextMenu.row);
                   setContextMenu(null);
@@ -4321,7 +4321,7 @@ export function StationTrading({
                   }}
                 />
                 <ContextItem
-                  label={`🎯 ${t("setDestination")}`}
+                  label={t("setDestination")}
                   onClick={async () => {
                     try {
                       await setWaypointInGame(
@@ -4354,14 +4354,14 @@ export function StationTrading({
       )}
 
       {multibuyQueue.size > 0 && (
-        <div className="fixed bottom-16 right-4 z-[56] flex items-center gap-2 rounded-sm border border-eve-accent/60 bg-eve-panel/95 backdrop-blur-sm shadow-eve-glow px-3 py-2">
-          <span className="text-xs text-eve-dim">
-            🛒 {t("multibuyPillLabel", { count: multibuyQueue.size })}
+        <div className="fixed bottom-16 right-4 z-[56] flex items-center gap-2 rounded-[10px] bg-surface-1/95 backdrop-blur-sm shadow-xl ring-1 ring-eve-accent/30 px-3 py-2">
+          <span className="text-xs text-fg-tertiary">
+            <ShoppingCart className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />{t("multibuyPillLabel", { count: multibuyQueue.size })}
           </span>
           <button
             type="button"
             onClick={() => void copyMultibuyToClipboard()}
-            className="px-2 py-0.5 text-[11px] rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors"
+            className="px-2 py-0.5 text-[11px] rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors"
           >
             {t("multibuyCopyBtn")}
           </button>
@@ -4369,9 +4369,10 @@ export function StationTrading({
             type="button"
             onClick={clearMultibuy}
             title={t("multibuyClearHint")}
-            className="px-2 py-0.5 text-[11px] rounded-sm border border-eve-border text-eve-dim hover:text-red-300 hover:border-red-400/60 transition-colors"
+            className="px-2 py-0.5 text-[11px] rounded-md text-fg-tertiary hover:bg-loss/10 hover:text-loss transition-colors"
+            aria-label={t("multibuyClearHint")}
           >
-            ×
+            <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
@@ -4382,13 +4383,13 @@ export function StationTrading({
             className="fixed inset-0 z-[60] bg-black/70"
             onClick={() => setIgnoredModalOpen(false)}
           />
-          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(1000px,92vw)] h-[min(680px,88vh)] rounded-sm border border-eve-border bg-eve-panel shadow-eve-glow-strong p-3 flex flex-col">
+          <div className="fixed z-[61] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(1000px,92vw)] h-[min(680px,88vh)] rounded-[10px] bg-surface-1 shadow-xl p-3 flex flex-col">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm text-eve-text font-semibold">
+                <h3 className="text-sm text-fg font-semibold">
                   Ignored Trades
                 </h3>
-                <p className="text-[11px] text-eve-dim mt-0.5">
+                <p className="text-[11px] text-fg-tertiary mt-0.5">
                   done {hiddenCounts.done} | ignored {hiddenCounts.ignored} |
                   total {hiddenCounts.total} | categories{" "}
                   {ignoredCategoryIds.size}
@@ -4397,37 +4398,37 @@ export function StationTrading({
               <button
                 type="button"
                 onClick={() => setIgnoredModalOpen(false)}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs"
+                className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs"
               >
                 Close
               </button>
             </div>
 
-            <label className="mt-3 inline-flex items-center gap-2 cursor-pointer select-none text-[11px] text-eve-text">
+            <label className="mt-3 inline-flex items-center gap-2 cursor-pointer select-none text-[11px] text-fg">
               <input
                 type="checkbox"
                 checked={excludeCosmetics}
                 onChange={(e) => setExcludeCosmetics(e.target.checked)}
                 className="accent-eve-accent"
               />
-              <span className="text-eve-dim">
+              <span className="text-fg-tertiary">
                 {t("excludeCosmetics")}
               </span>
-              <span className="text-eve-dim/70 normal-case tracking-normal">
+              <span className="text-fg-tertiary/70 normal-case tracking-normal">
                 — built-in filter for SKINs &amp; apparel
               </span>
             </label>
 
             {ignoredCategoryIds.size > 0 && (
-              <div className="mt-3 p-2 border border-eve-border/60 rounded-sm bg-eve-dark/40">
+              <div className="mt-3 p-2 border border-eve-border/60 rounded-md bg-surface-2/40">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] text-eve-dim">
+                  <span className="text-[11px] text-fg-tertiary">
                     {t("ignoredCategoriesLabel")} ({ignoredCategoryIds.size})
                   </span>
                   <button
                     type="button"
                     onClick={() => setIgnoredCategoryIds(new Set())}
-                    className="text-[10px] text-red-300 hover:text-red-200 transition-colors"
+                    className="text-[11px] text-loss hover:opacity-80 transition-colors"
                   >
                     Clear all
                   </button>
@@ -4448,7 +4449,7 @@ export function StationTrading({
                           });
                         }}
                         title={t("categoryUnignoreHint")}
-                        className="px-2 py-0.5 text-[11px] rounded-sm border border-eve-border text-eve-dim hover:text-red-300 hover:border-red-400/60 transition-colors"
+                        className="px-2 py-0.5 text-[11px] rounded-md bg-surface-2 text-fg-tertiary hover:bg-loss/10 hover:text-loss transition-colors"
                       >
                         {name}{" "}
                         <span className="ml-1 opacity-70">×</span>
@@ -4464,7 +4465,7 @@ export function StationTrading({
                 value={ignoredSearch}
                 onChange={(e) => setIgnoredSearch(e.target.value)}
                 placeholder="Search item or station"
-                className="h-8 px-2 min-w-[240px] rounded-sm border border-eve-border bg-eve-input text-eve-text text-xs"
+                className="h-8 px-2 min-w-[240px] rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
               />
               <div className="flex items-center gap-1">
                 {(["all", "done", "ignored"] as HiddenFilterTab[]).map((tab) => (
@@ -4472,10 +4473,10 @@ export function StationTrading({
                     key={tab}
                     type="button"
                     onClick={() => setIgnoredTab(tab)}
-                    className={`px-2 py-1 rounded-sm border text-xs transition-colors ${
+                    className={`px-2 py-1 rounded-md text-xs transition-colors ${
                       ignoredTab === tab
-                        ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                        : "border-eve-border/60 text-eve-dim hover:border-eve-accent/40 hover:text-eve-text"
+                        ? "bg-eve-accent/15 text-eve-accent"
+                        : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
                     }`}
                   >
                     {tab}
@@ -4489,7 +4490,7 @@ export function StationTrading({
                   void unhideRowsByKeys([...ignoredSelectedKeys]);
                 }}
                 disabled={ignoredSelectedKeys.size === 0}
-                className="px-2 py-1 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Unignore selected
               </button>
@@ -4499,7 +4500,7 @@ export function StationTrading({
                   void clearDoneHiddenRows();
                 }}
                 disabled={hiddenCounts.done === 0}
-                className="px-2 py-1 rounded-sm border border-eve-border/60 text-eve-text hover:border-eve-accent/40 hover:text-eve-accent transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Clear done
               </button>
@@ -4509,16 +4510,16 @@ export function StationTrading({
                   void clearAllHiddenRows();
                 }}
                 disabled={hiddenCounts.total === 0}
-                className="px-2 py-1 rounded-sm border border-red-500/50 text-red-300 hover:bg-red-500/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded-md text-loss hover:bg-loss/10 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Clear all
               </button>
             </div>
 
-            <div className="mt-3 flex-1 min-h-0 border border-eve-border/60 rounded-sm overflow-auto eve-scrollbar">
+            <div className="mt-3 flex-1 min-h-0 border border-eve-border/60 rounded-md overflow-auto eve-scrollbar">
               {filteredHiddenEntries.length > 0 ? (
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0 bg-eve-dark/95 border-b border-eve-border/60">
+                  <thead className="sticky top-0 bg-surface-2/95 border-b border-eve-border/40">
                     <tr>
                       <th className="w-8 px-2 py-1 text-center">
                         <input
@@ -4541,29 +4542,29 @@ export function StationTrading({
                           className="accent-eve-accent"
                         />
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         Item
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         Station
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         Type
                       </th>
-                      <th className="px-2 py-1 text-left text-eve-dim">
+                      <th className="px-2 py-1 text-left text-fg-tertiary">
                         Updated
                       </th>
-                      <th className="px-2 py-1 text-right text-eve-dim">
+                      <th className="px-2 py-1 text-right text-fg-tertiary">
                         Action
                       </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredHiddenEntries.map((entry, idx) => (
+                    {filteredHiddenEntries.map((entry) => (
                       <tr
                         key={entry.key}
-                        className={`border-b border-eve-border/30 ${
-                          idx % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
+                        className={`border-b border-eve-border/40 ${
+                          "hover:bg-surface-2/70"
                         }`}
                       >
                         <td className="px-2 py-1 text-center">
@@ -4581,20 +4582,20 @@ export function StationTrading({
                             className="accent-eve-accent"
                           />
                         </td>
-                        <td className="px-2 py-1 text-eve-text">{entry.typeName}</td>
-                        <td className="px-2 py-1 text-eve-dim">{entry.stationName}</td>
+                        <td className="px-2 py-1 text-fg">{entry.typeName}</td>
+                        <td className="px-2 py-1 text-fg-tertiary">{entry.stationName}</td>
                         <td className="px-2 py-1">
                           <span
-                            className={`inline-flex items-center px-1.5 py-0.5 rounded-sm border text-[10px] ${
+                            className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] ${
                               entry.mode === "ignored"
-                                ? "border-red-500/40 text-red-300 bg-red-950/30"
-                                : "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
+                                ? "bg-loss/15 text-loss"
+                                : "bg-eve-accent/15 text-eve-accent"
                             }`}
                           >
                             {entry.mode}
                           </span>
                         </td>
-                        <td className="px-2 py-1 text-eve-dim font-mono">
+                        <td className="px-2 py-1 text-fg-tertiary tabular-nums">
                           {new Date(entry.updatedAt).toLocaleString()}
                         </td>
                         <td className="px-2 py-1 text-right">
@@ -4603,7 +4604,7 @@ export function StationTrading({
                             onClick={() => {
                               void unhideRowsByKeys([entry.key]);
                             }}
-                            className="px-2 py-0.5 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[11px]"
+                            className="px-2 py-0.5 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors text-[11px]"
                           >
                             Unignore
                           </button>
@@ -4613,7 +4614,7 @@ export function StationTrading({
                   </tbody>
                 </table>
               ) : (
-                <div className="h-full flex items-center justify-center text-eve-dim text-xs">
+                <div className="h-full flex items-center justify-center text-fg-tertiary text-xs">
                   No hidden rows for current filter.
                 </div>
               )}
@@ -4684,20 +4685,20 @@ function StatusChip({
 }) {
   const toneClass =
     tone === "accent"
-      ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
+      ? "bg-eve-accent/15 text-eve-accent"
       : tone === "danger"
-        ? "border-red-500/50 bg-red-950/30 text-red-300"
+        ? "bg-loss/15 text-loss"
         : tone === "warning"
-          ? "border-amber-500/50 bg-amber-950/30 text-amber-200"
+          ? "bg-warn/15 text-warn"
           : tone === "success"
-            ? "border-emerald-500/50 bg-emerald-950/30 text-emerald-300"
-            : "border-eve-border/60 bg-eve-dark/50 text-eve-dim";
+            ? "bg-profit/15 text-profit"
+            : "bg-surface-2 text-fg-secondary";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm border font-mono tabular-nums ${toneClass}`}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md tabular-nums ${toneClass}`}
     >
       <span className="text-[10px] opacity-80">{label}</span>
-      <span className="text-[11px] text-eve-text font-semibold">{value}</span>
+      <span className="text-[11px] text-fg font-semibold">{value}</span>
     </span>
   );
 }
@@ -4717,11 +4718,11 @@ function PanelSectionHeader({
         <span className="text-[11px] text-eve-accent shrink-0">{icon}</span>
       )}
       <div className="min-w-0">
-        <h4 className="text-[11px] text-eve-text font-semibold truncate">
+        <h4 className="text-[11px] text-fg font-semibold truncate">
           {title}
         </h4>
         {subtitle && (
-          <p className="text-[10px] text-eve-dim truncate">{subtitle}</p>
+          <p className="text-[11px] text-fg-tertiary truncate">{subtitle}</p>
         )}
       </div>
     </div>
@@ -4738,7 +4739,7 @@ function ContextItem({
   return (
     <div
       onClick={onClick}
-      className="px-4 py-1.5 text-sm text-eve-text hover:bg-eve-accent/20 hover:text-eve-accent cursor-pointer transition-colors"
+      className="px-4 py-1.5 text-sm text-fg hover:bg-surface-2 cursor-pointer transition-colors"
     >
       {label}
     </div>
@@ -4835,13 +4836,13 @@ function SuggestedPriceCell({
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }) {
   if (!suggestion) {
-    return <span className="text-eve-dim">—</span>;
+    return <span className="text-fg-tertiary">—</span>;
   }
   const price = suggestion.suggested_price;
   const atTop = suggestion.position === 1;
   const priceCls = atTop
-    ? "text-eve-dim font-mono"
-    : "text-eve-accent font-mono";
+    ? "text-fg-tertiary tabular-nums"
+    : "text-eve-accent tabular-nums";
   return (
     <div className="inline-flex items-center gap-1.5 justify-end">
       {suggestion.warn_unprofitable_relist && (
