@@ -1,5 +1,6 @@
 import { useEffect, useRef, useId, useState } from "react";
 import { createPortal } from "react-dom";
+import { Maximize2, Minimize2, X } from "lucide-react";
 
 interface ModalProps {
   open: boolean;
@@ -63,13 +64,13 @@ export function Modal({
       <div
         className={
           fullscreen
-            ? "w-[calc(100vw-12px)] h-[calc(100vh-12px)] sm:w-[calc(100vw-24px)] sm:h-[calc(100vh-24px)] max-w-none max-h-none flex flex-col bg-eve-dark border border-eve-border rounded-sm shadow-2xl"
-            : `w-full ${width} mx-2 sm:mx-4 h-[95vh] sm:h-auto sm:max-h-[85vh] flex flex-col bg-eve-dark border border-eve-border rounded-t-lg sm:rounded-sm shadow-2xl`
+            ? "w-[calc(100vw-12px)] h-[calc(100vh-12px)] sm:w-[calc(100vw-24px)] sm:h-[calc(100vh-24px)] max-w-none max-h-none flex flex-col bg-surface-0 ring-1 ring-eve-border/60 rounded-[14px] shadow-2xl overflow-hidden"
+            : `w-full ${width} mx-2 sm:mx-4 h-[95vh] sm:h-auto sm:max-h-[85vh] flex flex-col bg-surface-0 ring-1 ring-eve-border/60 rounded-t-[14px] sm:rounded-[14px] shadow-2xl overflow-hidden`
         }
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-eve-border bg-eve-panel shrink-0">
-          <h2 id={titleId} className="text-xs sm:text-sm font-semibold text-eve-accent">
+        <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 border-b border-eve-border/40 shrink-0">
+          <h2 id={titleId} className="text-xs sm:text-sm font-semibold text-fg">
             {title}
           </h2>
           <div className="flex items-center gap-1">
@@ -79,18 +80,18 @@ export function Modal({
                 onClick={() => setFullscreen((v) => !v)}
                 aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
                 title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-                className="text-eve-dim hover:text-eve-accent transition-colors text-sm leading-none p-1"
+                className="rounded-md p-1.5 text-fg-tertiary transition-colors hover:bg-surface-2 hover:text-fg"
               >
-                {fullscreen ? "□" : "▣"}
+                {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
               </button>
             )}
             {showClose && (
               <button
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="text-eve-dim hover:text-eve-text transition-colors text-lg leading-none p-1"
+                className="rounded-md p-1.5 text-fg-tertiary transition-colors hover:bg-surface-2 hover:text-fg"
               >
-                &#10005;
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
