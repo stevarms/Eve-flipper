@@ -16,9 +16,9 @@ export function IndustryJobsTab({ jobs, formatIsk, formatDate, t }: IndustryJobs
 
   if (jobs.length === 0) {
     return (
-      <div className="border border-eve-border rounded-sm bg-eve-panel/40 p-6 text-center">
-        <div className="text-sm text-eve-text">{t("industryJobsNoLive")}</div>
-        <div className="mt-1 text-xs text-eve-dim">{t("industryJobsNoLiveHint")}</div>
+      <div className="rounded-[10px] bg-surface-1 p-6 text-center">
+        <div className="text-sm text-fg">{t("industryJobsNoLive")}</div>
+        <div className="mt-1 text-xs text-fg-tertiary">{t("industryJobsNoLiveHint")}</div>
       </div>
     );
   }
@@ -29,14 +29,14 @@ export function IndustryJobsTab({ jobs, formatIsk, formatDate, t }: IndustryJobs
         <StatCard label={t("industryJobsActive")} value={String(jobs.length)} />
         <StatCard label={t("industryJobsManufacturing")} value={String(summary.manufacturing)} />
         <StatCard label={t("industryJobsResearch")} value={String(summary.research)} />
-        <StatCard label={t("industryJobsCost")} value={`${formatIsk(summary.cost)} ISK`} color="text-eve-warning" />
-        <StatCard label={t("industryJobsNextDone")} value={summary.nextEnd ? formatDate(summary.nextEnd) : "-"} color="text-eve-accent" />
+        <StatCard label={t("industryJobsCost")} value={`${formatIsk(summary.cost)} ISK`} />
+        <StatCard label={t("industryJobsNextDone")} value={summary.nextEnd ? formatDate(summary.nextEnd) : "-"} />
       </div>
 
-      <section className="border border-eve-border rounded-sm overflow-hidden">
+      <section className="rounded-[10px] bg-surface-1 overflow-hidden">
         <table className="w-full text-xs">
-          <thead className="bg-eve-panel">
-            <tr className="text-eve-dim">
+          <thead>
+            <tr className="text-fg-tertiary">
               <th className="px-3 py-2 text-left">{t("industryJobsActivity")}</th>
               <th className="px-3 py-2 text-left">{t("colItemName")}</th>
               <th className="px-3 py-2 text-left">{t("industryJobsFacility")}</th>
@@ -51,13 +51,13 @@ export function IndustryJobsTab({ jobs, formatIsk, formatDate, t }: IndustryJobs
               const progress = jobProgress(job);
               const itemName = job.product_type_name || job.blueprint_type_name || `Type #${job.product_type_id || job.blueprint_type_id}`;
               return (
-                <tr key={job.job_id} className="group border-t border-eve-border/50 hover:bg-eve-panel/50">
+                <tr key={job.job_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
                   <td className="px-3 py-2">
-                    <span className="inline-flex px-1.5 py-0.5 rounded-sm border border-eve-border bg-eve-dark text-[10px] text-eve-dim">
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-[11px] font-medium ${activityChip(job.activity_id)}`}>
                       {activityLabel(job.activity_id)}
                     </span>
                   </td>
-                  <td className="max-w-[260px] px-3 py-2 text-eve-text">
+                  <td className="max-w-[260px] px-3 py-2 text-fg">
                     <ItemRef
                       typeId={job.product_type_id || job.blueprint_type_id}
                       name={itemName}
@@ -68,16 +68,16 @@ export function IndustryJobsTab({ jobs, formatIsk, formatDate, t }: IndustryJobs
                       marketLabel={t("openMarketHint")}
                     />
                   </td>
-                  <td className="px-3 py-2 text-eve-dim max-w-[220px] truncate" title={job.facility_name}>{job.facility_name || `#${job.facility_id}`}</td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-text">{job.runs.toLocaleString()}</td>
-                  <td className="px-3 py-2 text-right font-mono text-eve-warning">{formatIsk(job.cost)}</td>
+                  <td className="px-3 py-2 text-fg-secondary max-w-[220px] truncate" title={job.facility_name}>{job.facility_name || `#${job.facility_id}`}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">{job.runs.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-fg">{formatIsk(job.cost)}</td>
                   <td className="px-3 py-2 min-w-[140px]">
-                    <div className="h-1.5 bg-eve-dark border border-eve-border/60 rounded-sm overflow-hidden">
-                      <div className="h-full bg-eve-accent" style={{ width: `${progress}%` }} />
+                    <div className="h-1.5 bg-surface-2 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full bg-eve-accent" style={{ width: `${progress}%` }} />
                     </div>
-                    <div className="mt-1 text-[10px] text-eve-dim">{progress.toFixed(0)}% / {job.status}</div>
+                    <div className="mt-1 text-[11px] tabular-nums text-fg-tertiary">{progress.toFixed(0)}% / {job.status}</div>
                   </td>
-                  <td className="px-3 py-2 text-eve-dim text-[11px]">{formatDate(job.end_date)}</td>
+                  <td className="px-3 py-2 text-fg-tertiary text-[11px] tabular-nums">{formatDate(job.end_date)}</td>
                 </tr>
               );
             })}
@@ -108,6 +108,13 @@ function jobProgress(job: CharacterIndustryJob): number {
   const now = Date.now();
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
   return Math.max(0, Math.min(100, ((now - start) / (end - start)) * 100));
+}
+
+// Manufacturing and reactions build things, so they wear the manufacturing
+// violet the Ledger uses; research jobs stay neutral.
+function activityChip(activityID: number): string {
+  if (activityID === 1 || activityID === 9 || activityID === 11) return "bg-violet-500/15 text-violet-300";
+  return "bg-surface-2 text-fg-secondary";
 }
 
 function activityLabel(activityID: number): string {
