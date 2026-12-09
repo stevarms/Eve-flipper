@@ -1,5 +1,61 @@
 # Changelog
 
+## v1.18.0 - 2026-12-09
+
+### New look
+
+The whole app has been redesigned. Nothing you could do before has been
+removed from the screens you use, but some things moved.
+
+- **Sidebar instead of the tab strip.** Pages are grouped under Trade, Money,
+  Assets, Industry and Intel. Each page shows its sub-tabs as one switch in
+  its header: Find trades (Radius, Regional, Station, Contracts, Accumulate),
+  Ledger (Trade Journal, Transactions, Wallet), LP & FW, and so on. The
+  sidebar collapses to icons and remembers the choice.
+- **One theme.** Dark and light replace the six faction palettes and the
+  custom palette editor; Settings > Theme is now mode and font size. Older
+  saved palettes and layouts still load.
+- **Interface customisation removed.** Profile presets, the adaptive and
+  role-aware cockpit, workspace templates and the community gallery are gone.
+  Your other stored preferences are kept.
+- **Settings in five sections:** General, Fees & taxes, Characters, Scanners
+  and Data.
+- **Watchlist** is now a page in the sidebar instead of a popup.
+- **Find trades** folds the scan parameters into a one-line summary you click
+  to edit.
+- Every page and popup uses the same cards, buttons and green/amber/red for
+  profit, warnings and losses.
+
+### New: Home shows your net worth
+
+**Home** now opens on net worth across every character and their player
+corporations: wallets, assets at average market price, sell orders and buy
+order escrow. A daily snapshot builds the trend. It also shows where the ISK
+sits, who holds it (corporations can be left out), trading and manufacturing
+profit, daily profit, the best and worst items, and what needs attention.
+One 7d/30d/90d switch drives every figure. Blueprint copies are not valued.
+The old Today screen is the **Checklist** tab next to Home.
+
+### New: character groups
+
+Save named groups of characters in Settings > Characters and pick the active
+one in the top bar. All-character views (positions, orders, PI, ISK/h auto
+start/stop, the checklist) then follow that group. Net worth still counts
+everyone.
+
+### Security vault
+
+The app now sets up the standard, machine-protected vault by itself the first
+time, so the vault choice dialog is gone. If you chose a private vault, you
+still unlock it as before. "Keep ESI tokens out of the browser" is in
+Settings.
+
+### Fixes
+
+- Risk loss cards no longer show a doubled minus sign.
+- Manufacturing has its own colour in the Ledger instead of one close to the
+  Combined colour.
+
 ## v1.17.0 - 2026-12-07
 
 ### New: ISK/h tab
