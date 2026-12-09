@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.18.1 - 2026-12-09
+
+### Fix: app server could freeze after a restart
+
+Right after the app started, opening Home could freeze the app server: the
+top bar showed "App server: unreachable", station lists stayed empty and
+scans returned nothing until the app was restarted again. ESI was not
+involved. Reading the wallet journal (and the ISK/h past sessions list)
+waited on the app's own database while holding it. Both now finish reading
+before they decrypt anything, so the freeze can no longer happen.
+
 ## v1.18.0 - 2026-12-09
 
 ### New look
