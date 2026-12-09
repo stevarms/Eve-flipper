@@ -55,10 +55,10 @@ export function PricingHubPicker({ systemName, stationID: _stationID, onChange, 
             key={hub.key}
             type="button"
             onClick={() => onChange(hub.systemName, hub.stationID)}
-            className={`px-2 py-1 text-[11px] rounded-sm border transition-colors ${
+            className={`px-2 py-1 text-[11px] rounded-md transition-colors ${
               active
-                ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                : "border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80"
+                ? "bg-eve-accent/15 text-eve-accent"
+                : "border-eve-border text-fg-tertiary hover:text-fg hover:border-eve-border/80"
             }`}
           >
             {hub.shortLabel}
@@ -86,7 +86,7 @@ export function PricingHubPicker({ systemName, stationID: _stationID, onChange, 
   return (
     <div className="flex flex-wrap gap-3">
       <div className="flex flex-col gap-1 w-fit min-w-44">
-        <label className="text-[11px] text-eve-dim font-medium">
+        <label className="text-[11px] text-fg-tertiary font-medium">
           {t("industryScannerPricingSystemLabel")}
         </label>
         <div className="w-72">
@@ -100,7 +100,7 @@ export function PricingHubPicker({ systemName, stationID: _stationID, onChange, 
         </div>
       </div>
       <div className="flex flex-col gap-1 w-fit min-w-44">
-        <label className="text-[11px] text-eve-dim font-medium">
+        <label className="text-[11px] text-fg-tertiary font-medium">
           {t("industryScannerPricingHubsLabel")}
         </label>
         {hubChips}

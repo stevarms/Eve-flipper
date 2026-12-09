@@ -440,14 +440,14 @@ function BookLadder({
             >
               {isk(level.price)}
             </div>
-            <div className="relative h-full flex-1 overflow-hidden rounded-sm bg-surface-2">
+            <div className="relative h-full flex-1 overflow-hidden rounded-md bg-surface-2">
               <div
                 className={
                   level.is_player
-                    ? "absolute inset-y-0 left-0 rounded-sm bg-eve-accent/30"
+                    ? "absolute inset-y-0 left-0 rounded-md bg-eve-accent/30"
                     : isBuy
-                      ? "absolute inset-y-0 left-0 rounded-sm bg-profit/15"
-                      : "absolute inset-y-0 left-0 rounded-sm bg-loss/15"
+                      ? "absolute inset-y-0 left-0 rounded-md bg-profit/15"
+                      : "absolute inset-y-0 left-0 rounded-md bg-loss/15"
                 }
                 style={{ width: `${(level.volume / maxVolume) * 100}%` }}
               />

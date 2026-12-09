@@ -63,7 +63,7 @@ export function CapitalBar({
   const total = capital.total_isk;
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1 p-3">
+    <section className="rounded-md border border-eve-border bg-surface-1 p-3">
       <header className="mb-2 flex items-baseline justify-between gap-3">
         <h2 className="font-ui text-t-title font-semibold text-fg">{t("todayMoneyTitle")}</h2>
         <span className="font-num tnum text-t-body text-fg-secondary">{formatISK(total)}</span>
@@ -71,7 +71,7 @@ export function CapitalBar({
 
       {total > 0 && (
         <>
-          <div className="flex h-3 w-full overflow-hidden rounded-sm bg-surface-3">
+          <div className="flex h-3 w-full overflow-hidden rounded-md bg-surface-3">
             {segments.map((s) =>
               s.value > 0 ? (
                 <div
@@ -87,7 +87,7 @@ export function CapitalBar({
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
             {segments.map((s) => (
               <li key={s.key} className="flex items-center gap-1.5">
-                <span className={cn("h-2.5 w-2.5 rounded-sm", s.className)} aria-hidden="true" />
+                <span className={cn("h-2.5 w-2.5 rounded-md", s.className)} aria-hidden="true" />
                 <span className="font-ui text-t-caption text-fg-tertiary">{s.label}</span>
                 <span className="font-num tnum text-t-caption text-fg-secondary">
                   {formatISK(s.value)}

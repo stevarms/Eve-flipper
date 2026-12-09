@@ -35,8 +35,8 @@ export function WalletsSection({
 
   return (
     <div className="space-y-4">
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-1">{t("corpTotalBalance")}</div>
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-1">{t("corpTotalBalance")}</div>
         <div className="text-2xl font-bold text-eve-accent">{formatIsk(totalBalance)} ISK</div>
       </div>
       <div className="space-y-2">
@@ -47,37 +47,37 @@ export function WalletsSection({
             <div key={w.division}>
               <button
                 onClick={() => toggleDivision(w.division)}
-                className={`w-full bg-eve-panel border rounded-sm p-3 flex items-center gap-4 transition-colors hover:border-eve-accent/50 ${
+                className={`w-full bg-surface-1 border rounded-md p-3 flex items-center gap-4 transition-colors hover:border-eve-accent/50 ${
                   isExpanded ? "border-eve-accent" : "border-eve-border"
                 }`}
               >
-                <div className="w-8 h-8 flex items-center justify-center bg-eve-accent/10 rounded-sm text-eve-accent text-sm font-bold">
+                <div className="w-8 h-8 flex items-center justify-center bg-eve-accent/10 rounded-md text-eve-accent text-sm font-bold">
                   {w.division}
                 </div>
                 <div className="flex-1 text-left">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm text-eve-text font-medium">{w.name}</span>
+                    <span className="text-sm text-fg font-medium">{w.name}</span>
                     <span className="text-sm text-eve-accent font-bold">{formatIsk(w.balance)} ISK</span>
                   </div>
-                  <div className="h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-surface-2 rounded-full overflow-hidden">
                     <div className="h-full bg-eve-accent/60 rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                 </div>
-                <svg className={`w-4 h-4 text-eve-dim transition-transform ${isExpanded ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg className={`w-4 h-4 text-fg-tertiary transition-transform ${isExpanded ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               {isExpanded && (
-                <div className="bg-eve-dark/60 border border-eve-border border-t-0 rounded-b-sm p-3">
+                <div className="bg-surface-2 border-t-0 rounded-b-sm p-3">
                   {journalLoading ? (
                     <LoadingBlock label={t("corpJournalLoading")} className="py-4" />
                   ) : journal.length === 0 ? (
-                    <div className="text-center text-eve-dim text-xs py-4">No journal entries</div>
+                    <div className="text-center text-fg-tertiary text-xs py-4">No journal entries</div>
                   ) : (
-                    <div className="border border-eve-border rounded-sm overflow-hidden max-h-80 overflow-y-auto">
+                    <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-80 overflow-y-auto">
                       <table className="w-full text-xs">
-                        <thead className="bg-eve-panel sticky top-0">
-                          <tr className="text-eve-dim">
+                        <thead className="bg-surface-1 sticky top-0">
+                          <tr className="text-fg-tertiary">
                             <th className="px-2 py-1.5 text-left">Date</th>
                             <th className="px-2 py-1.5 text-left">Type</th>
                             <th className="px-2 py-1.5 text-left">From</th>
@@ -87,20 +87,20 @@ export function WalletsSection({
                         </thead>
                         <tbody>
                           {journal.slice(0, 50).map((j) => (
-                            <tr key={j.id} className="border-t border-eve-border/30 hover:bg-eve-panel/50">
-                              <td className="px-2 py-1.5 text-eve-dim whitespace-nowrap">
+                            <tr key={j.id} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+                              <td className="px-2 py-1.5 text-fg-tertiary whitespace-nowrap">
                                 {j.date.slice(0, 10)}
                               </td>
-                              <td className="px-2 py-1.5 text-eve-dim max-w-[140px] truncate" title={j.ref_type}>
+                              <td className="px-2 py-1.5 text-fg-tertiary max-w-[140px] truncate" title={j.ref_type}>
                                 {j.ref_type.replace(/_/g, " ")}
                               </td>
-                              <td className="px-2 py-1.5 text-eve-text max-w-[120px] truncate" title={j.first_party_name}>
+                              <td className="px-2 py-1.5 text-fg max-w-[120px] truncate" title={j.first_party_name}>
                                 {j.first_party_name || "—"}
                               </td>
-                              <td className={`px-2 py-1.5 text-right font-mono ${j.amount >= 0 ? "text-eve-profit" : "text-eve-error"}`}>
+                              <td className={`px-2 py-1.5 text-right tabular-nums ${j.amount >= 0 ? "text-profit" : "text-loss"}`}>
                                 {j.amount >= 0 ? "+" : ""}{formatIsk(j.amount)}
                               </td>
-                              <td className="px-2 py-1.5 text-right text-eve-dim font-mono">
+                              <td className="px-2 py-1.5 text-right text-fg-tertiary tabular-nums">
                                 {formatIsk(j.balance)}
                               </td>
                             </tr>
@@ -108,7 +108,7 @@ export function WalletsSection({
                         </tbody>
                       </table>
                       {journal.length > 50 && (
-                        <div className="text-center text-eve-dim text-[10px] py-1 bg-eve-panel">
+                        <div className="text-center text-fg-tertiary text-[11px] py-1 bg-surface-1">
                           +{journal.length - 50} more entries
                         </div>
                       )}

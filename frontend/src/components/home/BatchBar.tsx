@@ -37,7 +37,7 @@ export function BatchBar({ batches }: { batches: TodayBatch[] }) {
   if (batches.length === 0) return null;
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1 p-3">
+    <section className="rounded-md border border-eve-border bg-surface-1 p-3">
       <h2 className="mb-2 font-ui text-t-title font-semibold text-fg">{t("todayBatchTitle")}</h2>
       <ul className="flex flex-col gap-2">
         {batches.map((b) => {

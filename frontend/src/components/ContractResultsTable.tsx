@@ -1573,7 +1573,7 @@ function ContextItem({ label, onClick }: { label: string; onClick: () => void })
   return (
     <div
       onClick={onClick}
-      className="px-4 py-1.5 text-sm text-fg hover:bg-eve-accent/20 hover:text-eve-accent cursor-pointer transition-colors"
+      className="px-4 py-1.5 text-sm text-fg hover:bg-surface-2 cursor-pointer transition-colors"
     >
       {label}
     </div>

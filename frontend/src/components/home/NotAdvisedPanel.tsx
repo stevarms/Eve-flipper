@@ -32,7 +32,7 @@ export function NotAdvisedPanel({
   if (actions.length === 0) return null;
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1">
+    <section className="rounded-md border border-eve-border bg-surface-1">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

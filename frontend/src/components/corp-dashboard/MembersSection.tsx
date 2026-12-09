@@ -57,10 +57,10 @@ export function MembersSection({
 
   const categories = [
     { label: t("corpMiners"), value: ms.miners, color: "bg-blue-400" },
-    { label: t("corpRatters"), value: ms.ratters, color: "bg-emerald-400" },
-    { label: t("corpTraders"), value: ms.traders, color: "bg-amber-400" },
+    { label: t("corpRatters"), value: ms.ratters, color: "bg-profit" },
+    { label: t("corpTraders"), value: ms.traders, color: "bg-warn" },
     { label: t("corpIndustrialists"), value: ms.industrialists, color: "bg-purple-400" },
-    { label: t("corpPvPers"), value: ms.pvpers, color: "bg-red-400" },
+    { label: t("corpPvPers"), value: ms.pvpers, color: "bg-loss" },
     { label: t("corpOther"), value: ms.other, color: "bg-gray-400" },
   ];
   const total = ms.total_members || 1;
@@ -98,19 +98,19 @@ export function MembersSection({
       {/* Activity summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <KpiCard label={t("corpMembers")} value={String(ms.total_members)} />
-        <KpiCard label={t("corpMembersActive7d")} value={String(ms.active_last_7d)} color="text-emerald-400" />
+        <KpiCard label={t("corpMembersActive7d")} value={String(ms.active_last_7d)} color="text-profit" />
         <KpiCard label={t("corpMembersActive30d")} value={String(ms.active_last_30d)} color="text-eve-accent" />
-        <KpiCard label={t("corpMembersInactive")} value={String(ms.inactive_30d)} color="text-eve-error" />
+        <KpiCard label={t("corpMembersInactive")} value={String(ms.inactive_30d)} color="text-loss" />
       </div>
 
       {/* Category breakdown bar */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-3">{t("corpMemberBreakdown")}</div>
-        <div className="flex h-6 rounded-sm overflow-hidden">
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-3">{t("corpMemberBreakdown")}</div>
+        <div className="flex h-6 rounded-md overflow-hidden">
           {categories.filter((c) => c.value > 0).map((c, i) => (
             <div
               key={i}
-              className={`${c.color} flex items-center justify-center text-[9px] font-bold text-black/70`}
+              className={`${c.color} flex items-center justify-center text-[11px] font-bold text-black/70`}
               style={{ width: `${(c.value / total) * 100}%` }}
               title={`${c.label}: ${c.value}`}
             >
@@ -120,8 +120,8 @@ export function MembersSection({
         </div>
         <div className="flex flex-wrap gap-3 mt-3">
           {categories.filter((c) => c.value > 0).map((c, i) => (
-            <div key={i} className="flex items-center gap-1.5 text-xs text-eve-dim">
-              <div className={`w-2.5 h-2.5 rounded-sm ${c.color}`} />
+            <div key={i} className="flex items-center gap-1.5 text-xs text-fg-tertiary">
+              <div className={`w-2.5 h-2.5 rounded-md ${c.color}`} />
               {c.label} ({c.value})
             </div>
           ))}
@@ -129,29 +129,29 @@ export function MembersSection({
       </div>
 
       {/* Top Contributors */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-3">{t("corpTopContributors")}</div>
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-3">{t("corpTopContributors")}</div>
         <TopContributorsTable contributors={dashboard.top_contributors} formatIsk={formatIsk} />
       </div>
 
       {/* Full member list */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
+      <div className="bg-surface-1 rounded-[10px] p-4">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-[10px] text-eve-dim">{t("corpMembers")} ({members.length})</div>
+          <div className="text-[11px] text-fg-tertiary">{t("corpMembers")} ({members.length})</div>
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text placeholder:text-eve-dim/50 w-48 focus:border-eve-accent outline-none"
+            className="px-2 py-1 text-xs bg-surface-2 rounded-md text-fg placeholder:text-fg-tertiary/50 w-48 focus:border-eve-accent outline-none"
           />
         </div>
         {membersLoading ? (
           <LoadingBlock label={t("corpMembersLoading")} />
         ) : (
-          <div className="border border-eve-border rounded-sm overflow-hidden max-h-[500px] overflow-y-auto">
+          <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-[500px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-eve-panel sticky top-0 text-eve-dim">
+              <thead className="bg-surface-1 sticky top-0 text-fg-tertiary">
                 <tr>
                   <th className="px-2 py-1.5 w-6"></th>
                   <SortHeader label="Name" field="name" />
@@ -164,27 +164,27 @@ export function MembersSection({
                 {filteredMembers.map((m) => {
                   const online = isOnline(m);
                   return (
-                    <tr key={m.character_id} className="border-t border-eve-border/30 hover:bg-eve-panel/50">
+                    <tr key={m.character_id} className="border-t border-eve-border/40 hover:bg-surface-2/70">
                       <td className="px-2 py-1.5 text-center">
-                        <span className={`inline-block w-2 h-2 rounded-full ${online ? "bg-emerald-400" : "bg-eve-dim/30"}`} />
+                        <span className={`inline-block w-2 h-2 rounded-full ${online ? "bg-profit" : "bg-eve-dim/30"}`} />
                       </td>
                       <td className="px-2 py-1.5">
                         <div className="flex items-center gap-2">
                           <img
                             src={`https://images.evetech.net/characters/${m.character_id}/portrait?size=32`}
                             alt=""
-                            className="w-5 h-5 rounded-sm"
+                            className="w-5 h-5 rounded-md"
                           />
-                          <span className="text-eve-text font-medium">{m.name}</span>
+                          <span className="text-fg font-medium">{m.name}</span>
                         </div>
                       </td>
-                      <td className={`px-2 py-1.5 ${online ? "text-emerald-400" : "text-eve-dim"}`}>
+                      <td className={`px-2 py-1.5 ${online ? "text-profit" : "text-fg-tertiary"}`}>
                         {timeSince(m.last_login)}
                       </td>
-                      <td className="px-2 py-1.5 text-eve-dim max-w-[140px] truncate" title={m.ship_name}>
+                      <td className="px-2 py-1.5 text-fg-tertiary max-w-[140px] truncate" title={m.ship_name}>
                         {m.ship_name || "—"}
                       </td>
-                      <td className="px-2 py-1.5 text-eve-dim max-w-[120px] truncate" title={m.system_name}>
+                      <td className="px-2 py-1.5 text-fg-tertiary max-w-[120px] truncate" title={m.system_name}>
                         {m.system_name || "—"}
                       </td>
                     </tr>

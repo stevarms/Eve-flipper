@@ -11,7 +11,7 @@ interface Props {
 }
 
 const tabTone: Record<IndustryJobsWorkspaceTab, string> = {
-  guide: "border-emerald-500/40",
+  guide: "border-profit/40",
   planning: "border-cyan-500/40",
   operations: "border-fuchsia-500/40",
 };
@@ -44,9 +44,9 @@ export function IndustryJobsWorkspaceNav({
   ];
 
   return (
-    <div className="mt-2 border border-eve-border/40 rounded-sm p-2 bg-eve-dark/20">
+    <div className="mt-2 rounded-[10px] bg-surface-1 p-2 bg-surface-2/20">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-sm border border-eve-border overflow-hidden">
+        <div className="inline-flex rounded-md border border-eve-border overflow-hidden">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -55,7 +55,7 @@ export function IndustryJobsWorkspaceNav({
               className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === tab.id
                   ? `bg-eve-accent/20 text-eve-accent ${tabTone[tab.id]}`
-                  : "bg-eve-panel text-eve-dim hover:text-eve-text"
+                  : "bg-surface-1 text-fg-tertiary hover:text-fg"
               }`}
               title={tab.hint}
             >
@@ -64,18 +64,18 @@ export function IndustryJobsWorkspaceNav({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-          <span className="px-1.5 py-0.5 rounded-sm border border-yellow-500/40 text-yellow-300 bg-yellow-500/10">
+          <span className="px-1.5 py-0.5 rounded-md border text-warn bg-warn/10">
             warnings:{warningsCount}
           </span>
-          <span className="px-1.5 py-0.5 rounded-sm border border-red-500/40 text-red-300 bg-red-500/10">
+          <span className="px-1.5 py-0.5 rounded-md border text-loss bg-loss/10">
             missing bp:{missingBindings}
           </span>
-          <span className="px-1.5 py-0.5 rounded-sm border border-blue-500/40 text-blue-300 bg-blue-500/10">
+          <span className="px-1.5 py-0.5 rounded-md border border-blue-500/40 text-blue-300 bg-blue-500/10">
             active jobs:{activeJobs}
           </span>
         </div>
       </div>
-      <div className="mt-1 text-[10px] text-eve-dim">{t("industryJobsWorkspaceHint")}</div>
+      <div className="mt-1 text-[11px] text-fg-tertiary">{t("industryJobsWorkspaceHint")}</div>
     </div>
   );
 }

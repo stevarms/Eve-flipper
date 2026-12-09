@@ -21,9 +21,9 @@ export function IndustrySummaryCard({
       className={`rounded-[10px] bg-surface-1 p-3 ${tooltip ? "cursor-help" : ""}`}
       title={tooltip}
     >
-      <div className="text-[10px] text-eve-dim mb-1">{label}</div>
-      <div className={`text-lg font-mono font-semibold ${color}`}>{value}</div>
-      {subtext && <div className="text-xs text-eve-dim">{subtext}</div>}
+      <div className="text-[11px] text-fg-tertiary mb-1">{label}</div>
+      <div className={`text-lg tabular-nums font-semibold ${color}`}>{value}</div>
+      {subtext && <div className="text-xs text-fg-tertiary">{subtext}</div>}
     </div>
   );
 }

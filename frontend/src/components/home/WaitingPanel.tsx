@@ -27,7 +27,7 @@ export function WaitingPanel({
   if (rows.length === 0) return null;
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1">
+    <section className="rounded-md border border-eve-border bg-surface-1">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-eve-border px-3 py-2">
         <h2 className="font-ui text-t-body font-medium text-fg">
           {t("todayWaitingTitle", { n: String(rows.length) })}
@@ -56,7 +56,7 @@ export function WaitingPanel({
               <span className="font-num tnum text-t-cell text-fg-tertiary">
                 {formatISK(row.market_price)}
               </span>
-              <span className="h-1 w-16 overflow-hidden rounded-sm bg-surface-3">
+              <span className="h-1 w-16 overflow-hidden rounded-md bg-surface-3">
                 <span
                   className="block h-full bg-eve-accent"
                   style={{ width: `${Math.max(2, Math.min(100, row.target_progress_pct))}%` }}

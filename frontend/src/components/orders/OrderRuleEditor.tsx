@@ -123,7 +123,7 @@ export function OrderRuleEditor({
     : (row.target_price ?? 0) > 0;
 
   return (
-    <section className="mt-3 rounded-sm border border-eve-border bg-surface-2 p-2.5">
+    <section className="mt-3 rounded-md border border-eve-border bg-surface-2 p-2.5">
       <h3 className="font-ui text-t-body font-medium text-fg">{t("ordersRuleTitle")}</h3>
       <p className="mb-2 font-ui text-t-caption text-fg-tertiary">{t("ordersRuleHint")}</p>
 
@@ -214,9 +214,9 @@ export function OrderRuleEditor({
                       setPercentile(c.percentile);
                     }}
                     className={cn(
-                      "rounded-sm border px-1.5 py-1 text-left font-ui text-t-caption",
+                      "rounded-md border px-1.5 py-1 text-left font-ui text-t-caption",
                       percentile === c.percentile
-                        ? "border-eve-accent bg-eve-accent/15 text-fg"
+                        ? "bg-eve-accent/15 text-fg"
                         : "border-eve-border bg-surface-3 text-fg-secondary hover:bg-surface-1",
                     )}
                   >

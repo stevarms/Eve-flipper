@@ -126,10 +126,10 @@ function ToastItem({ toast, onRemove }: { toast: ToastMessage; onRemove: (id: nu
   // bleed through (white-on-white unreadable). Use near-black darkened variants
   // so the type still reads visually while the fg text stays legible.
   const typeStyles: Record<ToastType, string> = {
-    info: "border-eve-accent/60 bg-eve-panel",
-    success: "border-green-500/60 bg-green-950",
-    error: "border-eve-error/60 bg-red-950",
-    warning: "border-yellow-500/60 bg-yellow-950",
+    info: "border-eve-accent/60 bg-surface-1",
+    success: "bg-profit/10",
+    error: "border-loss/60 bg-loss/10",
+    warning: "bg-warn/10",
   };
 
   const iconMap: Record<ToastType, string> = {
@@ -141,10 +141,10 @@ function ToastItem({ toast, onRemove }: { toast: ToastMessage; onRemove: (id: nu
 
   return (
     <div
-      className={`flex items-center gap-2 px-4 py-3 border rounded-sm shadow-eve-glow text-xs text-eve-text pointer-events-auto
+      className={`flex items-center gap-2 px-4 py-3 border rounded-md shadow-xl text-xs text-fg pointer-events-auto
         transition-all duration-300 ${typeStyles[type]} ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
     >
-      <span className={type === "success" ? "text-green-400" : type === "error" ? "text-eve-error" : ""}>
+      <span className={type === "success" ? "text-profit" : type === "error" ? "text-loss" : ""}>
         {iconMap[type]}
       </span>
       <span>{text}</span>

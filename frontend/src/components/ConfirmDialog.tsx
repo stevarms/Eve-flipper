@@ -87,9 +87,9 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="max-w-md w-full mx-2 sm:mx-4 bg-eve-dark border border-eve-border rounded-sm shadow-2xl">
+      <div className="max-w-md w-full mx-2 sm:mx-4 bg-surface-2 rounded-md shadow-2xl">
         {/* Header */}
-        <div className="px-4 py-3 border-b border-eve-border bg-eve-panel">
+        <div className="px-4 py-3 border-b border-eve-border bg-surface-1">
           <h2 id="confirm-dialog-title" className="text-sm font-semibold text-eve-accent">
             {title}
           </h2>
@@ -97,7 +97,7 @@ export function ConfirmDialog({
 
         {/* Content */}
         <div className="px-4 py-4">
-          <p className="text-sm text-eve-text mb-4">{message}</p>
+          <p className="text-sm text-fg mb-4">{message}</p>
 
           {inputType && (
             <input
@@ -107,7 +107,7 @@ export function ConfirmDialog({
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={inputPlaceholder}
-              className="w-full px-3 py-2 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm
+              className="w-full px-3 py-2 bg-surface-0 border border-eve-border rounded-md text-fg text-sm
                          focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                          transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
@@ -115,20 +115,20 @@ export function ConfirmDialog({
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-2 px-4 py-3 border-t border-eve-border bg-eve-panel">
+        <div className="flex justify-end gap-2 px-4 py-3 border-t border-eve-border bg-surface-1">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-medium rounded-sm border border-eve-border
-                       text-eve-dim hover:text-eve-text hover:border-eve-accent/50
+            className="px-4 py-1.5 text-xs font-medium rounded-md border border-eve-border
+                       text-fg-tertiary hover:text-fg hover:border-eve-accent/50
                        transition-colors"
           >
             {cancelText}
           </button>
           <button
             onClick={handleConfirm}
-            className={`px-4 py-1.5 text-xs font-semibold rounded-sm transition-colors
+            className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-colors
               ${variant === "danger"
-                ? "bg-eve-error/80 text-white hover:bg-eve-error"
+                ? "bg-loss/80 text-white hover:bg-loss"
                 : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover"
               }`}
           >

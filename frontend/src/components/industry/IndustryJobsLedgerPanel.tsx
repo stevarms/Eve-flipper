@@ -32,11 +32,11 @@ export function IndustryJobsLedgerPanel({
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="text-[13px] font-semibold text-fg">{t("industryLedgerTitle")}</div>
           {ledgerProjectsLoading && (
-            <span className="text-[10px] text-eve-dim">{t("industryLedgerSyncingProjects")}</span>
+            <span className="text-[11px] text-fg-tertiary">{t("industryLedgerSyncingProjects")}</span>
           )}
         </div>
         {!isLoggedIn ? (
-          <div className="text-xs text-eve-dim">{t("industryLedgerLoginRequired")}</div>
+          <div className="text-xs text-fg-tertiary">{t("industryLedgerLoginRequired")}</div>
         ) : (
           <>
             <IndustryJobsProjectHeader {...projectHeaderProps} />

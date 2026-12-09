@@ -141,7 +141,7 @@ export function RunPanel({
   const minutesLeft = todayMinutes(secondsRemaining);
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1">
+    <section className="rounded-md border border-eve-border bg-surface-1">
       {/* Where you are in the session, and where you are in space. */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-eve-border px-3 py-2">
         <span className="font-ui text-t-caption text-fg-tertiary">
@@ -315,7 +315,7 @@ export function RunPanel({
 /** The key that triggers the button it sits inside. */
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="ml-1 rounded-sm border border-current/30 px-1 font-num text-t-caption opacity-70">
+    <kbd className="ml-1 rounded-md border border-current/30 px-1 font-num text-t-caption opacity-70">
       {children}
     </kbd>
   );

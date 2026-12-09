@@ -43,7 +43,7 @@ function TaxProfileField({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label
-        className={`block min-w-0 text-[11px] font-medium text-eve-dim ${
+        className={`block min-w-0 text-[11px] font-medium text-fg-tertiary ${
           compact ? "h-4 whitespace-nowrap overflow-hidden text-ellipsis leading-4" : ""
         }`}
         title={label}
@@ -143,12 +143,12 @@ export function TaxProfileEditor({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-eve-accent text-sm">%</span>
-            <h3 className="text-sm font-semibold text-eve-text">
+            <h3 className="text-sm font-semibold text-fg">
               {title}
             </h3>
           </div>
           {!compact && (
-            <p className="mt-1 text-xs text-eve-dim max-w-3xl">
+            <p className="mt-1 text-xs text-fg-tertiary max-w-3xl">
               {subtitle}
             </p>
           )}
@@ -158,7 +158,7 @@ export function TaxProfileEditor({
           disabled={!isLoggedIn || loading || disabled}
           onClick={() => void syncFromESI()}
           title={isLoggedIn ? "Auto-fill from Accounting and Broker Relations skill levels" : "Login via ESI to use skill sync"}
-          className="px-2.5 py-1 rounded-sm border border-eve-accent/40 bg-eve-accent/10 text-[11px] font-semibold text-eve-accent hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          className="px-2.5 py-1 rounded-md rounded-[10px] bg-eve-accent/10 text-[11px] font-semibold text-eve-accent hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? "Syncing…" : "Sync ESI skills"}
         </button>
@@ -175,8 +175,8 @@ export function TaxProfileEditor({
         }
       >
         <TaxProfileField label={compact ? "Split fees" : t("splitTradeFees")} compact={compact}>
-          <div className="h-[34px] px-2.5 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm flex items-center justify-between gap-3">
-            <span className="text-eve-dim text-xs truncate">
+          <div className="h-[34px] px-2.5 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg text-sm flex items-center justify-between gap-3">
+            <span className="text-fg-tertiary text-xs truncate">
               {compact ? (tax.split_trade_fees ? "On" : "Off") : tax.split_trade_fees ? "Split" : "Legacy"}
             </span>
             <SettingsCheckbox checked={tax.split_trade_fees} onChange={setSplit} />
@@ -246,15 +246,15 @@ export function TaxProfileEditor({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-eve-dim">
-        <span className="px-2 py-1 border border-eve-border/60 bg-eve-dark/45 rounded-sm">
-          Buy cost: <span className="text-eve-text font-mono">{buyFee.toFixed(2)}%</span>
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-tertiary">
+        <span className="px-2 py-1 rounded-md bg-surface-2/60 rounded-md">
+          Buy cost: <span className="text-fg tabular-nums">{buyFee.toFixed(2)}%</span>
         </span>
-        <span className="px-2 py-1 border border-eve-border/60 bg-eve-dark/45 rounded-sm">
-          Sell cost: <span className="text-eve-text font-mono">{sellFee.toFixed(2)}%</span>
+        <span className="px-2 py-1 rounded-md bg-surface-2/60 rounded-md">
+          Sell cost: <span className="text-fg tabular-nums">{sellFee.toFixed(2)}%</span>
         </span>
         {message && (
-          <span className={`font-mono ${message.includes("failed") ? "text-eve-error" : "text-eve-success"}`}>
+          <span className={`tabular-nums ${message.includes("failed") ? "text-loss" : "text-profit"}`}>
             {message}
           </span>
         )}

@@ -797,7 +797,7 @@ export function SPFarmCard({
               </thead>
               <tbody>
                 {fleetRows.map((row) => (
-                  <tr key={row.index} className="border-b border-eve-border/20">
+                  <tr key={row.index} className="border-b border-eve-border/40">
                     <td className="py-1.5 px-2 text-fg">{t("plexSpfarmAccountShort", { index: row.index + 1 })}</td>
                     <td className="py-1.5 px-2 text-right tabular-nums text-fg w-[88px]">
                       <input
@@ -952,7 +952,7 @@ export function SPFarmCard({
               </thead>
               <tbody>
                 {comparisonRows.map((row) => (
-                  <tr key={row.id} className={`border-b border-eve-border/30 ${row.id === profileId ? "bg-eve-accent/5" : ""}`}>
+                  <tr key={row.id} className={`border-b border-eve-border/40 ${row.id === profileId ? "bg-eve-accent/5" : ""}`}>
                     <td className="py-1.5 px-2 text-fg">{formatProfileLabel(row.attrs, row.implants)}</td>
                     <td className="py-1.5 px-2 text-right tabular-nums text-fg">{row.spPerHour.toLocaleString()}</td>
                     <td className="py-1.5 px-2 text-right tabular-nums text-fg">{row.extractors.toFixed(2)}</td>

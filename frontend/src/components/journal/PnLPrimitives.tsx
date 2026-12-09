@@ -529,7 +529,7 @@ export function SlotEfficiencyTable({
                     (row.slot_efficiency_score ?? 0) >= 70
                       ? "border-profit/40 text-profit bg-profit/10"
                       : (row.slot_efficiency_score ?? 0) >= 45
-                        ? "border-eve-accent/40 text-eve-accent bg-eve-accent/10"
+                        ? "bg-eve-accent/15 text-eve-accent"
                         : "border-loss/40 text-loss bg-loss/10"
                   }`}>
                     {row.review}

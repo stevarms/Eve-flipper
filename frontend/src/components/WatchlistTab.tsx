@@ -733,7 +733,7 @@ export function WatchlistTab({
                     />
                     <button type="button" onClick={() => moveColumn(col.key, -1)} className="text-fg-tertiary hover:text-fg">&lt;</button>
                     <button type="button" onClick={() => moveColumn(col.key, 1)} className="text-fg-tertiary hover:text-fg">&gt;</button>
-                    <span className="min-w-0 flex-1 truncate text-eve-text">{col.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-fg">{col.label}</span>
                     <button
                       type="button"
                       onClick={() => toggleColumnPin(col.key)}
@@ -918,7 +918,7 @@ export function WatchlistTab({
                 type="checkbox"
                 checked={editorEnabled}
                 onChange={(e) => setEditorEnabled(e.target.checked)}
-                className="rounded border-eve-border bg-eve-input text-eve-accent focus:ring-eve-accent/40"
+                className="rounded border-eve-border bg-surface-0 text-eve-accent focus:ring-eve-accent/40"
               />
               <span>{t("watchlistAlertEnable")}</span>
             </label>
@@ -972,7 +972,7 @@ export function WatchlistTab({
               </button>
               <button
                 onClick={saveAlertEditor}
-                className="px-3 py-1.5 border border-eve-accent/40 bg-eve-accent/10 rounded-md text-xs text-eve-accent hover:bg-eve-accent/20 transition-colors"
+                className="px-3 py-1.5 rounded-[10px] bg-eve-accent/10 rounded-md text-xs text-eve-accent hover:bg-eve-accent/20 transition-colors"
               >
                 {t("presetSaveBtn")}
               </button>
@@ -1039,7 +1039,7 @@ export function WatchlistTab({
                     className="w-full px-2 py-1 rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
                   />
                 </div>
-                <div className="mt-1 text-[10px] text-fg-tertiary">{t("alertConfigTelegramHint")}</div>
+                <div className="mt-1 text-[11px] text-fg-tertiary">{t("alertConfigTelegramHint")}</div>
               </div>
               <label className="flex items-center gap-3 p-2 rounded-md bg-surface-2">
                 <input
@@ -1058,7 +1058,7 @@ export function WatchlistTab({
                   placeholder={t("alertConfigDiscordWebhook")}
                   className="w-full px-2 py-1 rounded-md border border-eve-border bg-surface-0 text-fg text-xs"
                 />
-                <div className="mt-1 text-[10px] text-fg-tertiary">{t("alertConfigDiscordHint")}</div>
+                <div className="mt-1 text-[11px] text-fg-tertiary">{t("alertConfigDiscordHint")}</div>
               </div>
               <label className="flex items-center gap-3 p-2 rounded-md bg-surface-2">
                 <input
@@ -1083,13 +1083,13 @@ export function WatchlistTab({
                 <button
                   onClick={handleTestAlert}
                   disabled={alertTestLoading}
-                  className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors disabled:opacity-50"
                 >
                   {alertTestLoading ? `${t("loading")}...` : t("alertConfigTest")}
                 </button>
                 <button
                   onClick={() => setShowAlertConfig(false)}
-                  className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                  className="px-3 py-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors"
                 >
                   {t("dialogOk")}
                 </button>

@@ -41,7 +41,7 @@ export function RouteSafetyBadge({ from, to, minSec = 0 }: Props) {
       <button
         onClick={handleClick}
         title="Check route safety"
-        className="inline-flex items-center gap-0.5 text-[10px] text-eve-dim hover:text-eve-accent transition-colors bg-transparent border-0 cursor-pointer px-1 py-0.5 rounded leading-none whitespace-nowrap"
+        className="inline-flex items-center gap-0.5 text-[11px] text-fg-tertiary hover:text-eve-accent transition-colors bg-transparent border-0 cursor-pointer px-1 py-0.5 rounded leading-none whitespace-nowrap"
       >
         {loading ? (
           <span className="opacity-50">…</span>

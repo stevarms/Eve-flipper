@@ -129,20 +129,20 @@ export function OpsSellFloorPanel({
   if (!ledgerSnapshot || rows.length === 0) return null;
 
   return (
-    <div className="mt-2 border border-eve-border/40 rounded-sm bg-eve-dark/20">
+    <div className="mt-2 border border-eve-border/40 rounded-md bg-surface-2/20">
       <div className="flex items-center flex-wrap gap-2 px-2 py-1.5 border-b border-eve-border/40">
-        <span className="text-[10px] text-eve-dim">Sell floor</span>
-        <span className="text-[11px] text-eve-dim">
+        <span className="text-[11px] text-fg-tertiary">Sell floor</span>
+        <span className="text-[11px] text-fg-tertiary">
           {rows.length} product{rows.length === 1 ? "" : "s"}
           {stationName ? ` · priced at ${stationName}` : ""}
         </span>
-        {checkedAt && <span className="text-[10px] text-eve-dim">checked {checkedAt}</span>}
+        {checkedAt && <span className="text-[11px] text-fg-tertiary">checked {checkedAt}</span>}
         <div className="flex-1" />
         <button
           type="button"
           onClick={() => { void check(); }}
           disabled={loading}
-          className="px-2 py-0.5 text-[10px] border border-eve-accent/50 text-eve-accent rounded-sm hover:bg-eve-accent/10 disabled:opacity-50"
+          className="px-2 py-0.5 text-[10px] bg-eve-accent/15 text-eve-accent rounded-md hover:bg-eve-accent/10 disabled:opacity-50"
         >
           {loading ? "Checking…" : quotes ? "Re-check market" : "Check market"}
         </button>
@@ -151,7 +151,7 @@ export function OpsSellFloorPanel({
       <div className="overflow-x-auto">
         <table className="w-full text-[11px]">
           <thead>
-            <tr className="text-eve-dim border-b border-eve-border/60 text-[10px]">
+            <tr className="text-fg-tertiary border-b border-eve-border/40 text-[10px]">
               <th className="px-1.5 py-1 text-left">Product</th>
               <th className="px-1.5 py-1 text-right w-16">Qty</th>
               <th
@@ -182,17 +182,17 @@ export function OpsSellFloorPanel({
               const deltaPct = haveQuote && r.plannedNet > 0 ? (netNow - r.plannedNet) / r.plannedNet : 0;
 
               let verdict = "—";
-              let verdictClass = "text-eve-dim";
+              let verdictClass = "text-fg-tertiary";
               if (haveQuote) {
                 if (netNow < r.costBasis) {
                   verdict = "BELOW COST";
-                  verdictClass = "text-red-300";
+                  verdictClass = "text-loss";
                 } else if (netNow < r.plannedNet) {
                   verdict = "UNDER PLAN";
-                  verdictClass = "text-amber-300";
+                  verdictClass = "text-warn";
                 } else {
                   verdict = "AT OR ABOVE PLAN";
-                  verdictClass = "text-emerald-300";
+                  verdictClass = "text-profit";
                 }
               } else if (quotes !== null) {
                 verdict = "NO MARKET DATA";
@@ -200,8 +200,8 @@ export function OpsSellFloorPanel({
               }
 
               return (
-                <tr key={`sf-${r.typeID}`} className="group border-b border-eve-border/30 hover:bg-eve-accent/5">
-                  <td className="max-w-[220px] px-1.5 py-1 text-eve-text">
+                <tr key={`sf-${r.typeID}`} className="group border-b border-eve-border/40 hover:bg-eve-accent/5">
+                  <td className="max-w-[220px] px-1.5 py-1 text-fg">
                     <ItemRef
                       typeId={r.typeID}
                       name={r.name}
@@ -211,17 +211,17 @@ export function OpsSellFloorPanel({
                       marketLabel={t("openMarketHint")}
                     />
                   </td>
-                  <td className="px-1.5 py-1 text-right font-mono text-eve-accent">{r.qty.toLocaleString()}</td>
+                  <td className="px-1.5 py-1 text-right tabular-nums text-eve-accent">{r.qty.toLocaleString()}</td>
                   <td
-                    className="px-1.5 py-1 text-right font-mono text-eve-text"
+                    className="px-1.5 py-1 text-right tabular-nums text-fg"
                     title={`${formatISKFull(r.costBasis)} ISK`}
                   >
                     {formatISK(r.costBasis)}
                   </td>
-                  <td className="px-1.5 py-1 text-right font-mono text-eve-dim" title={`${formatISKFull(r.plannedNet)} ISK`}>
+                  <td className="px-1.5 py-1 text-right tabular-nums text-fg-tertiary" title={`${formatISKFull(r.plannedNet)} ISK`}>
                     {formatISK(r.plannedNet)}
                   </td>
-                  <td className="px-1.5 py-1 text-right font-mono text-eve-dim">
+                  <td className="px-1.5 py-1 text-right tabular-nums text-fg-tertiary">
                     {haveQuote ? (
                       <span className="inline-flex items-center justify-end gap-1">
                         {formatISK(ask)}
@@ -231,12 +231,12 @@ export function OpsSellFloorPanel({
                       "—"
                     )}
                   </td>
-                  <td className={`px-1.5 py-1 text-right font-mono ${haveQuote && netNow < r.costBasis ? "text-red-300" : "text-eve-text"}`}>
+                  <td className={`px-1.5 py-1 text-right tabular-nums ${haveQuote && netNow < r.costBasis ? "text-loss" : "text-fg"}`}>
                     {haveQuote ? formatISK(netNow) : "—"}
                   </td>
                   <td
-                    className={`px-1.5 py-1 text-right font-mono ${
-                      !haveQuote ? "text-eve-dim" : deltaPct >= 0 ? "text-emerald-300" : "text-red-300"
+                    className={`px-1.5 py-1 text-right tabular-nums ${
+                      !haveQuote ? "text-fg-tertiary" : deltaPct >= 0 ? "text-profit" : "text-loss"
                     }`}
                   >
                     {haveQuote ? `${deltaPct >= 0 ? "+" : ""}${(deltaPct * 100).toFixed(1)}%` : "—"}
@@ -250,7 +250,7 @@ export function OpsSellFloorPanel({
       </div>
 
       {quotes === null && (
-        <div className="px-2 py-1.5 text-[10px] text-eve-dim border-t border-eve-border/40">
+        <div className="px-2 py-1.5 text-[11px] text-fg-tertiary border-t border-eve-border/40">
           Floor and planned prices are what this project was committed at. Check the market to see whether today's
           price still clears them.
         </div>

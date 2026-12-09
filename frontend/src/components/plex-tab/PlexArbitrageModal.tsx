@@ -8,7 +8,7 @@ function getFlowSteps(arb: ArbitragePath): { label: string; sub: string; color: 
 
   if (arb.type === "nes_sell" && arb.name.includes("Extractor")) {
     return [
-      { label: "Buy PLEX", sub: `${arb.plex_cost} PLEX × market`, color: "border-eve-accent/40 bg-eve-accent/5" },
+      { label: "Buy PLEX", sub: `${arb.plex_cost} PLEX × market`, color: "bg-eve-accent/5" },
       { label: "NES Store", sub: `Spend ${arb.plex_cost} PLEX`, color: "border-warn/40 bg-warn/5" },
       { label: "Skill Extractor", sub: "Receive 1 item", color: "border-blue-500/40 bg-blue-500/5" },
       { label: "Sell on Market", sub: `${revStr} ISK`, color: "border-profit/40 bg-profit/5" },
@@ -16,7 +16,7 @@ function getFlowSteps(arb: ArbitragePath): { label: string; sub: string; color: 
   }
   if (arb.type === "nes_process") {
     return [
-      { label: "Buy PLEX", sub: `${arb.plex_cost} PLEX × market`, color: "border-eve-accent/40 bg-eve-accent/5" },
+      { label: "Buy PLEX", sub: `${arb.plex_cost} PLEX × market`, color: "bg-eve-accent/5" },
       { label: "NES Store", sub: `Spend ${arb.plex_cost} PLEX`, color: "border-warn/40 bg-warn/5" },
       { label: "Skill Extractor", sub: "Receive 1 item", color: "border-blue-500/40 bg-blue-500/5" },
       { label: "Extract SP", sub: "500,000 SP from char", color: "border-purple-500/40 bg-purple-500/5" },
@@ -26,7 +26,7 @@ function getFlowSteps(arb: ArbitragePath): { label: string; sub: string; color: 
   }
   if (arb.type === "market_process") {
     return [
-      { label: "Buy Extractor", sub: `${formatISK(arb.cost_isk)} ISK`, color: "border-eve-accent/40 bg-eve-accent/5" },
+      { label: "Buy Extractor", sub: `${formatISK(arb.cost_isk)} ISK`, color: "bg-eve-accent/5" },
       { label: "Extract SP", sub: "500,000 SP from char", color: "border-purple-500/40 bg-purple-500/5" },
       { label: "Large Skill Injector", sub: "Created from SP", color: "border-cyan-500/40 bg-cyan-500/5" },
       { label: "Sell on Market", sub: `${revStr} ISK`, color: "border-profit/40 bg-profit/5" },
@@ -108,7 +108,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
           <h3 className="text-[11px] text-fg-tertiary font-medium mb-3">{t("plexArbBreakdown")}</h3>
           <div className="grid grid-cols-2 gap-3">
             {/* Cost side */}
-            <div className="border border-loss/20 bg-loss/5 rounded-md p-3">
+            <div className="bg-loss/5 rounded-md p-3">
               <div className="text-[10px] text-loss font-medium mb-2">{t("plexCost")}</div>
               <div className="space-y-1.5 text-xs">
                 {arb.type === "spread" ? (
@@ -140,7 +140,7 @@ export function ArbitrageModal({ arb, onClose }: { arb: ArbitragePath; onClose: 
             </div>
 
             {/* Revenue side */}
-            <div className="border border-profit/20 bg-profit/5 rounded-md p-3">
+            <div className="bg-profit/5 rounded-md p-3">
               <div className="text-[10px] text-profit font-medium mb-2">{t("plexRevenue")}</div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">

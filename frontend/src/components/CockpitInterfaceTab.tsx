@@ -50,8 +50,8 @@ interface CockpitInterfaceTabProps {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border border-eve-border/70 bg-eve-panel/70 rounded-sm">
-      <div className="px-3 py-2 border-b border-eve-border/60 text-[11px] text-eve-accent font-semibold">
+    <section className="rounded-[10px] bg-surface-1 rounded-md">
+      <div className="px-3 py-2 border-b border-eve-border/40 text-[11px] text-eve-accent font-semibold">
         {title}
       </div>
       <div className="p-3 space-y-3">{children}</div>
@@ -71,10 +71,10 @@ function ToggleRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-4 border border-eve-border/60 bg-eve-dark/35 rounded-sm px-3 py-2 cursor-pointer">
+    <label className="flex items-center justify-between gap-4 rounded-md bg-surface-2/60 rounded-md px-3 py-2 cursor-pointer">
       <span>
-        <span className="block text-sm text-eve-text">{title}</span>
-        <span className="block text-xs text-eve-dim mt-0.5">{description}</span>
+        <span className="block text-sm text-fg">{title}</span>
+        <span className="block text-xs text-fg-tertiary mt-0.5">{description}</span>
       </span>
       <input
         type="checkbox"
@@ -108,8 +108,8 @@ function NumberField({
   hint?: string;
 }) {
   return (
-    <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] text-eve-dim">{label}</span>
+    <label className="block rounded-md bg-surface-2/60 rounded-md p-3">
+      <span className="block text-[11px] text-fg-tertiary">{label}</span>
       <input
         type="number"
         value={Number.isFinite(value) ? value : 0}
@@ -117,9 +117,9 @@ function NumberField({
         max={max}
         step={step}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="mt-2 w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-sm text-eve-text"
+        className="mt-2 w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-sm text-fg"
       />
-      {hint && <span className="block mt-1 text-[11px] text-eve-dim">{hint}</span>}
+      {hint && <span className="block mt-1 text-[11px] text-fg-tertiary">{hint}</span>}
     </label>
   );
 }
@@ -138,15 +138,15 @@ function TextField({
   hint?: string;
 }) {
   return (
-    <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] text-eve-dim">{label}</span>
+    <label className="block rounded-md bg-surface-2/60 rounded-md p-3">
+      <span className="block text-[11px] text-fg-tertiary">{label}</span>
       <input
         value={value ?? ""}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-sm text-eve-text"
+        className="mt-2 w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-sm text-fg"
       />
-      {hint && <span className="block mt-1 text-[11px] text-eve-dim">{hint}</span>}
+      {hint && <span className="block mt-1 text-[11px] text-fg-tertiary">{hint}</span>}
     </label>
   );
 }
@@ -165,18 +165,18 @@ function SelectField({
   hint?: string;
 }) {
   return (
-    <label className="block border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-      <span className="block text-[10px] text-eve-dim">{label}</span>
+    <label className="block rounded-md bg-surface-2/60 rounded-md p-3">
+      <span className="block text-[11px] text-fg-tertiary">{label}</span>
       <select
         value={value ?? options[0]?.value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-sm text-eve-text"
+        className="mt-2 w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-sm text-fg"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>{option.label}</option>
         ))}
       </select>
-      {hint && <span className="block mt-1 text-[11px] text-eve-dim">{hint}</span>}
+      {hint && <span className="block mt-1 text-[11px] text-fg-tertiary">{hint}</span>}
     </label>
   );
 }
@@ -197,7 +197,7 @@ function CompactSelect({
       aria-label={ariaLabel}
       value={value ?? options[0]?.value ?? ""}
       onChange={(event) => onChange(event.target.value)}
-      className="h-8 w-full min-w-0 rounded-sm border border-eve-border bg-eve-input px-2 text-xs text-eve-text outline-none transition-colors focus:border-eve-accent/60"
+      className="h-8 w-full min-w-0 rounded-md border border-eve-border bg-surface-0 px-2 text-xs text-fg outline-none transition-colors focus:border-eve-accent/60"
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>{option.label}</option>
@@ -510,8 +510,8 @@ export function CockpitInterfaceTab({
   return (
     <div className={hideSidebar ? "min-h-full" : "grid grid-cols-[220px_minmax(0,1fr)] gap-4 min-h-full"}>
       {!hideSidebar && (
-      <aside className="border border-eve-border/70 bg-eve-dark/45 rounded-sm overflow-hidden">
-        <div className="px-3 py-2 border-b border-eve-border/60 text-[10px] text-eve-dim">
+      <aside className="rounded-md bg-surface-2/60 rounded-md overflow-hidden">
+        <div className="px-3 py-2 border-b border-eve-border/40 text-[11px] text-fg-tertiary">
           Interface
         </div>
         <nav className="p-1.5 space-y-1">
@@ -520,10 +520,10 @@ export function CockpitInterfaceTab({
               key={item.id}
               type="button"
               onClick={() => setActivePage(item.id)}
-              className={`w-full text-left px-2.5 py-1.5 rounded-sm text-xs transition-colors ${
+              className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition-colors ${
                 activePage === item.id
                   ? "bg-eve-accent/15 text-eve-accent"
-                  : "text-eve-dim hover:text-eve-text hover:bg-eve-panel/70"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-2/70"
               }`}
             >
               {item.label}
@@ -535,7 +535,7 @@ export function CockpitInterfaceTab({
 
       <main className="min-w-0 space-y-4">
         {status && !show("share") && (
-          <div className="border border-eve-border/60 bg-eve-dark/45 rounded-sm px-3 py-2 text-xs text-eve-dim">
+          <div className="rounded-md bg-surface-2/60 rounded-md px-3 py-2 text-xs text-fg-tertiary">
             {status}
           </div>
         )}
@@ -544,31 +544,31 @@ export function CockpitInterfaceTab({
           <>
             <Panel title="Cockpit Loadout">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] text-eve-dim">Loadout</div>
+                <div className="rounded-md bg-surface-2/60 rounded-md p-3">
+                  <div className="text-[11px] text-fg-tertiary">Loadout</div>
                   <input
                     value={prefs.name}
                     onChange={(event) => update({ name: event.target.value })}
-                    className="mt-2 w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-sm text-eve-text"
+                    className="mt-2 w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-sm text-fg"
                   />
                 </div>
-                <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] text-eve-dim">Density</div>
-                  <div className="mt-2 text-lg font-mono text-eve-accent">{densityLabel(prefs.density)}</div>
+                <div className="rounded-md bg-surface-2/60 rounded-md p-3">
+                  <div className="text-[11px] text-fg-tertiary">Density</div>
+                  <div className="mt-2 text-lg tabular-nums text-eve-accent">{densityLabel(prefs.density)}</div>
                 </div>
-                <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] text-eve-dim">Visible main tabs</div>
-                  <div className="mt-2 text-lg font-mono text-eve-accent">{visibleTabs.length} / {MAIN_TAB_IDS.length}</div>
+                <div className="rounded-md bg-surface-2/60 rounded-md p-3">
+                  <div className="text-[11px] text-fg-tertiary">Visible main tabs</div>
+                  <div className="mt-2 text-lg tabular-nums text-eve-accent">{visibleTabs.length} / {MAIN_TAB_IDS.length}</div>
                 </div>
-                <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
-                  <div className="text-[10px] text-eve-dim">Layout lock</div>
+                <div className="rounded-md bg-surface-2/60 rounded-md p-3">
+                  <div className="text-[11px] text-fg-tertiary">Layout lock</div>
                   <button
                     type="button"
                     onClick={() => update({ layoutLocked: !prefs.layoutLocked })}
-                    className={`mt-2 px-3 py-1.5 rounded-sm border text-xs font-semibold ${
+                    className={`mt-2 px-3 py-1.5 rounded-md text-xs font-semibold ${
                       prefs.layoutLocked
-                        ? "border-amber-400/60 bg-amber-950/25 text-amber-200"
-                        : "border-eve-border text-eve-dim hover:text-eve-accent"
+                        ? "border-warn/60 bg-warn/10 text-warn"
+                        : "border-eve-border text-fg-tertiary hover:text-eve-accent"
                     }`}
                   >
                     {prefs.layoutLocked ? "Unlock layout" : "Lock layout"}
@@ -576,23 +576,23 @@ export function CockpitInterfaceTab({
                 </div>
               </div>
               {prefs.layoutLocked && (
-                <div className="border border-amber-500/40 bg-amber-950/20 rounded-sm px-3 py-2 text-xs text-amber-100">
+                <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-amber-100">
                   Layout editing is locked for this loadout. Scan parameters still work, but cockpit layout changes are blocked until you unlock it.
                 </div>
               )}
-              <p className="text-xs text-eve-dim">
+              <p className="text-xs text-fg-tertiary">
                 This loadout controls the working cockpit: navigation, density, panel visibility and exported scan parameters.
               </p>
             </Panel>
 
             <Panel title="Loadout Manager">
               <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-                <div className={`px-2.5 py-1 border rounded-sm text-[10px] ${
+                <div className={`px-2.5 py-1 border rounded-md text-[10px] ${
                   syncStatus === "error"
-                    ? "border-red-500/50 text-red-300 bg-red-950/20"
+                    ? "text-loss bg-loss/15"
                     : syncStatus === "saved"
-                      ? "border-emerald-500/40 text-emerald-300 bg-emerald-950/20"
-                      : "border-eve-border text-eve-dim bg-eve-dark/35"
+                      ? "text-profit bg-profit/15"
+                      : "border-eve-border text-fg-tertiary bg-surface-2/35"
                 }`}>
                   {syncLabel}
                 </div>
@@ -601,13 +601,13 @@ export function CockpitInterfaceTab({
                     value={newLoadoutName}
                     onChange={(event) => setNewLoadoutName(event.target.value)}
                     placeholder="New loadout name"
-                    className="px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-sm text-eve-text"
+                    className="px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-sm text-fg"
                   />
                   <button
                     type="button"
                     onClick={() => void createLoadout()}
                     disabled={Boolean(loadoutBusy)}
-                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold disabled:opacity-40"
+                    className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-md text-xs font-semibold disabled:opacity-40"
                   >
                     Create
                   </button>
@@ -620,22 +620,22 @@ export function CockpitInterfaceTab({
                   return (
                     <div
                       key={loadout.id}
-                      className={`flex flex-col xl:flex-row xl:items-center gap-2 border rounded-sm px-3 py-2 ${
+                      className={`flex flex-col xl:flex-row xl:items-center gap-2 border rounded-md px-3 py-2 ${
                         loadout.id === activeLoadoutID
-                          ? "border-eve-accent/60 bg-eve-accent/10"
-                          : "border-eve-border/60 bg-eve-dark/35"
+                          ? "bg-eve-accent/10"
+                          : "border-eve-border/60 bg-surface-2/35"
                       }`}
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm text-eve-text font-semibold truncate">{loadout.name || loadout.preferences.name}</span>
+                          <span className="text-sm text-fg font-semibold truncate">{loadout.name || loadout.preferences.name}</span>
                           {loadout.id === activeLoadoutID && (
-                            <span className="px-1.5 py-0.5 border border-eve-accent/40 text-[9px] text-eve-accent rounded-sm">
+                            <span className="px-1.5 py-0.5 border border-eve-accent/40 text-[11px] text-eve-accent rounded-md">
                               Active
                             </span>
                           )}
                         </div>
-                        <div className="mt-1 text-[11px] text-eve-dim">
+                        <div className="mt-1 text-[11px] text-fg-tertiary">
                           {densityLabel(loadout.preferences.density)} · {tabCount}/{MAIN_TAB_IDS.length} tabs · {loadout.updated_at ? `updated ${new Date(loadout.updated_at).toLocaleString()}` : "not stored"}
                         </div>
                       </div>
@@ -644,7 +644,7 @@ export function CockpitInterfaceTab({
                           type="button"
                           onClick={() => void runLoadoutAction("Activate loadout", () => onActivateLoadout(loadout.id))}
                           disabled={loadout.id === activeLoadoutID || Boolean(loadoutBusy)}
-                          className="px-2.5 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30"
+                          className="px-2.5 py-1 border border-eve-border rounded-md text-xs text-fg-tertiary hover:text-eve-accent disabled:opacity-30"
                         >
                           Activate
                         </button>
@@ -652,7 +652,7 @@ export function CockpitInterfaceTab({
                           type="button"
                           onClick={() => void runLoadoutAction("Duplicate loadout", () => onDuplicateLoadout(loadout.id))}
                           disabled={Boolean(loadoutBusy)}
-                          className="px-2.5 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30"
+                          className="px-2.5 py-1 border border-eve-border rounded-md text-xs text-fg-tertiary hover:text-eve-accent disabled:opacity-30"
                         >
                           Duplicate
                         </button>
@@ -660,7 +660,7 @@ export function CockpitInterfaceTab({
                           type="button"
                           onClick={() => void runLoadoutAction("Delete loadout", () => onDeleteLoadout(loadout.id))}
                           disabled={normalizedLoadouts.length <= 1 || Boolean(loadoutBusy)}
-                          className="px-2.5 py-1 border border-red-500/40 rounded-sm text-xs text-red-300 hover:bg-red-950/30 disabled:opacity-30"
+                          className="px-2.5 py-1 border rounded-md text-xs text-loss hover:bg-loss/15 disabled:opacity-30"
                         >
                           Delete
                         </button>
@@ -669,7 +669,7 @@ export function CockpitInterfaceTab({
                   );
                 })}
               </div>
-              {loadoutBusy && <div className="text-xs text-eve-dim">{loadoutBusy}...</div>}
+              {loadoutBusy && <div className="text-xs text-fg-tertiary">{loadoutBusy}...</div>}
             </Panel>
           </>
         )}
@@ -678,7 +678,7 @@ export function CockpitInterfaceTab({
           <Panel title="Main Navigation">
             <div className="space-y-2">
               {prefs.mainTabOrder.map((tab, index) => (
-                <div key={tab} className="flex items-center gap-2 border border-eve-border/60 bg-eve-dark/35 rounded-sm px-3 py-2">
+                <div key={tab} className="flex items-center gap-2 rounded-md bg-surface-2/60 rounded-md px-3 py-2">
                   <input
                     type="checkbox"
                     checked={!prefs.hiddenMainTabs.includes(tab)}
@@ -686,11 +686,11 @@ export function CockpitInterfaceTab({
                     className="accent-eve-accent"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm text-eve-text">{labelForTab(tab)}</div>
-                    <div className="text-[10px] text-eve-dim">{MAIN_TAB_META[tab].group}</div>
+                    <div className="text-sm text-fg">{labelForTab(tab)}</div>
+                    <div className="text-[11px] text-fg-tertiary">{MAIN_TAB_META[tab].group}</div>
                   </div>
-                  <button type="button" onClick={() => moveTab(tab, -1)} disabled={index === 0} className="px-2 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30">Up</button>
-                  <button type="button" onClick={() => moveTab(tab, 1)} disabled={index === prefs.mainTabOrder.length - 1} className="px-2 py-1 border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent disabled:opacity-30">Down</button>
+                  <button type="button" onClick={() => moveTab(tab, -1)} disabled={index === 0} className="px-2 py-1 border border-eve-border rounded-md text-xs text-fg-tertiary hover:text-eve-accent disabled:opacity-30">Up</button>
+                  <button type="button" onClick={() => moveTab(tab, 1)} disabled={index === prefs.mainTabOrder.length - 1} className="px-2 py-1 border border-eve-border rounded-md text-xs text-fg-tertiary hover:text-eve-accent disabled:opacity-30">Down</button>
                 </div>
               ))}
             </div>
@@ -699,8 +699,8 @@ export function CockpitInterfaceTab({
 
         {show("layout") && (
           <Panel title="Per-tab Layout Settings">
-            <div className="overflow-hidden rounded-sm border border-eve-border/60 bg-eve-dark/35">
-              <div className="hidden xl:grid grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] gap-2 border-b border-eve-border/60 bg-eve-panel/60 px-3 py-2 text-[10px] font-semibold text-eve-dim">
+            <div className="overflow-hidden rounded-md bg-surface-2/60">
+              <div className="hidden xl:grid grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] gap-2 border-b border-eve-border/40 bg-surface-1/60 px-3 py-2 text-[10px] font-semibold text-fg-tertiary">
                 <div>Tab</div>
                 <div>Density</div>
                 <div>Columns</div>
@@ -712,14 +712,14 @@ export function CockpitInterfaceTab({
                 return (
                   <div
                     key={tabID}
-                    className="grid grid-cols-1 gap-2 border-b border-eve-border/45 px-3 py-3 last:border-b-0 xl:grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] xl:items-center xl:py-2"
+                    className="grid grid-cols-1 gap-2 border-b border-eve-border/40 px-3 py-3 last:border-b-0 xl:grid-cols-[minmax(190px,1fr)_150px_170px_170px_92px] xl:items-center xl:py-2"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-eve-text">{labelForTab(tabID)}</div>
-                      <div className="mt-0.5 text-[10px] text-eve-dim">{MAIN_TAB_META[tabID].group}</div>
+                      <div className="truncate text-sm font-semibold text-fg">{labelForTab(tabID)}</div>
+                      <div className="mt-0.5 text-[11px] text-fg-tertiary">{MAIN_TAB_META[tabID].group}</div>
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Density</div>
+                      <div className="mb-1 text-[11px] text-fg-tertiary xl:hidden">Density</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} density`}
                         value={layout.density}
@@ -733,7 +733,7 @@ export function CockpitInterfaceTab({
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Columns</div>
+                      <div className="mb-1 text-[11px] text-fg-tertiary xl:hidden">Columns</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} columns`}
                         value={layout.columnPreset}
@@ -742,7 +742,7 @@ export function CockpitInterfaceTab({
                       />
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] text-eve-dim xl:hidden">Filters</div>
+                      <div className="mb-1 text-[11px] text-fg-tertiary xl:hidden">Filters</div>
                       <CompactSelect
                         ariaLabel={`${labelForTab(tabID)} filters`}
                         value={layout.filterPreset}
@@ -754,7 +754,7 @@ export function CockpitInterfaceTab({
                       <button
                         type="button"
                         onClick={() => resetTabLayout(tabID)}
-                        className="h-8 rounded-sm border border-eve-border px-2.5 text-[10px] font-semibold text-eve-dim transition-colors hover:border-eve-accent/50 hover:text-eve-accent"
+                        className="h-8 rounded-md border border-eve-border px-2.5 text-[10px] font-semibold text-fg-tertiary transition-colors hover:border-eve-accent/50 hover:text-eve-accent"
                       >
                         Reset
                       </button>
@@ -763,7 +763,7 @@ export function CockpitInterfaceTab({
                 );
               })}
             </div>
-            <p className="text-xs text-eve-dim">Saved in the active cockpit loadout and exported with workspace packs.</p>
+            <p className="text-xs text-fg-tertiary">Saved in the active cockpit loadout and exported with workspace packs.</p>
           </Panel>
         )}
 
@@ -775,14 +775,14 @@ export function CockpitInterfaceTab({
                   key={density}
                   type="button"
                   onClick={() => update({ density })}
-                  className={`text-left border rounded-sm p-3 transition-colors ${
+                  className={`text-left border rounded-md p-3 transition-colors ${
                     prefs.density === density
-                      ? "border-eve-accent bg-eve-accent/10 text-eve-accent"
-                      : "border-eve-border bg-eve-dark/35 text-eve-text hover:border-eve-accent/50"
+                      ? "bg-eve-accent/10 text-eve-accent"
+                      : "border-eve-border bg-surface-2/35 text-fg hover:border-eve-accent/50"
                   }`}
                 >
                   <div className="text-sm font-semibold">{densityLabel(density)}</div>
-                  <div className="mt-1 text-xs text-eve-dim">
+                  <div className="mt-1 text-xs text-fg-tertiary">
                     {density === "comfortable" ? "Readable spacing for normal use." : density === "compact" ? "More data with restrained padding." : "Maximum information density."}
                   </div>
                 </button>
@@ -838,7 +838,7 @@ export function CockpitInterfaceTab({
               {MAIN_TAB_IDS.map((tabID) => {
                 const layout = getCockpitTabLayout(prefs, tabID);
                 return (
-                  <div key={tabID} className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3">
+                  <div key={tabID} className="rounded-md bg-surface-2/60 rounded-md p-3">
                     <SelectField
                       label={labelForTab(tabID)}
                       value={layout.columnPreset}
@@ -853,7 +853,7 @@ export function CockpitInterfaceTab({
                     <button
                       type="button"
                       onClick={() => resetTabLayout(tabID)}
-                      className="mt-2 px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent"
+                      className="mt-2 px-2 py-1 border border-eve-border rounded-md text-[11px] text-fg-tertiary hover:text-eve-accent"
                     >
                       Reset tab
                     </button>
@@ -870,20 +870,20 @@ export function CockpitInterfaceTab({
               {MAIN_TAB_IDS.map((tabID) => {
                 const layout = getCockpitTabLayout(prefs, tabID);
                 return (
-                  <div key={tabID} className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3 space-y-2">
+                  <div key={tabID} className="rounded-md bg-surface-2/60 rounded-md p-3 space-y-2">
                     <SelectField
                       label={labelForTab(tabID)}
                       value={layout.filterPreset}
                       onChange={(value) => applyFilterPreset(tabID, value as CockpitFilterPreset)}
                       options={COCKPIT_FILTER_PRESETS.map((preset) => ({ value: preset, label: filterPresetLabels[preset] }))}
                     />
-                    <div className="text-[11px] text-eve-dim">
+                    <div className="text-[11px] text-fg-tertiary">
                       Selecting a preset applies the relevant shared scan parameters now and stores the preset choice in this cockpit loadout.
                     </div>
                     <button
                       type="button"
                       onClick={() => resetTabLayout(tabID)}
-                      className="px-2 py-1 border border-eve-border rounded-sm text-[10px] text-eve-dim hover:text-eve-accent"
+                      className="px-2 py-1 border border-eve-border rounded-md text-[11px] text-fg-tertiary hover:text-eve-accent"
                     >
                       Reset tab
                     </button>
@@ -1059,7 +1059,7 @@ export function CockpitInterfaceTab({
                 onChange={(checked) => setPanelHidden("advancedFilters", !checked)}
               />
             </div>
-            <p className="text-xs text-eve-dim">
+            <p className="text-xs text-fg-tertiary">
               Production-chain and PI controls live inside their module pages; this cockpit page keeps cross-module visibility and structure behavior centralized.
             </p>
           </Panel>
@@ -1106,8 +1106,8 @@ export function CockpitInterfaceTab({
 
         {show("plex") && (
           <Panel title="PLEX Informer">
-            <div className="text-sm text-eve-text">PLEX is now a profile-side informer, not a main workspace tab.</div>
-            <p className="text-xs text-eve-dim">
+            <div className="text-sm text-fg">PLEX is now a profile-side informer, not a main workspace tab.</div>
+            <p className="text-xs text-fg-tertiary">
               Its market math remains isolated so another developer can continue that module without touching the main cockpit engine.
             </p>
             <FieldGrid>
@@ -1119,24 +1119,24 @@ export function CockpitInterfaceTab({
 
         {show("share") && (
           <Panel title="Import / Export">
-            <div className="border border-amber-500/40 bg-amber-950/20 rounded-sm px-3 py-2 text-xs text-amber-100">
+            <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-amber-100">
               Workspace packs include cockpit loadouts, theme and scan parameters only. They do not export ESI tokens, cookies, wallet history, orders, assets, journal trades or local database rows.
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => void generateActiveExport()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-sm text-xs font-semibold">
+              <button type="button" onClick={() => void generateActiveExport()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent rounded-md text-xs font-semibold">
                 Export active loadout
               </button>
-              <button type="button" onClick={() => void generatePackExport()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold">
+              <button type="button" onClick={() => void generatePackExport()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent hover:opacity-90 rounded-md text-xs font-semibold">
                 Export all loadouts pack
               </button>
-              <button type="button" onClick={() => void generateShareCode()} className="px-3 py-1.5 border border-eve-accent/70 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold">
+              <button type="button" onClick={() => void generateShareCode()} className="px-3 py-1.5 bg-eve-accent text-eve-on-accent hover:opacity-90 rounded-md text-xs font-semibold">
                 Copy Discord share code
               </button>
               <button
                 type="button"
                 onClick={resetCockpitToDefault}
                 disabled={prefs.layoutLocked}
-                className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold disabled:opacity-40"
+                className="px-3 py-1.5 border border-eve-border text-fg-tertiary hover:text-eve-accent rounded-md text-xs font-semibold disabled:opacity-40"
               >
                 Reset cockpit
               </button>
@@ -1145,7 +1145,7 @@ export function CockpitInterfaceTab({
               value={exportText}
               onChange={(event) => setExportText(event.target.value)}
               placeholder="Exported workspace JSON or share code appears here."
-              className="w-full min-h-[150px] px-3 py-2 bg-eve-input border border-eve-border rounded-sm text-xs font-mono text-eve-text"
+              className="w-full min-h-[150px] px-3 py-2 bg-surface-0 border border-eve-border rounded-md text-xs tabular-nums text-fg"
             />
             <textarea
               value={importText}
@@ -1154,9 +1154,9 @@ export function CockpitInterfaceTab({
                 setImportPreview(null);
               }}
               placeholder="Paste workspace JSON, workspace pack or EFC1 share code here, then preview and install."
-              className="w-full min-h-[150px] px-3 py-2 bg-eve-input border border-eve-border rounded-sm text-xs font-mono text-eve-text"
+              className="w-full min-h-[150px] px-3 py-2 bg-surface-0 border border-eve-border rounded-md text-xs tabular-nums text-fg"
             />
-            <label className="flex items-center gap-2 text-xs text-eve-dim">
+            <label className="flex items-center gap-2 text-xs text-fg-tertiary">
               <input
                 type="checkbox"
                 checked={applyImportedScanParams}
@@ -1166,49 +1166,49 @@ export function CockpitInterfaceTab({
               Apply imported scan parameters
             </label>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={previewImport} className="px-3 py-1.5 border border-eve-border text-eve-dim hover:text-eve-accent rounded-sm text-xs font-semibold">
+              <button type="button" onClick={previewImport} className="px-3 py-1.5 border border-eve-border text-fg-tertiary hover:text-eve-accent rounded-md text-xs font-semibold">
                 Preview import
               </button>
               <button
                 type="button"
                 onClick={() => void installImport()}
                 disabled={!importText.trim() || Boolean(loadoutBusy)}
-                className="px-3 py-1.5 border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 rounded-sm text-xs font-semibold disabled:opacity-40"
+                className="px-3 py-1.5 bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 rounded-md text-xs font-semibold disabled:opacity-40"
               >
                 Install loadout pack
               </button>
             </div>
             {importPreview && (
-              <div className="border border-eve-border/60 bg-eve-dark/35 rounded-sm p-3 space-y-2">
+              <div className="rounded-md bg-surface-2/60 rounded-md p-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-eve-accent font-semibold">
                     {importPreview.kind === "pack" ? "Workspace pack" : "Single loadout"}
                   </span>
-                  <span className="text-eve-dim">{importPreview.loadouts.length} loadout{importPreview.loadouts.length === 1 ? "" : "s"}</span>
-                  <span className={importPreview.scanParams ? "text-emerald-300" : "text-amber-200"}>
+                  <span className="text-fg-tertiary">{importPreview.loadouts.length} loadout{importPreview.loadouts.length === 1 ? "" : "s"}</span>
+                  <span className={importPreview.scanParams ? "text-profit" : "text-warn"}>
                     {importPreview.scanParams ? "scan params included" : "no scan params"}
                   </span>
-                  <span className={importPreview.theme ? "text-emerald-300" : "text-eve-dim"}>
+                  <span className={importPreview.theme ? "text-profit" : "text-fg-tertiary"}>
                     {importPreview.theme ? "theme included" : "no theme"}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                   {importPreview.loadouts.slice(0, 12).map((loadout, index) => (
-                    <div key={`${loadout.name}-${index}`} className="border border-eve-border/50 rounded-sm px-2 py-1.5 text-xs text-eve-text bg-eve-panel/35">
+                    <div key={`${loadout.name}-${index}`} className="border border-eve-border/50 rounded-md px-2 py-1.5 text-xs text-fg bg-surface-1/35">
                       {loadout.name}
                       {loadout.active && <span className="ml-2 text-eve-accent">active</span>}
                     </div>
                   ))}
                 </div>
                 {importPreview.loadouts.length > 12 && (
-                  <div className="text-xs text-eve-dim">+{importPreview.loadouts.length - 12} more loadouts</div>
+                  <div className="text-xs text-fg-tertiary">+{importPreview.loadouts.length - 12} more loadouts</div>
                 )}
                 {importPreview.warnings.map((warning) => (
-                  <div key={warning} className="text-xs text-amber-200">{warning}</div>
+                  <div key={warning} className="text-xs text-warn">{warning}</div>
                 ))}
               </div>
             )}
-            {status && <div className="text-xs text-eve-dim">{status}</div>}
+            {status && <div className="text-xs text-fg-tertiary">{status}</div>}
           </Panel>
         )}
       </main>

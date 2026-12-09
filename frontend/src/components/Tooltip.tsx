@@ -88,7 +88,7 @@ export function Tooltip({
       {visible && (
         <div
           ref={tooltipRef}
-          className="fixed z-[200] px-3 py-2 bg-eve-dark border border-eve-border rounded-sm shadow-eve-glow-strong text-xs text-eve-text animate-in fade-in duration-150"
+          className="fixed z-[200] px-3 py-2 bg-surface-2 rounded-md shadow-xl text-xs text-fg animate-in fade-in duration-150"
           style={{
             left: coords.x,
             top: coords.y,
@@ -119,26 +119,26 @@ export function MetricTooltip({ title, description, formula, goodRange, badRange
       content={
         <div className="space-y-2">
           <div className="font-semibold text-eve-accent">{title}</div>
-          <div className="text-eve-dim">{description}</div>
+          <div className="text-fg-tertiary">{description}</div>
           {formula && (
-            <div className="text-[10px] font-mono text-eve-dim/80 bg-eve-panel px-2 py-1 rounded">
+            <div className="text-[10px] tabular-nums text-fg-tertiary/80 bg-surface-1 px-2 py-1 rounded">
               {formula}
             </div>
           )}
           {(goodRange || badRange) && (
             <div className="flex gap-3 text-[10px]">
               {goodRange && (
-                <span className="text-green-400">✓ Good: {goodRange}</span>
+                <span className="text-profit">✓ Good: {goodRange}</span>
               )}
               {badRange && (
-                <span className="text-red-400">✕ Risk: {badRange}</span>
+                <span className="text-loss">✕ Risk: {badRange}</span>
               )}
             </div>
           )}
         </div>
       }
     >
-      <span className="ml-1 text-eve-dim/50 hover:text-eve-accent cursor-help transition-colors">ⓘ</span>
+      <span className="ml-1 text-fg-tertiary/50 hover:text-eve-accent cursor-help transition-colors">ⓘ</span>
     </Tooltip>
   );
 }

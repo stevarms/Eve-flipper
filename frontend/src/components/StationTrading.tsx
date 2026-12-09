@@ -3520,7 +3520,7 @@ export function StationTrading({
                           >
                             <td className="px-2 py-1">
                               <span
-                                className={`inline-flex items-center px-1 py-px rounded-md border ${actionBadgeClass(
+                                className={`inline-flex items-center px-1 py-px rounded-md ${actionBadgeClass(
                                   row.plannedAction,
                                 )}`}
                               >
@@ -3529,7 +3529,7 @@ export function StationTrading({
                             </td>
                             <td className="px-2 py-1">
                               <span
-                                className={`inline-flex items-center px-1 py-px rounded-md border ${
+                                className={`inline-flex items-center px-1 py-px rounded-md ${
                                   row.plannedAction === row.command.recommended_action
                                     ? "border-eve-border/40 text-fg-tertiary"
                                     : actionBadgeClass(row.command.recommended_action)
@@ -4850,7 +4850,7 @@ function SuggestedPriceCell({
           title={t("operatorUnprofitableRelistHint", {
             fee: formatISK(suggestion.relist_fee_isk),
           })}
-          className="cursor-help text-yellow-400"
+          className="cursor-help text-warn"
         >
           ⚠
         </span>

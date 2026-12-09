@@ -116,13 +116,13 @@ export function MiningSection({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <KpiCard label={t("corpActiveMiners")} value={String(mining.active_miners)} color="text-eve-accent" />
         <KpiCard label={t("corpTotalVolume")} value={`${mining.total_volume_30d.toLocaleString()} units`} />
-        <KpiCard label="Est. ISK" value={`${formatIsk(mining.estimated_isk)} ISK`} color="text-eve-profit" />
+        <KpiCard label="Est. ISK" value={`${formatIsk(mining.estimated_isk)} ISK`} color="text-profit" />
       </div>
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-3">
         <DateRangeSelector value={days} onChange={setDays} t={t} />
-        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text placeholder:text-eve-dim/50 w-48 focus:border-eve-accent outline-none" />
+        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-surface-2 rounded-md text-fg placeholder:text-fg-tertiary/50 w-48 focus:border-eve-accent outline-none" />
         <CsvExportButton data={filteredEntries} filename="corp_mining" headers={["character_name","date","type_name","quantity"]} t={t} />
       </div>
 
@@ -137,14 +137,14 @@ export function MiningSection({
       )}
 
       {/* Miner aggregation table */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-3">{t("corpMiner")}s ({minerAgg.length})</div>
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-3">{t("corpMiner")}s ({minerAgg.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
-          <div className="border border-eve-border rounded-sm overflow-hidden max-h-[500px] overflow-y-auto">
+          <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-[500px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-eve-panel sticky top-0 text-eve-dim">
+              <thead className="bg-surface-1 sticky top-0 text-fg-tertiary">
                 <tr>
                   <SortHeader label={t("corpMiner")} field="name" />
                   <SortHeader label={t("corpTotalVolumeMined")} field="volume" />
@@ -155,17 +155,17 @@ export function MiningSection({
               </thead>
               <tbody>
                 {minerAgg.map(m => (
-                  <tr key={m.id} className={`border-t border-eve-border/30 cursor-pointer transition-colors ${expandedMiner === m.id ? "bg-eve-accent/5" : "hover:bg-eve-panel/50"}`} onClick={() => setExpandedMiner(expandedMiner === m.id ? null : m.id)}>
+                  <tr key={m.id} className={`border-t border-eve-border/40 cursor-pointer transition-colors ${expandedMiner === m.id ? "bg-eve-accent/5" : "hover:bg-surface-2/70"}`} onClick={() => setExpandedMiner(expandedMiner === m.id ? null : m.id)}>
                     <td className="px-2 py-1.5">
                       <div className="flex items-center gap-2">
-                        <img src={`https://images.evetech.net/characters/${m.id}/portrait?size=32`} alt="" className="w-5 h-5 rounded-sm" />
-                        <span className="text-eve-text font-medium">{m.name}</span>
+                        <img src={`https://images.evetech.net/characters/${m.id}/portrait?size=32`} alt="" className="w-5 h-5 rounded-md" />
+                        <span className="text-fg font-medium">{m.name}</span>
                       </div>
                     </td>
-                    <td className="px-2 py-1.5 text-eve-accent font-mono text-right">{m.volume.toLocaleString()}</td>
-                    <td className="px-2 py-1.5 text-eve-dim text-right">{m.types.size}</td>
-                    <td className="px-2 py-1.5 text-eve-profit font-mono text-right">{m.isk > 0 ? formatIsk(m.isk) : "—"}</td>
-                    <td className="px-2 py-1.5 text-eve-dim">{m.lastDate}</td>
+                    <td className="px-2 py-1.5 text-eve-accent tabular-nums text-right">{m.volume.toLocaleString()}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary text-right">{m.types.size}</td>
+                    <td className="px-2 py-1.5 text-profit tabular-nums text-right">{m.isk > 0 ? formatIsk(m.isk) : "—"}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary">{m.lastDate}</td>
                   </tr>
                 ))}
               </tbody>
@@ -176,11 +176,11 @@ export function MiningSection({
 
       {/* Expanded miner details */}
       {expandedMiner !== null && minerEntries.length > 0 && (
-        <div className="bg-eve-dark/60 border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim mb-3">{t("corpMiningDetails")}: {minerAgg.find(m => m.id === expandedMiner)?.name}</div>
-          <div className="border border-eve-border rounded-sm overflow-hidden max-h-60 overflow-y-auto">
+        <div className="bg-surface-2 rounded-md p-4">
+          <div className="text-[11px] text-fg-tertiary mb-3">{t("corpMiningDetails")}: {minerAgg.find(m => m.id === expandedMiner)?.name}</div>
+          <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-60 overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-eve-panel sticky top-0 text-eve-dim">
+              <thead className="bg-surface-1 sticky top-0 text-fg-tertiary">
                 <tr>
                   <th className="px-2 py-1.5 text-left">Date</th>
                   <th className="px-2 py-1.5 text-left">{t("corpOreType")}</th>
@@ -192,9 +192,9 @@ export function MiningSection({
                 {minerEntries.slice(0, 100).map((e, i) => {
                   const unitIsk = oreIskPerUnit.get(e.type_id) || 0;
                   return (
-                    <tr key={i} className="group border-t border-eve-border/30">
-                      <td className="px-2 py-1 text-eve-dim">{e.date}</td>
-                      <td className="px-2 py-1 text-eve-text">
+                    <tr key={i} className="group border-t border-eve-border/40">
+                      <td className="px-2 py-1 text-fg-tertiary">{e.date}</td>
+                      <td className="px-2 py-1 text-fg">
                         <ItemRef
                           typeId={e.type_id}
                           name={e.type_name}
@@ -205,8 +205,8 @@ export function MiningSection({
                           marketLabel={t("openMarketHint")}
                         />
                       </td>
-                      <td className="px-2 py-1 text-eve-accent text-right font-mono">{e.quantity.toLocaleString()}</td>
-                      <td className="px-2 py-1 text-eve-profit text-right font-mono">{unitIsk > 0 ? formatIsk(e.quantity * unitIsk) : "—"}</td>
+                      <td className="px-2 py-1 text-eve-accent text-right tabular-nums">{e.quantity.toLocaleString()}</td>
+                      <td className="px-2 py-1 text-profit text-right tabular-nums">{unitIsk > 0 ? formatIsk(e.quantity * unitIsk) : "—"}</td>
                     </tr>
                   );
                 })}

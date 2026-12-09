@@ -151,7 +151,7 @@ export function IndustryAnalysisResultsPanel({
           label={t("industryMarketPrice")}
           value={formatISK(result.market_buy_price ?? 0)}
           subtext={`${(result.total_quantity ?? 0).toLocaleString()} ${t("industryUnits")}`}
-          color="text-eve-dim"
+          color="text-fg-tertiary"
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
@@ -167,20 +167,20 @@ export function IndustryAnalysisResultsPanel({
           label={t("industrySavings")}
           value={formatISK(result.savings ?? 0)}
           subtext={`${(result.savings_percent ?? 0).toFixed(1)}%`}
-          color={(result.savings ?? 0) > 0 ? "text-green-400" : "text-red-400"}
+          color={(result.savings ?? 0) > 0 ? "text-profit" : "text-loss"}
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
           label={t("industryProfit")}
           value={formatISK(result.profit ?? 0)}
-          color={(result.profit ?? 0) > 0 ? "text-green-400" : "text-red-400"}
+          color={(result.profit ?? 0) > 0 ? "text-profit" : "text-loss"}
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
           label={t("industryMargin")}
           value={`${(result.profit_percent ?? 0).toFixed(1)}%`}
           subtext={t("industryMarginSubtext")}
-          color={(result.profit_percent ?? 0) > 0 ? "text-green-400" : "text-red-400"}
+          color={(result.profit_percent ?? 0) > 0 ? "text-profit" : "text-loss"}
           tooltip={breakdownTooltip}
         />
       </div>
@@ -189,27 +189,27 @@ export function IndustryAnalysisResultsPanel({
         <IndustrySummaryCard
           label={t("industryISKPerHour")}
           value={formatISK(result.isk_per_hour ?? 0)}
-          color={(result.isk_per_hour ?? 0) > 0 ? "text-yellow-400" : "text-red-400"}
+          color={(result.isk_per_hour ?? 0) > 0 ? "text-warn" : "text-loss"}
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
           label={t("industryMfgTime")}
           value={formatDuration(result.manufacturing_time ?? 0)}
-          color="text-eve-dim"
+          color="text-fg-tertiary"
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
           label={t("industrySellRevenue")}
           value={formatISK(result.sell_revenue ?? 0)}
           subtext={`-${salesTaxPercent}% tax -${brokerFee}% broker`}
-          color="text-eve-dim"
+          color="text-fg-tertiary"
           tooltip={breakdownTooltip}
         />
         <IndustrySummaryCard
           label={t("industryJobCost")}
           value={formatISK(result.total_job_cost ?? 0)}
           subtext={`SCI: ${((result.system_cost_index ?? 0) * 100).toFixed(2)}%`}
-          color="text-eve-dim"
+          color="text-fg-tertiary"
           tooltip={breakdownTooltip}
         />
       </div>
@@ -244,20 +244,20 @@ export function IndustryAnalysisResultsPanel({
       <div className="shrink-0 flex items-center gap-2 mb-2 flex-wrap">
         <button
           onClick={() => setViewMode("tree")}
-          className={`px-3 py-1 text-xs rounded-sm transition-colors ${
+          className={`px-3 py-1 text-xs rounded-md transition-colors ${
             viewMode === "tree"
-              ? "bg-eve-accent/20 text-eve-accent border border-eve-accent/30"
-              : "text-eve-dim hover:text-eve-text border border-eve-border"
+              ? "bg-eve-accent/15 text-eve-accent"
+              : "text-fg-tertiary hover:text-fg border border-eve-border"
           }`}
         >
           {t("industryTreeView")}
         </button>
         <button
           onClick={() => setViewMode("shopping")}
-          className={`px-3 py-1 text-xs rounded-sm transition-colors ${
+          className={`px-3 py-1 text-xs rounded-md transition-colors ${
             viewMode === "shopping"
-              ? "bg-eve-accent/20 text-eve-accent border border-eve-accent/30"
-              : "text-eve-dim hover:text-eve-text border border-eve-border"
+              ? "bg-eve-accent/15 text-eve-accent"
+              : "text-fg-tertiary hover:text-fg border border-eve-border"
           }`}
         >
           {t("industryShoppingList")}
@@ -273,7 +273,7 @@ export function IndustryAnalysisResultsPanel({
                 navigator.clipboard.writeText([header, ...rows].join("\n"));
                 addToast(t("copied"), "success", 2000);
               }}
-              className="px-3 py-1 text-xs rounded-sm text-eve-dim hover:text-eve-accent border border-eve-border hover:border-eve-accent/30 transition-colors"
+              className="px-3 py-1 text-xs rounded-md text-fg-tertiary hover:text-eve-accent border border-eve-border hover:border-eve-accent/30 transition-colors"
             >
               {t("industryExportClipboard")}
             </button>
@@ -293,7 +293,7 @@ export function IndustryAnalysisResultsPanel({
                 URL.revokeObjectURL(url);
                 addToast(t("industryExportCSV"), "success", 2000);
               }}
-              className="px-3 py-1 text-xs rounded-sm text-eve-dim hover:text-eve-accent border border-eve-border hover:border-eve-accent/30 transition-colors"
+              className="px-3 py-1 text-xs rounded-md text-fg-tertiary hover:text-eve-accent border border-eve-border hover:border-eve-accent/30 transition-colors"
             >
               {t("industryExportCSV")}
             </button>
@@ -306,7 +306,7 @@ export function IndustryAnalysisResultsPanel({
           independently of the summary cards above. The parent tab now
           enables page-level scrolling, so the tree just extends and the
           page scrolls — no clipping at the bottom, no double scrollbar. */}
-      <div className="border border-eve-border rounded-sm bg-eve-panel">
+      <div className="border border-eve-border rounded-md bg-surface-1">
         {viewMode === "tree" ? (
           <IndustryMaterialTree node={result.material_tree} />
         ) : (
@@ -369,11 +369,11 @@ function IndustryCoveragePanel({
   const actionRows = coverage ? (coverage.actions ?? []).slice(0, 8) : [];
 
   return (
-    <div className="shrink-0 border border-eve-border bg-eve-panel rounded-sm mb-2 overflow-hidden">
-      <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/60 flex-wrap">
+    <div className="shrink-0 rounded-[10px] bg-surface-1 rounded-md mb-2 overflow-hidden">
+      <div className="px-3 py-2 flex items-center justify-between gap-3 border-b border-eve-border/40 flex-wrap">
         <div className="min-w-0">
-          <div className="text-[10px] text-eve-dim">Character coverage</div>
-          <div className="text-[9px] text-eve-dim truncate">
+          <div className="text-[11px] text-fg-tertiary">Character coverage</div>
+          <div className="text-[11px] text-fg-tertiary truncate">
             {meta || (isLoggedIn ? "Checks owned assets and blueprints against this analysis" : "Login required for owned assets and blueprints")}
           </div>
         </div>
@@ -382,12 +382,12 @@ function IndustryCoveragePanel({
             value={scope}
             onChange={(event) => onScopeChange?.(event.target.value as "single" | "all")}
             disabled={!isLoggedIn || loading || !onScopeChange}
-            className="h-7 bg-eve-input border border-eve-border rounded-sm px-2 text-[10px] text-eve-text disabled:text-eve-dim"
+            className="h-7 bg-surface-0 border border-eve-border rounded-md px-2 text-[10px] text-fg disabled:text-fg-tertiary"
           >
             <option value="single">Single char</option>
             <option value="all">All chars</option>
           </select>
-          <label className="h-7 px-2 border border-eve-border rounded-sm flex items-center gap-1.5 text-[10px] text-eve-dim">
+          <label className="h-7 px-2 border border-eve-border rounded-md flex items-center gap-1.5 text-[11px] text-fg-tertiary">
             <input
               type="checkbox"
               checked={useSelectedStation}
@@ -397,7 +397,7 @@ function IndustryCoveragePanel({
             />
             <span className="truncate max-w-[160px]">{stationLabel ? "Selected station" : "No station"}</span>
           </label>
-          <label className="h-7 px-2 border border-eve-border rounded-sm flex items-center gap-1.5 text-[10px] text-eve-dim">
+          <label className="h-7 px-2 border border-eve-border rounded-md flex items-center gap-1.5 text-[11px] text-fg-tertiary">
             <span>BPC runs</span>
             <input
               type="number"
@@ -406,11 +406,11 @@ function IndustryCoveragePanel({
               value={defaultBPCRuns}
               disabled={!isLoggedIn || loading || !onDefaultBPCRunsChange}
               onChange={(event) => onDefaultBPCRunsChange?.(Math.max(1, Math.min(1000, Math.round(Number(event.target.value) || 1))))}
-              className="w-14 bg-transparent text-eve-text font-mono outline-none disabled:text-eve-dim"
+              className="w-14 bg-transparent text-fg tabular-nums outline-none disabled:text-fg-tertiary"
             />
           </label>
           <label
-            className="h-7 px-2 border border-eve-border rounded-sm flex items-center gap-1.5 text-[10px] text-eve-dim"
+            className="h-7 px-2 border border-eve-border rounded-md flex items-center gap-1.5 text-[11px] text-fg-tertiary"
             title="Also pull corporation blueprints (requires Director role + esi-corporations.read_blueprints.v1)"
           >
             <input
@@ -426,7 +426,7 @@ function IndustryCoveragePanel({
             type="button"
             onClick={onRefresh}
             disabled={!isLoggedIn || loading || !onRefresh}
-            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-sm bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed"
+            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-md bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover disabled:bg-surface-0 disabled:text-fg-tertiary disabled:cursor-not-allowed"
           >
             {loading ? "Checking" : "Check assets+BPs"}
           </button>
@@ -434,7 +434,7 @@ function IndustryCoveragePanel({
             type="button"
             onClick={onSeedLedgerDraft}
             disabled={!isLoggedIn || loading || !onSeedLedgerDraft}
-            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-sm border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-7 shrink-0 px-3 text-[10px] font-semibold rounded-md border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Seed draft
           </button>
@@ -442,45 +442,45 @@ function IndustryCoveragePanel({
       </div>
 
       {!coverage ? (
-        <div className="px-3 py-2 text-[10px] text-eve-dim">
+        <div className="px-3 py-2 text-[11px] text-fg-tertiary">
           No character coverage loaded for this analysis.
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 border-b border-eve-border/60">
+          <div className="grid grid-cols-2 md:grid-cols-4 border-b border-eve-border/40">
             <CoverageMetric
               label="Can start"
               value={summary?.can_start_now ? "YES" : "NO"}
-              valueClass={summary?.can_start_now ? "text-green-400" : "text-red-300"}
+              valueClass={summary?.can_start_now ? "text-profit" : "text-loss"}
             />
             <CoverageMetric
               label="Materials"
               value={`${summary?.materials_covered ?? 0}/${summary?.materials ?? 0}`}
               sub={`${(summary?.material_coverage_pct ?? 0).toFixed(1)}%`}
-              valueClass={(summary?.materials_missing ?? 0) === 0 ? "text-green-400" : "text-yellow-300"}
+              valueClass={(summary?.materials_missing ?? 0) === 0 ? "text-profit" : "text-warn"}
             />
             <CoverageMetric
               label="Missing units"
               value={formatQty(summary?.missing_units ?? 0)}
-              valueClass={(summary?.missing_units ?? 0) === 0 ? "text-green-400" : "text-red-300"}
+              valueClass={(summary?.missing_units ?? 0) === 0 ? "text-profit" : "text-loss"}
             />
             <CoverageMetric
               label="Blueprints"
               value={`${summary?.blueprints_ready ?? 0}/${summary?.blueprints ?? 0}`}
-              valueClass={(summary?.blueprints_missing ?? 0) === 0 ? "text-green-400" : "text-yellow-300"}
+              valueClass={(summary?.blueprints_missing ?? 0) === 0 ? "text-profit" : "text-warn"}
             />
           </div>
 
           {(coverage.warnings ?? []).length > 0 && (
-            <div className="px-3 py-1.5 border-b border-eve-border/60 text-[10px] text-yellow-300 truncate">
+            <div className="px-3 py-1.5 border-b border-eve-border/40 text-[10px] text-warn truncate">
               {(coverage.warnings ?? []).slice(0, 2).join(" | ")}
             </div>
           )}
 
           {actionRows.length > 0 && (
-            <div className="border-b border-eve-border/60 overflow-x-auto">
+            <div className="border-b border-eve-border/40 overflow-x-auto">
               <table className="w-full text-[10px] min-w-[720px]">
-                <thead className="bg-eve-dark/40 text-eve-dim">
+                <thead className="bg-surface-2/40 text-fg-tertiary">
                   <tr>
                     <th className="px-3 py-1.5 text-right font-normal w-12">#</th>
                     <th className="px-3 py-1.5 text-left font-normal">Action</th>
@@ -492,9 +492,9 @@ function IndustryCoveragePanel({
                 <tbody>
                   {actionRows.map((action) => (
                     <tr key={`${action.step}-${action.action}-${action.type_id ?? 0}`} className="group border-t border-eve-border/40">
-                      <td className="px-3 py-1.5 text-right text-eve-dim font-mono">{action.step}</td>
-                      <td className="px-3 py-1.5 text-eve-text">{action.label || action.action}</td>
-                      <td className="max-w-[320px] px-3 py-1.5 text-eve-dim">
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary tabular-nums">{action.step}</td>
+                      <td className="px-3 py-1.5 text-fg">{action.label || action.action}</td>
+                      <td className="max-w-[320px] px-3 py-1.5 text-fg-tertiary">
                         <span className="flex min-w-0 items-center gap-1">
                           <span className="truncate">{action.detail || action.type_name || "-"}</span>
                           {/* Renders nothing when the action has no product. */}
@@ -508,9 +508,9 @@ function IndustryCoveragePanel({
                           )}
                         </span>
                       </td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(action.quantity ?? action.missing_qty ?? 0)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatQty(action.quantity ?? action.missing_qty ?? 0)}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(action.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${coverageStatusClass(action.status)}`}>
                           {action.status}
                         </span>
                       </td>
@@ -524,7 +524,7 @@ function IndustryCoveragePanel({
           <div className="grid grid-cols-1 xl:grid-cols-2">
             <div className="overflow-x-auto border-b xl:border-b-0 xl:border-r border-eve-border/60">
               <table className="w-full text-[10px] min-w-[520px]">
-                <thead className="bg-eve-dark/40 text-eve-dim">
+                <thead className="bg-surface-2/40 text-fg-tertiary">
                   <tr>
                     <th className="px-3 py-1.5 text-left font-normal">Material</th>
                     <th className="px-3 py-1.5 text-right font-normal">Need</th>
@@ -536,11 +536,11 @@ function IndustryCoveragePanel({
                 <tbody>
                   {materialRows.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-3 py-2 text-eve-dim">No material rows.</td>
+                      <td colSpan={5} className="px-3 py-2 text-fg-tertiary">No material rows.</td>
                     </tr>
                   ) : materialRows.map((row) => (
                     <tr key={row.type_id} className="group border-t border-eve-border/40">
-                      <td className="max-w-[220px] px-3 py-1.5 text-eve-text">
+                      <td className="max-w-[220px] px-3 py-1.5 text-fg">
                         <ItemRef
                           typeId={row.type_id}
                           name={row.type_name}
@@ -551,11 +551,11 @@ function IndustryCoveragePanel({
                           marketLabel={t("openMarketHint")}
                         />
                       </td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(row.required_qty)}</td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(row.available_qty)}</td>
-                      <td className={`px-3 py-1.5 text-right ${row.missing_qty > 0 ? "text-red-300" : "text-green-400"}`}>{formatQty(row.missing_qty)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatQty(row.required_qty)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatQty(row.available_qty)}</td>
+                      <td className={`px-3 py-1.5 text-right ${row.missing_qty > 0 ? "text-loss" : "text-profit"}`}>{formatQty(row.missing_qty)}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(row.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${coverageStatusClass(row.status)}`}>
                           {row.status}
                         </span>
                       </td>
@@ -567,7 +567,7 @@ function IndustryCoveragePanel({
 
             <div className="overflow-x-auto">
               <table className="w-full text-[10px] min-w-[560px]">
-                <thead className="bg-eve-dark/40 text-eve-dim">
+                <thead className="bg-surface-2/40 text-fg-tertiary">
                   <tr>
                     <th className="px-3 py-1.5 text-left font-normal">Blueprint</th>
                     <th className="px-3 py-1.5 text-right font-normal">Runs</th>
@@ -580,11 +580,11 @@ function IndustryCoveragePanel({
                 <tbody>
                   {blueprintRows.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-2 text-eve-dim">No blueprint rows.</td>
+                      <td colSpan={6} className="px-3 py-2 text-fg-tertiary">No blueprint rows.</td>
                     </tr>
                   ) : blueprintRows.map((row) => (
                     <tr key={row.blueprint_type_id} className="group border-t border-eve-border/40">
-                      <td className="max-w-[220px] px-3 py-1.5 text-eve-text">
+                      <td className="max-w-[220px] px-3 py-1.5 text-fg">
                         <ItemRef
                           typeId={row.blueprint_type_id}
                           name={row.blueprint_name}
@@ -596,12 +596,12 @@ function IndustryCoveragePanel({
                           subtitle={row.activity || "activity"}
                         />
                       </td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(row.required_runs)}</td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{formatQty(row.bpo_qty)}/{formatQty(row.bpc_qty)}</td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{row.bpo_qty > 0 ? "BPO" : formatQty(row.available_runs)}</td>
-                      <td className="px-3 py-1.5 text-right text-eve-dim">{row.best_me}/{row.best_te}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatQty(row.required_runs)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatQty(row.bpo_qty)}/{formatQty(row.bpc_qty)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{row.bpo_qty > 0 ? "BPO" : formatQty(row.available_runs)}</td>
+                      <td className="px-3 py-1.5 text-right text-fg-tertiary">{row.best_me}/{row.best_te}</td>
                       <td className="px-3 py-1.5 text-right">
-                        <span className={`px-1.5 py-0.5 rounded-sm border ${coverageStatusClass(row.status)}`}>
+                        <span className={`px-1.5 py-0.5 rounded ${coverageStatusClass(row.status)}`}>
                           {row.status}
                         </span>
                       </td>
@@ -630,9 +630,9 @@ function CoverageMetric({
 }) {
   return (
     <div className="px-3 py-2 border-r border-eve-border/40 last:border-r-0">
-      <div className="text-[9px] text-eve-dim">{label}</div>
-      <div className={`text-xs font-mono ${valueClass ?? "text-eve-text"}`}>{value}</div>
-      {sub && <div className="text-[9px] text-eve-dim">{sub}</div>}
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
+      <div className={`text-xs tabular-nums ${valueClass ?? "text-fg"}`}>{value}</div>
+      {sub && <div className="text-[11px] text-fg-tertiary">{sub}</div>}
     </div>
   );
 }
@@ -643,9 +643,9 @@ function formatQty(value: number) {
 }
 
 function coverageStatusClass(status: string) {
-  if (status === "covered" || status === "ready") return "border-green-400/25 bg-green-500/10 text-green-300";
-  if (status === "partial" || status === "needed") return "border-yellow-300/25 bg-yellow-400/10 text-yellow-200";
-  return "border-red-300/25 bg-red-500/10 text-red-200";
+  if (status === "covered" || status === "ready") return "border-profit/25 bg-profit/10 text-profit";
+  if (status === "partial" || status === "needed") return "border-warn/25 bg-warn/10 text-warn";
+  return "border-loss/25 bg-loss/10 text-loss";
 }
 
 function IndustryActivityPlan({
@@ -664,18 +664,18 @@ function IndustryActivityPlan({
   const totalTime = steps.reduce((sum, step) => sum + (step.time_seconds || 0), 0);
 
   return (
-    <div className="shrink-0 border border-eve-border bg-eve-panel rounded-sm mb-2 overflow-hidden">
-      <div className="px-3 py-2 flex items-center justify-between border-b border-eve-border/60">
+    <div className="shrink-0 rounded-[10px] bg-surface-1 rounded-md mb-2 overflow-hidden">
+      <div className="px-3 py-2 flex items-center justify-between border-b border-eve-border/40">
         <div>
-          <div className="text-[10px] text-eve-dim">Activity plan</div>
-          <div className="text-[9px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">Activity plan</div>
+          <div className="text-[11px] text-fg-tertiary">
             {rows.length} steps · {formatISK(totalCost)} · {formatDuration(totalTime)}
           </div>
         </div>
         {inventionCost > 0 && (
           <div className="text-right text-[10px]">
             <div className="text-eve-accent">{formatISK(inventionCost)} invention</div>
-            <div className="text-eve-dim">
+            <div className="text-fg-tertiary">
               {inventionAttempts.toFixed(2)} attempts @ {(inventionProbability * 100).toFixed(1)}%
             </div>
           </div>
@@ -683,7 +683,7 @@ function IndustryActivityPlan({
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-[11px] min-w-[760px]">
-          <thead className="text-eve-dim bg-eve-dark/40">
+          <thead className="text-fg-tertiary bg-surface-2/40">
             <tr>
               <th className="px-3 py-1.5 text-left font-normal">Activity</th>
               <th className="px-3 py-1.5 text-left font-normal">Output</th>
@@ -698,21 +698,21 @@ function IndustryActivityPlan({
             {rows.map((step, index) => (
               <tr key={`${step.activity}-${step.blueprint_type_id}-${index}`} className="border-t border-eve-border/40">
                 <td className="px-3 py-1.5">
-                  <span className={`px-2 py-0.5 rounded-sm border text-[10px] ${activityClass(step.activity)}`}>
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] ${activityClass(step.activity)}`}>
                     {activityLabel(step.activity)}
                   </span>
                 </td>
-                <td className="px-3 py-1.5 text-eve-text">
+                <td className="px-3 py-1.5 text-fg">
                   <div className="truncate max-w-[240px]">{step.product_name || `#${step.product_type_id}`}</div>
-                  <div className="text-[9px] text-eve-dim truncate max-w-[240px]">{step.blueprint_name || `BP #${step.blueprint_type_id}`}</div>
+                  <div className="text-[11px] text-fg-tertiary truncate max-w-[240px]">{step.blueprint_name || `BP #${step.blueprint_type_id}`}</div>
                 </td>
-                <td className="px-3 py-1.5 text-right text-eve-dim">
+                <td className="px-3 py-1.5 text-right text-fg-tertiary">
                   {step.activity === "invention" && step.expected_attempts ? step.expected_attempts.toFixed(2) : step.runs.toLocaleString()}
                 </td>
-                <td className="px-3 py-1.5 text-right text-eve-dim">{formatISK(step.material_cost || 0)}</td>
-                <td className="px-3 py-1.5 text-right text-eve-dim">{formatISK(step.job_cost || 0)}</td>
+                <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatISK(step.material_cost || 0)}</td>
+                <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatISK(step.job_cost || 0)}</td>
                 <td className="px-3 py-1.5 text-right text-eve-accent">{formatISK(step.total_cost || 0)}</td>
-                <td className="px-3 py-1.5 text-right text-eve-dim">{formatDuration(step.time_seconds || 0)}</td>
+                <td className="px-3 py-1.5 text-right text-fg-tertiary">{formatDuration(step.time_seconds || 0)}</td>
               </tr>
             ))}
           </tbody>
@@ -736,7 +736,7 @@ function activityClass(activity: string) {
   if (activity === "reaction") return "border-sky-500/25 bg-sky-500/10 text-sky-300";
   if (activity === "invention") return "border-purple-400/25 bg-purple-400/10 text-purple-200";
   if (activity === "copy") return "border-cyan-500/25 bg-cyan-500/10 text-cyan-300";
-  if (activity === "research_material") return "border-emerald-500/25 bg-emerald-500/10 text-emerald-300";
+  if (activity === "research_material") return "bg-profit/10 text-profit";
   if (activity === "research_time") return "border-lime-500/25 bg-lime-500/10 text-lime-300";
-  return "border-eve-accent/25 bg-eve-accent/10 text-eve-accent";
+  return "bg-eve-accent/10 text-eve-accent";
 }

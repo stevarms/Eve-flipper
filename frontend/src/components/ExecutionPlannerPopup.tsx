@@ -59,40 +59,40 @@ function PlanBlock({
 }) {
   if (!plan) return null;
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
-      <div className="px-3 py-2 bg-eve-panel border-b border-eve-border text-xs font-semibold text-eve-accent">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
+      <div className="px-3 py-2 bg-surface-1 border-b border-eve-border text-xs font-semibold text-eve-accent">
         {title}
       </div>
       <table className="w-full text-sm">
-        <tbody className="text-eve-text">
+        <tbody className="text-fg">
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim w-40">{t("execPlanBestPrice")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.best_price)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary w-40">{t("execPlanBestPrice")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.best_price)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanExpectedPrice")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.expected_price)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanExpectedPrice")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.expected_price)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanSlippage")}</td>
-            <td className="px-3 py-1.5 font-mono">{plan.slippage_percent.toFixed(2)}%</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanSlippage")}</td>
+            <td className="px-3 py-1.5 tabular-nums">{plan.slippage_percent.toFixed(2)}%</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanTotalCost")}</td>
-            <td className="px-3 py-1.5 font-mono text-eve-accent">{formatISK(plan.total_cost)}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanTotalCost")}</td>
+            <td className="px-3 py-1.5 tabular-nums text-eve-accent">{formatISK(plan.total_cost)}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanCanFill")}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanCanFill")}</td>
             <td className="px-3 py-1.5">{plan.can_fill ? "✓" : "✗"}</td>
           </tr>
           <tr className="border-b border-eve-border">
-            <td className="px-3 py-1.5 text-eve-dim">{t("execPlanDepth")}</td>
-            <td className="px-3 py-1.5 font-mono">{plan.total_depth.toLocaleString()}</td>
+            <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanDepth")}</td>
+            <td className="px-3 py-1.5 tabular-nums">{plan.total_depth.toLocaleString()}</td>
           </tr>
           {plan.depth_levels?.[0] != null && (
             <tr>
-              <td className="px-3 py-1.5 text-eve-dim">{t("execPlanVolumeAtBest")}</td>
-              <td className="px-3 py-1.5 font-mono">{plan.depth_levels[0].volume.toLocaleString()}</td>
+              <td className="px-3 py-1.5 text-fg-tertiary">{t("execPlanVolumeAtBest")}</td>
+              <td className="px-3 py-1.5 tabular-nums">{plan.depth_levels[0].volume.toLocaleString()}</td>
             </tr>
           )}
         </tbody>
@@ -211,34 +211,34 @@ export function ExecutionPlannerPopup({
       width="max-w-3xl"
     >
       <div className="p-4 flex flex-col gap-4">
-        <div className="flex items-center gap-1.5 border-b border-eve-border/50 pb-2">
+        <div className="flex items-center gap-1.5 border-b border-eve-border/40 pb-2">
           <span className="truncate font-ui text-t-emphasis text-fg">{typeName}</span>
           <OpenMarketButton typeId={typeID} />
           <CopyButton text={typeName} label={t("copyItem")} />
         </div>
-        <p className="text-xs text-eve-dim">{t("execPlanCalculatorHint")}</p>
+        <p className="text-xs text-fg-tertiary">{t("execPlanCalculatorHint")}</p>
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm text-eve-dim">
+          <label className="flex items-center gap-2 text-sm text-fg-tertiary">
             <span>{t("execPlanQuantity")}:</span>
             <input
               type="number"
               min={1}
               value={quantity}
               onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-              className="w-28 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+              className="w-28 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
             />
           </label>
           <button
             type="button"
             onClick={handleCalculate}
             disabled={loading}
-            className="px-3 py-1.5 bg-eve-accent/20 border border-eve-accent rounded-sm text-eve-accent hover:bg-eve-accent/30 disabled:opacity-50 text-sm font-medium"
+            className="px-3 py-1.5 bg-eve-accent/20 border border-eve-accent rounded-md text-eve-accent hover:bg-eve-accent/30 disabled:opacity-50 text-sm font-medium"
           >
             {loading ? "..." : t("execPlanCalculate")}
           </button>
         </div>
 
-        {error && <div className="text-eve-error text-sm">{error}</div>}
+        {error && <div className="text-loss text-sm">{error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <PlanBlock title={t("execPlanBuy")} plan={planBuy} t={t} />
@@ -247,24 +247,24 @@ export function ExecutionPlannerPopup({
 
         {/* Итого: смогу ли продать то что купил, какая прибыль/убыток */}
         {planBuy && planSell && (
-          <div className="border border-eve-border rounded-sm p-3 bg-eve-panel">
-            <div className="text-xs text-eve-dim mb-2">
+          <div className="rounded-[10px] bg-surface-1 p-3 bg-surface-1">
+            <div className="text-xs text-fg-tertiary mb-2">
               {t("execPlanCanSellWhatBought")}
             </div>
             <div className="flex flex-col gap-1 text-sm">
               {canFillBoth ? (
-                <span className="text-green-400">✓ {t("execPlanCanFill")}</span>
+                <span className="text-profit">✓ {t("execPlanCanFill")}</span>
               ) : (
-                <span className="text-eve-error">
+                <span className="text-loss">
                   ✗ {!planBuy.can_fill ? t("execPlanBuy") : t("execPlanSell")} — {t("execPlanCanFill")} {t("execPlanCannotFill")}
                 </span>
               )}
               {sellTaxPct > 0 && (
-                <span className="text-eve-dim text-xs">
+                <span className="text-fg-tertiary text-xs">
                   {t("execPlanAfterSalesTax", { pct: sellTaxPct })}
                 </span>
               )}
-              <span className="text-eve-text">
+              <span className="text-fg">
                 {t("execPlanSummary", {
                   qty: quantity.toLocaleString(),
                   buyCost: formatISK(effectiveBuyCost),

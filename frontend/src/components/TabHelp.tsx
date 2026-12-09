@@ -18,7 +18,7 @@ export function TabHelp({ stepKeys, wikiSlug }: TabHelpProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-6 h-6 rounded-full border border-eve-border bg-eve-panel text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 flex items-center justify-center text-xs font-bold transition-colors"
+        className="w-6 h-6 rounded-full rounded-[10px] bg-surface-1 text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 flex items-center justify-center text-xs font-bold transition-colors"
         title={t("helpTitle")}
         aria-label={t("helpTitle")}
       >
@@ -27,9 +27,9 @@ export function TabHelp({ stepKeys, wikiSlug }: TabHelpProps) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
-          <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow p-3">
-            <div className="text-[11px] text-eve-dim mb-2">{t("helpTitle")}</div>
-            <ol className="list-decimal list-inside space-y-1 text-sm text-eve-text mb-3">
+          <div className="absolute right-0 top-full mt-1 z-50 w-72 bg-surface-1 rounded-[10px] shadow-xl p-3">
+            <div className="text-[11px] text-fg-tertiary mb-2">{t("helpTitle")}</div>
+            <ol className="list-decimal list-inside space-y-1 text-sm text-fg mb-3">
               {stepKeys.map((key, i) => (
                 <li key={i}>{t(key as "helpFlipperStep1")}</li>
               ))}

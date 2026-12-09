@@ -79,8 +79,8 @@ export function MarketSection({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <KpiCard label={t("corpBuyOrders")} value={String(mkt.active_buy_orders)} color="text-eve-profit" />
-        <KpiCard label={t("corpSellOrders")} value={String(mkt.active_sell_orders)} color="text-eve-error" />
+        <KpiCard label={t("corpBuyOrders")} value={String(mkt.active_buy_orders)} color="text-profit" />
+        <KpiCard label={t("corpSellOrders")} value={String(mkt.active_sell_orders)} color="text-loss" />
         <KpiCard label={t("corpTotalBuyValue")} value={`${formatIsk(mkt.total_buy_value)} ISK`} />
         <KpiCard label={t("corpTotalSellValue")} value={`${formatIsk(mkt.total_sell_value)} ISK`} />
         <KpiCard label={t("corpUniqueTraders")} value={String(mkt.unique_traders)} color="text-eve-accent" />
@@ -88,28 +88,28 @@ export function MarketSection({
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-sm overflow-hidden border border-eve-border text-xs">
+        <div className="flex rounded-md overflow-hidden border border-eve-border text-xs">
           {(["all", "buy", "sell"] as const).map(s => (
-            <button key={s} onClick={() => setFilterSide(s)} className={`px-3 py-1 capitalize ${filterSide === s ? "bg-eve-accent/20 text-eve-accent" : "text-eve-dim hover:text-eve-text"}`}>
+            <button key={s} onClick={() => setFilterSide(s)} className={`px-3 py-1 capitalize ${filterSide === s ? "bg-eve-accent/20 text-eve-accent" : "text-fg-tertiary hover:text-fg"}`}>
               {s === "all" ? t("corpPeriodAll") : s === "buy" ? t("corpBuy") : t("corpSell")}
             </button>
           ))}
         </div>
-        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text placeholder:text-eve-dim/50 w-48 focus:border-eve-accent outline-none" />
+        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-surface-2 rounded-md text-fg placeholder:text-fg-tertiary/50 w-48 focus:border-eve-accent outline-none" />
         <CsvExportButton data={filtered} filename="corp_orders" headers={["type_name","character_name","is_buy_order","price","volume_remain","volume_total","location_name","issued"]} t={t} />
       </div>
 
       {/* Top Traders */}
       {topTraders.length > 0 && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim mb-3">{t("corpTopTraders")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-4">
+          <div className="text-[11px] text-fg-tertiary mb-3">{t("corpTopTraders")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             {topTraders.map((tr, i) => (
-              <div key={tr.name} className="bg-eve-dark/50 border border-eve-border/50 rounded-sm p-3 text-center">
-                <div className="text-[10px] text-eve-dim">#{i + 1}</div>
-                <div className="text-xs text-eve-text font-medium truncate">{tr.name}</div>
+              <div key={tr.name} className="bg-surface-2 rounded-md p-3 text-center">
+                <div className="text-[11px] text-fg-tertiary">#{i + 1}</div>
+                <div className="text-xs text-fg font-medium truncate">{tr.name}</div>
                 <div className="text-xs text-eve-accent font-bold">{formatIsk(tr.value)} ISK</div>
-                <div className="text-[10px] text-eve-dim">{tr.orders} {t("corpOrders").toLowerCase()}</div>
+                <div className="text-[11px] text-fg-tertiary">{tr.orders} {t("corpOrders").toLowerCase()}</div>
               </div>
             ))}
           </div>
@@ -117,14 +117,14 @@ export function MarketSection({
       )}
 
       {/* Orders table */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-3">{t("corpOrders")} ({filtered.length})</div>
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-3">{t("corpOrders")} ({filtered.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
-          <div className="border border-eve-border rounded-sm overflow-hidden max-h-[500px] overflow-y-auto">
+          <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-[500px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-eve-panel sticky top-0 text-eve-dim">
+              <thead className="bg-surface-1 sticky top-0 text-fg-tertiary">
                 <tr>
                   <SortHeader label={t("corpOrderType")} field="type" />
                   <SortHeader label={t("corpCharacter")} field="character" />
@@ -137,7 +137,7 @@ export function MarketSection({
               </thead>
               <tbody>
                 {filtered.map(o => (
-                  <tr key={o.order_id} className="group border-t border-eve-border/30 hover:bg-eve-panel/50">
+                  <tr key={o.order_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
                     <td className="px-2 py-1.5">
                       <ItemRef
                         typeId={o.type_id}
@@ -149,16 +149,16 @@ export function MarketSection({
                         marketLabel={t("openMarketHint")}
                       />
                     </td>
-                    <td className="px-2 py-1.5 text-eve-dim max-w-[100px] truncate">{o.character_name}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary max-w-[100px] truncate">{o.character_name}</td>
                     <td className="px-2 py-1.5">
-                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm border ${o.is_buy_order ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : "bg-amber-500/20 text-amber-400 border-amber-500/30"}`}>
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${o.is_buy_order ? "bg-profit/20 text-profit" : "bg-warn/20 text-warn border-warn/30"}`}>
                         {o.is_buy_order ? t("corpBuy") : t("corpSell")}
                       </span>
                     </td>
-                    <td className="px-2 py-1.5 text-eve-accent text-right font-mono">{formatIsk(o.price)}</td>
-                    <td className="px-2 py-1.5 text-right text-eve-dim">{o.volume_remain.toLocaleString()}/{o.volume_total.toLocaleString()}</td>
-                    <td className="px-2 py-1.5 text-eve-dim max-w-[140px] truncate" title={o.location_name}>{o.location_name}</td>
-                    <td className="px-2 py-1.5 text-eve-dim whitespace-nowrap">{o.issued?.slice(0, 10)}</td>
+                    <td className="px-2 py-1.5 text-eve-accent text-right tabular-nums">{formatIsk(o.price)}</td>
+                    <td className="px-2 py-1.5 text-right text-fg-tertiary">{o.volume_remain.toLocaleString()}/{o.volume_total.toLocaleString()}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary max-w-[140px] truncate" title={o.location_name}>{o.location_name}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary whitespace-nowrap">{o.issued?.slice(0, 10)}</td>
                   </tr>
                 ))}
               </tbody>

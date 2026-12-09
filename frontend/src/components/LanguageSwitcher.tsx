@@ -39,13 +39,13 @@ export function LanguageSwitcher() {
   return (
     <button
       onClick={() => setLocale(next)}
-      className="flex items-center justify-center gap-1.5 h-[34px] px-3 rounded-sm text-xs
-                 bg-eve-panel border border-eve-border hover:border-eve-accent/50
+      className="flex items-center justify-center gap-1.5 h-[34px] px-3 rounded-md text-xs
+                 bg-surface-1 border border-eve-border hover:border-eve-accent/50
                  transition-colors cursor-pointer select-none"
       title={locale === "ru" ? "Switch to English" : "Switch to Russian"}
     >
       <LanguageFlag locale={locale} />
-      <span className="text-eve-dim font-medium">{locale}</span>
+      <span className="text-fg-tertiary font-medium">{locale}</span>
     </button>
   );
 }

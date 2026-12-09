@@ -104,29 +104,29 @@ export function CharacterScopePicker() {
         aria-haspopup="listbox"
         aria-expanded={open}
         title={ownerScopeIgnored ? t("charOwnerScopeIgnoredHint") : t("charSelectCharacter")}
-        className="inline-flex h-7 max-w-[200px] items-center gap-1.5 rounded-sm border border-eve-border bg-eve-dark/70 px-2 font-ui text-t-caption text-fg-secondary transition-colors hover:border-eve-accent/50 hover:text-fg disabled:opacity-50"
+        className="inline-flex h-7 max-w-[200px] items-center gap-1.5 rounded-md bg-surface-2/60 px-2 font-ui text-t-caption text-fg-secondary transition-colors hover:border-eve-accent/50 hover:text-fg disabled:opacity-50"
       >
         {selectedCharacter ? (
           <img
             src={`https://images.evetech.net/characters/${selectedCharacter.character_id}/portrait?size=32`}
             alt=""
-            className="h-4 w-4 rounded-sm border border-eve-border/50"
+            className="h-4 w-4 rounded-md border border-eve-border/50"
           />
         ) : (
           <span className="text-[10px] opacity-80">◉</span>
         )}
         <span className="truncate">{label}</span>
-        {ownerScopeIgnored && <span className="text-[9px] text-amber-400/90">!</span>}
-        <span className="text-[9px] opacity-70">▾</span>
+        {ownerScopeIgnored && <span className="text-[11px] text-warn/90">!</span>}
+        <span className="text-[11px] opacity-70">▾</span>
       </button>
 
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-[calc(100%+4px)] z-50 max-h-72 w-60 overflow-auto rounded-sm border border-eve-border bg-eve-panel p-1 shadow-lg"
+          className="absolute right-0 top-[calc(100%+4px)] z-50 max-h-72 w-60 overflow-auto rounded-[10px] bg-surface-1 p-1 shadow-lg"
         >
           {ownerScopeIgnored && (
-            <div className="mb-1 rounded-sm bg-amber-500/10 px-2 py-1 text-[10px] leading-snug text-amber-300">
+            <div className="mb-1 rounded-md bg-warn/10 px-2 py-1 text-[10px] leading-snug text-warn">
               {t("charOwnerScopeIgnoredHint")}
             </div>
           )}
@@ -146,7 +146,7 @@ export function CharacterScopePicker() {
           ))}
           {corpCapable && corporations.length > 0 && (
             <>
-              <div className="mt-1 border-t border-eve-border/60 px-2 pb-1 pt-1.5 font-ui text-[10px] text-fg-muted">
+              <div className="mt-1 border-t border-eve-border/40 px-2 pb-1 pt-1.5 font-ui text-[10px] text-fg-muted">
                 {t("charCorporationsHeading")}
               </div>
               <ScopeOption
@@ -163,7 +163,7 @@ export function CharacterScopePicker() {
                   onClick={() => choose({ kind: "corporation", corporationId: corporation.corporation_id })}
                 />
               ))}
-              <div className="mt-1 border-t border-eve-border/60 pt-1">
+              <div className="mt-1 border-t border-eve-border/40 pt-1">
                 <ScopeOption
                   active={activeKey === "everything"}
                   label={t("charAllOwners")}
@@ -197,7 +197,7 @@ function ScopeOption({
       role="option"
       aria-selected={active}
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left font-ui text-t-body transition-colors ${
+      className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-ui text-t-body transition-colors ${
         active ? "bg-eve-accent/12 text-eve-accent" : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
       }`}
     >
@@ -205,13 +205,13 @@ function ScopeOption({
         <img
           src={`https://images.evetech.net/characters/${portraitId}/portrait?size=32`}
           alt=""
-          className="h-5 w-5 rounded-sm border border-eve-border/50"
+          className="h-5 w-5 rounded-md border border-eve-border/50"
         />
       ) : corporationId ? (
         <img
           src={`https://images.evetech.net/corporations/${corporationId}/logo?size=32`}
           alt=""
-          className="h-5 w-5 rounded-sm border border-eve-border/50"
+          className="h-5 w-5 rounded-md border border-eve-border/50"
         />
       ) : (
         <span className="flex h-5 w-5 items-center justify-center text-[10px] opacity-80">◉</span>

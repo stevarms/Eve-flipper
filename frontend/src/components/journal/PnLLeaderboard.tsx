@@ -118,7 +118,7 @@ export function PnLLeaderboard({ rows, formatIsk, t }: Props) {
           <button
             type="button"
             onClick={() => setPageIdx((i) => i + 1)}
-            className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg-tertiary hover:text-fg"
+            className="px-2 py-0.5 rounded-md bg-surface-2/60 text-fg-tertiary hover:text-fg"
           >
             {pageIdx === 0
               ? t("leaderboardShowMore", { count: PAGE_SIZES[1] })
@@ -336,7 +336,7 @@ function SourceChip({
 }) {
   const cls =
     source === "trade"
-      ? "bg-emerald-500/15 text-emerald-400"
+      ? "bg-profit/15 text-profit"
       : source === "build"
         ? "bg-violet-500/15 text-violet-400"
         : "bg-surface-2 text-fg-tertiary";
@@ -347,7 +347,7 @@ function SourceChip({
         ? t("leaderboardSourceBuild")
         : t("leaderboardSourceBoth");
   return (
-    <span className={`px-1 py-px rounded-md border text-[11px] ${cls}`}>
+    <span className={`px-1 py-px rounded-md text-[11px] ${cls}`}>
       {label}
     </span>
   );
@@ -369,9 +369,9 @@ function MetricBtn({
       type="button"
       onClick={onClick}
       title={title}
-      className={`px-2 py-0.5 text-[10px] rounded-md border transition-colors ${
+      className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
         active
-          ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
+          ? "bg-eve-accent/15 text-eve-accent"
           : "bg-surface-2 border-eve-border text-fg-tertiary hover:text-fg"
       }`}
     >

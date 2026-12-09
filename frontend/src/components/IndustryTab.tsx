@@ -2556,7 +2556,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           lives in the nav band above, so it no longer costs a row here. */}
 
       {industryTab === "discover" && discoverSource === "scan" && (
-        <Suspense fallback={<div className="m-2 text-xs text-eve-dim">Loading scanner...</div>}>
+        <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading scanner...</div>}>
           <IndustryProfitableScannerPanel
             isLoggedIn={isLoggedIn}
             ownedBlueprints={ownedBlueprints}
@@ -2652,7 +2652,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   onFocus={() => searchResults?.length > 0 && setShowDropdown(true)}
                   onKeyDown={handleKeyDown}
                   placeholder={t("industrySearchPlaceholder")}
-                  className="w-full px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm
+                  className="w-full px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg text-sm
                            focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 transition-colors"
                   autoComplete="off"
                 />
@@ -2664,7 +2664,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                 {showDropdown && searchResults && searchResults.length > 0 && (
                   <div 
                     ref={dropdownRef}
-                    className="absolute z-50 w-full mt-1 bg-eve-dark border border-eve-border rounded-sm shadow-lg max-h-60 overflow-auto"
+                    className="absolute z-50 w-full mt-1 bg-surface-2 rounded-md shadow-lg max-h-60 overflow-auto"
                   >
                     {searchResults.map((item, index) => (
                       <button
@@ -2674,16 +2674,16 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                         className={`w-full px-3 py-2 text-left text-sm transition-colors flex items-center justify-between ${
                           index === highlightedIndex
                             ? "bg-eve-accent/20 text-eve-accent"
-                            : "text-eve-text hover:bg-eve-accent/10"
+                            : "text-fg hover:bg-eve-accent/10"
                         } ${!item.has_blueprint ? "opacity-60" : ""}`}
                       >
                         <span>
                           <HighlightMatch text={item.type_name} query={searchQuery} />
                         </span>
                         {item.has_blueprint ? (
-                          <span className="text-[10px] px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded-sm ml-2">BP</span>
+                          <span className="text-[10px] px-1.5 py-0.5 bg-profit/20 text-profit rounded-md ml-2">BP</span>
                         ) : (
-                          <span className="text-[10px] px-1.5 py-0.5 bg-eve-dim/20 text-eve-dim rounded-sm ml-2">No BP</span>
+                          <span className="text-[10px] px-1.5 py-0.5 bg-eve-dim/20 text-fg-tertiary rounded-md ml-2">No BP</span>
                         )}
                       </button>
                     ))}
@@ -2694,8 +2694,8 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           </div>
 
           {/* ==== Item & Build ==== */}
-          <div className="mt-3 pt-3 border-t border-eve-border/30">
-            <div className="text-[10px] text-eve-dim mb-2">
+          <div className="mt-3 pt-3 border-t border-eve-border/40">
+            <div className="text-[11px] text-fg-tertiary mb-2">
               {t("industrySectionItemBuild")}
             </div>
             <SettingsGrid cols={5}>
@@ -2744,7 +2744,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   const runsPerBPC = selectedItem.base_invention_runs + decBonus;
                   const bpcs = runs / runsPerBPC;
                   return (
-                    <div className="text-[10px] text-eve-dim mt-1">
+                    <div className="text-[11px] text-fg-tertiary mt-1">
                       {`1 BPC = ${runsPerBPC} runs (${selectedItem.base_invention_runs} base${decBonus !== 0 ? ` ${decBonus > 0 ? "+" : ""}${decBonus} decryptor` : ""})`}
                       {runs > 0 && `  ·  ${bpcs === Math.floor(bpcs) ? bpcs.toString() : bpcs.toFixed(2)} BPC${bpcs !== 1 ? "s" : ""}`}
                     </div>
@@ -2756,8 +2756,8 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
             {/* Blueprint efficiency — split from Item & Build so the more
                 blueprint-specific numbers group together and the top row
                 stays focused on "what am I building". */}
-            <div className="mt-3 pt-3 border-t border-eve-border/30">
-              <div className="text-[10px] text-eve-dim mb-2">
+            <div className="mt-3 pt-3 border-t border-eve-border/40">
+              <div className="text-[11px] text-fg-tertiary mb-2">
                 {t("industrySectionBlueprintEfficiency")}
               </div>
               <SettingsGrid cols={2}>
@@ -2772,7 +2772,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
             {activityMode === "invention" && (
               <div className="mt-3">
-                <div className="text-[10px] text-eve-dim mb-2">Invention</div>
+                <div className="text-[11px] text-fg-tertiary mb-2">Invention</div>
                 <SettingsGrid cols={2}>
                   <SettingsField label={t("industryScannerDecryptorLabel")} hint={t("industryDecryptorHint")}>
                     <SettingsSelect
@@ -2797,7 +2797,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                     />
                   </SettingsField>
                 </SettingsGrid>
-                <div className="text-[10px] text-eve-dim mt-1">
+                <div className="text-[11px] text-fg-tertiary mt-1">
                   Chance, ME/TE, and BPC-runs come from the decryptor's canonical modifiers applied to each product's SDE base.
                 </div>
               </div>
@@ -2805,8 +2805,8 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           </div>
 
           {/* ==== Location & Fees ==== */}
-          <div className="mt-3 pt-3 border-t border-eve-border/30">
-            <div className="text-[10px] text-eve-dim mb-2">
+          <div className="mt-3 pt-3 border-t border-eve-border/40">
+            <div className="text-[11px] text-fg-tertiary mb-2">
               {t("industrySectionLocationFees")}
             </div>
             <SettingsGrid cols={3}>
@@ -2820,11 +2820,11 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
               </SettingsField>
               <SettingsField label={t("stationSelect")}>
                 {loadingStations || loadingStructures ? (
-                  <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                  <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                     {loadingStructures ? t("loadingStructures") : t("loadingStations")}
                   </div>
                 ) : allStations.length === 0 ? (
-                  <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                  <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                     {stations.length === 0 && !isLoggedIn
                       ? t("noNpcStationsLoginHint")
                       : stations.length === 0 && isLoggedIn && !includeStructures
@@ -2857,11 +2857,11 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
               )}
             </SettingsGrid>
             {(() => {
-              if (loadingStations) return <div className="mt-2 text-[10px] text-eve-dim">{t("loadingStations")}</div>;
-              if (loadingStructures) return <div className="mt-2 text-[10px] text-eve-dim">{t("loadingStructures")}</div>;
+              if (loadingStations) return <div className="mt-2 text-[11px] text-fg-tertiary">{t("loadingStations")}</div>;
+              if (loadingStructures) return <div className="mt-2 text-[11px] text-fg-tertiary">{t("loadingStructures")}</div>;
               if (includeStructures) {
                 return (
-                  <div className="mt-2 text-[10px] text-eve-dim">
+                  <div className="mt-2 text-[11px] text-fg-tertiary">
                     {structureStations.length > 0
                       ? `${structureStations.length} accessible structure(s) resolved for this system.`
                       : "Private/corp structures depend on ESI ACL visibility; if none appear, verify character access and scopes."}
@@ -2870,7 +2870,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
               }
               if (stations.length === 0 && systemName.trim()) {
                 return (
-                  <div className="mt-2 text-[10px] text-amber-400/80">
+                  <div className="mt-2 text-[10px] text-warn/80">
                     {!isLoggedIn ? t("noNpcStationsLoginHint") : t("noNpcStationsToggleHint")}
                   </div>
                 );
@@ -2964,7 +2964,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   shared PricingHubPicker so the Scanner and Analyze surfaces
                   behave identically — same hub chips, same autocomplete. */}
               <div className="mt-3">
-                <div className="text-[10px] text-eve-dim mb-2">
+                <div className="text-[11px] text-fg-tertiary mb-2">
                   {t("industryAnalyzeSellSystemLabel")}
                 </div>
                 <PricingHubPicker
@@ -2978,7 +2978,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   }
                   isLoggedIn={isLoggedIn}
                 />
-                <div className="mt-1 text-[10px] text-eve-dim">
+                <div className="mt-1 text-[11px] text-fg-tertiary">
                   {t("industryAnalyzeSellSystemHint")}
                 </div>
               </div>
@@ -2986,7 +2986,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           </div>
 
           {/* Blueprint ownership */}
-          <div className="mt-3 pt-3 border-t border-eve-border/30">
+          <div className="mt-3 pt-3 border-t border-eve-border/40">
             <label className="flex items-center gap-2 cursor-pointer text-xs">
               <input
                 type="checkbox"
@@ -2994,36 +2994,36 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                 onChange={(e) => setOwnBlueprint(e.target.checked)}
                 className="accent-eve-accent"
               />
-              <span className="text-eve-text">{t("industryOwnBlueprint")}</span>
+              <span className="text-fg">{t("industryOwnBlueprint")}</span>
             </label>
             {!ownBlueprint && (
               <div className="mt-2 flex items-center gap-3 flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <label className="text-eve-dim text-xs">{t("industryBlueprintCost")}</label>
+                  <label className="text-fg-tertiary text-xs">{t("industryBlueprintCost")}</label>
                   <input
                     type="number"
                     min="0"
                     value={blueprintCost || ""}
                     onChange={(e) => setBlueprintCost(parseFloat(e.target.value) || 0)}
-                    className="w-32 px-1.5 py-0.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text font-mono"
+                    className="w-32 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg tabular-nums"
                   />
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => setBlueprintIsBPO(true)}
-                    className={`px-2 py-0.5 text-[10px] font-semibold rounded-sm border transition-colors ${blueprintIsBPO ? "border-eve-accent bg-eve-accent/10 text-eve-accent" : "border-eve-border text-eve-dim hover:text-eve-text"}`}
+                    className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors ${blueprintIsBPO ? "bg-eve-accent/10 text-eve-accent" : "border-eve-border text-fg-tertiary hover:text-fg"}`}
                   >
                     {t("industryBPO")}
                   </button>
                   <button
                     onClick={() => setBlueprintIsBPO(false)}
-                    className={`px-2 py-0.5 text-[10px] font-semibold rounded-sm border transition-colors ${!blueprintIsBPO ? "border-eve-accent bg-eve-accent/10 text-eve-accent" : "border-eve-border text-eve-dim hover:text-eve-text"}`}
+                    className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors ${!blueprintIsBPO ? "bg-eve-accent/10 text-eve-accent" : "border-eve-border text-fg-tertiary hover:text-fg"}`}
                   >
                     {t("industryBPC")}
                   </button>
                 </div>
                 {blueprintIsBPO && blueprintCost > 0 && runs > 0 && (
-                  <span className="text-[10px] text-eve-dim italic">
+                  <span className="text-[11px] text-fg-tertiary italic">
                     ≈ {formatISK(blueprintCost / runs)} / run
                   </span>
                 )}
@@ -3032,22 +3032,22 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
           </div>
 
           {/* Analyze Button */}
-          <div className="mt-4 pt-3 border-t border-eve-border/30 flex items-center gap-4 flex-wrap">
+          <div className="mt-4 pt-3 border-t border-eve-border/40 flex items-center gap-4 flex-wrap">
             <button
               onClick={handleAnalyze}
               disabled={!selectedItem || (selectedItem && !selectedItem.has_blueprint)}
-              className={`px-5 py-1.5 rounded-sm text-xs font-semibold transition-all
+              className={`px-5 py-1.5 rounded-md text-xs font-semibold transition-all
                 ${analyzing
-                  ? "bg-eve-error/80 text-white hover:bg-eve-error"
-                  : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
+                  ? "bg-loss/80 text-white hover:bg-loss"
+                  : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-xl"
                 }
-                disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed disabled:shadow-none`}
+                disabled:bg-surface-0 disabled:text-fg-tertiary disabled:cursor-not-allowed disabled:shadow-none`}
             >
               {analyzing ? t("stop") : t("industryAnalyze")}
             </button>
-            {progress && <span className="text-xs text-eve-dim">{progress}</span>}
+            {progress && <span className="text-xs text-fg-tertiary">{progress}</span>}
             {selectedItem && !selectedItem.has_blueprint && (
-              <span className="text-xs text-yellow-400">
+              <span className="text-xs text-warn">
                 {t("industryNoBlueprint")}
               </span>
             )}
@@ -3060,7 +3060,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       {/* Projects — the project picker + guide list. Shell simplified after
           Plan was removed; Operations no longer shares this panel. */}
       {industryTab === "projects" && (
-        <Suspense fallback={<div className="m-2 text-xs text-eve-dim">Loading jobs workspace...</div>}>
+        <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading jobs workspace...</div>}>
           <IndustryJobsLedgerPanel
             isLoggedIn={isLoggedIn}
             ledgerProjectsLoading={ledgerProjectsLoading}
@@ -3115,11 +3115,11 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="text-[13px] font-semibold text-fg">{t("industryLedgerTitle")}</div>
               {ledgerProjectsLoading && (
-                <span className="text-[10px] text-eve-dim">{t("industryLedgerSyncingProjects")}</span>
+                <span className="text-[11px] text-fg-tertiary">{t("industryLedgerSyncingProjects")}</span>
               )}
             </div>
             {!isLoggedIn ? (
-              <div className="text-xs text-eve-dim">{t("industryLedgerLoginRequired")}</div>
+              <div className="text-xs text-fg-tertiary">{t("industryLedgerLoginRequired")}</div>
             ) : (
               <>
                 <IndustryJobsProjectHeader
@@ -3252,7 +3252,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => { void handleRebalanceLedgerMaterialsFromInventory(); }}
                       disabled={rebalancingLedgerMaterials || !ledgerSnapshot}
-                      className="px-2 py-0.5 text-[10px] rounded-sm border border-cyan-500/60 text-cyan-300 bg-cyan-900/10 hover:bg-cyan-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-md border border-cyan-500/60 text-cyan-300 bg-cyan-900/10 hover:bg-cyan-900/20 disabled:opacity-40"
                       title="Rebalance material sourcing from current inventory"
                     >
                       Rebalance
@@ -3261,7 +3261,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => setOpsRecalcOpen(true)}
                       disabled={selectedLedgerProjectId <= 0}
-                      className="px-2 py-0.5 text-[10px] rounded-sm border border-amber-500/60 text-amber-300 bg-amber-900/10 hover:bg-amber-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-md border text-warn bg-warn/15 hover:bg-warn/15 disabled:opacity-40"
                     >
                       Recalc
                     </button>
@@ -3269,21 +3269,21 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                       type="button"
                       onClick={() => { void handleSyncLedgerBlueprintPoolFromAssets(); }}
                       disabled={syncingLedgerBlueprintPool}
-                      className="px-2 py-0.5 text-[10px] rounded-sm border border-fuchsia-500/60 text-fuchsia-300 bg-fuchsia-900/10 hover:bg-fuchsia-900/20 disabled:opacity-40"
+                      className="px-2 py-0.5 text-[10px] rounded-md border border-fuchsia-500/60 text-fuchsia-300 bg-fuchsia-900/10 hover:bg-fuchsia-900/20 disabled:opacity-40"
                     >
                       Sync BP
                     </button>
                     <button
                       type="button"
                       onClick={handleExportOpsMaterialsCSV}
-                      className="px-2 py-0.5 text-[10px] rounded-sm border border-eve-border text-eve-dim hover:text-eve-text"
+                      className="px-2 py-0.5 text-[10px] rounded-md border border-eve-border text-fg-tertiary hover:text-fg"
                     >
                       CSV
                     </button>
                     <button
                       type="button"
                       onClick={() => { void handleExportOpsMaterialsMultibuy(); }}
-                      className="px-2 py-0.5 text-[10px] rounded-sm border border-eve-accent text-eve-accent hover:bg-eve-accent/10"
+                      className="px-2 py-0.5 text-[10px] rounded-md bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25"
                     >
                       Multibuy
                     </button>
@@ -3304,7 +3304,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
       {/* Results */}
       {industryTab === "discover" && discoverSource === "search" && result && (
-        <Suspense fallback={<div className="m-2 text-xs text-eve-dim">Loading analysis view...</div>}>
+        <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading analysis view...</div>}>
           <IndustryAnalysisResultsPanel
             result={result}
             viewMode={viewMode}

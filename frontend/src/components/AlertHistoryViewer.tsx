@@ -97,12 +97,12 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
       <div className="flex flex-col gap-3 max-h-[70vh]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-eve-border pb-2">
-          <div className="text-sm text-eve-dim">
+          <div className="text-sm text-fg-tertiary">
             {typeId ? `${t("watchlistShowingAlertsFor")} ${typeName}` : t("watchlistShowingAllAlerts")}
           </div>
           <button
             onClick={loadHistory}
-            className="px-2 py-1 text-xs text-eve-dim hover:text-eve-accent transition-colors"
+            className="px-2 py-1 text-xs text-fg-tertiary hover:text-eve-accent transition-colors"
             title={t("watchlistRefresh")}
           >
             ↻ {t("watchlistRefresh")}
@@ -112,17 +112,17 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
           {loading && (
-            <div className="text-center text-eve-dim py-8">{t("loading")}</div>
+            <div className="text-center text-fg-tertiary py-8">{t("loading")}</div>
           )}
 
           {error && (
-            <div className="text-center text-red-400 py-8">
+            <div className="text-center text-loss py-8">
               {t("watchlistError")}: {error}
             </div>
           )}
 
           {!loading && !error && history.length === 0 && (
-            <div className="text-center text-eve-dim py-8">
+            <div className="text-center text-fg-tertiary py-8">
               {t("watchlistNoAlertsYet")}
             </div>
           )}
@@ -137,7 +137,7 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
                   {/* Alert Message */}
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex-1">
-                      <div className="flex items-center gap-1 text-sm font-medium text-eve-text">
+                      <div className="flex items-center gap-1 text-sm font-medium text-fg">
                         <span className="truncate">{entry.type_name}</span>
                         {/* Every entry in this viewer is the same type, so the
                             id comes from the prop rather than the row. */}
@@ -154,29 +154,29 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
                           />
                         )}
                       </div>
-                      <div className="text-xs text-eve-dim mt-0.5">
+                      <div className="text-xs text-fg-tertiary mt-0.5">
                         {getMetricLabel(entry.alert_metric)}:{" "}
                         <span className="text-eve-accent">
                           {formatMetricValue(entry.alert_metric, entry.current_value)}
                         </span>
                         {" ≥ "}
-                        <span className="text-eve-dim">
+                        <span className="text-fg-tertiary">
                           {formatMetricValue(entry.alert_metric, entry.alert_threshold)}
                         </span>
                       </div>
                     </div>
-                    <div className="text-xs text-eve-dim whitespace-nowrap">
+                    <div className="text-xs text-fg-tertiary whitespace-nowrap">
                       {formatTimestamp(entry.sent_at)}
                     </div>
                   </div>
 
                   {/* Channels */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs text-eve-dim">{t("watchlistAlertSentVia")}:</span>
+                    <span className="text-xs text-fg-tertiary">{t("watchlistAlertSentVia")}:</span>
                     {entry.channels_sent.map((ch) => (
                       <span
                         key={ch}
-                        className="text-xs px-1.5 py-0.5 bg-eve-bg/50 rounded border border-eve-border text-eve-text"
+                        className="text-xs px-1.5 py-0.5 bg-eve-bg/50 rounded border border-eve-border text-fg"
                         title={ch}
                       >
                         {formatChannel(ch)} {ch}
@@ -184,11 +184,11 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
                     ))}
                     {entry.channels_failed && Object.keys(entry.channels_failed).length > 0 && (
                       <>
-                        <span className="text-xs text-eve-dim">{t("watchlistAlertFailed")}:</span>
+                        <span className="text-xs text-fg-tertiary">{t("watchlistAlertFailed")}:</span>
                         {Object.entries(entry.channels_failed).map(([ch, err]) => (
                           <span
                             key={ch}
-                            className="text-xs px-1.5 py-0.5 bg-red-900/20 rounded border border-red-800 text-red-400"
+                            className="text-xs px-1.5 py-0.5 bg-loss/10 rounded border border-red-800 text-loss"
                             title={err}
                           >
                             {formatChannel(ch)} {ch}
@@ -205,7 +205,7 @@ export function AlertHistoryViewer({ typeId, typeName, onClose }: Props) {
 
         {/* Footer Stats */}
         {!loading && !error && history.length > 0 && (
-          <div className="border-t border-eve-border pt-2 text-xs text-eve-dim">
+          <div className="border-t border-eve-border pt-2 text-xs text-fg-tertiary">
             <div className="text-center">
               {history.length} {history.length === 1 ? t("watchlistAlertDisplayed") : t("watchlistAlertsDisplayed")}
             </div>

@@ -41,11 +41,11 @@ export function ThemeSwitcher({ interfaceFor, sectionContent = {} }: ThemeSwitch
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center justify-center h-[34px] w-[34px] rounded-md bg-eve-panel border border-eve-border hover:border-eve-accent/50 transition-colors cursor-pointer"
+        className="flex items-center justify-center h-[34px] w-[34px] rounded-md bg-surface-1 border border-eve-border hover:border-eve-accent/50 transition-colors cursor-pointer"
         title={t("settingsHubTitle")}
         aria-label={t("settingsHubTitle")}
       >
-        <SettingsIcon className="w-4 h-4 text-eve-dim" aria-hidden="true" />
+        <SettingsIcon className="w-4 h-4 text-fg-tertiary" aria-hidden="true" />
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t("settingsHubTitle")} width="max-w-6xl" allowFullscreen>
@@ -80,7 +80,7 @@ function NavButton({ active, label, onClick }: { active: boolean; label: string;
       type="button"
       onClick={onClick}
       className={`w-full text-left px-3 py-1.5 rounded-md text-sm transition-colors ${
-        active ? "bg-eve-panel-hover text-eve-text" : "text-eve-dim hover:text-eve-text hover:bg-eve-panel-hover/60"
+        active ? "bg-surface-1-hover text-fg" : "text-fg-tertiary hover:text-fg hover:bg-surface-2/70-hover/60"
       }`}
     >
       {label}
@@ -100,8 +100,8 @@ function ThemePanel({ mode, fontSize, setMode, setFontSize }: ThemePanelProps) {
   const choice = (active: boolean) =>
     `rounded-md border px-3 py-2 text-sm transition-colors ${
       active
-        ? "border-eve-accent/60 bg-eve-accent/10 text-eve-text"
-        : "border-eve-border bg-eve-panel text-eve-dim hover:text-eve-text hover:border-eve-border-light"
+        ? "bg-eve-accent/10 text-fg"
+        : "border-eve-border bg-surface-1 text-fg-tertiary hover:text-fg hover:border-eve-border-light"
     }`;
 
   return (
@@ -137,8 +137,8 @@ function ThemePanel({ mode, fontSize, setMode, setFontSize }: ThemePanelProps) {
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-eve-panel">
-      <div className="px-4 pt-3 text-sm font-semibold text-eve-text">{title}</div>
+    <section className="rounded-lg bg-surface-1">
+      <div className="px-4 pt-3 text-sm font-semibold text-fg">{title}</div>
       <div className="p-4 pt-3 space-y-3">{children}</div>
     </section>
   );

@@ -128,8 +128,8 @@ export function MaterialsPreviewPanel({
 
   return (
     <div
-      className="fixed left-0 right-0 z-40 border-t border-eve-border/80
-                 bg-eve-panel/95 backdrop-blur shadow-[0_-4px_12px_rgba(0,0,0,0.35)]"
+      className="fixed left-0 right-0 z-40 border-t border-eve-border/40
+                 bg-surface-1/95 backdrop-blur shadow-[0_-4px_12px_rgba(0,0,0,0.35)]"
       style={{ bottom: `${bottomPx}px` }}
     >
       {/* Drag handle — only when expanded (dragging a collapsed panel has
@@ -145,19 +145,19 @@ export function MaterialsPreviewPanel({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex items-center gap-2 text-xs text-eve-dim hover:text-eve-text transition-colors"
+          className="flex items-center gap-2 text-xs text-fg-tertiary hover:text-fg transition-colors"
           title={collapsed ? `Expand ${title.toLowerCase()}` : `Collapse ${title.toLowerCase()}`}
         >
           <span className="text-[10px]">{collapsed ? "▸" : "▾"}</span>
           <span className="text-[10px]">{title}</span>
-          <span className="text-eve-dim">·</span>
-          <span className={loading ? "text-eve-accent" : error ? "text-red-300" : "text-eve-text"}>
+          <span className="text-fg-tertiary">·</span>
+          <span className={loading ? "text-eve-accent" : error ? "text-loss" : "text-fg"}>
             {headerNote}
           </span>
           {volumeNote && (
             <>
-              <span className="text-eve-dim">·</span>
-              <span className="text-eve-text font-mono" title={volumeTitle}>
+              <span className="text-fg-tertiary">·</span>
+              <span className="text-fg tabular-nums" title={volumeTitle}>
                 {volumeNote}
               </span>
             </>
@@ -169,10 +169,10 @@ export function MaterialsPreviewPanel({
               <button
                 type="button"
                 onClick={() => onTabChange("full")}
-                className={`px-2 py-0.5 text-[10px] rounded-sm border ${
+                className={`px-2 py-0.5 text-[10px] rounded-md ${
                   activeTab === "full"
-                    ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-                    : "border-eve-border text-eve-dim hover:text-eve-text"
+                    ? "bg-eve-accent/15 text-eve-accent"
+                    : "border-eve-border text-fg-tertiary hover:text-fg"
                 }`}
               >
                 Full ({fullCount})
@@ -180,10 +180,10 @@ export function MaterialsPreviewPanel({
               <button
                 type="button"
                 onClick={() => onTabChange("shortfall")}
-                className={`px-2 py-0.5 text-[10px] rounded-sm border ${
+                className={`px-2 py-0.5 text-[10px] rounded-md ${
                   activeTab === "shortfall"
-                    ? "border-red-500/60 text-red-300 bg-red-900/20"
-                    : "border-eve-border text-eve-dim hover:text-eve-text"
+                    ? "text-loss bg-loss/15"
+                    : "border-eve-border text-fg-tertiary hover:text-fg"
                 }`}
               >
                 Short ({shortCount})
@@ -196,7 +196,7 @@ export function MaterialsPreviewPanel({
       {!collapsed && (
         <div style={{ maxHeight: `${heightVh}vh` }} className="overflow-y-auto">
           {rows.length === 0 ? (
-            <div className="px-3 py-4 text-xs text-eve-dim text-center">
+            <div className="px-3 py-4 text-xs text-fg-tertiary text-center">
               {loading
                 ? "Analyzing…"
                 : error
@@ -209,7 +209,7 @@ export function MaterialsPreviewPanel({
             </div>
           ) : (
             <table className="w-full text-xs">
-              <thead className="text-eve-dim bg-eve-dark/40 sticky top-0">
+              <thead className="text-fg-tertiary bg-surface-2/40 sticky top-0">
                 <tr>
                   <th className="px-3 py-1 text-left font-normal text-[10px]">Material</th>
                   <th className="px-3 py-1 text-right font-normal text-[10px] w-24">Need</th>
@@ -229,18 +229,18 @@ export function MaterialsPreviewPanel({
                   const missing = m.missing_qty ?? 0;
                   const statusColor =
                     m.status === "covered"
-                      ? "text-emerald-300"
+                      ? "text-profit"
                       : m.status === "partial"
-                        ? "text-amber-300"
+                        ? "text-warn"
                         : // Covered by another task in this project: nothing to
                           // procure, so it reads as handled rather than short.
                           m.status === "build"
                           ? "text-sky-300"
                           : missing > 0
-                            ? "text-red-300"
-                            : "text-eve-dim";
+                            ? "text-loss"
+                            : "text-fg-tertiary";
                   return (
-                    <tr key={m.type_id} className="group border-t border-eve-border/20 hover:bg-eve-accent/5">
+                    <tr key={m.type_id} className="group border-t border-eve-border/40 hover:bg-eve-accent/5">
                       <td className="max-w-[240px] px-3 py-1">
                         <ItemRef
                           typeId={m.type_id}
@@ -251,15 +251,15 @@ export function MaterialsPreviewPanel({
                           reveal="hover"
                         />
                       </td>
-                      <td className="px-3 py-1 text-right font-mono">{Math.ceil(m.required_qty ?? 0).toLocaleString()}</td>
-                      <td className="px-3 py-1 text-right font-mono text-eve-dim">
+                      <td className="px-3 py-1 text-right tabular-nums">{Math.ceil(m.required_qty ?? 0).toLocaleString()}</td>
+                      <td className="px-3 py-1 text-right tabular-nums text-fg-tertiary">
                         {Math.floor(m.available_qty ?? 0).toLocaleString()}
                       </td>
-                      <td className={`px-3 py-1 text-right font-mono ${missing > 0 ? "text-red-300" : "text-eve-dim"}`}>
+                      <td className={`px-3 py-1 text-right tabular-nums ${missing > 0 ? "text-loss" : "text-fg-tertiary"}`}>
                         {missing > 0 ? Math.ceil(missing).toLocaleString() : "—"}
                       </td>
                       <td
-                        className="px-3 py-1 text-right font-mono text-eve-dim"
+                        className="px-3 py-1 text-right tabular-nums text-fg-tertiary"
                         title={
                           m.unit_volume && m.unit_volume > 0
                             ? `${m.unit_volume} m³/unit · ${formatM3(volumeOf(m, m.required_qty ?? 0))} m³ for the full ${Math.ceil(m.required_qty ?? 0).toLocaleString()}`
@@ -272,7 +272,7 @@ export function MaterialsPreviewPanel({
                             : "—"
                           : "?"}
                       </td>
-                      <td className={`px-3 py-1 text-right font-mono text-[10px] ${statusColor}`}>
+                      <td className={`px-3 py-1 text-right tabular-nums text-[10px] ${statusColor}`}>
                         {m.status || (missing > 0 ? "missing" : "covered")}
                       </td>
                     </tr>

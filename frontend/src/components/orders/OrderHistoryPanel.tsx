@@ -89,7 +89,7 @@ export function OrderHistoryPanel({
   if (loading && !orders) return <LoadingBlock label={t("charOrderHistory")} />;
   if (error) {
     return (
-      <div className="rounded-sm border border-loss/50 bg-loss/10 px-3 py-2 font-ui text-t-cell text-loss">
+      <div className="rounded-[10px] bg-loss/10 px-3 py-2 font-ui text-t-cell text-loss">
         {error}
       </div>
     );
@@ -108,9 +108,9 @@ export function OrderHistoryPanel({
               setVisible(100);
             }}
             className={cn(
-              "rounded-sm border px-2.5 py-1 font-ui text-t-caption transition-colors",
+              "rounded-md border px-2.5 py-1 font-ui text-t-caption transition-colors",
               filter === f
-                ? "border-eve-accent bg-eve-accent/20 text-eve-accent"
+                ? "bg-eve-accent/20 text-eve-accent"
                 : "border-eve-border bg-surface-2 text-fg-tertiary hover:border-eve-accent/50 hover:text-fg",
             )}
           >
@@ -128,7 +128,7 @@ export function OrderHistoryPanel({
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto rounded-sm border border-eve-border bg-surface-1">
+      <div className="min-h-0 flex-1 overflow-auto rounded-md border border-eve-border bg-surface-1">
         {rows.length === 0 ? (
           <EmptyState reason="filters_too_strict" />
         ) : (
@@ -144,7 +144,7 @@ export function OrderHistoryPanel({
             </thead>
             <tbody>
               {rows.slice(0, visible).map((o) => (
-                <tr key={o.order_id} className="h-row border-t border-eve-border/50 hover:bg-eve-accent/5">
+                <tr key={o.order_id} className="h-row border-t border-eve-border/40 hover:bg-eve-accent/5">
                   <td className="px-2 py-1">
                     <Badge tone={STATE_TONE[o.state] ?? "neutral"}>{o.state}</Badge>
                   </td>
@@ -185,7 +185,7 @@ export function OrderHistoryPanel({
         <button
           type="button"
           onClick={() => setVisible((v) => v + 100)}
-          className="w-full rounded-sm border border-eve-border py-2 text-center font-ui text-t-cell text-eve-accent transition-colors hover:bg-surface-2"
+          className="w-full rounded-md border border-eve-border py-2 text-center font-ui text-t-cell text-eve-accent transition-colors hover:bg-surface-2"
         >
           {t("andMore", { count: rows.length - visible })}
         </button>

@@ -151,7 +151,7 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-eve-dim">
+      <div className="flex items-center justify-center h-64 text-fg-tertiary">
         {t("loading")}...
       </div>
     );
@@ -164,10 +164,10 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
       <div className="flex flex-col h-full">
         <div className="flex items-center justify-between p-4 border-b border-eve-border">
           <div>
-            <h2 className="text-lg font-medium text-eve-text">
+            <h2 className="text-lg font-medium text-fg">
               {getTabIcon(resultTab)} {getTabLabel(resultTab)}
             </h2>
-            <p className="text-sm text-eve-dim">
+            <p className="text-sm text-fg-tertiary">
               {viewingResults.scan.system} — {formatDate(viewingResults.scan.timestamp)}
             </p>
           </div>
@@ -175,14 +175,14 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
             {onLoadResults && (
               <button
                 onClick={handleLoadToTab}
-                className="px-3 py-1.5 text-sm bg-eve-accent text-black rounded hover:bg-eve-accent/80"
+                className="px-3 py-1.5 text-sm bg-eve-accent text-eve-on-accent rounded hover:bg-eve-accent/80"
               >
                 {t("loadToTab")}
               </button>
             )}
             <button
               onClick={() => setViewingResults(null)}
-              className="px-3 py-1.5 text-sm bg-eve-panel border border-eve-border rounded hover:bg-eve-border/50"
+              className="px-3 py-1.5 text-sm bg-surface-1 border border-eve-border rounded hover:bg-eve-border/50"
             >
               {t("historyBack")}
             </button>
@@ -191,38 +191,38 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
 
         <div className="flex-1 overflow-auto p-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
-            <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim">{t("historyResults")}</div>
-              <div className="text-xl font-mono text-eve-text">{viewingResults.scan.count}</div>
+            <div className="bg-surface-1 p-3 rounded border border-eve-border">
+              <div className="text-xs text-fg-tertiary">{t("historyResults")}</div>
+              <div className="text-xl tabular-nums text-fg">{viewingResults.scan.count}</div>
             </div>
-            <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim">{t("historyTopProfit")}</div>
-              <div className="text-xl font-mono text-eve-success">{formatISK(viewingResults.scan.top_profit)}</div>
+            <div className="bg-surface-1 p-3 rounded border border-eve-border">
+              <div className="text-xs text-fg-tertiary">{t("historyTopProfit")}</div>
+              <div className="text-xl tabular-nums text-profit">{formatISK(viewingResults.scan.top_profit)}</div>
             </div>
-            <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim">{t("historyTotalProfit")}</div>
-              <div className="text-xl font-mono text-eve-success">{formatISK(viewingResults.scan.total_profit)}</div>
+            <div className="bg-surface-1 p-3 rounded border border-eve-border">
+              <div className="text-xs text-fg-tertiary">{t("historyTotalProfit")}</div>
+              <div className="text-xl tabular-nums text-profit">{formatISK(viewingResults.scan.total_profit)}</div>
             </div>
-            <div className="bg-eve-panel p-3 rounded border border-eve-border">
-              <div className="text-xs text-eve-dim">{t("historyDuration")}</div>
-              <div className="text-xl font-mono text-eve-text">{formatDuration(viewingResults.scan.duration_ms)}</div>
+            <div className="bg-surface-1 p-3 rounded border border-eve-border">
+              <div className="text-xs text-fg-tertiary">{t("historyDuration")}</div>
+              <div className="text-xl tabular-nums text-fg">{formatDuration(viewingResults.scan.duration_ms)}</div>
             </div>
           </div>
 
           {/* Params */}
           {viewingResults.scan.params && Object.keys(viewingResults.scan.params).length > 0 && (
             <details className="mb-4">
-              <summary className="cursor-pointer text-sm text-eve-dim hover:text-eve-text">
+              <summary className="cursor-pointer text-sm text-fg-tertiary hover:text-fg">
                 {t("scanParameters")}
               </summary>
-              <pre className="mt-2 p-3 bg-eve-bg rounded text-xs text-eve-dim overflow-auto">
+              <pre className="mt-2 p-3 bg-eve-bg rounded text-xs text-fg-tertiary overflow-auto">
                 {JSON.stringify(viewingResults.scan.params, null, 2)}
               </pre>
             </details>
           )}
 
           {/* Tab-specific results preview */}
-          <div className="text-sm text-eve-dim mb-2">
+          <div className="text-sm text-fg-tertiary mb-2">
             {t("resultsPreview")} ({(viewingResults.results || []).length} {t("historyItems")})
           </div>
           <div className="overflow-auto max-h-96 border border-eve-border rounded">
@@ -239,24 +239,24 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
       
       {/* Status message */}
       {statusMessage && (
-        <div className="absolute top-4 right-4 px-4 py-2 bg-eve-accent/20 border border-eve-accent/30 rounded-sm text-sm text-eve-accent z-50">
+        <div className="absolute top-4 right-4 px-4 py-2 bg-eve-accent/20 border border-eve-accent/30 rounded-md text-sm text-eve-accent z-50">
           {statusMessage}
         </div>
       )}
       
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-eve-border">
-        <h2 className="text-lg font-medium text-eve-text">{t("scanHistory")}</h2>
+        <h2 className="text-lg font-medium text-fg">{t("scanHistory")}</h2>
         <div className="flex gap-2">
           <button
             onClick={loadHistory}
-            className="px-3 py-1.5 text-sm bg-eve-panel border border-eve-border rounded hover:bg-eve-border/50"
+            className="px-3 py-1.5 text-sm bg-surface-1 border border-eve-border rounded hover:bg-eve-border/50"
           >
             {t("historyRefresh")}
           </button>
           <button
             onClick={handleClearOld}
-            className="px-3 py-1.5 text-sm bg-eve-panel border border-eve-border rounded hover:bg-eve-error/20 text-eve-error"
+            className="px-3 py-1.5 text-sm bg-surface-1 border border-eve-border rounded hover:bg-loss/20 text-loss"
           >
             {t("clearOld")}
           </button>
@@ -265,13 +265,13 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
 
       {/* History list */}
       {history.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-eve-dim">
+        <div className="flex-1 flex items-center justify-center text-fg-tertiary">
           {t("noScanHistory")}
         </div>
       ) : (
         <div className="flex-1 overflow-auto">
           <table className="w-full text-sm">
-            <thead className="bg-eve-panel sticky top-0">
+            <thead className="bg-surface-1 sticky top-0">
               <tr>
                 <th className="text-left p-3 border-b border-eve-border">{t("historyType")}</th>
                 <th className="text-left p-3 border-b border-eve-border">{t("historyLocation")}</th>
@@ -292,29 +292,29 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
                   }`}
                   onClick={() => setSelectedId(selectedId === record.id ? null : record.id)}
                 >
-                  <td className="p-3 border-b border-eve-border/30">
+                  <td className="p-3 border-b border-eve-border/40">
                     <span className="mr-2">{getTabIcon(record.tab)}</span>
                     {getTabLabel(record.tab)}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-eve-text">
+                  <td className="p-3 border-b border-eve-border/40 text-fg">
                     {record.system}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-right font-mono">
+                  <td className="p-3 border-b border-eve-border/40 text-right tabular-nums">
                     {record.count}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-right font-mono text-eve-success">
+                  <td className="p-3 border-b border-eve-border/40 text-right tabular-nums text-profit">
                     {formatISK(record.top_profit)}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-right font-mono text-eve-success">
+                  <td className="p-3 border-b border-eve-border/40 text-right tabular-nums text-profit">
                     {formatISK(record.total_profit || 0)}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-right font-mono text-eve-dim">
+                  <td className="p-3 border-b border-eve-border/40 text-right tabular-nums text-fg-tertiary">
                     {formatDuration(record.duration_ms || 0)}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30 text-eve-dim">
+                  <td className="p-3 border-b border-eve-border/40 text-fg-tertiary">
                     {formatDate(record.timestamp)}
                   </td>
-                  <td className="p-3 border-b border-eve-border/30">
+                  <td className="p-3 border-b border-eve-border/40">
                     <div className="flex gap-1 justify-end">
                       <button
                         onClick={(e) => {
@@ -329,7 +329,7 @@ export function ScanHistory({ onLoadResults }: ScanHistoryProps) {
                       </button>
                       <button
                         onClick={(e) => handleDelete(record.id, e)}
-                        className="px-2 py-1 text-xs bg-eve-error/20 text-eve-error rounded hover:bg-eve-error/30"
+                        className="px-2 py-1 text-xs bg-loss/20 text-loss rounded hover:bg-loss/30"
                         title={t("historyDelete")}
                       >
                         ✕
@@ -373,7 +373,7 @@ function renderResultsTable(
 function FlipPreview({ items, more, t }: { items: FlipResult[]; more: number; t: TFn }) {
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-panel sticky top-0">
+      <thead className="bg-surface-1 sticky top-0">
         <tr>
           <th className="text-left p-2 border-b border-eve-border">{t("colItemName")}</th>
           <th className="text-right p-2 border-b border-eve-border">{t("historyProfit")}</th>
@@ -384,7 +384,7 @@ function FlipPreview({ items, more, t }: { items: FlipResult[]; more: number; t:
       <tbody>
         {items.map((r, i) => (
           <tr key={i} className="group hover:bg-eve-accent/5">
-            <td className="max-w-[220px] p-2 border-b border-eve-border/30">
+            <td className="max-w-[220px] p-2 border-b border-eve-border/40">
               <ItemRef
                 typeId={r.TypeID}
                 name={r.TypeName}
@@ -395,9 +395,9 @@ function FlipPreview({ items, more, t }: { items: FlipResult[]; more: number; t:
                 marketLabel={t("openMarketHint")}
               />
             </td>
-            <td className="p-2 border-b border-eve-border/30 text-right text-eve-success font-mono">{formatISK(r.TotalProfit)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono">{formatMargin(r.MarginPercent)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono text-eve-dim">{r.TotalJumps ?? "—"}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right text-profit tabular-nums">{formatISK(r.TotalProfit)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{formatMargin(r.MarginPercent)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums text-fg-tertiary">{r.TotalJumps ?? "—"}</td>
           </tr>
         ))}
       </tbody>
@@ -409,7 +409,7 @@ function FlipPreview({ items, more, t }: { items: FlipResult[]; more: number; t:
 function StationPreview({ items, more, t }: { items: StationTrade[]; more: number; t: TFn }) {
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-panel sticky top-0">
+      <thead className="bg-surface-1 sticky top-0">
         <tr>
           <th className="text-left p-2 border-b border-eve-border">{t("colItemName")}</th>
           <th className="text-left p-2 border-b border-eve-border">{t("historyStation")}</th>
@@ -422,7 +422,7 @@ function StationPreview({ items, more, t }: { items: StationTrade[]; more: numbe
       <tbody>
         {items.map((r, i) => (
           <tr key={i} className="group hover:bg-eve-accent/5">
-            <td className="max-w-[220px] p-2 border-b border-eve-border/30">
+            <td className="max-w-[220px] p-2 border-b border-eve-border/40">
               <ItemRef
                 typeId={r.TypeID}
                 name={r.TypeName}
@@ -433,11 +433,11 @@ function StationPreview({ items, more, t }: { items: StationTrade[]; more: numbe
                 marketLabel={t("openMarketHint")}
               />
             </td>
-            <td className="p-2 border-b border-eve-border/30 text-eve-dim truncate max-w-[150px]">{r.StationName}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono text-eve-accent">{r.CTS?.toFixed(1) ?? "—"}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right text-eve-success font-mono">{formatISK(r.TotalProfit)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono">{formatMargin(r.MarginPercent)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono">{r.SDS ?? "—"}</td>
+            <td className="p-2 border-b border-eve-border/40 text-fg-tertiary truncate max-w-[150px]">{r.StationName}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums text-eve-accent">{r.CTS?.toFixed(1) ?? "—"}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right text-profit tabular-nums">{formatISK(r.TotalProfit)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{formatMargin(r.MarginPercent)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{r.SDS ?? "—"}</td>
           </tr>
         ))}
       </tbody>
@@ -449,7 +449,7 @@ function StationPreview({ items, more, t }: { items: StationTrade[]; more: numbe
 function ContractPreview({ items, more, t }: { items: ContractResult[]; more: number; t: TFn }) {
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-panel sticky top-0">
+      <thead className="bg-surface-1 sticky top-0">
         <tr>
           <th className="text-left p-2 border-b border-eve-border">{t("colItemName")}</th>
           <th className="text-right p-2 border-b border-eve-border">{t("historyProfit")}</th>
@@ -460,10 +460,10 @@ function ContractPreview({ items, more, t }: { items: ContractResult[]; more: nu
       <tbody>
         {items.map((r, i) => (
           <tr key={i} className="hover:bg-eve-accent/5">
-            <td className="p-2 border-b border-eve-border/30">{r.Title || "Unknown"}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right text-eve-success font-mono">{formatISK(r.Profit)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-right font-mono">{formatMargin(r.MarginPercent)}</td>
-            <td className="p-2 border-b border-eve-border/30 text-eve-dim truncate max-w-[150px]">{r.StationName}</td>
+            <td className="p-2 border-b border-eve-border/40">{r.Title || "Unknown"}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right text-profit tabular-nums">{formatISK(r.Profit)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{formatMargin(r.MarginPercent)}</td>
+            <td className="p-2 border-b border-eve-border/40 text-fg-tertiary truncate max-w-[150px]">{r.StationName}</td>
           </tr>
         ))}
       </tbody>
@@ -475,7 +475,7 @@ function ContractPreview({ items, more, t }: { items: ContractResult[]; more: nu
 function RoutePreview({ items, more, t }: { items: RouteResult[]; more: number; t: TFn }) {
   return (
     <table className="w-full text-xs">
-      <thead className="bg-eve-panel sticky top-0">
+      <thead className="bg-surface-1 sticky top-0">
         <tr>
           <th className="text-left p-2 border-b border-eve-border">{t("historyRoute")}</th>
           <th className="text-right p-2 border-b border-eve-border">{t("historyHops")}</th>
@@ -491,11 +491,11 @@ function RoutePreview({ items, more, t }: { items: RouteResult[]; more: number; 
             : `Route #${i + 1}`;
           return (
             <tr key={i} className="hover:bg-eve-accent/5">
-              <td className="p-2 border-b border-eve-border/30">{label}</td>
-              <td className="p-2 border-b border-eve-border/30 text-right font-mono">{r.HopCount}</td>
-              <td className="p-2 border-b border-eve-border/30 text-right font-mono">{r.TotalJumps}</td>
-              <td className="p-2 border-b border-eve-border/30 text-right text-eve-success font-mono">{formatISK(r.TotalProfit)}</td>
-              <td className="p-2 border-b border-eve-border/30 text-right font-mono text-eve-dim">{formatISK(r.ProfitPerJump)}</td>
+              <td className="p-2 border-b border-eve-border/40">{label}</td>
+              <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{r.HopCount}</td>
+              <td className="p-2 border-b border-eve-border/40 text-right tabular-nums">{r.TotalJumps}</td>
+              <td className="p-2 border-b border-eve-border/40 text-right text-profit tabular-nums">{formatISK(r.TotalProfit)}</td>
+              <td className="p-2 border-b border-eve-border/40 text-right tabular-nums text-fg-tertiary">{formatISK(r.ProfitPerJump)}</td>
             </tr>
           );
         })}
@@ -510,7 +510,7 @@ function MoreRow({ colSpan, count, t }: { colSpan: number; count: number; t: TFn
   return (
     <tfoot>
       <tr>
-        <td colSpan={colSpan} className="p-2 text-center text-xs text-eve-dim bg-eve-panel">
+        <td colSpan={colSpan} className="p-2 text-center text-xs text-fg-tertiary bg-surface-1">
           ... {t("andMore", { count })}
         </td>
       </tr>

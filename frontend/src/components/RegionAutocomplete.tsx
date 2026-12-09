@@ -98,8 +98,8 @@ export function RegionAutocomplete({ value, onChange, placeholder }: Props) {
         onFocus={() => suggestions.length > 0 && setOpen(true)}
         placeholder={placeholder || "Delve, Catch, Vale of the Silent..."}
         title={t("targetRegionHint")}
-        className={`w-full px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text
-                   placeholder:text-eve-dim text-sm
+        className={`w-full px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg
+                   placeholder:text-fg-tertiary text-sm
                    focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                    transition-colors ${query ? "pr-8" : ""}`}
       />
@@ -110,7 +110,7 @@ export function RegionAutocomplete({ value, onChange, placeholder }: Props) {
           onClick={handleClear}
           title={t("clear")}
           className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1
-                     text-eve-dim hover:text-eve-error
+                     text-fg-tertiary hover:text-loss
                      transition-colors opacity-60 hover:opacity-100"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -120,7 +120,7 @@ export function RegionAutocomplete({ value, onChange, placeholder }: Props) {
       )}
       {/* Dropdown */}
       {open && suggestions.length > 0 && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow max-h-48 overflow-y-auto">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-1 rounded-[10px] shadow-xl max-h-48 overflow-y-auto">
           {suggestions.map((name, i) => (
             <div
               key={name}
@@ -128,7 +128,7 @@ export function RegionAutocomplete({ value, onChange, placeholder }: Props) {
               className={`px-3 py-1.5 text-sm cursor-pointer transition-colors ${
                 i === selectedIndex
                   ? "bg-eve-accent/20 text-eve-accent"
-                  : "text-eve-text hover:bg-eve-panel-hover"
+                  : "text-fg hover:bg-surface-2/70-hover"
               }`}
             >
               {name}

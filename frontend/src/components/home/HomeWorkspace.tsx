@@ -253,7 +253,7 @@ export function HomeWorkspace({ isLoggedIn, onNavigate }: HomeWorkspaceProps) {
       />
 
       {!plan ? (
-        <section className="rounded-sm border border-eve-border bg-surface-1 px-3 py-8 text-center">
+        <section className="rounded-md border border-eve-border bg-surface-1 px-3 py-8 text-center">
           <p className="font-ui text-t-body text-fg-secondary">{t("todayNoPlan")}</p>
           <p className="mt-1 font-ui text-t-caption text-fg-tertiary">{t("todayNoPlanHint")}</p>
           <Button className="mt-3" onClick={() => void runRefresh()} disabled={refreshing}>
@@ -275,7 +275,7 @@ export function HomeWorkspace({ isLoggedIn, onNavigate }: HomeWorkspaceProps) {
           )}
 
           {pending.length === 0 ? (
-            <section className="rounded-sm border border-eve-border bg-surface-1 px-3 py-8 text-center">
+            <section className="rounded-md border border-eve-border bg-surface-1 px-3 py-8 text-center">
               <p className="font-ui text-t-body text-profit">{t("todayAllDone")}</p>
               <p className="mt-1 font-ui text-t-caption text-fg-tertiary">
                 {t("todayAllDoneHint")}

@@ -75,7 +75,7 @@ function CopyField({
   label,
   value,
   mono = false,
-  accent = "text-eve-text",
+  accent = "text-fg",
 }: {
   label: string;
   value: string;
@@ -85,9 +85,9 @@ function CopyField({
   const { t } = useI18n();
   return (
     <div className="group flex min-w-0 flex-col gap-0.5">
-      <span className="text-[9px] text-eve-dim">{label}</span>
+      <span className="text-[11px] text-fg-tertiary">{label}</span>
       <span className="inline-flex min-w-0 items-center gap-1">
-        <span className={`truncate text-[12px] ${mono ? "font-mono" : ""} ${accent}`}>{value}</span>
+        <span className={`truncate text-[12px] ${mono ? "tabular-nums" : ""} ${accent}`}>{value}</span>
         <CopyButton text={value} label={`${t("copyItem")}: ${label}`} reveal="hover" />
       </span>
     </div>
@@ -166,14 +166,14 @@ export function OpsNextActionCard({
     const inFlight = picked?.inFlight ?? 0;
     if (inFlight > 0) {
       return (
-        <div className="mt-2 px-3 py-2 border border-sky-500/40 rounded-sm bg-sky-900/10 text-[12px] text-sky-300">
-          <span className="font-mono">{inFlight}</span> job{inFlight === 1 ? "" : "s"} in flight —
+        <div className="mt-2 px-3 py-2 border border-sky-500/40 rounded-md bg-sky-900/10 text-[12px] text-sky-300">
+          <span className="tabular-nums">{inFlight}</span> job{inFlight === 1 ? "" : "s"} in flight —
           nothing new to install. Mark one complete when it pops and the next step appears here.
         </div>
       );
     }
     return (
-      <div className="mt-2 px-3 py-2 border border-emerald-500/40 rounded-sm bg-emerald-900/10 text-[12px] text-emerald-300">
+      <div className="mt-2 px-3 py-2 border rounded-md bg-profit/15 text-[12px] text-profit">
         Every task in this project is complete. Nothing left to build.
       </div>
     );
@@ -203,22 +203,22 @@ export function OpsNextActionCard({
   const levelChrome =
     level === "ready"
       ? {
-          border: "border-emerald-500/50",
-          bg: "bg-emerald-900/10",
-          text: "text-emerald-300",
+          border: "border-profit/50",
+          bg: "bg-profit/10",
+          text: "text-profit",
           label: "READY TO START",
         }
       : level === "soft"
         ? {
-            border: "border-amber-500/50",
-            bg: "bg-amber-900/10",
-            text: "text-amber-300",
+            border: "border-warn/50",
+            bg: "bg-warn/10",
+            text: "text-warn",
             // An unfinished upstream step is the more useful headline when
             // both apply — materials can be bought, a pending invention can't.
             label: block.prereqPending > 0 ? "PARTIAL — PREREQ PENDING" : "PARTIAL — SHORT ON MATERIALS",
           }
         : level === "hard"
-          ? { border: "border-red-500/50", bg: "bg-red-900/10", text: "text-red-300", label: "BLOCKED" }
+          ? { border: "border-loss/50", bg: "bg-loss/10", text: "text-loss", label: "BLOCKED" }
           : {
               border: "border-slate-500/50",
               bg: "bg-slate-800/20",
@@ -227,18 +227,18 @@ export function OpsNextActionCard({
             };
 
   return (
-    <div className={`mt-2 border rounded-sm ${levelChrome.border} ${levelChrome.bg}`}>
-      <div className="flex items-center flex-wrap gap-2 px-3 py-1.5 border-b border-eve-border/30">
-        <span className="text-[10px] text-eve-dim">Do this next</span>
+    <div className={`mt-2 border rounded-md ${levelChrome.border} ${levelChrome.bg}`}>
+      <div className="flex items-center flex-wrap gap-2 px-3 py-1.5 border-b border-eve-border/40">
+        <span className="text-[11px] text-fg-tertiary">Do this next</span>
         <span
-          className={`px-1.5 py-0.5 text-[10px] rounded-sm border font-bold ${levelChrome.border} ${levelChrome.text}`}
+          className={`px-1.5 py-0.5 text-[10px] rounded-md border font-bold ${levelChrome.border} ${levelChrome.text}`}
         >
           {levelChrome.label}
         </span>
         <span className="text-eve-border">·</span>
-        <span className="text-[11px] text-eve-dim">
-          step <span className="font-mono text-eve-text">{stepIndex}</span> of{" "}
-          <span className="font-mono text-eve-text">{totalSteps}</span>
+        <span className="text-[11px] text-fg-tertiary">
+          step <span className="tabular-nums text-fg">{stepIndex}</span> of{" "}
+          <span className="tabular-nums text-fg">{totalSteps}</span>
           {doneSteps > 0 && <span className="ml-1">({doneSteps} done)</span>}
         </span>
 
@@ -251,7 +251,7 @@ export function OpsNextActionCard({
               void handleSetLedgerTaskStatus(task.id, "active");
             }}
             disabled={busy}
-            className="px-2 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-sm hover:bg-blue-500/10 disabled:opacity-50"
+            className="px-2 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
           >
             Started it
           </button>
@@ -262,16 +262,16 @@ export function OpsNextActionCard({
             void handleSetLedgerTaskStatus(task.id, "completed");
           }}
           disabled={busy}
-          className="px-2 py-0.5 text-[10px] border border-emerald-500/40 text-emerald-300 rounded-sm hover:bg-emerald-500/10 disabled:opacity-50"
+          className="px-2 py-0.5 text-[10px] border text-profit rounded-md hover:bg-profit/10 disabled:opacity-50"
         >
           Done
         </button>
       </div>
 
       <div className="px-3 py-2">
-        <div className="text-[13px] text-eve-text font-semibold">
+        <div className="text-[13px] text-fg font-semibold">
           {verb}
-          {base ? <span className="text-eve-dim font-normal"> — {base}</span> : null}
+          {base ? <span className="text-fg-tertiary font-normal"> — {base}</span> : null}
         </div>
 
         <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-2">
@@ -279,8 +279,8 @@ export function OpsNextActionCard({
           <CopyField label="Runs" value={String(runs)} mono accent="text-eve-accent" />
           {showEfficiency && (
             <div className="flex flex-col gap-0.5">
-              <span className="text-[9px] text-eve-dim">ME / TE</span>
-              <span className="text-[12px] font-mono text-eve-text">
+              <span className="text-[11px] text-fg-tertiary">ME / TE</span>
+              <span className="text-[12px] tabular-nums text-fg">
                 {me} / {te}
               </span>
             </div>
@@ -288,23 +288,23 @@ export function OpsNextActionCard({
           {decryptor && <CopyField label="Decryptor" value={decryptor} accent="text-sky-300" />}
           {systemName && <CopyField label="System" value={systemName} />}
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] text-eve-dim">Est. duration</span>
-            <span className="text-[12px] font-mono text-eve-text">
+            <span className="text-[11px] text-fg-tertiary">Est. duration</span>
+            <span className="text-[12px] tabular-nums text-fg">
               {perRunSeconds > 0 && runs > 0 ? formatDuration(perRunSeconds * runs) : "—"}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[9px] text-eve-dim">Est. job fee</span>
-            <span className="text-[12px] font-mono text-eve-text">
+            <span className="text-[11px] text-fg-tertiary">Est. job fee</span>
+            <span className="text-[12px] tabular-nums text-fg">
               {perRunCost > 0 && runs > 0 ? formatISK(perRunCost * runs) : "—"}
             </span>
           </div>
         </div>
 
         {taskJobs.length > 1 && (
-          <div className="mt-2 text-[11px] text-eve-dim">
-            Queue <span className="font-mono text-eve-text">{taskJobs.length}</span> separate jobs:{" "}
-            <span className="font-mono text-eve-accent">
+          <div className="mt-2 text-[11px] text-fg-tertiary">
+            Queue <span className="tabular-nums text-fg">{taskJobs.length}</span> separate jobs:{" "}
+            <span className="tabular-nums text-eve-accent">
               {taskJobs.map((j) => j.runs).join(" + ")}
             </span>{" "}
             runs

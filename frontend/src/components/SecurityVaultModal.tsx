@@ -54,8 +54,8 @@ export function SecurityVaultModal({ authStatus, onRefresh }: SecurityVaultModal
 
   return (
     <Modal open={open} onClose={() => {}} title="Unlock private vault" width="max-w-lg" closeOnBackdrop={false} showClose={false}>
-      <div className="space-y-4 p-5 text-sm text-eve-text">
-        <p className="text-eve-dim">Enter your vault passphrase to decrypt the stored EVE logins for this session.</p>
+      <div className="space-y-4 p-5 text-sm text-fg">
+        <p className="text-fg-tertiary">Enter your vault passphrase to decrypt the stored EVE logins for this session.</p>
         <div className="flex gap-2">
           <input
             type="password"
@@ -63,7 +63,7 @@ export function SecurityVaultModal({ authStatus, onRefresh }: SecurityVaultModal
             onChange={(e) => setPassphrase(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && passphrase) void unlock(); }}
             aria-label="Vault passphrase"
-            className="flex-1 rounded-md border border-eve-border bg-eve-input px-3 py-2 text-eve-text outline-none focus:border-eve-accent"
+            className="flex-1 rounded-md border border-eve-border bg-surface-0 px-3 py-2 text-fg outline-none focus:border-eve-accent"
             autoFocus
           />
           <button
@@ -76,23 +76,23 @@ export function SecurityVaultModal({ authStatus, onRefresh }: SecurityVaultModal
             {busy ? "…" : "Unlock"}
           </button>
         </div>
-        {message && <div className="text-eve-error">{message}</div>}
+        {message && <div className="text-loss">{message}</div>}
         <details open={showReset} onToggle={(e) => setShowReset((e.target as HTMLDetailsElement).open)}>
-          <summary className="cursor-pointer text-xs text-eve-dim">Lost the passphrase?</summary>
-          <div className="mt-2 space-y-2 text-xs text-eve-dim">
+          <summary className="cursor-pointer text-xs text-fg-tertiary">Lost the passphrase?</summary>
+          <div className="mt-2 space-y-2 text-xs text-fg-tertiary">
             <p>Resetting deletes the encrypted logins; you then log in with EVE again. The old data cannot be recovered.</p>
             <div className="flex gap-2">
               <input
                 value={resetConfirm}
                 onChange={(e) => setResetConfirm(e.target.value)}
                 placeholder="Type RESET"
-                className="flex-1 rounded-md border border-eve-border bg-eve-input px-3 py-1.5 text-eve-text outline-none"
+                className="flex-1 rounded-md border border-eve-border bg-surface-0 px-3 py-1.5 text-fg outline-none"
               />
               <button
                 type="button"
                 disabled={busy || resetConfirm !== "RESET"}
                 onClick={reset}
-                className="inline-flex items-center gap-1.5 rounded-md border border-eve-error/60 px-3 py-1.5 text-eve-error disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-loss/60 px-3 py-1.5 text-loss disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -110,7 +110,7 @@ export function SecurityVaultModal({ authStatus, onRefresh }: SecurityVaultModal
 export function BrowserEsiSetting() {
   const [disabled, setDisabled] = useState(browserEsiUiDisabled());
   return (
-    <section className="rounded-lg bg-eve-panel p-4">
+    <section className="rounded-lg bg-surface-1 p-4">
       <label className="flex items-start gap-3">
         <input
           type="checkbox"
@@ -122,9 +122,9 @@ export function BrowserEsiSetting() {
           }}
         />
         <span>
-          <span className="block text-sm text-eve-text">Keep ESI tokens out of the browser</span>
+          <span className="block text-sm text-fg">Keep ESI tokens out of the browser</span>
           <span
-            className="mt-1 block text-xs text-eve-dim"
+            className="mt-1 block text-xs text-fg-tertiary"
             title="By default the browser calls ESI itself for the in-game buttons (open market, set waypoint, open contract), so they reach your game client even when EVE Flipper runs on a server. The access token sits in browser memory briefly; the refresh token never leaves the server."
           >
             In-game buttons then go through the server, which only works when it shares your game client's IP (a local install, not Vanguard).

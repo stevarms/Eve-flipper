@@ -41,21 +41,21 @@ class ErrorBoundaryInner extends Component<Props & { t: TFn }, State> {
       const { t } = this.props;
 
       return (
-        <div className="flex flex-col items-center justify-center h-full p-8 bg-eve-dark">
-          <div className="max-w-md w-full bg-eve-panel border border-eve-error/50 rounded-sm p-6 text-center">
+        <div className="flex flex-col items-center justify-center h-full p-8 bg-surface-2">
+          <div className="max-w-md w-full bg-surface-1 border border-loss/50 rounded-md p-6 text-center">
             <div className="text-4xl mb-4">⚠️</div>
-            <h2 className="text-lg font-semibold text-eve-error mb-2">
+            <h2 className="text-lg font-semibold text-loss mb-2">
               {t("errorSomethingWentWrong")}
             </h2>
-            <p className="text-sm text-eve-dim mb-4">
+            <p className="text-sm text-fg-tertiary mb-4">
               {t("errorTryAgainDesc")}
             </p>
             {this.state.error && (
               <details className="mb-4 text-left">
-                <summary className="text-xs text-eve-dim cursor-pointer hover:text-eve-text">
+                <summary className="text-xs text-fg-tertiary cursor-pointer hover:text-fg">
                   {t("errorDetails")}
                 </summary>
-                <pre className="mt-2 p-2 bg-eve-dark rounded text-xs text-eve-error overflow-auto max-h-32">
+                <pre className="mt-2 p-2 bg-surface-2 rounded text-xs text-loss overflow-auto max-h-32">
                   {this.state.error.message}
                   {this.state.error.stack && (
                     <>
@@ -69,13 +69,13 @@ class ErrorBoundaryInner extends Component<Props & { t: TFn }, State> {
             <div className="flex gap-2 justify-center">
               <button
                 onClick={this.handleRetry}
-                className="px-4 py-2 text-sm font-medium bg-eve-accent text-eve-on-accent rounded-sm hover:bg-eve-accent-hover transition-colors"
+                className="px-4 py-2 text-sm font-medium bg-eve-accent text-eve-on-accent rounded-md hover:bg-eve-accent-hover transition-colors"
               >
                 {t("errorTryAgain")}
               </button>
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 text-sm font-medium border border-eve-border text-eve-dim rounded-sm hover:text-eve-text hover:border-eve-accent/50 transition-colors"
+                className="px-4 py-2 text-sm font-medium border border-eve-border text-fg-tertiary rounded-md hover:text-fg hover:border-eve-accent/50 transition-colors"
               >
                 {t("errorRefreshPage")}
               </button>

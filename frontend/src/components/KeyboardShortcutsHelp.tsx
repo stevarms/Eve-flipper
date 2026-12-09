@@ -18,7 +18,7 @@ interface ShortcutGroup {
 
 function Kbd({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex items-center justify-center min-w-[1.6rem] px-1.5 py-0.5 text-[11px] font-mono bg-eve-dark border border-eve-border/60 rounded text-eve-text/80 shadow-sm">
+    <kbd className="inline-flex items-center justify-center min-w-[1.6rem] px-1.5 py-0.5 text-[11px] font-mono bg-surface-2 rounded text-fg/80 shadow-sm">
       {children}
     </kbd>
   );
@@ -26,12 +26,12 @@ function Kbd({ children }: { children: string }) {
 
 function ShortcutLine({ keys, label }: ShortcutRow) {
   return (
-    <div className="flex items-center justify-between gap-4 py-1.5 border-b border-eve-border/10 last:border-0">
-      <span className="text-[12px] text-eve-text/70">{label}</span>
+    <div className="flex items-center justify-between gap-4 py-1.5 border-b border-eve-border/40 last:border-0">
+      <span className="text-[12px] text-fg/70">{label}</span>
       <div className="flex items-center gap-1 shrink-0">
         {keys.map((k, i) => (
           <span key={i} className="flex items-center gap-1">
-            {i > 0 && <span className="text-eve-text/30 text-[10px]">+</span>}
+            {i > 0 && <span className="text-fg/30 text-[10px]">+</span>}
             <Kbd>{k}</Kbd>
           </span>
         ))}
@@ -112,15 +112,15 @@ export function KeyboardShortcutsHelp({ open, onClose }: Props) {
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-md bg-eve-panel border border-eve-accent/30 rounded shadow-eve-glow flex flex-col overflow-hidden">
+      <div className="w-full max-w-md bg-surface-0 ring-1 ring-eve-border/60 rounded-[14px] shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-eve-accent/20">
-          <span className="text-sm font-semibold text-eve-text">{t("shortcutsTitle")}</span>
+        <div className="flex items-center justify-between px-4 py-3 border-b border-eve-border/40">
+          <span className="text-sm font-semibold text-fg">{t("shortcutsTitle")}</span>
           <div className="flex items-center gap-3">
-            <span className="text-[10px] text-eve-text/30">Esc</span>
+            <span className="text-[10px] text-fg/30">Esc</span>
             <button
               onClick={onClose}
-              className="text-eve-text/40 hover:text-eve-text transition-colors text-lg leading-none"
+              className="text-fg/40 hover:text-fg transition-colors text-lg leading-none"
             >
               ×
             </button>

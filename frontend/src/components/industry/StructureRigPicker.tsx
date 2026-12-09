@@ -118,20 +118,20 @@ export function StructureRigPicker({
     // A player structure is selected but not one this picker knows about
     // (e.g. Ansiblex / Pharolux / SKINRs). No rigs to show.
     return (
-      <div className="text-[11px] text-eve-dim italic">
+      <div className="text-[11px] text-fg-tertiary italic">
         {t("structureRigNoStructureSelected")}
       </div>
     );
   }
 
   return (
-    <div className="border border-eve-border/40 rounded-sm p-3 bg-eve-panel/30 space-y-2">
+    <div className="rounded-[10px] bg-surface-1 p-3 bg-surface-1/30 space-y-2">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <div className="text-[11px] text-eve-dim font-medium">
+          <div className="text-[11px] text-fg-tertiary font-medium">
             {t("structureRigsTitle")}
           </div>
-          <div className="text-[10px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {t("structureRigsIntro")} · {t("structureRigActiveMultiplierLabel").replace(
               "{sec}",
               t(`structureRigSec_${secKind}`),
@@ -142,14 +142,14 @@ export function StructureRigPicker({
           <button
             type="button"
             onClick={clearAll}
-            className="px-2 py-0.5 text-[10px] rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-text hover:border-eve-border transition-colors"
+            className="px-2 py-0.5 text-[10px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg hover:border-eve-border transition-colors"
           >
             {t("structureRigClearAll")}
           </button>
         )}
       </div>
       {error && (
-        <div className="text-[10px] text-red-300">{t("structureRigCatalogError")}: {error}</div>
+        <div className="text-[10px] text-loss">{t("structureRigCatalogError")}: {error}</div>
       )}
       <div className="flex flex-wrap gap-x-3 gap-y-2">
         {[0, 1, 2].map((slotIdx) => {
@@ -162,13 +162,13 @@ export function StructureRigPicker({
           const options = fittable.filter((r) => !takenElsewhere.has(r.type_id));
           return (
             <div key={slotIdx} className="flex flex-col gap-1 w-72">
-              <label className="text-[10px] text-eve-dim">
+              <label className="text-[11px] text-fg-tertiary">
                 {t("structureRigSlotLabel").replace("{n}", String(slotIdx + 1))}
               </label>
               <select
                 value={currentID}
                 onChange={(e) => setSlot(slotIdx, Number(e.target.value))}
-                className="w-full px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-xs font-mono
+                className="w-full px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-xs tabular-nums
                            focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 transition-colors"
               >
                 <option value={0}>{t("structureRigNoneOption")}</option>
@@ -194,7 +194,7 @@ export function StructureRigPicker({
                 if (rig.te_bonus !== 0) parts.push(`${(rig.te_bonus * mult).toFixed(1)}% TE`);
                 if (rig.cost_bonus !== 0) parts.push(`${(rig.cost_bonus * mult).toFixed(1)}% Cost`);
                 return (
-                  <div className="text-[10px] text-eve-dim leading-tight">
+                  <div className="text-[11px] text-fg-tertiary leading-tight">
                     {rig.affinity_description}: {parts.join(", ") || t("structureRigNoEffectHere")}
                   </div>
                 );

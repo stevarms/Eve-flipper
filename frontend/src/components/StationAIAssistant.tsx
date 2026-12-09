@@ -486,7 +486,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-eve-dark/80 border border-eve-border/50 px-1 py-0.5 font-mono text-[11px]"
+          className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[11px]"
         >
           {raw.slice(1, -1)}
         </code>,
@@ -556,14 +556,14 @@ function renderMarkdownTable(headers: string[], rows: string[][], key: string): 
     });
 
   return (
-    <div key={key} className="my-2 overflow-x-auto rounded-sm border border-eve-border/60 bg-eve-dark/35">
+    <div key={key} className="my-2 overflow-x-auto rounded-md bg-surface-2/60">
       <table className="min-w-full text-[11px] leading-5 border-collapse">
         <thead>
           <tr>
             {headers.map((header, idx) => (
               <th
                 key={`${key}-th-${idx}`}
-                className="px-2 py-1 text-left font-semibold text-eve-accent border-b border-eve-border/60 bg-eve-dark/45"
+                className="px-2 py-1 text-left font-semibold text-eve-accent border-b border-eve-border/40 bg-surface-2/45"
               >
                 {renderInlineMarkdown(header, `${key}-th-${idx}`)}
               </th>
@@ -576,7 +576,7 @@ function renderMarkdownTable(headers: string[], rows: string[][], key: string): 
               {row.map((cell, cellIdx) => (
                 <td
                   key={`${key}-td-${rowIdx}-${cellIdx}`}
-                  className="px-2 py-1 align-top border-b border-eve-border/40 text-eve-text"
+                  className="px-2 py-1 align-top border-b border-eve-border/40 text-fg"
                 >
                   {renderInlineMarkdown(cell, `${key}-td-${rowIdx}-${cellIdx}`)}
                 </td>
@@ -709,8 +709,8 @@ function renderMarkdownTextBlock(text: string, keyPrefix: string): ReactNode[] {
       const level = heading[1].length;
       const cls =
         level === 1
-          ? "text-sm font-semibold text-eve-text mt-2 mb-1"
-          : "text-xs font-semibold text-eve-text mt-2 mb-1";
+          ? "text-sm font-semibold text-fg mt-2 mb-1"
+          : "text-xs font-semibold text-fg mt-2 mb-1";
       const key = nextKey("heading");
       const content = renderInlineMarkdown(heading[2], key);
       if (level === 1) {
@@ -774,13 +774,13 @@ function renderMarkdownTextBlock(text: string, keyPrefix: string): ReactNode[] {
 
 function renderCodeBlock(block: MarkdownCodeBlock, key: string): ReactNode {
   return (
-    <div key={key} className="rounded-sm border border-eve-border/60 bg-eve-dark/80 my-2 overflow-hidden">
+    <div key={key} className="rounded-md bg-surface-2/60 my-2 overflow-hidden">
       {block.lang ? (
-        <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] text-eve-dim">
+        <div className="px-2 py-1 border-b border-eve-border/40 text-[11px] text-fg-tertiary">
           {block.lang}
         </div>
       ) : null}
-      <pre className="p-2 overflow-x-auto text-[11px] leading-5 text-eve-text">
+      <pre className="p-2 overflow-x-auto text-[11px] leading-5 text-fg">
         <code>{block.code}</code>
       </pre>
     </div>
@@ -847,7 +847,7 @@ function renderJSONTokens(pretty: string): ReactNode[] {
       );
     } else if (match[4]) {
       nodes.push(
-        <span key={key} className="text-emerald-300">
+        <span key={key} className="text-profit">
           {raw}
         </span>,
       );
@@ -864,11 +864,11 @@ function renderJSONTokens(pretty: string): ReactNode[] {
 function renderStandaloneJSONToNode(value: unknown): ReactNode {
   const pretty = JSON.stringify(value, null, 2);
   return (
-    <div className="my-2 overflow-hidden rounded-sm border border-eve-border/60 bg-eve-dark/80">
-      <div className="px-2 py-1 border-b border-eve-border/40 text-[10px] text-eve-dim">
+    <div className="my-2 overflow-hidden rounded-md bg-surface-2/60">
+      <div className="px-2 py-1 border-b border-eve-border/40 text-[11px] text-fg-tertiary">
         JSON
       </div>
-      <pre className="p-2 overflow-x-auto text-[11px] leading-5 text-eve-text">
+      <pre className="p-2 overflow-x-auto text-[11px] leading-5 text-fg">
         <code>{renderJSONTokens(pretty)}</code>
       </pre>
     </div>
@@ -883,7 +883,7 @@ function MarkdownMessage({ text }: { text: string }) {
     }
     return renderMarkdownToNodes(text);
   }, [text]);
-  return <div className="text-xs leading-5 text-eve-text select-text">{nodes}</div>;
+  return <div className="text-xs leading-5 text-fg select-text">{nodes}</div>;
 }
 
 function formatSessionTimestamp(ts: number, locale: "ru" | "en"): string {
@@ -1767,11 +1767,11 @@ export function StationAIAssistant({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-[55] px-3 py-1.5 rounded-sm border border-eve-accent/60 bg-eve-dark/95 text-eve-accent hover:bg-eve-accent/10 hover:border-eve-accent transition-colors shadow-eve-glow text-xs leading-tight"
+        className="fixed right-4 bottom-4 z-[55] px-3 py-1.5 rounded-md border border-eve-accent/60 bg-surface-2/95 text-eve-accent hover:bg-eve-accent/10 hover:border-eve-accent transition-colors shadow-xl text-xs leading-tight"
         title={t("aiOpen")}
       >
         <span className="block">{AI_ASSISTANT_NAME}</span>
-        <span className="block text-[9px] text-eve-dim">{AI_RELEASE_STAGE}</span>
+        <span className="block text-[11px] text-fg-tertiary">{AI_RELEASE_STAGE}</span>
       </button>
     );
   }
@@ -1779,7 +1779,7 @@ export function StationAIAssistant({
   return (
     <>
       <section
-        className="ai-chat-window fixed z-[55] rounded-sm border flex flex-col overflow-hidden"
+        className="ai-chat-window fixed z-[55] rounded-md border flex flex-col overflow-hidden"
         style={{
           left: `${windowRect.left}px`,
           top: `${windowRect.top}px`,
@@ -1797,7 +1797,7 @@ export function StationAIAssistant({
               <h4 className="text-xs text-eve-accent font-semibold truncate">
                 {AI_ASSISTANT_NAME}
               </h4>
-              <p className="text-[10px] text-eve-dim truncate">{t("aiStationCopilot")}</p>
+              <p className="text-[11px] text-fg-tertiary truncate">{t("aiStationCopilot")}</p>
             </div>
           </div>
           <div className="flex-1" />
@@ -1811,7 +1811,7 @@ export function StationAIAssistant({
               setConfigOpen(true);
             }}
             disabled={stationAIUIDisabled}
-            className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title={t("aiConfig")}
           >
             ⚙
@@ -1820,7 +1820,7 @@ export function StationAIAssistant({
             <button
               type="button"
               onClick={stopStreaming}
-              className="px-2 py-0.5 rounded-sm border border-amber-500/60 text-amber-300 hover:border-amber-400 hover:text-amber-200 transition-colors text-xs"
+              className="px-2 py-0.5 rounded-md border text-warn hover:border-warn hover:text-warn transition-colors text-xs"
               title={t("aiStop")}
             >
               {t("aiStop")}
@@ -1829,7 +1829,7 @@ export function StationAIAssistant({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs"
+            className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs"
             title={t("close")}
           >
             ×
@@ -1837,51 +1837,51 @@ export function StationAIAssistant({
         </header>
 
         {stationAIUIDisabled && (
-          <div className="absolute left-0 right-0 bottom-0 top-[57px] z-[3] bg-eve-dark/95 border-t border-eve-border/60 p-4 flex items-center justify-center">
-            <div className="w-[min(620px,100%)] rounded-sm border border-eve-accent/50 bg-eve-panel/95 p-4 shadow-eve-glow">
+          <div className="absolute left-0 right-0 bottom-0 top-[57px] z-[3] bg-surface-2/95 border-t border-eve-border/40 p-4 flex items-center justify-center">
+            <div className="w-[min(620px,100%)] rounded-md border border-eve-accent/50 bg-surface-1/95 p-4 shadow-xl">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] text-eve-accent">
                     {hostedStationAIAccessPending ? "Checking access" : "Hosted plan limit"}
                   </p>
-                  <h3 className="mt-2 text-base font-semibold text-eve-text">
+                  <h3 className="mt-2 text-base font-semibold text-fg">
                     {hostedStationAIAccessPending ? "Checking Ivy AI access" : "Ivy AI requires Pro access"}
                   </h3>
-                  <p className="mt-2 max-w-[520px] text-xs leading-relaxed text-eve-dim">
+                  <p className="mt-2 max-w-[520px] text-xs leading-relaxed text-fg-tertiary">
                     {hostedStationAIAccessPending ? (
                       "The app is verifying your hosted entitlement before enabling chat and model settings."
                     ) : (
                       <>
-                        Current plan: <span className="text-eve-text">{hostedPlanName}</span>. Station AI chat,
+                        Current plan: <span className="text-fg">{hostedPlanName}</span>. Station AI chat,
                         model settings, wiki context and web research are locked on the Free hosted plan.
                       </>
                     )}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-sm border border-eve-accent/50 px-2 py-1 text-[10px] text-eve-accent">
+                <span className="shrink-0 rounded-md border border-eve-accent/50 px-2 py-1 text-[10px] text-eve-accent">
                   station_ai
                 </span>
               </div>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] text-eve-dim">Current</p>
-                  <p className="mt-1 font-mono text-eve-text">{hostedPlanName}</p>
+                <div className="rounded-md bg-surface-2/60 p-2">
+                  <p className="text-[11px] text-fg-tertiary">Current</p>
+                  <p className="mt-1 tabular-nums text-fg">{hostedPlanName}</p>
                 </div>
-                <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] text-eve-dim">Required</p>
-                  <p className="mt-1 font-mono text-eve-accent">Pro or higher</p>
+                <div className="rounded-md bg-surface-2/60 p-2">
+                  <p className="text-[11px] text-fg-tertiary">Required</p>
+                  <p className="mt-1 tabular-nums text-eve-accent">Pro or higher</p>
                 </div>
-                <div className="rounded-sm border border-eve-border/70 bg-eve-dark/55 p-2">
-                  <p className="text-[10px] text-eve-dim">Status</p>
-                  <p className="mt-1 font-mono text-eve-text">
+                <div className="rounded-md bg-surface-2/60 p-2">
+                  <p className="text-[11px] text-fg-tertiary">Status</p>
+                  <p className="mt-1 tabular-nums text-fg">
                     {hostedAccessLoading ? "checking" : hostedAccess?.status ?? "free"}
                   </p>
                 </div>
               </div>
 
               {hostedAccessError && (
-                <p className="mt-3 rounded-sm border border-red-500/40 bg-red-500/10 px-2 py-1.5 text-xs text-red-200">
+                <p className="mt-3 rounded-[10px] bg-loss/10 px-2 py-1.5 text-xs text-loss">
                   {hostedAccessError}
                 </p>
               )}
@@ -1891,11 +1891,11 @@ export function StationAIAssistant({
                   type="button"
                   onClick={refreshHostedAccess}
                   disabled={hostedAccessLoading}
-                  className="rounded-sm border border-eve-accent/70 bg-eve-accent/15 px-3 py-1.5 text-xs font-semibold text-eve-accent hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="rounded-md rounded-[10px] bg-eve-accent/15 px-3 py-1.5 text-xs font-semibold text-eve-accent hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {hostedAccessLoading ? "Checking..." : "Refresh access"}
                 </button>
-                <p className="text-[11px] text-eve-dim">
+                <p className="text-[11px] text-fg-tertiary">
                   Use the character Access tab to choose a paid plan, then refresh this window.
                 </p>
               </div>
@@ -1911,14 +1911,14 @@ export function StationAIAssistant({
           >
             <div className="px-2 py-2 border-b border-eve-border/40 flex items-center gap-1.5">
               {!sessionsCollapsed && (
-                <span className="text-[11px] text-eve-dim flex-1 truncate">
+                <span className="text-[11px] text-fg-tertiary flex-1 truncate">
                   {t("aiChats")}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => setSessionsCollapsed((prev) => !prev)}
-                className="h-6 px-1.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-[10px]"
+                className="h-6 px-1.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-[10px]"
                 title={sessionsCollapsed ? t("aiExpandChats") : t("aiCollapseChats")}
               >
                 {sessionsCollapsed ? "»" : "«"}
@@ -1927,7 +1927,7 @@ export function StationAIAssistant({
                 type="button"
                 onClick={startNewChat}
                 disabled={disabled || thinking}
-                className={`h-6 rounded-sm border border-eve-accent/60 text-eve-accent hover:bg-eve-accent/10 transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed ${
+                className={`h-6 rounded-md bg-eve-accent text-eve-on-accent font-semibold hover:opacity-90 transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed ${
                   sessionsCollapsed ? "w-6 px-0" : "px-2"
                 }`}
                 title={t("aiNewChat")}
@@ -1940,7 +1940,7 @@ export function StationAIAssistant({
               <button
                 type="button"
                 onClick={() => setSessionsCollapsed(false)}
-                className="m-2 px-1.5 py-2 rounded-sm border border-eve-border/50 bg-eve-dark/45 text-[10px] text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="m-2 px-1.5 py-2 rounded-md bg-surface-2/60 text-[11px] text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title={t("aiExpandChats")}
               >
                 {sessions.length}
@@ -1948,17 +1948,17 @@ export function StationAIAssistant({
             ) : (
               <div className="flex-1 min-h-0 overflow-y-auto eve-scrollbar p-2 space-y-1.5">
                 {sessions.length === 0 && (
-                  <div className="text-[11px] text-eve-dim px-2 py-1">{t("aiNoChats")}</div>
+                  <div className="text-[11px] text-fg-tertiary px-2 py-1">{t("aiNoChats")}</div>
                 )}
                 {sessions.map((session) => {
                   const isActive = session.id === activeSession?.id;
                   return (
                     <div
                       key={session.id}
-                      className={`rounded-sm border transition-colors ${
+                      className={`rounded-md transition-colors ${
                         isActive
                           ? "border-eve-accent/70 bg-eve-accent/14"
-                          : "border-eve-border/50 bg-eve-dark/28"
+                          : "border-eve-border/50 bg-surface-2/28"
                       }`}
                     >
                       <div className="flex items-start gap-1.5">
@@ -1968,10 +1968,10 @@ export function StationAIAssistant({
                           disabled={disabled || thinking}
                           className="flex-1 min-w-0 text-left px-2 py-1.5 disabled:opacity-50"
                         >
-                          <p className="text-[11px] text-eve-text truncate">
+                          <p className="text-[11px] text-fg truncate">
                             {session.title || t("aiSessionUntitled")}
                           </p>
-                          <p className="text-[10px] text-eve-dim truncate">
+                          <p className="text-[11px] text-fg-tertiary truncate">
                             {formatSessionTimestamp(session.updatedAt, locale)} • {session.messages.length}{" "}
                             {t("aiMessages")}
                           </p>
@@ -1980,7 +1980,7 @@ export function StationAIAssistant({
                           type="button"
                           onClick={() => deleteSession(session.id)}
                           disabled={disabled || thinking}
-                          className="mt-1.5 mr-1.5 px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-red-300 hover:border-red-500/50 transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="mt-1.5 mr-1.5 px-1.5 py-0.5 rounded-md border border-eve-border/60 text-fg-tertiary hover:text-loss hover: transition-colors text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
                           title={t("aiDeleteChat")}
                         >
                           ×
@@ -1994,7 +1994,7 @@ export function StationAIAssistant({
           </aside>
 
           <div className="ai-chat-main flex-1 min-w-0 flex flex-col">
-            <div className="ai-chat-context-strip shrink-0 px-3 py-1.5 border-b text-[10px] text-eve-dim flex flex-wrap items-center gap-1.5">
+            <div className="ai-chat-context-strip shrink-0 px-3 py-1.5 border-b text-[11px] text-fg-tertiary flex flex-wrap items-center gap-1.5">
               <span>{params.system_name || "-"}</span>
               <span>•</span>
               <span>{selectedStationLabel}</span>
@@ -2007,14 +2007,14 @@ export function StationAIAssistant({
             </div>
 
             <div className="ai-chat-progress-panel shrink-0 px-3 py-2 border-b space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-[10px] text-eve-dim">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-fg-tertiary">
                 <span className="truncate">{progressText || t("aiProgressIdle")}</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono tabular-nums text-eve-text">{progressPct}%</span>
+                  <span className="tabular-nums tabular-nums text-fg">{progressPct}%</span>
                   <button
                     type="button"
                     onClick={() => setProgressCollapsed((prev) => !prev)}
-                    className="px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-[10px]"
+                    className="px-1.5 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-[10px]"
                     title={progressCollapsed ? t("aiExpandProgress") : t("aiCollapseProgress")}
                     aria-label={progressCollapsed ? t("aiExpandProgress") : t("aiCollapseProgress")}
                   >
@@ -2024,28 +2024,28 @@ export function StationAIAssistant({
               </div>
               {!progressCollapsed && (
                 <>
-                  <div className="h-1.5 rounded-sm border border-eve-border/50 bg-eve-dark overflow-hidden">
+                  <div className="h-1.5 rounded-md bg-surface-2/60 overflow-hidden">
                     <div
                       className="h-full bg-eve-accent transition-[width] duration-200 ease-out"
                       style={{ width: `${Math.max(0, Math.min(100, progressPct))}%` }}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] text-eve-dim">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-fg-tertiary">
                     <span>
-                      {t("aiTokensPromptEst")}: <span className="font-mono text-eve-text">{promptTokensEst}</span>
+                      {t("aiTokensPromptEst")}: <span className="tabular-nums text-fg">{promptTokensEst}</span>
                     </span>
                     <span>
-                      {t("aiTokensCompletionEst")}: <span className="font-mono text-eve-text">{completionTokensEst}</span>
+                      {t("aiTokensCompletionEst")}: <span className="tabular-nums text-fg">{completionTokensEst}</span>
                     </span>
                     <span>
-                      {t("aiTokensTotalEst")}: <span className="font-mono text-eve-text">{totalTokensEst || promptTokensEst + completionTokensEst}</span>
+                      {t("aiTokensTotalEst")}: <span className="tabular-nums text-fg">{totalTokensEst || promptTokensEst + completionTokensEst}</span>
                     </span>
                     <span>
-                      {t("aiElapsed")}: <span className="font-mono text-eve-text">{elapsedSec}s</span>
+                      {t("aiElapsed")}: <span className="tabular-nums text-fg">{elapsedSec}s</span>
                     </span>
                     {usage && (
                       <span className="col-span-2 text-eve-accent">
-                        {t("aiTokensTotal")}: <span className="font-mono text-eve-accent">{usage.total_tokens}</span> ({t("aiTokensPrompt")} {usage.prompt_tokens} / {t("aiTokensCompletion")} {usage.completion_tokens})
+                        {t("aiTokensTotal")}: <span className="tabular-nums text-eve-accent">{usage.total_tokens}</span> ({t("aiTokensPrompt")} {usage.prompt_tokens} / {t("aiTokensCompletion")} {usage.completion_tokens})
                       </span>
                     )}
                   </div>
@@ -2056,7 +2056,7 @@ export function StationAIAssistant({
             <div className="ai-chat-thread flex-1 min-h-0 p-3 overflow-y-auto eve-scrollbar space-y-2 select-text">
               {messages.length === 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs text-eve-dim">{t("aiGreeting")}</p>
+                  <p className="text-xs text-fg-tertiary">{t("aiGreeting")}</p>
                   <div className="grid grid-cols-1 gap-1.5">
                     {quickPrompts.map((prompt) => (
                       <button
@@ -2066,7 +2066,7 @@ export function StationAIAssistant({
                           void sendMessage(prompt);
                         }}
                         disabled={disabled || thinking}
-                        className="px-2 py-1 text-left rounded-sm border border-eve-border/60 bg-eve-dark/50 text-eve-text hover:border-eve-accent/50 hover:text-eve-accent transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="px-2 py-1 text-left rounded-md bg-surface-2/60 text-fg hover:border-eve-accent/50 hover:text-eve-accent transition-colors text-xs disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         {prompt}
                       </button>
@@ -2078,10 +2078,10 @@ export function StationAIAssistant({
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`ai-chat-bubble max-w-[95%] rounded-sm border px-2 py-1.5 text-xs select-text cursor-text ${
+                  className={`ai-chat-bubble max-w-[95%] rounded-md border px-2 py-1.5 text-xs select-text cursor-text ${
                     msg.role === "assistant"
-                      ? "ai-chat-bubble--assistant text-eve-text"
-                      : "ai-chat-bubble--user ml-auto text-eve-text whitespace-pre-wrap"
+                      ? "ai-chat-bubble--assistant text-fg"
+                      : "ai-chat-bubble--user ml-auto text-fg whitespace-pre-wrap"
                   }`}
                 >
                   {msg.role === "assistant" ? <MarkdownMessage text={msg.text} /> : msg.text}
@@ -2089,7 +2089,7 @@ export function StationAIAssistant({
               ))}
 
               {thinking && (
-                <div className="ai-chat-bubble ai-chat-bubble--assistant max-w-[95%] rounded-sm border px-2 py-1.5 text-xs text-eve-dim">
+                <div className="ai-chat-bubble ai-chat-bubble--assistant max-w-[95%] rounded-md border px-2 py-1.5 text-xs text-fg-tertiary">
                   {t("aiThinking")}
                 </div>
               )}
@@ -2097,7 +2097,7 @@ export function StationAIAssistant({
             </div>
 
             <footer className="ai-chat-footer shrink-0 p-3 border-t">
-              <div className="ai-chat-composer-shell relative rounded-sm border p-2">
+              <div className="ai-chat-composer-shell relative rounded-md border p-2">
                 <div className="flex items-end gap-2">
                   <textarea
                     value={input}
@@ -2112,17 +2112,17 @@ export function StationAIAssistant({
                       }
                     }}
                     placeholder={t("aiInputPlaceholder")}
-                    className="ai-chat-input flex-1 min-h-[70px] max-h-[180px] resize-y rounded-sm border px-3 py-2 text-xs text-eve-text placeholder:text-eve-dim/70 focus:outline-none"
+                    className="ai-chat-input flex-1 min-h-[70px] max-h-[180px] resize-y rounded-md border px-3 py-2 text-xs text-fg placeholder:text-fg-tertiary/70 focus:outline-none"
                   />
                   <div ref={promptToolsRef} className="relative flex flex-col gap-1.5">
                     <button
                       type="button"
                       onClick={() => setPromptToolsOpen((prev) => !prev)}
                       disabled={disabled || thinking}
-                      className={`h-8 px-2 rounded-sm border text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                      className={`h-8 px-2 rounded-md text-[10px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                         promptToolsOpen
                           ? "border-eve-accent/80 text-eve-accent bg-eve-accent/10"
-                          : "border-eve-border/70 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50"
+                          : "border-eve-border/70 text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50"
                       }`}
                       title={t("aiPromptTools")}
                     >
@@ -2134,13 +2134,13 @@ export function StationAIAssistant({
                         void sendMessage(input);
                       }}
                       disabled={thinking || disabled || !input.trim()}
-                      className="h-10 px-4 rounded-sm border border-eve-accent/70 bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25 transition-colors text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="h-10 px-4 rounded-md border bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25 transition-colors text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {t("aiSend")}
                     </button>
 
                     {promptToolsOpen && (
-                      <div className="ai-chat-tools-popover absolute right-0 bottom-[calc(100%+8px)] w-[min(300px,90vw)] rounded-sm border p-2 z-[56]">
+                      <div className="ai-chat-tools-popover absolute right-0 bottom-[calc(100%+8px)] w-[min(300px,90vw)] rounded-md border p-2 z-[56]">
                         <div className="flex items-center justify-between gap-2 mb-2">
                           <p className="text-[10px] text-eve-accent">
                             {t("aiPromptTools")}
@@ -2148,7 +2148,7 @@ export function StationAIAssistant({
                           <button
                             type="button"
                             onClick={() => setPromptToolsOpen(false)}
-                            className="px-1.5 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-[10px]"
+                            className="px-1.5 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-[10px]"
                           >
                             ×
                           </button>
@@ -2157,28 +2157,28 @@ export function StationAIAssistant({
                           <button
                             type="button"
                             onClick={toggleWikiTool}
-                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm border text-xs transition-colors ${
+                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
                               nextPromptWiki
-                                ? "border-eve-accent/70 bg-eve-accent/10 text-eve-text"
-                                : "border-eve-border/60 bg-eve-dark/50 text-eve-dim"
+                                ? "bg-eve-accent/10 text-fg"
+                                : "border-eve-border/60 bg-surface-2/50 text-fg-tertiary"
                             }`}
                           >
                             <span>{t("aiEnableWikiContext")}</span>
-                            <span className="font-mono">
+                            <span className="tabular-nums">
                               {nextPromptWiki ? t("aiWikiOn") : t("aiWikiOff")}
                             </span>
                           </button>
                           <button
                             type="button"
                             onClick={toggleWebTool}
-                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-sm border text-xs transition-colors ${
+                            className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-xs transition-colors ${
                               nextPromptWeb
-                                ? "border-eve-accent/70 bg-eve-accent/10 text-eve-text"
-                                : "border-eve-border/60 bg-eve-dark/50 text-eve-dim"
+                                ? "bg-eve-accent/10 text-fg"
+                                : "border-eve-border/60 bg-surface-2/50 text-fg-tertiary"
                             }`}
                           >
                             <span>{t("aiEnableWebResearch")}</span>
-                            <span className="font-mono">
+                            <span className="tabular-nums">
                               {nextPromptWeb ? t("aiWebOn") : t("aiWebOff")}
                             </span>
                           </button>
@@ -2188,9 +2188,9 @@ export function StationAIAssistant({
                   </div>
                 </div>
 
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-eve-dim">
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-fg-tertiary">
                   <span>{t("aiInputHint")}</span>
-                  <span className="font-mono">
+                  <span className="tabular-nums">
                     {nextPromptWiki ? t("aiWikiOn") : t("aiWikiOff")} |{" "}
                     {nextPromptWeb ? t("aiWebOn") : t("aiWebOff")}
                   </span>
@@ -2218,7 +2218,7 @@ export function StationAIAssistant({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-1 bottom-1 text-[9px] leading-none text-eve-dim/60 select-none"
+          className="pointer-events-none absolute right-1 bottom-1 text-[11px] leading-none text-fg-tertiary/60 select-none"
         >
           ◢
         </div>
@@ -2227,27 +2227,27 @@ export function StationAIAssistant({
       {configOpen && !stationAIUIDisabled && (
         <>
           <div className="fixed inset-0 z-[59] bg-black/70" onClick={() => setConfigOpen(false)} />
-          <div className="fixed z-[60] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(560px,92vw)] rounded-sm border border-eve-border bg-eve-panel p-3 shadow-eve-glow-strong">
+          <div className="fixed z-[60] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(560px,92vw)] rounded-[10px] bg-surface-1 p-3 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm text-eve-text font-semibold">{t("aiConfig")}</h3>
+              <h3 className="text-sm text-fg font-semibold">{t("aiConfig")}</h3>
               <button
                 type="button"
                 onClick={() => setConfigOpen(false)}
-                className="px-2 py-0.5 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs"
+                className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors text-xs"
               >
                 {t("close")}
               </button>
             </div>
 
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="text-xs text-eve-dim">
+              <label className="text-xs text-fg-tertiary">
                 <span className="block mb-1">{t("aiProvider")}</span>
                 <select
                   value={cfg.provider}
                   onChange={(e) =>
                     setCfg((prev) => ({ ...prev, provider: e.target.value as StationAIProvider }))
                   }
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 >
                   {AI_PROVIDERS.map((p) => (
                     <option key={p.id} value={p.id} disabled={p.local && localProvidersBlocked}>
@@ -2257,7 +2257,7 @@ export function StationAIAssistant({
                 </select>
               </label>
 
-              <label className="text-xs text-eve-dim sm:col-span-2">
+              <label className="text-xs text-fg-tertiary sm:col-span-2">
                 <span className="block mb-1">
                   {providerOption.local ? t("aiApiKeyOptional") : t("aiApiKey")}
                 </span>
@@ -2268,12 +2268,12 @@ export function StationAIAssistant({
                     setCfg((prev) => ({ ...prev, apiKey: e.target.value }))
                   }
                   placeholder={providerOption.local ? t("aiApiKeyLocalPlaceholder") : "sk-or-..."}
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
 
               {providerOption.local && (
-                <div className="text-xs text-eve-dim sm:col-span-2">
+                <div className="text-xs text-fg-tertiary sm:col-span-2">
                   <div className="flex items-end gap-2">
                     <label className="flex-1">
                       <span className="block mb-1">{t("aiBaseUrl")}</span>
@@ -2286,23 +2286,23 @@ export function StationAIAssistant({
                           }))
                         }
                         placeholder={providerOption.defaultBaseUrl || "http://127.0.0.1:8000/v1"}
-                        className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                        className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                       />
                     </label>
                     <button
                       type="button"
                       onClick={refreshModels}
                       disabled={modelsLoading || localProvidersBlocked || !providerBaseUrl}
-                      className="h-8 shrink-0 px-3 rounded-sm border border-eve-border/60 text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors disabled:opacity-40 disabled:hover:text-eve-dim disabled:hover:border-eve-border/60"
+                      className="h-8 shrink-0 px-3 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg transition-colors disabled:opacity-40 disabled:hover:text-fg disabled:hover:border-eve-border/60"
                     >
                       {modelsLoading ? t("aiModelsLoading") : t("aiRefreshModels")}
                     </button>
                   </div>
-                  <p className="mt-1 text-[11px] text-eve-dim/80">{t("aiBaseUrlHint")}</p>
+                  <p className="mt-1 text-[11px] text-fg-tertiary/80">{t("aiBaseUrlHint")}</p>
                   {localProvidersBlocked && (
-                    <p className="mt-1 text-[11px] text-eve-warning">{t("aiLocalProviderHostedDisabled")}</p>
+                    <p className="mt-1 text-[11px] text-warn">{t("aiLocalProviderHostedDisabled")}</p>
                   )}
-                  {modelsError && <p className="mt-1 text-[11px] text-eve-error">{modelsError}</p>}
+                  {modelsError && <p className="mt-1 text-[11px] text-loss">{modelsError}</p>}
                   {!modelsError && discoveredModels.length > 0 && (
                     <p className="mt-1 text-[11px] text-eve-accent">
                       {t("aiModelsLoaded")}: {discoveredModels.length}
@@ -2311,7 +2311,7 @@ export function StationAIAssistant({
                 </div>
               )}
 
-              <label className="text-xs text-eve-dim">
+              <label className="text-xs text-fg-tertiary">
                 <span className="block mb-1">{t("aiModel")}</span>
                 <select
                   value={cfg.model}
@@ -2319,7 +2319,7 @@ export function StationAIAssistant({
                     setCfg((prev) => ({ ...prev, model: e.target.value }))
                   }
                   disabled={modelOptions.length === 0}
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text disabled:opacity-40"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg disabled:opacity-40"
                 >
                   {modelOptions.length === 0 ? (
                     <option value="">{t("aiModelsNone")}</option>
@@ -2333,7 +2333,7 @@ export function StationAIAssistant({
                 </select>
               </label>
 
-              <label className="text-xs text-eve-dim">
+              <label className="text-xs text-fg-tertiary">
                 <span className="block mb-1">{t("aiCustomModel")}</span>
                 <input
                   value={cfg.customModel}
@@ -2341,11 +2341,11 @@ export function StationAIAssistant({
                     setCfg((prev) => ({ ...prev, customModel: e.target.value }))
                   }
                   placeholder={providerOption.local ? "llama3.1:8b" : "provider/model"}
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs text-eve-dim">
+              <label className="inline-flex items-center gap-2 text-xs text-fg-tertiary">
                 <input
                   type="checkbox"
                   checked={cfg.useCustomModel}
@@ -2360,7 +2360,7 @@ export function StationAIAssistant({
                 <span>{t("aiUseCustomModel")}</span>
               </label>
 
-              <label className="text-xs text-eve-dim">
+              <label className="text-xs text-fg-tertiary">
                 <span className="block mb-1">{t("aiTemperature")}</span>
                 <input
                   type="number"
@@ -2374,11 +2374,11 @@ export function StationAIAssistant({
                       temperature: Math.max(0, Math.min(2, Number(e.target.value) || 0)),
                     }))
                   }
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
 
-              <label className="text-xs text-eve-dim">
+              <label className="text-xs text-fg-tertiary">
                 <span className="block mb-1">{t("aiMaxTokens")}</span>
                 <input
                   type="number"
@@ -2395,11 +2395,11 @@ export function StationAIAssistant({
                       ),
                     }))
                   }
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs text-eve-dim sm:col-span-2">
+              <label className="inline-flex items-center gap-2 text-xs text-fg-tertiary sm:col-span-2">
                 <input
                   type="checkbox"
                   checked={cfg.enableWikiContext}
@@ -2414,7 +2414,7 @@ export function StationAIAssistant({
                 <span>{t("aiEnableWikiContext")}</span>
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs text-eve-dim sm:col-span-2">
+              <label className="inline-flex items-center gap-2 text-xs text-fg-tertiary sm:col-span-2">
                 <input
                   type="checkbox"
                   checked={cfg.enableWebResearch}
@@ -2429,7 +2429,7 @@ export function StationAIAssistant({
                 <span>{t("aiEnableWebResearch")}</span>
               </label>
 
-              <label className="text-xs text-eve-dim sm:col-span-2">
+              <label className="text-xs text-fg-tertiary sm:col-span-2">
                 <span className="block mb-1">{t("aiWikiRepo")}</span>
                 <input
                   value={cfg.wikiRepo}
@@ -2440,12 +2440,12 @@ export function StationAIAssistant({
                     }))
                   }
                   placeholder="https://github.com/owner/repo/wiki or owner/repo"
-                  className="w-full h-8 rounded-sm border border-eve-border bg-eve-input px-2 text-eve-text"
+                  className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
             </div>
 
-            <p className="mt-3 text-[11px] text-eve-dim">{t("aiConfigHint")}</p>
+            <p className="mt-3 text-[11px] text-fg-tertiary">{t("aiConfigHint")}</p>
           </div>
         </>
       )}

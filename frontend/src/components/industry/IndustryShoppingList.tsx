@@ -57,7 +57,7 @@ export function IndustryShoppingList({
   return (
     <div>
       <div className="flex items-center justify-between px-3 py-2 border-b border-eve-border/40">
-        <div className="text-xs text-eve-dim">
+        <div className="text-xs text-fg-tertiary">
           {t("industryShoppingListHeader")
             .replace("{count}", String(materials.length))
             .replace("{cost}", formatISK(totalCost))}
@@ -67,15 +67,15 @@ export function IndustryShoppingList({
           onClick={handleCopyMultibuy}
           disabled={materials.length === 0}
           title={t("industryShoppingListCopyMultibuyHint")}
-          className="px-2 py-1 text-[11px] font-semibold rounded-sm border border-eve-accent text-eve-accent
-                     hover:bg-eve-accent/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-2 py-1 text-[11px] font-semibold rounded-md bg-eve-accent/15 text-eve-accent
+                     hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {t("industryShoppingListCopyMultibuy")}
         </button>
       </div>
       <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-eve-dark z-10">
-          <tr className="text-eve-dim text-[10px] border-b border-eve-border">
+        <thead className="sticky top-0 bg-surface-2 z-10">
+          <tr className="text-fg-tertiary text-[11px] border-b border-eve-border">
             <th
               style={{ width: 32, minWidth: 32, maxWidth: 32 }}
               className="px-1 py-2"
@@ -91,8 +91,8 @@ export function IndustryShoppingList({
           {materials.map((material, index) => (
             <tr
               key={material.type_id}
-              className={`border-b border-eve-border/50 hover:bg-eve-accent/5 ${
-                index % 2 === 0 ? "bg-eve-panel" : "bg-eve-dark"
+              className={`border-b border-eve-border/40 hover:bg-eve-accent/5 ${
+                index % 2 === 0 ? "bg-surface-1" : "bg-surface-2"
               }`}
             >
               <td
@@ -103,14 +103,14 @@ export function IndustryShoppingList({
                   <button
                     type="button"
                     onClick={() => onOpenExecutionPlan(material)}
-                    className="text-eve-dim hover:text-eve-accent transition-colors text-sm"
+                    className="text-fg-tertiary hover:text-eve-accent transition-colors text-sm"
                     title={t("execPlanTitle")}
                   >
                     📊
                   </button>
                 )}
               </td>
-              <td className="max-w-[280px] px-3 py-1.5 text-eve-text">
+              <td className="max-w-[280px] px-3 py-1.5 text-fg">
                 <ItemRef
                   typeId={material.type_id}
                   name={material.type_name}
@@ -120,39 +120,39 @@ export function IndustryShoppingList({
                   marketLabel={t("openMarketHint")}
                 />
               </td>
-              <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+              <td className="px-3 py-1.5 text-right tabular-nums text-eve-accent">
                 {material.quantity.toLocaleString()}
               </td>
-              <td className="px-3 py-1.5 text-right font-mono text-eve-dim">
+              <td className="px-3 py-1.5 text-right tabular-nums text-fg-tertiary">
                 <span className="inline-flex items-center justify-end gap-1">
                   {formatISK(material.unit_price)}
                   <CopyPrice value={material.unit_price} label={t("copyPrice")} />
                 </span>
               </td>
-              <td className="px-3 py-1.5 text-right font-mono text-eve-accent">
+              <td className="px-3 py-1.5 text-right tabular-nums text-eve-accent">
                 {formatISK(material.total_price)}
               </td>
-              <td className="px-3 py-1.5 text-right font-mono text-eve-dim">
+              <td className="px-3 py-1.5 text-right tabular-nums text-fg-tertiary">
                 {material.volume.toLocaleString(undefined, { maximumFractionDigits: 1 })} m3
               </td>
             </tr>
           ))}
         </tbody>
-        <tfoot className="bg-eve-dark border-t border-eve-border">
+        <tfoot className="bg-surface-2 border-t border-eve-border">
           <tr>
             <td
               style={{ width: 32, minWidth: 32, maxWidth: 32 }}
               className="px-1 py-2"
             />
-            <td className="px-3 py-2 text-eve-dim font-medium">Total</td>
-            <td className="px-3 py-2 text-right font-mono text-eve-accent font-semibold">
+            <td className="px-3 py-2 text-fg-tertiary font-medium">Total</td>
+            <td className="px-3 py-2 text-right tabular-nums text-eve-accent font-semibold">
               {materials.length} items
             </td>
             <td className="px-3 py-2" />
-            <td className="px-3 py-2 text-right font-mono text-eve-accent font-semibold">
+            <td className="px-3 py-2 text-right tabular-nums text-eve-accent font-semibold">
               {formatISK(totalCost)}
             </td>
-            <td className="px-3 py-2 text-right font-mono text-eve-dim">
+            <td className="px-3 py-2 text-right tabular-nums text-fg-tertiary">
               {totalVolume.toLocaleString(undefined, { maximumFractionDigits: 1 })} m3
             </td>
           </tr>

@@ -331,7 +331,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
     <div className="relative" ref={ref}>
       {/* Trigger button */}
       <div className="flex items-center gap-1.5">
-        <span className="text-[10px] text-eve-dim font-medium shrink-0">
+        <span className="text-[11px] text-fg-tertiary font-medium shrink-0">
           {t("presetLabel")}
         </span>
         <button
@@ -340,23 +340,23 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
             setOpen(!open);
             setSaving(false);
           }}
-          className={`flex items-center gap-1.5 min-w-0 max-w-[160px] px-2.5 py-1 bg-eve-input border rounded text-sm transition-colors ${
+          className={`flex items-center gap-1.5 min-w-0 max-w-[160px] px-2.5 py-1 bg-surface-0 border rounded text-sm transition-colors ${
             open
               ? "border-eve-accent text-eve-accent"
-              : "border-eve-border text-eve-text hover:border-eve-accent/50"
+              : "border-eve-border text-fg hover:border-eve-accent/50"
           }`}
         >
           <span className="truncate">{activeLabel || "—"}</span>
-          <span className="text-[10px] text-eve-dim shrink-0">▾</span>
+          <span className="text-[11px] text-fg-tertiary shrink-0">▾</span>
         </button>
       </div>
 
       {/* Dropdown panel */}
       {open && (
-        <div className={`absolute top-full mt-1 w-72 bg-eve-panel border border-eve-border rounded-sm shadow-2xl z-50 overflow-hidden ${align === "right" ? "right-0" : "left-0"}`}>
+        <div className={`absolute top-full mt-1 w-72 bg-surface-1 rounded-[10px] shadow-2xl z-50 overflow-hidden ${align === "right" ? "right-0" : "left-0"}`}>
           {/* Built-in presets */}
           <div className="px-3 pt-2.5 pb-1.5">
-            <div className="text-[10px] text-eve-dim font-medium mb-1.5">
+            <div className="text-[11px] text-fg-tertiary font-medium mb-1.5">
               {t("presetBuiltin" as TranslationKey) || "Built-in"}
             </div>
             <div className="space-y-0.5">
@@ -364,10 +364,10 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                 <button
                   key={p.id}
                   onClick={() => handleApply(p.id, p.params)}
-                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-sm text-sm transition-colors ${
+                  className={`w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm transition-colors ${
                     activePresetId === p.id
                       ? "bg-eve-accent/15 text-eve-accent"
-                      : "text-eve-text hover:bg-eve-dark/50"
+                      : "text-fg hover:bg-surface-2/70"
                   }`}
                 >
                   <span>{t(p.nameKey as TranslationKey)}</span>
@@ -379,15 +379,15 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
             </div>
           </div>
 
-          <div className="border-t border-eve-border/50" />
+          <div className="border-t border-eve-border/40" />
 
           {/* Custom presets */}
           <div className="px-3 pt-2 pb-1.5">
-            <div className="text-[10px] text-eve-dim font-medium mb-1.5">
+            <div className="text-[11px] text-fg-tertiary font-medium mb-1.5">
               {t("presetCustom" as TranslationKey) || "Custom"}
             </div>
             {customPresets.length === 0 ? (
-              <div className="text-xs text-eve-dim py-1 px-2">
+              <div className="text-xs text-fg-tertiary py-1 px-2">
                 {t("presetNoCustom" as TranslationKey) || "No custom presets yet"}
               </div>
             ) : (
@@ -396,10 +396,10 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                   <div key={p.id} className="flex items-center gap-1 group">
                     <button
                       onClick={() => handleApply(p.id, p.params)}
-                      className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded-sm text-sm transition-colors text-left min-w-0 ${
+                      className={`flex-1 flex items-center justify-between px-2 py-1.5 rounded-md text-sm transition-colors text-left min-w-0 ${
                         activePresetId === p.id
                           ? "bg-eve-accent/15 text-eve-accent"
-                          : "text-eve-text hover:bg-eve-dark/50"
+                          : "text-fg hover:bg-surface-2/70"
                       }`}
                     >
                       <span className="truncate">{p.name}</span>
@@ -411,7 +411,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                     </button>
                     <button
                       onClick={(e) => handleOverwritePreset(e, p.id)}
-                      className="shrink-0 w-6 h-6 flex items-center justify-center text-eve-dim hover:text-eve-accent opacity-0 group-hover:opacity-100 transition-all rounded-sm hover:bg-eve-accent/10"
+                      className="shrink-0 w-6 h-6 flex items-center justify-center text-fg-tertiary hover:text-eve-accent opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-eve-accent/10"
                       title={
                         t("presetUpdate" as TranslationKey) ||
                         "Update active preset"
@@ -421,7 +421,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                     </button>
                     <button
                       onClick={(e) => handleDelete(e, p.id)}
-                      className="shrink-0 w-6 h-6 flex items-center justify-center text-eve-dim hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all rounded-sm hover:bg-red-500/10"
+                      className="shrink-0 w-6 h-6 flex items-center justify-center text-fg-tertiary hover:text-loss opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-loss/10"
                       title={
                         t("presetDelete" as TranslationKey) || "Delete"
                       }
@@ -434,7 +434,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
             )}
           </div>
 
-          <div className="border-t border-eve-border/50" />
+          <div className="border-t border-eve-border/40" />
 
           {/* Save section */}
           <div className="px-3 py-2">
@@ -449,14 +449,14 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                     t("presetNamePlaceholder" as TranslationKey) ||
                     "Preset name..."
                   }
-                  className="w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded text-sm text-eve-text focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
+                  className="w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded text-sm text-fg focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
                   autoFocus
                 />
                 <div className="flex gap-1.5">
                   <button
                     onClick={handleSave}
                     disabled={!saveName.trim()}
-                    className="flex-1 px-2 py-1 text-xs bg-eve-accent text-eve-on-accent rounded-sm hover:bg-eve-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-medium"
+                    className="flex-1 px-2 py-1 text-xs bg-eve-accent text-eve-on-accent rounded-md hover:bg-eve-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-medium"
                   >
                     {t("presetSaveBtn" as TranslationKey) || "Save"}
                   </button>
@@ -465,7 +465,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                       setSaving(false);
                       setSaveName("");
                     }}
-                    className="px-2 py-1 text-xs bg-eve-dark text-eve-dim rounded-sm hover:text-eve-text transition-colors"
+                    className="px-2 py-1 text-xs bg-surface-2 text-fg-tertiary rounded-md hover:text-fg transition-colors"
                   >
                     {t("cancel" as TranslationKey) || "Cancel"}
                   </button>
@@ -475,7 +475,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
               <div className="flex gap-1.5">
                 <button
                   onClick={() => setSaving(true)}
-                  className="flex-1 px-2 py-1.5 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text hover:border-eve-accent/50 transition-colors"
+                  className="flex-1 px-2 py-1.5 text-xs bg-surface-2 rounded-md text-fg hover:border-eve-accent/50 transition-colors"
                 >
                   +{" "}
                   {t("presetSaveNew" as TranslationKey) || "Save current"}
@@ -483,7 +483,7 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
                 {isCustomActive && (
                   <button
                     onClick={handleUpdate}
-                    className="px-2 py-1.5 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-accent hover:border-eve-accent/50 transition-colors"
+                    className="px-2 py-1.5 text-xs bg-surface-2 rounded-md text-eve-accent hover:border-eve-accent/50 transition-colors"
                     title={
                       t("presetUpdate" as TranslationKey) ||
                       "Update active preset"
@@ -496,20 +496,20 @@ export function PresetPicker({ params, onApply, tab, builtinPresets, align = "le
             )}
           </div>
 
-          <div className="border-t border-eve-border/50" />
+          <div className="border-t border-eve-border/40" />
 
           {/* Export / Import */}
           <div className="px-3 py-2 flex gap-1.5">
             <button
               onClick={handleExport}
-              className="flex-1 px-2 py-1 text-[11px] text-eve-dim hover:text-eve-text transition-colors"
+              className="flex-1 px-2 py-1 text-[11px] text-fg-tertiary hover:text-fg transition-colors"
             >
               {t("presetExport" as TranslationKey) || "Export"}
             </button>
             <span className="text-eve-border">|</span>
             <button
               onClick={handleImport}
-              className="flex-1 px-2 py-1 text-[11px] text-eve-dim hover:text-eve-text transition-colors"
+              className="flex-1 px-2 py-1 text-[11px] text-fg-tertiary hover:text-fg transition-colors"
             >
               {t("presetImport" as TranslationKey) || "Import"}
             </button>

@@ -51,11 +51,11 @@ export function CorpDashboardApp() {
     return (
       <div className="min-h-screen bg-eve-bg flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 max-w-md text-center">
-          <div className="text-eve-error text-sm">{t("corpError")}</div>
-          <div className="text-eve-dim text-xs">{error}</div>
+          <div className="text-loss text-sm">{t("corpError")}</div>
+          <div className="text-fg-tertiary text-xs">{error}</div>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 text-xs bg-eve-accent/10 border border-eve-accent text-eve-accent rounded-sm hover:bg-eve-accent/20 transition-colors"
+            className="px-4 py-2 text-xs bg-eve-accent/15 text-eve-accent rounded-md hover:bg-eve-accent/20 transition-colors"
           >
             Retry
           </button>
@@ -65,40 +65,40 @@ export function CorpDashboardApp() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-eve-bg text-eve-text overflow-hidden">
+    <div className="h-screen flex flex-col bg-eve-bg text-fg overflow-hidden">
       {/* Top Bar - fixed height */}
-      <header className="shrink-0 bg-eve-panel border-b border-eve-border px-4 py-3 flex items-center justify-between">
+      <header className="shrink-0 bg-surface-1 border-b border-eve-border px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <svg className="w-6 h-6 text-eve-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
           <div>
-            <h1 className="text-lg font-bold text-eve-text">
+            <h1 className="text-lg font-bold text-fg">
               [{dashboard.info.ticker}] {dashboard.info.name}
             </h1>
-            <div className="text-xs text-eve-dim">
+            <div className="text-xs text-fg-tertiary">
               {dashboard.info.member_count} members
             </div>
           </div>
           {/* Mode badge */}
-          <span className={`ml-2 px-2 py-0.5 text-[10px] font-bold rounded-sm ${
+          <span className={`ml-2 px-2 py-0.5 text-[10px] font-bold rounded-md ${
             dashboard.is_demo
-              ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-              : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+              ? "bg-warn/20 text-warn border border-warn/30"
+              : "bg-profit/20 text-profit border"
           }`}>
             {dashboard.is_demo ? t("corpDemoMode") : t("corpLiveMode")}
           </span>
         </div>
         <button
           onClick={() => window.close()}
-          className="px-3 py-1.5 text-xs text-eve-dim hover:text-eve-text border border-eve-border rounded-sm hover:border-eve-accent/50 transition-colors"
+          className="px-3 py-1.5 text-xs text-fg-tertiary hover:text-fg border border-eve-border rounded-md hover:border-eve-accent/50 transition-colors"
         >
           {t("corpBackToFlipper")}
         </button>
       </header>
 
       {/* Tabs - fixed height */}
-      <nav className="shrink-0 bg-eve-panel border-b border-eve-border flex overflow-x-auto scrollbar-thin">
+      <nav className="shrink-0 bg-surface-1 border-b border-eve-border flex overflow-x-auto scrollbar-thin">
         {(["overview", "wallets", "members", "industry", "mining", "market"] as CorpTab[]).map((ct) => {
           const labels: Record<CorpTab, TranslationKey> = {
             overview: "corpOverview",
@@ -114,8 +114,8 @@ export function CorpDashboardApp() {
               onClick={() => setTab(ct)}
               className={`px-5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 tab === ct
-                  ? "text-eve-accent border-b-2 border-eve-accent bg-eve-dark/50"
-                  : "text-eve-dim hover:text-eve-text"
+                  ? "text-eve-accent border-b-2 border-eve-accent bg-surface-2/50"
+                  : "text-fg-tertiary hover:text-fg"
               }`}
             >
               {t(labels[ct])}

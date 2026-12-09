@@ -79,12 +79,12 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
   if (!open) return null;
 
   return (
-    <div className="mt-2 border border-eve-border/40 rounded-sm p-3 bg-eve-dark/40 space-y-3">
+    <div className="mt-2 rounded-[10px] bg-surface-1 p-3 bg-surface-2/40 space-y-3">
       {/* Scheduler */}
       <section>
-        <div className="text-[10px] text-eve-dim mb-1.5">Scheduler</div>
+        <div className="text-[11px] text-fg-tertiary mb-1.5">Scheduler</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <label className="flex items-center gap-1 text-eve-dim select-none">
+          <label className="flex items-center gap-1 text-fg-tertiary select-none">
             <input
               type="checkbox"
               checked={enablePlanScheduler}
@@ -95,36 +95,36 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
           </label>
           {enablePlanScheduler && (
             <>
-              <span className="text-eve-dim">{t("industryLedgerSchedulerSlots")}</span>
+              <span className="text-fg-tertiary">{t("industryLedgerSchedulerSlots")}</span>
               <input
                 type="number"
                 min={1}
                 max={64}
                 value={schedulerSlotCount}
                 onChange={(e) => setSchedulerSlotCount(Math.max(1, Math.min(64, Number(e.target.value) || 1)))}
-                className="w-16 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+                className="w-16 px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
               />
-              <span className="text-eve-dim">{t("industryLedgerSchedulerMaxRuns")}</span>
+              <span className="text-fg-tertiary">{t("industryLedgerSchedulerMaxRuns")}</span>
               <input
                 type="number"
                 min={1}
                 value={schedulerMaxRunsPerJob}
                 onChange={(e) => setSchedulerMaxRunsPerJob(Math.max(1, Number(e.target.value) || 1))}
-                className="w-20 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+                className="w-20 px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
               />
-              <span className="text-eve-dim">{t("industryLedgerSchedulerMaxHours")}</span>
+              <span className="text-fg-tertiary">{t("industryLedgerSchedulerMaxHours")}</span>
               <input
                 type="number"
                 min={1}
                 value={schedulerMaxDurationHours}
                 onChange={(e) => setSchedulerMaxDurationHours(Math.max(1, Number(e.target.value) || 1))}
-                className="w-20 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+                className="w-20 px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
               />
-              <span className="text-eve-dim">{t("industryLedgerSchedulerQueueStatus")}</span>
+              <span className="text-fg-tertiary">{t("industryLedgerSchedulerQueueStatus")}</span>
               <select
                 value={schedulerQueueStatus}
                 onChange={(e) => setSchedulerQueueStatus(e.target.value as IndustryJobStatus)}
-                className="px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+                className="px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg"
               >
                 <option value="queued">{t("industryLedgerStatusQueued")}</option>
                 <option value="planned">{t("industryLedgerStatusPlanned")}</option>
@@ -143,61 +143,61 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
             <button
               onClick={onResplitJobs}
               disabled={resplitting}
-              className="px-2 py-1 text-[11px] border border-eve-accent/50 text-eve-accent rounded-sm hover:bg-eve-accent/10 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-2 py-1 text-[11px] bg-eve-accent/15 text-eve-accent rounded-md hover:bg-eve-accent/10 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {resplitting ? t("industryLedgerResplitJobsBusy") : t("industryLedgerResplitJobs")}
             </button>
-            <span className="text-[10px] text-eve-dim">{t("industryLedgerResplitJobsHint")}</span>
+            <span className="text-[11px] text-fg-tertiary">{t("industryLedgerResplitJobsHint")}</span>
           </div>
         )}
       </section>
 
       {/* Rebalance defaults */}
       <section>
-        <div className="text-[10px] text-eve-dim mb-1.5">Rebalance defaults</div>
+        <div className="text-[11px] text-fg-tertiary mb-1.5">Rebalance defaults</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="text-eve-dim">Inventory scope</span>
+          <span className="text-fg-tertiary">Inventory scope</span>
           <select
             value={rebalanceInventoryScope}
             onChange={(e) => setRebalanceInventoryScope(e.target.value as "single" | "all")}
-            className="px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+            className="px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg"
           >
             <option value="single">Single project</option>
             <option value="all">All projects</option>
           </select>
 
-          <span className="text-eve-dim">Lookback days</span>
+          <span className="text-fg-tertiary">Lookback days</span>
           <input
             type="number"
             min={1}
             value={rebalanceLookbackDays}
             onChange={(e) => setRebalanceLookbackDays(Math.max(1, Number(e.target.value) || 1))}
-            className="w-16 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+            className="w-16 px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
           />
 
-          <span className="text-eve-dim">Strategy</span>
+          <span className="text-fg-tertiary">Strategy</span>
           <select
             value={rebalanceStrategy}
             onChange={(e) => setRebalanceStrategy(e.target.value as "preserve" | "buy" | "build")}
-            className="px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+            className="px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg"
           >
             <option value="preserve">Preserve mix</option>
             <option value="buy">Prefer buy</option>
             <option value="build">Prefer build</option>
           </select>
 
-          <span className="text-eve-dim">Warehouse</span>
+          <span className="text-fg-tertiary">Warehouse</span>
           <select
             value={rebalanceWarehouseScope}
             onChange={(e) => setRebalanceWarehouseScope(e.target.value as "global" | "location_first" | "strict_location")}
-            className="px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text"
+            className="px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg"
           >
             <option value="global">Global</option>
             <option value="location_first">Location first</option>
             <option value="strict_location">Strict location</option>
           </select>
 
-          <label className="flex items-center gap-1 text-eve-dim select-none">
+          <label className="flex items-center gap-1 text-fg-tertiary select-none">
             <input
               type="checkbox"
               checked={rebalanceUseSelectedStation}
@@ -211,15 +211,15 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
 
       {/* BP sync default */}
       <section>
-        <div className="text-[10px] text-eve-dim mb-1.5">BP pool sync defaults</div>
+        <div className="text-[11px] text-fg-tertiary mb-1.5">BP pool sync defaults</div>
         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-          <span className="text-eve-dim">Fallback BPC runs</span>
+          <span className="text-fg-tertiary">Fallback BPC runs</span>
           <input
             type="number"
             min={1}
             value={blueprintSyncDefaultBPCRuns}
             onChange={(e) => setBlueprintSyncDefaultBPCRuns(Math.max(1, Number(e.target.value) || 1))}
-            className="w-16 px-1.5 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text font-mono"
+            className="w-16 px-1.5 py-1 bg-surface-0 border border-eve-border rounded-md text-fg tabular-nums"
           />
         </div>
         {/*
@@ -228,7 +228,7 @@ export function OpsSettingsDrawer(props: OpsSettingsDrawerProps) {
           ever fills in for the assets fallback, which carries no run data.
           Leaving it at 1 there reads a max-run copy as a single run.
         */}
-        <div className="mt-1 text-[10px] text-eve-dim">{t("industryLedgerBlueprintFallbackRunsHint")}</div>
+        <div className="mt-1 text-[11px] text-fg-tertiary">{t("industryLedgerBlueprintFallbackRunsHint")}</div>
       </section>
     </div>
   );

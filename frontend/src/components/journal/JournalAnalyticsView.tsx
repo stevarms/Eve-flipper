@@ -344,7 +344,7 @@ export function JournalAnalyticsView({
       {/* Open positions live in Assets → Positions, which prices them live and
           nets out fees. Two tables answering that question differently was the
           confusing part; this one is the pointer. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md rounded-[10px] bg-surface-1 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-surface-1 p-3">
         <div className="min-w-0">
           <div className="mb-1 text-[11px] text-fg-tertiary">
             {t("pnlOpenPositions")} ({data.open_positions?.length ?? 0})
@@ -355,7 +355,7 @@ export function JournalAnalyticsView({
           <button
             type="button"
             onClick={onOpenPositions}
-            className="rounded-md border border-eve-accent/60 bg-eve-accent/10 px-3 py-1.5 text-xs text-eve-accent transition-colors hover:bg-eve-accent/20"
+            className="rounded-md rounded-[10px] bg-eve-accent/10 px-3 py-1.5 text-xs text-eve-accent transition-colors hover:bg-eve-accent/20"
           >
             {t("pnlOpenPositionsGo")}
           </button>

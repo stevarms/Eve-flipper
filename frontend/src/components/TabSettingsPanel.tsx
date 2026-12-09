@@ -25,7 +25,7 @@ const STORAGE_PREFIX = "eve-settings-expanded:";
 export function TabSettingsPanel({
   title,
   hint,
-  icon = "⚙",
+  icon: _icon,
   defaultExpanded = false,
   help,
   headerExtra,
@@ -59,11 +59,8 @@ export function TabSettingsPanel({
           aria-expanded={expanded}
           className="group flex min-w-0 items-center gap-2 rounded-md text-left"
         >
-          {icon === "⚙" ? (
-            <SlidersHorizontal className="h-4 w-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
-          ) : (
-            <span className="text-sm text-fg-tertiary">{icon}</span>
-          )}
+          {/* Emoji icons from older callers are ignored; one glyph keeps headers consistent. */}
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
           <span className="text-[13px] font-semibold text-fg">{title}</span>
           {hint && <span className="hidden truncate text-xs text-fg-tertiary sm:inline">{hint}</span>}
           <ChevronDown

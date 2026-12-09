@@ -117,13 +117,13 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
     >
       <div className="p-4 space-y-3 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs text-eve-dim">
+          <div className="text-xs text-fg-tertiary">
             {t("industryLedgerRecalcRemainingSummary")
               .replace("{jobs}", String(data?.summary?.unfinished_jobs ?? 0))
               .replace("{materials}", String(totals.rows))
               .replace("{missing}", totals.missing.toLocaleString())}
           </div>
-          <label className="flex items-center gap-2 text-xs text-eve-dim cursor-pointer select-none">
+          <label className="flex items-center gap-2 text-xs text-fg-tertiary cursor-pointer select-none">
             <input
               type="checkbox"
               checked={includeActiveJobs}
@@ -135,31 +135,31 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
         </div>
 
         {data?.summary?.skipped_jobs ? (
-          <div className="text-[11px] text-amber-300">
+          <div className="text-[11px] text-warn">
             {t("industryLedgerRecalcSkipped").replace("{n}", String(data.summary.skipped_jobs))}
           </div>
         ) : null}
 
         {data?.warnings && data.warnings.length > 0 && (
-          <div className="rounded-sm border border-amber-500/40 bg-amber-500/10 p-2 space-y-1">
+          <div className="rounded-[10px] bg-warn/10 p-2 space-y-1">
             {data.warnings.map((w, i) => (
-              <div key={i} className="text-[11px] text-amber-200">• {w}</div>
+              <div key={i} className="text-[11px] text-warn">• {w}</div>
             ))}
           </div>
         )}
 
         {error && (
-          <div className="rounded-sm border border-red-500/40 bg-red-500/10 p-2 text-[11px] text-red-300">
+          <div className="rounded-[10px] bg-loss/10 p-2 text-[11px] text-loss">
             {error}
           </div>
         )}
 
         {loading && !data && (
-          <div className="py-6 text-center text-xs text-eve-dim">Loading…</div>
+          <div className="py-6 text-center text-xs text-fg-tertiary">Loading…</div>
         )}
 
         {!loading && data && data.materials.length === 0 && (
-          <div className="py-6 text-center text-xs text-eve-dim">
+          <div className="py-6 text-center text-xs text-fg-tertiary">
             {t("industryLedgerRecalcEmpty")}
           </div>
         )}
@@ -172,8 +172,8 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
                 onClick={handleCopyMultibuy}
                 disabled={copyDisabled}
                 title={t("industryLedgerRecalcCopyMultibuyHint")}
-                className="px-2.5 py-1 text-[11px] font-semibold rounded-sm border border-eve-accent text-eve-accent
-                           hover:bg-eve-accent/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-eve-accent/15 text-eve-accent
+                           hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {copyButtonLabel}
               </button>
@@ -182,7 +182,7 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="text-left text-[10px] text-eve-dim border-b border-eve-border">
+                  <tr className="text-left text-[11px] text-fg-tertiary border-b border-eve-border">
                     <th className="px-1.5 py-1">Item</th>
                     <th className="px-1.5 py-1 text-right">Required</th>
                     <th className="px-1.5 py-1 text-right">Have</th>
@@ -193,8 +193,8 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
                   {data.materials.map((row) => {
                     const missing = row.missing_qty ?? 0;
                     return (
-                      <tr key={row.type_id} className="group border-b border-eve-border/30">
-                        <td className="max-w-[240px] px-1.5 py-1 text-eve-text">
+                      <tr key={row.type_id} className="group border-b border-eve-border/40">
+                        <td className="max-w-[240px] px-1.5 py-1 text-fg">
                           <ItemRef
                             typeId={row.type_id}
                             name={row.type_name}
@@ -206,15 +206,15 @@ export function IndustryRecalcRemainingModal({ open, onClose, projectID, onWarni
                             subtitle={`#${row.type_id}`}
                           />
                         </td>
-                        <td className="px-1.5 py-1 text-right font-mono text-eve-accent">
+                        <td className="px-1.5 py-1 text-right tabular-nums text-eve-accent">
                           {(row.required_qty ?? 0).toLocaleString()}
                         </td>
-                        <td className="px-1.5 py-1 text-right font-mono text-cyan-300">
+                        <td className="px-1.5 py-1 text-right tabular-nums text-cyan-300">
                           {(row.available_qty ?? 0).toLocaleString()}
                         </td>
                         <td
-                          className={`px-1.5 py-1 text-right font-mono ${
-                            missing > 0 ? "text-red-300" : "text-eve-dim"
+                          className={`px-1.5 py-1 text-right tabular-nums ${
+                            missing > 0 ? "text-loss" : "text-fg-tertiary"
                           }`}
                         >
                           {missing.toLocaleString()}

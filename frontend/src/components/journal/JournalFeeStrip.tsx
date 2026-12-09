@@ -98,7 +98,7 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
             step={0.1}
             value={salesTax}
             onChange={(e) => setSalesTax(e.target.value)}
-            className="w-16 px-1 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg"
+            className="w-16 px-1 py-0.5 rounded-md bg-surface-2/60 text-fg"
           />
           <span className="text-fg-tertiary">{t("pnlBrokerFee")}</span>
           <input
@@ -108,12 +108,12 @@ export function JournalFeeStrip({ profile, override, onChange }: Props) {
             step={0.1}
             value={brokerFee}
             onChange={(e) => setBrokerFee(e.target.value)}
-            className="w-16 px-1 py-0.5 rounded-md rounded-md bg-surface-2/60 text-fg"
+            className="w-16 px-1 py-0.5 rounded-md bg-surface-2/60 text-fg"
           />
           <button
             type="button"
             onClick={apply}
-            className="rounded-md border border-eve-accent/60 bg-eve-accent/10 px-2 py-0.5 text-eve-accent hover:bg-eve-accent/20"
+            className="rounded-md rounded-[10px] bg-eve-accent/10 px-2 py-0.5 text-eve-accent hover:bg-eve-accent/20"
           >
             {t("journalFeesApplyBtn")}
           </button>

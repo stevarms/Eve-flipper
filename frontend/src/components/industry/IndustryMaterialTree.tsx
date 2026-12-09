@@ -40,7 +40,7 @@ function IndustryTreeNode({ node, level = 0 }: { node: MaterialNode; level?: num
   return (
     <div>
       <div
-        className={`group flex items-center py-1 px-2 hover:bg-eve-accent/5 rounded-sm ${
+        className={`group flex items-center py-1 px-2 hover:bg-eve-accent/5 rounded-md ${
           node.should_build || isSplit ? "" : "opacity-70"
         }`}
         style={{ paddingLeft: Math.min(indent + 8, 120) }}
@@ -48,7 +48,7 @@ function IndustryTreeNode({ node, level = 0 }: { node: MaterialNode; level?: num
         {hasChildren ? (
           <button
             onClick={() => setExpanded(!expanded)}
-            className="w-4 h-4 flex items-center justify-center text-eve-dim hover:text-eve-accent mr-1"
+            className="w-4 h-4 flex items-center justify-center text-fg-tertiary hover:text-eve-accent mr-1"
           >
             {expanded ? "▼" : "▶"}
           </button>
@@ -56,34 +56,34 @@ function IndustryTreeNode({ node, level = 0 }: { node: MaterialNode; level?: num
           <span className="w-4 h-4 mr-1" />
         )}
 
-        <span className="flex min-w-0 flex-1 items-center gap-1 text-sm text-eve-text">
+        <span className="flex min-w-0 flex-1 items-center gap-1 text-sm text-fg">
           <span className="truncate">{node.type_name}</span>
-          <span className="shrink-0 text-eve-dim">x{node.quantity.toLocaleString()}</span>
+          <span className="shrink-0 text-fg-tertiary">x{node.quantity.toLocaleString()}</span>
           <OpenMarketButton typeId={node.type_id} reveal="hover" label={t("openMarketHint")} />
           <CopyButton text={node.type_name} label={t("copyItem")} reveal="hover" />
         </span>
 
-        <span className="text-xs text-eve-dim mx-2">
+        <span className="text-xs text-fg-tertiary mx-2">
           Buy: {formatISK(node.buy_price)}
         </span>
         {!node.is_base && (
-          <span className="text-xs text-eve-dim mx-2">
+          <span className="text-xs text-fg-tertiary mx-2">
             Build: {formatISK(node.build_cost)}
           </span>
         )}
 
         {isSplit ? (
           <span
-            className="text-[10px] px-2 py-0.5 rounded-sm bg-amber-500/20 text-amber-300"
+            className="text-[10px] px-2 py-0.5 rounded-md bg-warn/20 text-warn"
             title={decisionHint}
           >
             SPLIT · buy {buyUnits.toLocaleString()} + build {buildUnits.toLocaleString()}
           </span>
         ) : !node.is_base ? (
           <span
-            className={`text-[10px] px-2 py-0.5 rounded-sm ${
+            className={`text-[10px] px-2 py-0.5 rounded-md ${
               node.should_build
-                ? "bg-green-500/20 text-green-400"
+                ? "bg-profit/20 text-profit"
                 : "bg-blue-500/20 text-blue-400"
             }`}
             title={decisionHint}
@@ -91,12 +91,12 @@ function IndustryTreeNode({ node, level = 0 }: { node: MaterialNode; level?: num
             {node.should_build ? "BUILD" : "BUY"}
           </span>
         ) : (
-          <span className="text-[10px] px-2 py-0.5 rounded-sm bg-eve-dim/20 text-eve-dim">
+          <span className="text-[10px] px-2 py-0.5 rounded-md bg-eve-dim/20 text-fg-tertiary">
             BASE
           </span>
         )}
         {decisionHint && (
-          <span className="text-[10px] text-eve-dim ml-2 hidden xl:inline">
+          <span className="text-[11px] text-fg-tertiary ml-2 hidden xl:inline">
             {decisionHint}
           </span>
         )}

@@ -1590,7 +1590,7 @@ export function IndustryProfitableScannerPanel({
   if (!isLoggedIn) {
     return (
       <div className="m-2">
-        <div className="rounded-[10px] bg-surface-1 p-4 text-xs text-eve-dim">
+        <div className="rounded-[10px] bg-surface-1 p-4 text-xs text-fg-tertiary">
           {t("industryScannerLoginRequired")}
         </div>
       </div>
@@ -1638,7 +1638,7 @@ export function IndustryProfitableScannerPanel({
               parent "Invention" chip is the OR of T2 + T3. Toggling it off
               turns both off; toggling on when both were off defaults to T2. */}
           <div className="mb-2">
-            <div className="text-[10px] text-eve-dim mb-1">{t("industryScannerIncludeGroupLabel")}</div>
+            <div className="text-[11px] text-fg-tertiary mb-1">{t("industryScannerIncludeGroupLabel")}</div>
             <div className="flex flex-wrap gap-1">
               <ToggleChip
                 active={params.includeCorpBlueprints}
@@ -1680,7 +1680,7 @@ export function IndustryProfitableScannerPanel({
             </div>
             {(params.includeT2Invention || params.includeT3Invention) && (
               <div className="mt-1 pl-3 flex flex-wrap gap-1 items-center">
-                <span className="text-[10px] text-eve-dim mr-1">
+                <span className="text-[11px] text-fg-tertiary mr-1">
                   {t("industryScannerInventionTierGroupLabel")}
                 </span>
                 <ToggleChip
@@ -1700,7 +1700,7 @@ export function IndustryProfitableScannerPanel({
 
           {/* Blueprint kind chips — mutually exclusive. */}
           <div className="mb-2">
-            <div className="text-[10px] text-eve-dim mb-1">{t("industryScannerBPFilterLabel")}</div>
+            <div className="text-[11px] text-fg-tertiary mb-1">{t("industryScannerBPFilterLabel")}</div>
             <div className="flex flex-wrap gap-1">
               {(["bpo", "bpc", "both"] as const).map((k) => {
                 const active = params.blueprintFilter === k;
@@ -1726,13 +1726,13 @@ export function IndustryProfitableScannerPanel({
               typeCategories = include all; that's the default so first-time
               users see the same results they got before this filter existed. */}
           <div className="mb-2">
-            <div className="text-[10px] text-eve-dim mb-1 flex items-center gap-2">
+            <div className="text-[11px] text-fg-tertiary mb-1 flex items-center gap-2">
               <span>{t("industryScannerTypeFilterLabel")}</span>
               {params.typeCategories.length > 0 && (
                 <button
                   type="button"
                   onClick={() => updateParam("typeCategories", [])}
-                  className="text-[10px] text-eve-dim hover:text-eve-text underline"
+                  className="text-[11px] text-fg-tertiary hover:text-fg underline"
                 >
                   {t("industryScannerTypeFilterReset")}
                 </button>
@@ -1821,7 +1821,7 @@ export function IndustryProfitableScannerPanel({
             }}
             isLoggedIn={isLoggedIn}
           />
-          <div className="mt-1 text-[10px] text-eve-dim">
+          <div className="mt-1 text-[11px] text-fg-tertiary">
             {params.pricingStationID > 0
               ? `Pricing from station ${params.pricingStationID} (${params.pricingSystem || "unknown"} region).`
               : params.pricingSystem.trim()
@@ -1871,11 +1871,11 @@ export function IndustryProfitableScannerPanel({
             </SettingsField>
             <SettingsField label={t("stationSelect")}>
               {loadingStations || loadingStructures ? (
-                <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                   {loadingStructures ? t("loadingStructures") : t("loadingStations")}
                 </div>
               ) : allStations.length === 0 ? (
-                <div className="h-[34px] flex items-center text-xs text-eve-dim">
+                <div className="h-[34px] flex items-center text-xs text-fg-tertiary">
                   {stations.length === 0 && !isLoggedIn
                     ? t("noNpcStationsLoginHint")
                     : stations.length === 0 && isLoggedIn && !includeStructures
@@ -1906,11 +1906,11 @@ export function IndustryProfitableScannerPanel({
             </SettingsField>
           </SettingsGrid>
           {(() => {
-            if (loadingStations) return <div className="mt-2 text-[10px] text-eve-dim">{t("loadingStations")}</div>;
-            if (loadingStructures) return <div className="mt-2 text-[10px] text-eve-dim">{t("loadingStructures")}</div>;
+            if (loadingStations) return <div className="mt-2 text-[11px] text-fg-tertiary">{t("loadingStations")}</div>;
+            if (loadingStructures) return <div className="mt-2 text-[11px] text-fg-tertiary">{t("loadingStructures")}</div>;
             if (includeStructures) {
               return (
-                <div className="mt-2 text-[10px] text-eve-dim">
+                <div className="mt-2 text-[11px] text-fg-tertiary">
                   {structureStations.length > 0
                     ? `${structureStations.length} accessible structure(s) resolved for this system.`
                     : "Private/corp structures depend on ESI ACL visibility; if none appear, verify character access and scopes."}
@@ -1919,7 +1919,7 @@ export function IndustryProfitableScannerPanel({
             }
             if (stations.length === 0 && sharedPrefs.buildSystem.trim()) {
               return (
-                <div className="mt-2 text-[10px] text-amber-400/80">
+                <div className="mt-2 text-[10px] text-warn/80">
                   {!isLoggedIn ? t("noNpcStationsLoginHint") : t("noNpcStationsToggleHint")}
                 </div>
               );
@@ -2001,12 +2001,12 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={handleImportFees}
                   disabled={importingFees}
-                  className="px-2 py-1 text-[11px] font-semibold rounded-sm border border-eve-accent text-eve-accent
-                             hover:bg-eve-accent/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-2 py-1 text-[11px] font-semibold rounded-md bg-eve-accent/15 text-eve-accent
+                             hover:bg-eve-accent/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {importingFees ? t("industryScannerImportFeesPending") : t("industryScannerImportFeesBtn")}
                 </button>
-                <span className="text-[10px] text-eve-dim">Pulls broker fee + sales tax from Accounting / Broker Relations skill levels of the active character.</span>
+                <span className="text-[11px] text-fg-tertiary">Pulls broker fee + sales tax from Accounting / Broker Relations skill levels of the active character.</span>
               </div>
             )}
             {sharedPrefs.structureTypeID > 0 && (
@@ -2075,8 +2075,8 @@ export function IndustryProfitableScannerPanel({
             type="button"
             onClick={cancelScan}
             title={t("industryScannerCancelHint")}
-            className="px-3 py-1.5 text-xs font-semibold rounded-sm border border-red-500/60 text-red-300
-                       hover:bg-red-500/10 transition-colors"
+            className="px-3 py-1.5 text-xs font-semibold rounded-md border border-loss/60 text-loss
+                       hover:bg-loss/10 transition-colors"
           >
             {t("industryScannerCancelBtn")}
           </button>
@@ -2084,8 +2084,8 @@ export function IndustryProfitableScannerPanel({
           <button
             type="button"
             onClick={handleScan}
-            className="px-3 py-1.5 text-xs font-semibold rounded-sm border border-eve-accent text-eve-accent
-                       hover:bg-eve-accent/10 transition-colors"
+            className="px-3 py-1.5 text-xs font-semibold rounded-md bg-eve-accent/15 text-eve-accent
+                       hover:bg-eve-accent/25 transition-colors"
           >
             {t("industryScannerScanBtn")}
           </button>
@@ -2095,17 +2095,17 @@ export function IndustryProfitableScannerPanel({
           onClick={handleRefreshPrices}
           disabled={scanning || !response || response.rows.length === 0}
           title="Re-runs the analyzer over the same blueprints with fresh ESI prices — no blueprint refetch."
-          className="px-3 py-1.5 text-xs rounded-sm border border-eve-border text-eve-dim
+          className="px-3 py-1.5 text-xs rounded-md border border-eve-border text-fg-tertiary
                      hover:text-eve-accent hover:border-eve-accent disabled:opacity-50
                      disabled:cursor-not-allowed transition-colors"
         >
           {scanning ? t("industryScannerRefreshingPrices") : t("industryScannerRefreshPricesBtn")}
         </button>
         {scanning && progressMsg && (
-          <span className="text-xs text-eve-dim">{progressMsg}</span>
+          <span className="text-xs text-fg-tertiary">{progressMsg}</span>
         )}
         {error && !scanning && (
-          <span className="text-xs text-red-300">{error}</span>
+          <span className="text-xs text-loss">{error}</span>
         )}
       </div>
 
@@ -2117,8 +2117,8 @@ export function IndustryProfitableScannerPanel({
 
       {response && (
         <div className="rounded-[10px] bg-surface-1">
-          <div className="px-3 py-2 border-b border-eve-border/50 flex items-center justify-between gap-2 flex-wrap">
-            <div className="text-[11px] text-eve-dim">
+          <div className="px-3 py-2 border-b border-eve-border/40 flex items-center justify-between gap-2 flex-wrap">
+            <div className="text-[11px] text-fg-tertiary">
               {t("industryScannerStatsLine")
                 .replace("{groups}", String(response.stats.owned_blueprint_groups))
                 .replace("{analyzed}", String(response.stats.analyzed))
@@ -2132,7 +2132,7 @@ export function IndustryProfitableScannerPanel({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t("industryScannerSearchPlaceholder")}
-                  className="pl-2 pr-7 py-1 text-[11px] bg-eve-input border border-eve-border rounded-sm text-eve-text
+                  className="pl-2 pr-7 py-1 text-[11px] bg-surface-0 border border-eve-border rounded-md text-fg
                              focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                              w-56 transition-colors"
                 />
@@ -2142,7 +2142,7 @@ export function IndustryProfitableScannerPanel({
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
                     title="Clear search"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-eve-dim hover:text-eve-text text-xs leading-none px-1"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-fg-tertiary hover:text-fg text-xs leading-none px-1"
                   >
                     ×
                   </button>
@@ -2153,10 +2153,10 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={() => updateParam("showT1Rows", !params.showT1Rows)}
                   title={t("industryScannerScanModeT1")}
-                  className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                     params.showT1Rows
-                      ? "border-emerald-400/60 text-emerald-300 bg-emerald-400/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text"
+                      ? "border-profit/60 text-profit bg-profit/10"
+                      : "border-eve-border text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   {t("industryScannerScanModeT1")}
@@ -2165,10 +2165,10 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={() => updateParam("showT2Rows", !params.showT2Rows)}
                   title={t("industryScannerScanModeT2")}
-                  className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                     params.showT2Rows
                       ? "border-violet-400/60 text-violet-300 bg-violet-400/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text"
+                      : "border-eve-border text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   {t("industryScannerScanModeT2")}
@@ -2177,10 +2177,10 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={() => updateParam("showT3Rows", !params.showT3Rows)}
                   title={t("industryScannerScanModeT3")}
-                  className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                     params.showT3Rows
                       ? "border-sky-400/60 text-sky-300 bg-sky-400/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text"
+                      : "border-eve-border text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   {t("industryScannerScanModeT3")}
@@ -2189,10 +2189,10 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={() => updateParam("showReactionRows", !params.showReactionRows)}
                   title={t("industryScannerScanModeReaction")}
-                  className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                     params.showReactionRows
-                      ? "border-amber-400/60 text-amber-300 bg-amber-400/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text"
+                      ? "border-warn/60 text-warn bg-warn/10"
+                      : "border-eve-border text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   {t("industryScannerScanModeReaction")}
@@ -2213,10 +2213,10 @@ export function IndustryProfitableScannerPanel({
                       key={k}
                       type="button"
                       onClick={() => updateParam("ownedFilter", k)}
-                      className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                      className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                         active
-                          ? "border-eve-accent/60 text-eve-accent bg-eve-accent/10"
-                          : "border-eve-border text-eve-dim hover:text-eve-text"
+                          ? "bg-eve-accent/15 text-eve-accent"
+                          : "border-eve-border text-fg-tertiary hover:text-fg"
                       }`}
                     >
                       {t(labelKey)}
@@ -2229,17 +2229,17 @@ export function IndustryProfitableScannerPanel({
                   type="button"
                   onClick={() => setFavoritesOnly((v) => !v)}
                   title={t("industryScannerFavoritesChipTooltip")}
-                  className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+                  className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
                     favoritesOnly
-                      ? "border-amber-400/60 text-amber-300 bg-amber-400/10"
-                      : "border-eve-border text-eve-dim hover:text-eve-text"
+                      ? "border-warn/60 text-warn bg-warn/10"
+                      : "border-eve-border text-fg-tertiary hover:text-fg"
                   }`}
                 >
                   {t("industryScannerFavoritesChip")}
                   {favoriteKeys.size > 0 ? ` (${favoriteKeys.size})` : ""}
                 </button>
               )}
-              <span className="text-[11px] text-eve-dim">
+              <span className="text-[11px] text-fg-tertiary">
                 {t("industryScannerSelectedSummary")
                   .replace("{count}", String(selectedIDs.size))
                   .replace("{capital}", formatISK(selectionTotals.capital))
@@ -2250,8 +2250,8 @@ export function IndustryProfitableScannerPanel({
                 onClick={handleSelectTopScored}
                 disabled={sortedRows.length === 0}
                 title={t("industryScannerSelectTopTooltip", { count: TOP_PICK_COUNT })}
-                className="px-2 py-1 text-[11px] rounded-sm border border-eve-accent/40 text-eve-accent
-                           hover:bg-eve-accent/10 disabled:opacity-40 disabled:cursor-not-allowed
+                className="px-2 py-1 text-[11px] rounded-md bg-eve-accent/15 text-eve-accent
+                           hover:bg-eve-accent/25 disabled:opacity-40 disabled:cursor-not-allowed
                            transition-colors"
               >
                 {t("industryScannerSelectTop", { count: TOP_PICK_COUNT })}
@@ -2261,7 +2261,7 @@ export function IndustryProfitableScannerPanel({
                 onClick={handleExportCsv}
                 disabled={sortedRows.length === 0}
                 title={t("industryScannerExportCsvTitle")}
-                className="px-2 py-1 text-[11px] rounded-sm border border-eve-border text-eve-dim
+                className="px-2 py-1 text-[11px] rounded-md border border-eve-border text-fg-tertiary
                            hover:text-eve-accent hover:border-eve-accent/40 disabled:opacity-40
                            disabled:cursor-not-allowed transition-colors"
               >
@@ -2271,8 +2271,8 @@ export function IndustryProfitableScannerPanel({
                 type="button"
                 onClick={handleClearResults}
                 title={t("industryScannerClearResultsTitle")}
-                className="px-2 py-1 text-[11px] rounded-sm border border-eve-border text-eve-dim
-                           hover:text-red-300 hover:border-red-500/40 transition-colors"
+                className="px-2 py-1 text-[11px] rounded-md border border-eve-border text-fg-tertiary
+                           hover:text-loss hover:border-loss/40 transition-colors"
               >
                 {t("industryScannerClearResults")}
               </button>
@@ -2280,11 +2280,11 @@ export function IndustryProfitableScannerPanel({
           </div>
 
           {sortedRows.length === 0 ? (
-            <div className="p-4 text-xs text-eve-dim">{t("industryScannerNoResults")}</div>
+            <div className="p-4 text-xs text-fg-tertiary">{t("industryScannerNoResults")}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
-                <thead className="bg-eve-dark/60 text-eve-dim">
+                <thead className="bg-surface-2/60 text-fg-tertiary">
                   <tr>
                     {favoritesAvailable && (
                       <th className="px-1 py-1.5 text-center w-6" aria-label={t("industryScannerFavoritesChip")} />
@@ -2300,7 +2300,7 @@ export function IndustryProfitableScannerPanel({
                         <button
                           type="button"
                           onClick={() => toggleSort("selected")}
-                          className={`text-[9px] leading-none hover:text-eve-text transition-colors ${
+                          className={`text-[11px] leading-none hover:text-fg transition-colors ${
                             sortKey === "selected" ? "text-eve-accent" : ""
                           }`}
                           title="Sort by selected"
@@ -2474,20 +2474,20 @@ function CommitFooter({
       (mode === "existing" && existingProjectID > 0));
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-eve-border/80
-                 bg-eve-panel/95 backdrop-blur px-3 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.35)]"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-eve-border/40
+                 bg-surface-1/95 backdrop-blur px-3 py-2 shadow-[0_-4px_12px_rgba(0,0,0,0.35)]"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
         {/* ── Summary ──────────────────────────────────────── */}
         <div className="flex items-center gap-2">
           <span className="text-eve-accent font-semibold">{selectionCount}</span>
-          <span className="text-eve-dim">{t("industryScannerFooterSelected")}</span>
-          <span className="text-eve-dim">·</span>
-          <span className="text-eve-dim">{t("industryScannerFooterCapital")}</span>
-          <span className="font-mono">{formatISK(capital)}</span>
-          <span className="text-eve-dim">·</span>
-          <span className="text-eve-dim">{t("industryScannerFooterProfitPerRun")}</span>
-          <span className="font-mono">{formatISK(profit)}</span>
+          <span className="text-fg-tertiary">{t("industryScannerFooterSelected")}</span>
+          <span className="text-fg-tertiary">·</span>
+          <span className="text-fg-tertiary">{t("industryScannerFooterCapital")}</span>
+          <span className="tabular-nums">{formatISK(capital)}</span>
+          <span className="text-fg-tertiary">·</span>
+          <span className="text-fg-tertiary">{t("industryScannerFooterProfitPerRun")}</span>
+          <span className="tabular-nums">{formatISK(profit)}</span>
         </div>
 
         <div className="h-4 w-px bg-eve-border/50" />
@@ -2523,7 +2523,7 @@ function CommitFooter({
               disabled={submitting}
               onChange={(e) => onNameChange(e.target.value)}
               placeholder={t("industryScannerProjectName")}
-              className="w-56 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-[11px]
+              className="w-56 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-[11px]
                          focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 disabled:opacity-50"
             />
             {/* Preset only — it does not touch this commit. It is stored on
@@ -2536,7 +2536,7 @@ function CommitFooter({
               disabled={submitting}
               title={t("industryScannerStrategyTooltip")}
               onChange={(e) => onStrategyChange(e.target.value as CommitFooterProps["strategy"])}
-              className="px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-[11px]
+              className="px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-[11px]
                          focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 disabled:opacity-50"
             >
               <option value="conservative">conservative</option>
@@ -2545,15 +2545,15 @@ function CommitFooter({
             </select>
           </>
         ) : projectsLoading ? (
-          <span className="text-eve-dim">{t("industryScannerFooterProjectsLoading")}</span>
+          <span className="text-fg-tertiary">{t("industryScannerFooterProjectsLoading")}</span>
         ) : projects.length === 0 ? (
-          <span className="text-eve-dim">{t("industryScannerFooterProjectsEmpty")}</span>
+          <span className="text-fg-tertiary">{t("industryScannerFooterProjectsEmpty")}</span>
         ) : (
           <select
             value={existingProjectID}
             disabled={submitting}
             onChange={(e) => onExistingProjectChange(Number(e.target.value))}
-            className="w-64 px-2 py-1 bg-eve-input border border-eve-border rounded-sm text-eve-text text-[11px]
+            className="w-64 px-2 py-1 bg-surface-0 border border-eve-border rounded-md text-fg text-[11px]
                        focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 disabled:opacity-50"
           >
             {projects.map((p) => (
@@ -2568,17 +2568,17 @@ function CommitFooter({
 
         {/* ── Progress / error ────────────────────────────── */}
         {progress && !error && (
-          <span className="text-eve-dim italic truncate max-w-md">{progress}</span>
+          <span className="text-fg-tertiary italic truncate max-w-md">{progress}</span>
         )}
-        {error && <span className="text-red-300 truncate max-w-md">{error}</span>}
+        {error && <span className="text-loss truncate max-w-md">{error}</span>}
 
         {/* ── Actions ─────────────────────────────────────── */}
         {submitting ? (
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-[11px] font-semibold rounded-sm border border-red-500/60 text-red-300
-                       hover:bg-red-900/20 transition-colors"
+            className="px-3 py-1 text-[11px] font-semibold rounded-md border border-loss/60 text-loss
+                       hover:bg-loss/10 transition-colors"
           >
             {t("industryScannerAddToProjectCancel")}
           </button>
@@ -2587,8 +2587,8 @@ function CommitFooter({
             type="button"
             onClick={onConfirm}
             disabled={!canConfirm}
-            className="px-3 py-1 text-[11px] font-semibold rounded-sm border border-eve-accent text-eve-accent
-                       hover:bg-eve-accent/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="px-3 py-1 text-[11px] font-semibold rounded-md bg-eve-accent/15 text-eve-accent
+                       hover:bg-eve-accent/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             {t("industryScannerAddToProjectConfirm")}
           </button>
@@ -2765,14 +2765,14 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
     ? buildScoreTooltip(score, scoreBand, t)
     : t("industryScannerScoreNoHistory");
   const scoreTone =
-    scoreBand === "strong" ? "text-emerald-300" :
-    scoreBand === "solid" ? "text-eve-text" :
-    scoreBand === "thin" ? "text-eve-dim" :
-    scoreBand === "weak" ? "text-red-300/80" : "text-eve-dim/50";
+    scoreBand === "strong" ? "text-profit" :
+    scoreBand === "solid" ? "text-fg" :
+    scoreBand === "thin" ? "text-fg-tertiary" :
+    scoreBand === "weak" ? "text-loss/80" : "text-fg-tertiary/50";
 
   return (
     <tr
-      className={`border-t border-eve-border/30 hover:bg-eve-accent/5 ${checked ? "bg-eve-accent/10" : ""} ${isUnowned ? "opacity-60" : ""}`}
+      className={`border-t border-eve-border/40 hover:bg-eve-accent/5 ${checked ? "bg-eve-accent/10" : ""} ${isUnowned ? "opacity-60" : ""}`}
     >
       {onToggleFavorite && (
         <td className="px-1 py-1 text-center">
@@ -2781,7 +2781,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
             onClick={() => onToggleFavorite(row)}
             title={favorite ? t("industryScannerFavoriteRemove") : t("industryScannerFavoriteAdd")}
             className={`text-[13px] leading-none transition-colors ${
-              favorite ? "text-amber-300" : "text-eve-dim/40 hover:text-amber-300/70"
+              favorite ? "text-warn" : "text-fg-tertiary/40 hover:text-warn/70"
             }`}
           >
             {favorite ? "★" : "☆"}
@@ -2795,7 +2795,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           onChange={() => onToggle(k)}
         />
       </td>
-      <td className="px-2 py-1 font-medium text-eve-text" title={inventionTooltip}>
+      <td className="px-2 py-1 font-medium text-fg" title={inventionTooltip}>
         {/* EVE's own blueprint art. Blueprint types do NOT serve /icon (they
             400) — they serve /bp and /bpc, which are visually distinct in
             the client. That distinction is what separates the BPO and BPC
@@ -2815,11 +2815,11 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
         />
         {isInvention ? (
           <span>
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               {row.invention_source_bp_name || row.blueprint_name}
             </span>
-            <span className="text-eve-dim/60"> → </span>
-            <span className="text-eve-text">
+            <span className="text-fg-tertiary/60"> → </span>
+            <span className="text-fg">
               {row.invention_output_bp_name || `${row.product_name} Blueprint`}
             </span>
           </span>
@@ -2827,9 +2827,9 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           row.blueprint_name
         )}
         {row.is_bpo ? (
-          <span className="ml-1 text-[10px] text-emerald-300">[BPO]</span>
+          <span className="ml-1 text-[10px] text-profit">[BPO]</span>
         ) : (
-          <span className="ml-1 text-[10px] text-amber-300">[BPC]</span>
+          <span className="ml-1 text-[10px] text-warn">[BPC]</span>
         )}
         {isUnowned && (
           <span className="ml-1 text-[10px] text-slate-400">
@@ -2837,7 +2837,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           </span>
         )}
         {row.scan_mode === "reaction" && (
-          <span className="ml-1 text-[10px] text-amber-300">
+          <span className="ml-1 text-[10px] text-warn">
             [REACT]
           </span>
         )}
@@ -2845,7 +2845,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           <span
             className={`ml-1 text-[10px] ${
               row.attempts_cap_exceeded
-                ? "text-amber-400"
+                ? "text-warn"
                 : isT3
                   ? "text-sky-300"
                   : "text-violet-300"
@@ -2880,7 +2880,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           );
         })()}
       </td>
-      <td className="max-w-[240px] px-2 py-1 text-eve-dim">
+      <td className="max-w-[240px] px-2 py-1 text-fg-tertiary">
         <ItemRef
           typeId={row.product_type_id}
           name={row.product_name}
@@ -2893,7 +2893,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
       {/* Planned runs lives in its own column. It used to share the Avail cell,
           which meant selecting a row hid the one number you check the plan
           against — how many runs the blueprint can actually cover. */}
-      <td className="px-2 py-1 text-right font-mono">
+      <td className="px-2 py-1 text-right tabular-nums">
         {checked && onBatchRunsChange ? (
           <input
             type="number"
@@ -2904,20 +2904,20 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
               const n = Math.max(1, Math.min(100000, parseInt(e.target.value, 10) || 1));
               onBatchRunsChange(k, n);
             }}
-            className="w-16 px-1 py-0 bg-eve-input border border-eve-border rounded-sm text-right text-eve-text text-[11px] font-mono
+            className="w-16 px-1 py-0 bg-surface-0 border border-eve-border rounded-md text-right text-fg text-[11px] tabular-nums
                        focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
             title={plannedTitle}
           />
         ) : (
           // Unselected rows preview what ticking the box would plan, dimmed so
           // it never reads as a committed number.
-          <span className="text-eve-dim/60" title={plannedTitle}>
+          <span className="text-fg-tertiary/60" title={plannedTitle}>
             {suggestedRuns.toLocaleString()}
           </span>
         )}
       </td>
-      <td className="px-2 py-1 text-right font-mono">{row.owned_quantity}</td>
-      <td className="px-2 py-1 text-right font-mono text-eve-dim">
+      <td className="px-2 py-1 text-right tabular-nums">{row.owned_quantity}</td>
+      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
         {row.is_bpo
           ? "∞"
           : row.owned === false
@@ -2926,10 +2926,10 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
               ? "—"
               : row.available_runs.toLocaleString()}
       </td>
-      <td className="px-2 py-1 text-right font-mono">{row.me}</td>
-      <td className="px-2 py-1 text-right font-mono">{row.te}</td>
+      <td className="px-2 py-1 text-right tabular-nums">{row.me}</td>
+      <td className="px-2 py-1 text-right tabular-nums">{row.te}</td>
       <td
-        className={`px-2 py-1 text-right font-mono cursor-help ${scoreTone}`}
+        className={`px-2 py-1 text-right tabular-nums cursor-help ${scoreTone}`}
         title={scoreTooltip}
       >
         {score ? formatISK(score.score) : "—"}
@@ -2940,11 +2940,11 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           // pill so per-row progress is legible without a separate log —
           // matches the modal's inline status list.
           <span
-            className={`px-1.5 py-0.5 rounded-sm border text-[10px] font-bold ${
-              commitStatus.state === "analyzing" ? "text-eve-accent border-eve-accent/60 bg-eve-accent/10" :
-              commitStatus.state === "done" ? "text-emerald-300 border-emerald-500/60 bg-emerald-900/20" :
-              commitStatus.state === "error" ? "text-red-300 border-red-500/60 bg-red-900/20" :
-              "text-eve-dim border-eve-border/60"
+            className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+              commitStatus.state === "analyzing" ? "bg-eve-accent/10 text-eve-accent" :
+              commitStatus.state === "done" ? "text-profit bg-profit/15" :
+              commitStatus.state === "error" ? "bg-loss/15 text-loss" :
+              "text-fg-tertiary border-eve-border/60"
             }`}
             title={commitStatus.errorMsg ?? commitStatus.state}
           >
@@ -2955,7 +2955,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           </span>
         ) : (
           <span
-            className={`px-1.5 py-0.5 rounded-sm border text-[10px] font-bold cursor-help ${flag.color}`}
+            className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold cursor-help ${flag.color}`}
             title={flagHint}
           >
             {flagLabelText}
@@ -2963,7 +2963,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
         )}
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono cursor-help ${(shallowBook || moonPrice) ? "text-amber-300" : "text-eve-dim"}`}
+        className={`px-2 py-1 text-right tabular-nums cursor-help ${(shallowBook || moonPrice) ? "text-warn" : "text-fg-tertiary"}`}
         title={
           unitAsk > 0
             ? t("industryScannerUnitAskCellTooltip")
@@ -2994,13 +2994,13 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
         )}
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono cursor-help ${row.isk_per_hour >= 0 ? "text-emerald-300" : "text-red-300"}`}
+        className={`px-2 py-1 text-right tabular-nums cursor-help ${row.isk_per_hour >= 0 ? "text-profit" : "text-loss"}`}
         title={profitTooltip}
       >
         {formatISK(row.isk_per_hour)}
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono cursor-help ${row.profit >= 0 ? "text-emerald-300" : "text-red-300"}`}
+        className={`px-2 py-1 text-right tabular-nums cursor-help ${row.profit >= 0 ? "text-profit" : "text-loss"}`}
         title={profitTooltip}
       >
         {/* Per-unit profit: batch_profit / units. Paired with Cap/unit so the
@@ -3010,18 +3010,18 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
         {formatISK(totalUnits > 0 ? row.profit / totalUnits : row.profit)}
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono cursor-help ${row.profit_percent >= 0 ? "text-eve-text" : "text-red-300"}`}
+        className={`px-2 py-1 text-right tabular-nums cursor-help ${row.profit_percent >= 0 ? "text-fg" : "text-loss"}`}
         title={profitTooltip}
       >
         {row.profit_percent.toFixed(1)}%
       </td>
       <td
-        className={`px-2 py-1 text-right font-mono ${
+        className={`px-2 py-1 text-right tabular-nums ${
           row.period_margin === undefined
-            ? "text-eve-dim"
+            ? "text-fg-tertiary"
             : row.period_margin >= 0
-              ? "text-eve-text cursor-help"
-              : "text-red-300 cursor-help"
+              ? "text-fg cursor-help"
+              : "text-loss cursor-help"
         }`}
         title={
           row.period_margin === undefined || row.product_daily_volume === undefined
@@ -3037,7 +3037,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
       >
         {row.period_margin === undefined ? "—" : `${row.period_margin.toFixed(1)}%`}
       </td>
-      <td className="px-2 py-1 text-right font-mono cursor-help" title={profitTooltip}>
+      <td className="px-2 py-1 text-right tabular-nums cursor-help" title={profitTooltip}>
         {/* Capital per OUTPUT UNIT: batch cost / units the batch produces.
             Amortizes invention cost naturally: for an 8-run Claymore BPC, one
             Claymore's share of the invention is 1/8. Reads as "how much ISK
@@ -3045,7 +3045,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
             the whole run". Footer's Capital sum still shows batch totals. */}
         {formatISK(totalUnits > 0 ? row.optimal_build_cost / totalUnits : row.optimal_build_cost)}
       </td>
-      <td className="px-2 py-1 text-right font-mono text-eve-dim">
+      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
         {hours >= 1 ? `${hours.toFixed(1)}h` : `${Math.round(row.manufacturing_time / 60)}m`}
       </td>
       <td className="px-1 py-1 text-right">
@@ -3055,7 +3055,7 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
             onClick={() => onView(row)}
             title={t("industryScannerViewInAnalysis")}
             aria-label={t("industryScannerViewInAnalysis")}
-            className="px-1.5 py-0.5 text-[11px] rounded-sm border border-eve-border/60 text-eve-dim
+            className="px-1.5 py-0.5 text-[11px] rounded-md border border-eve-border/60 text-fg-tertiary
                        hover:text-eve-accent hover:border-eve-accent transition-colors"
           >
             ↗
@@ -3145,7 +3145,7 @@ function NullableNumberInput({
           commit(e.target.value);
         }}
         step={step}
-        className="w-44 px-2 py-1 pr-6 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm font-mono
+        className="w-44 px-2 py-1 pr-6 bg-surface-0 border border-eve-border rounded-md text-fg text-sm tabular-nums
                    focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                    transition-colors"
       />
@@ -3158,7 +3158,7 @@ function NullableNumberInput({
           }}
           aria-label="Clear filter"
           title="Clear filter"
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 text-eve-dim hover:text-eve-text text-xs leading-none px-1"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 text-fg-tertiary hover:text-fg text-xs leading-none px-1"
         >
           ×
         </button>
@@ -3180,10 +3180,10 @@ function ToggleChip({ active, onClick, label, title }: ToggleChipProps) {
       type="button"
       onClick={onClick}
       title={title}
-      className={`px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+      className={`px-2 py-0.5 text-[11px] rounded-md transition-colors ${
         active
-          ? "border-eve-accent/60 text-eve-accent bg-eve-accent/10"
-          : "border-eve-border text-eve-dim hover:text-eve-text"
+          ? "bg-eve-accent/15 text-eve-accent"
+          : "border-eve-border text-fg-tertiary hover:text-fg"
       }`}
     >
       {label}
@@ -3202,11 +3202,11 @@ function SortableHeader({ sortKey, label, align, active, dir, onClick, titleText
       <button
         type="button"
         onClick={() => onClick(sortKey)}
-        className={`inline-flex items-center gap-1 ${buttonAlign} hover:text-eve-text transition-colors ${isActive ? "text-eve-accent" : ""}`}
+        className={`inline-flex items-center gap-1 ${buttonAlign} hover:text-fg transition-colors ${isActive ? "text-eve-accent" : ""}`}
         title={titleText ?? "Click to sort"}
       >
         {label}
-        <span className="text-[9px]">{arrow || "↕"}</span>
+        <span className="text-[11px]">{arrow || "↕"}</span>
       </button>
     </th>
   );

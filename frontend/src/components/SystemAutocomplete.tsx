@@ -193,8 +193,8 @@ export function SystemAutocomplete({
         onFocus={() => suggestions.length > 0 && setOpen(true)}
         onBlur={handleBlur}
         placeholder={t("systemPlaceholder")}
-        className={`w-full px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text
-                   placeholder:text-eve-dim text-sm font-mono
+        className={`w-full px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg
+                   placeholder:text-fg-tertiary text-sm tabular-nums
                    focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30
                    transition-colors`}
         style={{ paddingRight: btnCount > 0 ? `${btnCount * 24 + 4}px` : undefined }}
@@ -209,7 +209,7 @@ export function SystemAutocomplete({
             className={`p-1 transition-colors ${
               includeStructures
                 ? "text-eve-accent"
-                : "text-eve-dim hover:text-eve-accent opacity-50 hover:opacity-100"
+                : "text-fg-tertiary hover:text-eve-accent opacity-50 hover:opacity-100"
             }`}
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill={includeStructures ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5">
@@ -224,7 +224,7 @@ export function SystemAutocomplete({
             onClick={handleLocationClick}
             disabled={locationLoading}
             title={t("useCurrentLocation")}
-            className="p-1 text-eve-dim hover:text-eve-accent
+            className="p-1 text-fg-tertiary hover:text-eve-accent
                        disabled:opacity-50 disabled:cursor-not-allowed
                        transition-colors"
           >
@@ -242,7 +242,7 @@ export function SystemAutocomplete({
         )}
       </div>
       {open && suggestions.length > 0 && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-eve-panel border border-eve-border rounded-sm shadow-eve-glow max-h-48 overflow-y-auto">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-surface-1 rounded-[10px] shadow-xl max-h-48 overflow-y-auto">
           {suggestions.map((name, i) => (
             <div
               key={name}
@@ -250,7 +250,7 @@ export function SystemAutocomplete({
               className={`px-3 py-1.5 text-sm cursor-pointer transition-colors ${
                 i === selectedIndex
                   ? "bg-eve-accent/20 text-eve-accent"
-                  : "text-eve-text hover:bg-eve-panel-hover"
+                  : "text-fg hover:bg-surface-2/70-hover"
               }`}
             >
               {name}
@@ -262,8 +262,8 @@ export function SystemAutocomplete({
         <div
           className={
             inlineHint
-              ? "mt-1 px-1 py-0.5 text-[10px] text-amber-400/80 leading-tight"
-              : "absolute z-40 left-0 right-0 top-full mt-1 px-1 py-0.5 text-[10px] text-amber-400/80 leading-tight bg-eve-panel/95 border border-eve-border/50 rounded-sm"
+              ? "mt-1 px-1 py-0.5 text-[10px] text-warn/80 leading-tight"
+              : "absolute z-40 left-0 right-0 top-full mt-1 px-1 py-0.5 text-[10px] text-warn/80 leading-tight bg-surface-1 rounded-[10px]"
           }
         >
           {noStationsHint}

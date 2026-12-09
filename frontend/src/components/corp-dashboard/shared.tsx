@@ -27,12 +27,12 @@ export function BarChart({ data, label, formatValue, color = "blue" }: {
   const palette = BAR_COLORS[color] || BAR_COLORS.blue;
 
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
+    <div className="bg-surface-1 rounded-[10px] p-4">
       <div className="flex items-center justify-between mb-3">
-        <div className="text-[10px] text-eve-dim">{label}</div>
-        <div className="flex items-center gap-4 text-[10px] text-eve-dim">
-          <span>Total: <span className="text-eve-text font-medium">{formatValue(total)}</span></span>
-          <span>Avg: <span className="text-eve-text font-medium">{formatValue(Math.round(avg))}</span></span>
+        <div className="text-[11px] text-fg-tertiary">{label}</div>
+        <div className="flex items-center gap-4 text-[11px] text-fg-tertiary">
+          <span>Total: <span className="text-fg font-medium">{formatValue(total)}</span></span>
+          <span>Avg: <span className="text-fg font-medium">{formatValue(Math.round(avg))}</span></span>
         </div>
       </div>
 
@@ -40,8 +40,8 @@ export function BarChart({ data, label, formatValue, color = "blue" }: {
       <div className="h-5 mb-1">
         {hoveredIdx !== null && visible[hoveredIdx] && (
           <div className="flex items-center gap-3 text-xs">
-            <span className="text-eve-dim">{visible[hoveredIdx].date}</span>
-            <span className="text-eve-text font-bold">{formatValue(visible[hoveredIdx].value)}</span>
+            <span className="text-fg-tertiary">{visible[hoveredIdx].date}</span>
+            <span className="text-fg font-bold">{formatValue(visible[hoveredIdx].value)}</span>
           </div>
         )}
       </div>
@@ -51,7 +51,7 @@ export function BarChart({ data, label, formatValue, color = "blue" }: {
         {/* Y-axis grid lines */}
         <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
           {[1, 0.75, 0.5, 0.25, 0].map(pct => (
-            <div key={pct} className="border-t border-eve-border/20 w-full" />
+            <div key={pct} className="border-t border-eve-border/40 w-full" />
           ))}
         </div>
 
@@ -90,7 +90,7 @@ export function BarChart({ data, label, formatValue, color = "blue" }: {
       </div>
 
       {/* X-axis labels */}
-      <div className="flex justify-between mt-1.5 text-[9px] text-eve-dim/50">
+      <div className="flex justify-between mt-1.5 text-[11px] text-fg-tertiary/50">
         <span>{visible[0]?.date.slice(5)}</span>
         {visible.length > 20 && <span>{visible[Math.floor(visible.length / 2)]?.date.slice(5)}</span>}
         <span>{visible[visible.length - 1]?.date.slice(5)}</span>
@@ -111,9 +111,9 @@ export function DateRangeSelector({ value, onChange, t }: { value: number; onCha
     { label: t("corpPeriodAll"), days: 0 },
   ];
   return (
-    <div className="flex rounded-sm overflow-hidden border border-eve-border text-xs">
+    <div className="flex rounded-md overflow-hidden border border-eve-border text-xs">
       {options.map(o => (
-        <button key={o.days} onClick={() => onChange(o.days)} className={`px-3 py-1 ${value === o.days ? "bg-eve-accent/20 text-eve-accent" : "text-eve-dim hover:text-eve-text"}`}>
+        <button key={o.days} onClick={() => onChange(o.days)} className={`px-3 py-1 ${value === o.days ? "bg-eve-accent/20 text-eve-accent" : "text-fg-tertiary hover:text-fg"}`}>
           {o.label}
         </button>
       ))}
@@ -142,7 +142,7 @@ export function CsvExportButton({ data, filename, headers, t }: { data: any[]; f
   }, [data, filename, headers]);
 
   return (
-    <button onClick={handleExport} className="px-3 py-1 text-xs text-eve-dim border border-eve-border rounded-sm hover:text-eve-accent hover:border-eve-accent/50 transition-colors ml-auto">
+    <button onClick={handleExport} className="px-3 py-1 text-xs text-fg-tertiary border border-eve-border rounded-md hover:text-eve-accent hover:border-eve-accent/50 transition-colors ml-auto">
       {t("corpExportCsv")}
     </button>
   );
@@ -155,7 +155,7 @@ export function CsvExportButton({ data, filename, headers, t }: { data: any[]; f
 export function KpiCard({
   label,
   value,
-  color = "text-eve-text",
+  color = "text-fg",
   large = false,
 }: {
   label: string;
@@ -164,8 +164,8 @@ export function KpiCard({
   large?: boolean;
 }) {
   return (
-    <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-      <div className="text-[10px] text-eve-dim mb-1">{label}</div>
+    <div className="bg-surface-1 rounded-[10px] p-4">
+      <div className="text-[11px] text-fg-tertiary mb-1">{label}</div>
       <div className={`${large ? "text-xl" : "text-lg"} font-bold ${color}`}>{value}</div>
     </div>
   );
@@ -174,7 +174,7 @@ export function KpiCard({
 export function MiniKpi({
   label,
   value,
-  color = "text-eve-text",
+  color = "text-fg",
 }: {
   label: string;
   value: number;
@@ -183,7 +183,7 @@ export function MiniKpi({
   return (
     <div className="text-center">
       <div className={`text-lg font-bold ${color}`}>{value}</div>
-      <div className="text-[10px] text-eve-dim">{label}</div>
+      <div className="text-[11px] text-fg-tertiary">{label}</div>
     </div>
   );
 }
@@ -196,22 +196,22 @@ export function IncomeSourceChart({
   formatIsk: (v: number) => string;
 }) {
   if (!sources || sources.length === 0) {
-    return <div className="text-eve-dim text-xs text-center py-4">No data</div>;
+    return <div className="text-fg-tertiary text-xs text-center py-4">No data</div>;
   }
 
   const colors = [
-    "bg-emerald-500", "bg-blue-500", "bg-amber-500", "bg-purple-500",
-    "bg-red-500", "bg-cyan-500", "bg-pink-500", "bg-teal-500",
+    "bg-profit", "bg-blue-500", "bg-warn", "bg-purple-500",
+    "bg-loss", "bg-cyan-500", "bg-pink-500", "bg-teal-500",
   ];
 
   return (
     <div className="space-y-2">
       {/* Stacked bar */}
-      <div className="flex h-6 rounded-sm overflow-hidden">
+      <div className="flex h-6 rounded-md overflow-hidden">
         {sources.map((s, i) => (
           <div
             key={s.category}
-            className={`${colors[i % colors.length]} flex items-center justify-center text-[9px] font-bold text-black/70`}
+            className={`${colors[i % colors.length]} flex items-center justify-center text-[11px] font-bold text-black/70`}
             style={{ width: `${s.percent}%` }}
             title={`${s.label}: ${formatIsk(s.amount)} ISK (${s.percent.toFixed(1)}%)`}
           >
@@ -223,9 +223,9 @@ export function IncomeSourceChart({
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         {sources.map((s, i) => (
           <div key={s.category} className="flex items-center gap-1.5 text-xs">
-            <div className={`w-2.5 h-2.5 rounded-sm ${colors[i % colors.length]}`} />
-            <span className="text-eve-dim">{s.label}</span>
-            <span className="text-eve-text font-medium">{formatIsk(s.amount)}</span>
+            <div className={`w-2.5 h-2.5 rounded-md ${colors[i % colors.length]}`} />
+            <span className="text-fg-tertiary">{s.label}</span>
+            <span className="text-fg font-medium">{formatIsk(s.amount)}</span>
           </div>
         ))}
       </div>
@@ -241,7 +241,7 @@ export function DailyPnLChart({
   formatIsk: (v: number) => string;
 }) {
   if (!entries || entries.length === 0) {
-    return <div className="text-eve-dim text-xs text-center py-4">No data</div>;
+    return <div className="text-fg-tertiary text-xs text-center py-4">No data</div>;
   }
 
   const values = entries.map((e) => e.net_income);
@@ -273,7 +273,7 @@ export function DailyPnLChart({
                 <div className="flex-1 flex items-end justify-center">
                   {isPositive && (
                     <div
-                      className="rounded-t-[1px] bg-emerald-500/80 hover:bg-emerald-400 transition-colors"
+                      className="rounded-t-[1px] bg-profit/80 hover:bg-profit transition-colors"
                       style={{ width: barWidth, height: barH }}
                     />
                   )}
@@ -281,15 +281,15 @@ export function DailyPnLChart({
                 <div className="flex-1 flex items-start justify-center">
                   {!isPositive && (
                     <div
-                      className="rounded-b-[1px] bg-red-500/80 hover:bg-red-400 transition-colors"
+                      className="rounded-b-[1px] bg-loss/80 hover:bg-loss transition-colors"
                       style={{ width: barWidth, height: barH }}
                     />
                   )}
                 </div>
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block z-10 pointer-events-none">
-                  <div className="bg-eve-dark border border-eve-border rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
-                    <div className="text-eve-dim">{entry.date}</div>
-                    <div className={isPositive ? "text-emerald-400" : "text-red-400"}>
+                  <div className="bg-surface-2 rounded px-2 py-1 text-[10px] whitespace-nowrap shadow-lg">
+                    <div className="text-fg-tertiary">{entry.date}</div>
+                    <div className={isPositive ? "text-profit" : "text-loss"}>
                       {val >= 0 ? "+" : ""}{formatIsk(val)} ISK
                     </div>
                   </div>
@@ -298,11 +298,11 @@ export function DailyPnLChart({
             );
           })}
         </div>
-        <div className="absolute left-0 right-0 border-t border-eve-border/50" style={{ top: chartH / 2 }} />
+        <div className="absolute left-0 right-0 border-t border-eve-border/40" style={{ top: chartH / 2 }} />
       </div>
       <div className="flex justify-between mt-1 px-1">
-        <span className="text-[9px] text-eve-dim">{sampled[0]?.date.slice(5)}</span>
-        <span className="text-[9px] text-eve-dim">{sampled[sampled.length - 1]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{sampled[0]?.date.slice(5)}</span>
+        <span className="text-[11px] text-fg-tertiary">{sampled[sampled.length - 1]?.date.slice(5)}</span>
       </div>
     </div>
   );
@@ -316,16 +316,16 @@ export function TopContributorsTable({
   formatIsk: (v: number) => string;
 }) {
   if (!contributors || contributors.length === 0) {
-    return <div className="text-eve-dim text-xs text-center py-4">No data</div>;
+    return <div className="text-fg-tertiary text-xs text-center py-4">No data</div>;
   }
 
   const maxIsk = Math.max(...contributors.map((c) => Math.abs(c.total_isk)), 1);
 
   return (
-    <div className="border border-eve-border rounded-sm overflow-hidden">
+    <div className="rounded-[10px] bg-surface-1 overflow-hidden">
       <table className="w-full text-xs">
-        <thead className="bg-eve-panel">
-          <tr className="text-eve-dim">
+        <thead className="bg-surface-1">
+          <tr className="text-fg-tertiary">
             <th className="px-3 py-2 text-left">#</th>
             <th className="px-3 py-2 text-left">Character</th>
             <th className="px-3 py-2 text-left">Role</th>
@@ -336,23 +336,23 @@ export function TopContributorsTable({
           {contributors.slice(0, 15).map((c, i) => {
             const pct = (Math.abs(c.total_isk) / maxIsk) * 100;
             return (
-              <tr key={c.character_id} className="border-t border-eve-border/50 hover:bg-eve-panel/50">
-                <td className="px-3 py-2 text-eve-dim">{i + 1}</td>
+              <tr key={c.character_id} className="border-t border-eve-border/40 hover:bg-surface-2/70">
+                <td className="px-3 py-2 text-fg-tertiary">{i + 1}</td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
                     <img
                       src={`https://images.evetech.net/characters/${c.character_id}/portrait?size=32`}
                       alt=""
-                      className="w-5 h-5 rounded-sm"
+                      className="w-5 h-5 rounded-md"
                     />
-                    <span className="text-eve-text font-medium">{c.name}</span>
-                    {c.is_online && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Online" />}
+                    <span className="text-fg font-medium">{c.name}</span>
+                    {c.is_online && <span className="w-1.5 h-1.5 rounded-full bg-profit" title="Online" />}
                   </div>
                 </td>
-                <td className="px-3 py-2 text-eve-dim capitalize">{c.category}</td>
+                <td className="px-3 py-2 text-fg-tertiary capitalize">{c.category}</td>
                 <td className="px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    <div className="w-20 h-1.5 bg-eve-dark rounded-full overflow-hidden">
+                    <div className="w-20 h-1.5 bg-surface-2 rounded-full overflow-hidden">
                       <div className="h-full bg-eve-accent/60 rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-eve-accent font-medium">{formatIsk(c.total_isk)}</span>

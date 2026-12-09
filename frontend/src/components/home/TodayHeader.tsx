@@ -64,7 +64,7 @@ export function TodayHeader({
       <div className="ml-auto flex items-center gap-2">
         {/* Two views on one control. Run is the default and the point; List
             is for surveying the session rather than working it. */}
-        <div className="flex overflow-hidden rounded-sm border border-eve-border">
+        <div className="flex overflow-hidden rounded-md border border-eve-border">
           {(["run", "list"] as const).map((v) => (
             <button
               key={v}

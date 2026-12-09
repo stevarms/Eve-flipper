@@ -1289,7 +1289,7 @@ function RingPanel({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-fg">{c.station_name || `station ${c.station_id}`}</span>
                     {c.is_bulwark && (
-                      <span className="px-1.5 py-0.5 rounded border border-eve-accent/50 text-eve-accent text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-eve-accent/15 text-eve-accent text-[10px]">
                         {t("fwBadgeBulwark")}
                       </span>
                     )}
@@ -1304,7 +1304,7 @@ function RingPanel({
                       </span>
                     )}
                     {c.highsec_route && (
-                      <span className="px-1.5 py-0.5 rounded border border-eve-success/40 text-profit text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded border border-profit/40 text-profit text-[10px]">
                         {t("fwBadgeHighsecRoute")}
                       </span>
                     )}
@@ -1814,7 +1814,7 @@ export function GapsPanel({
                             listed, and the ones the budget funded are the ones
                             wearing it. */}
                         {ship && (
-                          <span className="px-1 py-0.5 rounded border border-eve-accent/50 text-eve-accent text-[10px]">
+                          <span className="px-1 py-0.5 rounded bg-eve-accent/15 text-eve-accent text-[10px]">
                             {t("fwBadgeShipping")}
                           </span>
                         )}
@@ -1823,7 +1823,7 @@ export function GapsPanel({
                             and that is worth reading as a different fact from "the
                             budget funded it". */}
                         {r.included && (
-                          <span className="px-1 py-0.5 rounded border border-eve-warning/50 text-warn text-[10px]">
+                          <span className="px-1 py-0.5 rounded border border-warn/50 text-warn text-[10px]">
                             {t("fwBadgeIncluded")}
                           </span>
                         )}

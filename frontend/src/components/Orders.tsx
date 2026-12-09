@@ -614,7 +614,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
 
   if (!isLoggedIn) {
     return (
-      <div className="flex flex-col items-center justify-center h-full text-eve-dim text-sm space-y-2">
+      <div className="flex flex-col items-center justify-center h-full text-fg-tertiary text-sm space-y-2">
         <div>{t("ordersNoAuth")}</div>
       </div>
     );
@@ -791,7 +791,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
             disabled={importingFees}
             title={t("ordersFeesResyncHint")}
             aria-label={t("ordersFeesResyncHint")}
-            className="px-1.5 py-0.5 text-[11px] rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent disabled:opacity-50 transition-colors"
+            className="px-1.5 py-0.5 text-[11px] rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent hover:border-eve-accent disabled:opacity-50 transition-colors"
           >
             {importingFees ? "…" : "↻"}
           </button>
@@ -810,12 +810,12 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
             </select>
           </label>
           {updatedLabel && (
-            <span className="text-[10px] text-eve-dim tabular-nums">{updatedLabel}</span>
+            <span className="text-[11px] text-fg-tertiary tabular-nums">{updatedLabel}</span>
           )}
           <button
             onClick={() => void load(true)}
             disabled={loading}
-            className="px-3 py-1 text-xs rounded-sm border border-eve-accent/60 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20 disabled:opacity-50"
+            className="px-3 py-1 text-xs rounded-md bg-eve-accent text-eve-on-accent hover:opacity-90 disabled:opacity-50"
           >
             {loading ? t("ordersRefreshing") : t("ordersRefresh")}
           </button>
@@ -825,7 +825,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       {/* Character filter chips */}
       {authCharacters.length > 1 && (
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] text-eve-dim">
+          <span className="text-[11px] text-fg-tertiary">
             {t("ordersCharacterFilter")}
           </span>
           {authCharacters.map((c) => {
@@ -836,10 +836,10 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                 key={c.character_id}
                 type="button"
                 onClick={() => toggleCharacter(c.character_id)}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-sm border transition-colors ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-md transition-colors ${
                   active
-                    ? "border-eve-accent/50 bg-eve-accent/10 text-eve-accent"
-                    : "border-eve-border/40 bg-eve-dark text-eve-dim opacity-60"
+                    ? "bg-eve-accent/15 text-eve-accent"
+                    : "border-eve-border/40 bg-surface-2 text-fg-tertiary opacity-60"
                 }`}
               >
                 <img
@@ -863,7 +863,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
       )}
 
       {error && (
-        <div className="rounded-sm border border-red-500/50 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
           {error}
         </div>
       )}
@@ -873,7 +873,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
           be silent either: an unread book renders as "no competition", which is
           the one wrong answer a market tool must never give quietly. */}
       {data?.warnings?.length ? (
-        <div className="rounded-sm border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs text-amber-300 space-y-1">
+        <div className="rounded-[10px] bg-warn/10 px-3 py-2 text-xs text-warn space-y-1">
           {data.warnings.map((w) => (
             <div key={w}>{w}</div>
           ))}
@@ -922,7 +922,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
           alongside the headers it describes. */}
       {!firstLoad && data && data.orders.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-          <span className="text-eve-dim">
+          <span className="text-fg-tertiary">
             {t("ordersSortStackLabel")}
           </span>
           {prefs.sort.map((layer, i) => (
@@ -932,7 +932,7 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
             >
               {/* The ordinal is redundant on a single-layer sort, but the
                   chip is also the thing that teaches the feature exists. */}
-              <span className="text-eve-dim tabular-nums">{i + 1}</span>
+              <span className="text-fg-tertiary tabular-nums">{i + 1}</span>
               {t(SORT_LABEL_KEY[layer.key])}
               <span className="text-eve-accent">{layer.dir === "asc" ? "▲" : "▼"}</span>
               {prefs.sort.length > 1 && (
@@ -941,26 +941,26 @@ export function Orders({ isLoggedIn, focus, onFocusConsumed }: Props) {
                   onClick={() => removeSortLayer(layer.key)}
                   title={t("ordersSortRemoveLayer")}
                   aria-label={t("ordersSortRemoveLayer")}
-                  className="text-eve-dim hover:text-eve-error"
+                  className="text-fg-tertiary hover:text-loss"
                 >
                   ×
                 </button>
               )}
             </span>
           ))}
-          <span className="text-eve-dim/60">{t("ordersSortStackHint")}</span>
+          <span className="text-fg-tertiary/60">{t("ordersSortStackHint")}</span>
         </div>
       )}
 
       {/* Table */}
       <div className="flex-1 min-h-0 overflow-auto rounded-[10px] bg-surface-1">
         {firstLoad && (
-          <div className="p-4 text-center text-eve-dim text-xs">
+          <div className="p-4 text-center text-fg-tertiary text-xs">
             {t("ordersLoading")}
           </div>
         )}
         {!firstLoad && data && data.orders.length === 0 && (
-          <div className="p-4 text-center text-eve-dim text-xs">
+          <div className="p-4 text-center text-fg-tertiary text-xs">
             {t("ordersEmpty")}
           </div>
         )}
@@ -1182,7 +1182,7 @@ function OrderSection({
               })}
             </span>
             {needsAction > 0 && (
-              <span className="ml-auto inline-flex px-1.5 py-0.5 rounded-sm text-[10px] font-medium bg-amber-500/20 text-amber-400">
+              <span className="ml-auto inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-warn/20 text-warn">
                 {t("ordersSectionNeedsAction", { count: needsAction })}
               </span>
             )}
@@ -1406,7 +1406,7 @@ function OrderRow({
   onSelect: (orderId: number) => void;
 }) {
   const atTop = row.position === 1;
-  const priceCls = atTop ? "text-eve-dim font-mono" : "text-eve-accent font-mono";
+  const priceCls = atTop ? "text-fg-tertiary tabular-nums" : "text-eve-accent tabular-nums";
   const hasCopyablePrice = row.book_available && row.suggested_price > 0 && !atTop;
   // Thin reads amber rather than green: it is still a profit, but it is the
   // one the floor was set to catch.
@@ -1420,25 +1420,25 @@ function OrderRow({
   const gradedThin = afterMargin ? row.warn_thin_after_reprice : row.warn_thin_margin;
   const marginCls =
     row.margin_basis === "none"
-      ? "text-eve-dim"
+      ? "text-fg-tertiary"
       : gradedMarginISK <= 0
-        ? "text-red-400"
+        ? "text-loss"
         : gradedThin
-          ? "text-amber-400"
-          : "text-emerald-400";
+          ? "text-warn"
+          : "text-profit";
   // `review` is deliberately not red. The ISK is already spent, so the row is
   // not "you are losing money by leaving this up" — it is "the desk cannot
   // call this one, come and look".
   const badgeClass =
     row.recommendation === "cancel"
-      ? "bg-red-500/20 text-red-400"
+      ? "bg-loss/20 text-loss"
       : row.recommendation === "review"
         ? "bg-sky-500/20 text-sky-400"
         : row.recommendation === "reprice"
-          ? "bg-amber-500/20 text-amber-400"
+          ? "bg-warn/20 text-warn"
           : row.book_available
-            ? "bg-emerald-500/20 text-emerald-400"
-            : "bg-eve-dim/20 text-eve-dim";
+            ? "bg-profit/20 text-profit"
+            : "bg-eve-dim/20 text-fg-tertiary";
   const reviewable = row.recommendation === "review";
   return (
     <>
@@ -1459,7 +1459,7 @@ function OrderRow({
         onInspect(row);
       }}
     >
-      <td className="px-2 py-1 text-eve-text">
+      <td className="px-2 py-1 text-fg">
         {row.character_id ? (
           <div className="flex items-center gap-1.5">
             {/* A corporation id is not a character id, and asking the portrait
@@ -1474,20 +1474,20 @@ function OrderRow({
               }
               alt=""
               className={
-                row.owner_kind === "corporation" ? "w-4 h-4 rounded-sm" : "w-4 h-4 rounded-full"
+                row.owner_kind === "corporation" ? "w-4 h-4 rounded-md" : "w-4 h-4 rounded-full"
               }
             />
             <span className="text-[11px]">{row.character_name || `#${row.character_id}`}</span>
           </div>
         ) : (
-          <span className="text-eve-dim">—</span>
+          <span className="text-fg-tertiary">—</span>
         )}
         {/* Whose fees these are is not a detail: a corp order's broker fee and
             sales tax follow the issuing character, who is usually not whoever
             the book was fetched through. Named only when it differs from the
             owner, so a personal row stays uncluttered. */}
         {row.owner_kind === "corporation" && row.fee_character_name ? (
-          <div className="text-[10px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {t("ordersFeesVia")} {row.fee_character_name}
           </div>
         ) : null}
@@ -1495,7 +1495,7 @@ function OrderRow({
       {/* The market button lives here rather than in the suggested-price cell,
           where it used to be skipped entirely for any order that had no
           suggested price. It still copies that price when there is one. */}
-      <td className="px-2 py-1 text-eve-text max-w-[220px]">
+      <td className="px-2 py-1 text-fg max-w-[220px]">
         <ItemRef
           typeId={row.type_id}
           name={row.type_name}
@@ -1512,13 +1512,13 @@ function OrderRow({
           marketLabel={t("ordersOpenMarketHint")}
         />
       </td>
-      <td className="px-2 py-1 text-eve-dim max-w-[200px] truncate" title={row.location_name}>
+      <td className="px-2 py-1 text-fg-tertiary max-w-[200px] truncate" title={row.location_name}>
         {row.location_name || `#${row.location_id}`}
       </td>
       <td className="px-2 py-1">
         <div className="flex items-center gap-1">
           <span
-            className={`inline-flex px-1.5 py-0.5 rounded-sm text-[10px] font-medium ${badgeClass} cursor-help`}
+            className={`inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-medium ${badgeClass} cursor-help`}
             title={row.reason}
           >
             {row.recommendation}
@@ -1533,7 +1533,7 @@ function OrderRow({
               type="button"
               onClick={() => onToggleDisposition(row.order_id)}
               aria-expanded={expanded}
-              className="text-[10px] px-1 rounded-sm text-eve-dim hover:text-eve-accent transition-colors"
+              className="text-[10px] px-1 rounded-md text-fg-tertiary hover:text-eve-accent transition-colors"
               title={t("ordersDispositionExpandHint")}
               aria-label={t("ordersDispositionExpandHint")}
             >
@@ -1542,8 +1542,8 @@ function OrderRow({
           )}
         </div>
       </td>
-      <td className="px-2 py-1 text-right font-mono text-eve-text">{formatIsk(row.price)}</td>
-      <td className="px-2 py-1 text-right font-mono text-eve-dim">
+      <td className="px-2 py-1 text-right tabular-nums text-fg">{formatIsk(row.price)}</td>
+      <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
         {row.book_available && row.best_price > 0 ? formatIsk(row.best_price) : "—"}
       </td>
       <td className="px-2 py-1 text-right">
@@ -1554,7 +1554,7 @@ function OrderRow({
                 title={t("operatorUnprofitableRelistHint", {
                   fee: formatIsk(row.relist_fee_isk ?? 0),
                 })}
-                className="cursor-help text-yellow-400"
+                className="cursor-help text-warn"
               >
                 ⚠
               </span>
@@ -1572,11 +1572,11 @@ function OrderRow({
             )}
           </div>
         ) : (
-          <span className="text-eve-dim">—</span>
+          <span className="text-fg-tertiary">—</span>
         )}
       </td>
       <td
-        className="px-2 py-1 text-right font-mono text-eve-text"
+        className="px-2 py-1 text-right tabular-nums text-fg"
         title={t("ordersColValueNet", {
           isk: formatIsk(row.net_notional),
           qty: row.volume_remain.toLocaleString(),
@@ -1584,14 +1584,14 @@ function OrderRow({
       >
         {formatIsk(row.notional)}
       </td>
-      <td className="px-2 py-1 text-right font-mono" title={marginBreakdown(row, settings, t)}>
+      <td className="px-2 py-1 text-right tabular-nums" title={marginBreakdown(row, settings, t)}>
         {row.margin_basis === "none" ? (
-          <span className="text-eve-dim cursor-help">—</span>
+          <span className="text-fg-tertiary cursor-help">—</span>
         ) : (
           <span className={`inline-flex items-center gap-1 justify-end cursor-help ${marginCls}`}>
             {(gradedThin || row.warn_thin_margin) && (
               <span
-                className="text-yellow-400"
+                className="text-warn"
                 title={
                   afterMargin && row.warn_thin_after_reprice
                     ? t("ordersThinAfterRepriceHint", {
@@ -1610,11 +1610,11 @@ function OrderRow({
           </span>
         )}
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim font-mono">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         {row.book_available ? `${row.position}/${row.total_orders}` : "—"}
       </td>
       <td
-        className="px-2 py-1 text-right text-eve-dim font-mono"
+        className="px-2 py-1 text-right text-fg-tertiary tabular-nums"
         title={etaBreakdown(row, t)}
       >
         {row.eta_days < 0
@@ -1623,12 +1623,12 @@ function OrderRow({
             ? `${ORDERS_ETA_CAP_DAYS}d+`
             : `${row.eta_days.toFixed(1)}d`}
       </td>
-      <td className="px-2 py-1 text-right text-eve-dim font-mono">
+      <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
         {row.days_to_expire >= 0 ? `${row.days_to_expire}d` : "—"}
       </td>
     </tr>
     {reviewable && expanded && (
-      <tr className="bg-eve-dark/40">
+      <tr className="bg-surface-2/40">
         <td colSpan={COLUMN_COUNT} className="px-3 py-2">
           <DispositionPanel state={disposition} formatIsk={formatIsk} t={t} />
         </td>
@@ -1664,11 +1664,11 @@ function DispositionPanel({
   t: Translate;
 }) {
   if (!state || state.loading) {
-    return <div className="text-[11px] text-eve-dim">{t("ordersDispositionLoading")}</div>;
+    return <div className="text-[11px] text-fg-tertiary">{t("ordersDispositionLoading")}</div>;
   }
   if (state.error) {
     return (
-      <div className="text-[11px] text-red-400">
+      <div className="text-[11px] text-loss">
         {t("ordersDispositionFailed", { error: state.error })}
       </div>
     );
@@ -1680,7 +1680,7 @@ function DispositionPanel({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-eve-dim">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
         <span>
           {t("ordersDispositionPosition", {
             qty: d.qty.toLocaleString(),
@@ -1708,11 +1708,11 @@ function DispositionPanel({
       </div>
 
       {d.plans.length === 0 ? (
-        <div className="text-[11px] text-eve-dim">{d.reason || t("ordersDispositionNoPlans")}</div>
+        <div className="text-[11px] text-fg-tertiary">{d.reason || t("ordersDispositionNoPlans")}</div>
       ) : (
         <table className="text-[11px] w-full">
           <thead>
-            <tr className="text-eve-dim text-[10px]">
+            <tr className="text-fg-tertiary text-[11px]">
               <th className="text-left font-medium px-1 py-0.5">{t("ordersDispositionColPlan")}</th>
               <th className="text-left font-medium px-1 py-0.5">{t("ordersDispositionColVenue")}</th>
               <th className="text-right font-medium px-1 py-0.5">{t("ordersDispositionColExit")}</th>
@@ -1733,15 +1733,15 @@ function DispositionPanel({
       )}
 
       {d.too_close && (
-        <div className="text-[11px] text-amber-400">{t("ordersDispositionTooClose")}</div>
+        <div className="text-[11px] text-warn">{t("ordersDispositionTooClose")}</div>
       )}
       {!holdOffered && d.recovery.basis === "none" && d.recovery.reason && (
-        <div className="text-[11px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {t("ordersDispositionNoHold", { reason: d.recovery.reason })}
         </div>
       )}
       {holdOffered && d.recovery.basis === "history" && (
-        <div className="text-[11px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {t("ordersDispositionRecovery", {
             episodes: d.recovery.episodes,
             window: d.recovery.window_days,
@@ -1765,13 +1765,13 @@ function DispositionRow({
 }) {
   const kindKey = DISPOSITION_KIND_LABEL[plan.kind];
   const hintKey = DISPOSITION_KIND_HINT[plan.kind];
-  const profitCls = plan.profit_isk >= 0 ? "text-emerald-400" : "text-red-400";
+  const profitCls = plan.profit_isk >= 0 ? "text-profit" : "text-loss";
   return (
     <tr
       className={
         plan.recommended
-          ? "bg-eve-accent/10 text-eve-text"
-          : "text-eve-dim hover:bg-eve-accent/5"
+          ? "bg-eve-accent/10 text-fg"
+          : "text-fg-tertiary hover:bg-eve-accent/5"
       }
     >
       <td className="px-1 py-0.5">
@@ -1783,7 +1783,7 @@ function DispositionRow({
             {kindKey ? t(kindKey) : plan.kind}
           </span>
           {plan.recommended && (
-            <span className="px-1 rounded-sm bg-eve-accent/20 text-eve-accent text-[9px]">
+            <span className="px-1 rounded-md bg-eve-accent/20 text-eve-accent text-[11px]">
               {t("ordersDispositionBest")}
             </span>
           )}
@@ -1793,7 +1793,7 @@ function DispositionRow({
         <div className="truncate" title={plan.venue}>
           {plan.venue || "—"}
           {plan.jumps != null && plan.jumps > 0 && (
-            <span className="ml-1 text-eve-dim">
+            <span className="ml-1 text-fg-tertiary">
               {t("ordersDispositionJumps", { jumps: plan.jumps })}
             </span>
           )}
@@ -1802,14 +1802,14 @@ function DispositionRow({
             alone hide — "took the standing bid" versus "listed under the
             best ask" price very differently and read identically otherwise. */}
         {plan.notes && plan.notes.length > 0 && (
-          <div className="truncate text-[10px] text-eve-dim" title={plan.notes.join(" · ")}>
+          <div className="truncate text-[11px] text-fg-tertiary" title={plan.notes.join(" · ")}>
             {plan.notes.join(" · ")}
           </div>
         )}
       </td>
-      <td className="px-1 py-0.5 text-right font-mono">{formatIsk(plan.exit_price)}</td>
+      <td className="px-1 py-0.5 text-right tabular-nums">{formatIsk(plan.exit_price)}</td>
       <td
-        className="px-1 py-0.5 text-right font-mono cursor-help"
+        className="px-1 py-0.5 text-right tabular-nums cursor-help"
         title={
           plan.haul_isk
             ? t("ordersDispositionNetHint", {
@@ -1821,12 +1821,12 @@ function DispositionRow({
       >
         {formatIsk(plan.net_isk)}
       </td>
-      <td className={`px-1 py-0.5 text-right font-mono ${profitCls}`}>
+      <td className={`px-1 py-0.5 text-right tabular-nums ${profitCls}`}>
         {plan.profit_isk >= 0 ? "+" : "−"}
         {formatIsk(Math.abs(plan.profit_isk))}
       </td>
-      <td className="px-1 py-0.5 text-right font-mono">{plan.days_to_realise.toFixed(1)}d</td>
-      <td className="px-1 py-0.5 text-right font-mono">{formatIsk(plan.terminal_isk)}</td>
+      <td className="px-1 py-0.5 text-right tabular-nums">{plan.days_to_realise.toFixed(1)}d</td>
+      <td className="px-1 py-0.5 text-right tabular-nums">{formatIsk(plan.terminal_isk)}</td>
     </tr>
   );
 }

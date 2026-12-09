@@ -110,34 +110,34 @@ export function CommandPalette({
       className="fixed inset-0 z-[200] flex items-start justify-center pt-[15vh] bg-black/60 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-lg bg-eve-panel border border-eve-accent/30 rounded shadow-eve-glow flex flex-col overflow-hidden">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-eve-accent/20">
+      <div className="w-full max-w-lg bg-surface-0 ring-1 ring-eve-border/60 rounded-[14px] shadow-2xl flex flex-col overflow-hidden">
+        <div className="flex items-center gap-2 px-4 py-3 border-b border-eve-border/40">
           <span className="text-eve-accent opacity-60 text-sm">⌘</span>
           <input
             ref={inputRef}
-            className="flex-1 bg-transparent text-eve-text text-sm outline-none placeholder:text-eve-text/40"
+            className="flex-1 bg-transparent text-fg text-sm outline-none placeholder:text-fg/40"
             placeholder={t("cmdPalettePlaceholder")}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setFocused(0); }}
           />
-          <kbd className="text-xs text-eve-text/40 border border-eve-text/20 rounded px-1">Esc</kbd>
+          <kbd className="text-xs text-fg/40 border border-eve-text/20 rounded px-1">Esc</kbd>
         </div>
 
         <ul ref={listRef} className="max-h-72 overflow-y-auto py-1">
           {filtered.length === 0 ? (
-            <li className="px-4 py-3 text-xs text-eve-text/40">{t("cmdPaletteNoResults")}</li>
+            <li className="px-4 py-3 text-xs text-fg/40">{t("cmdPaletteNoResults")}</li>
           ) : (
             filtered.map((cmd, idx) => (
               <li
                 key={cmd.id}
                 className={`flex items-center justify-between px-4 py-2.5 text-sm cursor-pointer transition-colors
-                  ${idx === focused ? "bg-eve-accent/15 text-eve-accent" : "text-eve-text hover:bg-eve-accent/10"}`}
+                  ${idx === focused ? "bg-eve-accent/15 text-eve-accent" : "text-fg hover:bg-eve-accent/10"}`}
                 onMouseEnter={() => setFocused(idx)}
                 onClick={cmd.action}
               >
                 <span>{cmd.label}</span>
                 {cmd.shortcut && (
-                  <kbd className="text-xs text-eve-text/40 border border-eve-text/20 rounded px-1.5 py-0.5 ml-4">
+                  <kbd className="text-xs text-fg/40 border border-eve-text/20 rounded px-1.5 py-0.5 ml-4">
                     {cmd.shortcut}
                   </kbd>
                 )}

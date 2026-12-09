@@ -32,7 +32,7 @@ export function OptionsPanel({
   if (options.length === 0) return null;
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1 p-3">
+    <section className="rounded-md border border-eve-border bg-surface-1 p-3">
       <header className="mb-1">
         <h2 className="font-ui text-t-title font-semibold text-fg">{t("todayOptionsTitle")}</h2>
         <p className="font-ui text-t-caption text-fg-tertiary">{t("todayOptionsHint")}</p>
@@ -42,7 +42,7 @@ export function OptionsPanel({
         {options.map((o) => (
           <li
             key={o.id}
-            className="flex min-w-0 flex-col gap-1 rounded-sm border border-eve-border bg-surface-2 p-2"
+            className="flex min-w-0 flex-col gap-1 rounded-md border border-eve-border bg-surface-2 p-2"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="min-w-0 font-ui text-t-body font-medium text-fg">{o.label}</span>

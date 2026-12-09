@@ -270,7 +270,7 @@ export function ItemIntelligenceModal({
 
           <main className="min-h-0 overflow-auto p-4">
             {error && (
-              <div className="mb-3 border border-loss/45 bg-loss/10 px-3 py-2 text-xs text-loss">
+              <div className="mb-3 bg-loss/10 px-3 py-2 text-xs text-loss">
                 {error}
               </div>
             )}

@@ -1327,7 +1327,7 @@ export function TradeExecutionAutopilotPopup({
                   .filter((gate) => gate.quantity < mission.requestedQty)
                   .slice(0, 2)
                   .map((gate) => (
-                    <div key={`${gate.label}-detail`} className="text-xs text-yellow-200/80 leading-relaxed">
+                    <div key={`${gate.label}-detail`} className="text-xs text-warn/80 leading-relaxed">
                       {gate.label}: {gate.detail}
                     </div>
                   ))}

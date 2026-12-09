@@ -176,7 +176,7 @@ export function AddHoldingSheet({
                       setName(m.type_name);
                       setMatches([]);
                     }}
-                    className="flex w-full items-center gap-1.5 rounded-sm px-1 py-0.5 text-left font-ui text-t-caption text-fg-secondary hover:bg-surface-2"
+                    className="flex w-full items-center gap-1.5 rounded-md px-1 py-0.5 text-left font-ui text-t-caption text-fg-secondary hover:bg-surface-2"
                   >
                     <TypeIcon typeId={m.type_id} categoryId={m.category_id} size={16} />
                     <span className="truncate">{m.type_name}</span>
@@ -207,7 +207,7 @@ export function AddHoldingSheet({
           </Field>
 
           {error && (
-            <div className="rounded-sm border border-loss/50 bg-loss/10 px-3 py-2 font-ui text-t-cell text-loss">
+            <div className="rounded-[10px] bg-loss/10 px-3 py-2 font-ui text-t-cell text-loss">
               {error}
             </div>
           )}

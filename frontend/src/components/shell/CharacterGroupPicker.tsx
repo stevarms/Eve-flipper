@@ -29,7 +29,7 @@ export function CharacterGroupPicker({ characterCount }: { characterCount: numbe
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="flex h-[34px] items-center gap-2 rounded-md border border-eve-border bg-eve-panel px-2.5 text-xs text-fg-secondary transition-colors hover:border-eve-accent/50 hover:text-fg"
+          className="flex h-[34px] items-center gap-2 rounded-[10px] bg-surface-1 px-2.5 text-xs text-fg-secondary transition-colors hover:border-eve-accent/50 hover:text-fg"
           title={t("grpPickerTitle")}
           aria-label={t("grpPickerTitle")}
         >

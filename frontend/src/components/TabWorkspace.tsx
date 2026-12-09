@@ -40,9 +40,9 @@ export function TabPanel({ active, children, keepAlive = false }: TabPanelProps)
 
 export function TabActionBar({ children, tone = "default", className = "" }: TabActionBarProps) {
   const toneClass = {
-    default: "border-eve-border/30 bg-eve-dark/30 text-eve-dim",
-    warning: "border-amber-400/30 bg-amber-400/10 text-amber-200",
-    accent: "border-eve-accent/30 bg-eve-accent/10 text-eve-text",
+    default: "border-eve-border/30 bg-surface-2/30 text-fg-tertiary",
+    warning: "border-warn/30 bg-warn/10 text-warn",
+    accent: "bg-eve-accent/10 text-fg",
   }[tone];
 
   return (

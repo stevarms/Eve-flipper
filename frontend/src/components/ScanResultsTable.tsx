@@ -2634,7 +2634,7 @@ export function ScanResultsTable({
           {!scanning && results.length > 0 && isCacheStale && (
             <span
               title={t("cacheStaleHint")}
-              className="text-red-400 text-[13px] cursor-default"
+              className="text-loss text-[13px] cursor-default"
               aria-label={t("cacheStaleHint")}
             >
               ⚠
@@ -2739,7 +2739,7 @@ export function ScanResultsTable({
                   <span className="mr-0.5 text-fg-tertiary">?</span>
                 ) : (
                   <span className={`inline-block w-1.5 h-1.5 rounded-full mr-0.5 ${
-                    lvl === "green" ? "bg-green-400" : lvl === "yellow" ? "bg-yellow-400" : "bg-red-400"
+                    lvl === "green" ? "bg-profit" : lvl === "yellow" ? "bg-warn" : "bg-loss"
                   }`} />
                 );
               return (
@@ -3902,7 +3902,7 @@ interface DataRowProps {
 function TradeScoreBadge({ score }: { score: number }) {
   const s = Math.round(score);
   const color =
-    s >= 70 ? "text-green-300" : s >= 40 ? "text-yellow-300" : "text-red-400";
+    s >= 70 ? "text-profit" : s >= 40 ? "text-warn" : "text-loss";
   const bar = Math.round((s / 100) * 10); // 0-10 blocks
   const filled = "█".repeat(bar);
   const empty = "░".repeat(10 - bar);
@@ -3950,16 +3950,16 @@ function RouteSafetyCell({
   const kills = entry.kills;
   const dotCls =
     danger === "red"
-      ? "bg-red-400"
+      ? "bg-loss"
       : danger === "yellow"
-        ? "bg-yellow-400"
-        : "bg-green-400";
+        ? "bg-warn"
+        : "bg-profit";
   const textCls =
     danger === "red"
-      ? "text-red-400"
+      ? "text-loss"
       : danger === "yellow"
-        ? "text-yellow-400"
-        : "text-green-400/70";
+        ? "text-warn"
+        : "text-profit/70";
   return (
     <button
       type="button"
@@ -4059,7 +4059,7 @@ const DataRow = memo(
                 {ir.row.DayMarketDataStatus && ir.row.DayMarketDataStatus !== "ok" && (
                   <span
                     title={`Market data status: ${ir.row.DayMarketDataStatus}`}
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-amber-400/50 bg-amber-400/10 text-warn text-[11px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] bg-warn/10 text-warn text-[11px] leading-none font-medium"
                   >
                     DATA
                   </span>
@@ -4068,7 +4068,7 @@ const DataRow = memo(
                 {(ir.row.DayNowProfit ?? 0) > 0 && (ir.row.DayPeriodProfit ?? 0) < 0 && (
                   <span
                     title="Price spike: current profit looks positive but historical average is below break-even. This trade may be risky."
-                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] border border-yellow-400/50 bg-yellow-400/10 text-yellow-300 text-[11px] leading-none font-medium"
+                    className="shrink-0 inline-flex items-center px-1 py-px rounded-[2px] bg-warn/10 text-warn text-[11px] leading-none font-medium"
                   >
                     SPIKE
                   </span>
@@ -4202,7 +4202,7 @@ function DRRow({ label, value, accent, dim }: { label: string; value: string; ac
   return (
     <div className="flex items-center justify-between gap-2 text-xs">
       <span className="text-fg-tertiary">{label}</span>
-      <span className={accent ? "text-eve-accent font-semibold" : dim ? "text-yellow-400" : "text-fg"}>{value}</span>
+      <span className={accent ? "text-eve-accent font-semibold" : dim ? "text-warn" : "text-fg"}>{value}</span>
     </div>
   );
 }
@@ -4272,7 +4272,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
             <div className="flex flex-wrap gap-1.5">
               {signals.map((s, i) => (
                 <span key={i} title={s.title}
-                  className="px-1.5 py-0.5 rounded-md border border-yellow-500/60 text-yellow-400 bg-yellow-900/20 text-[10px] font-bold cursor-help">
+                  className="px-1.5 py-0.5 rounded-md border text-warn bg-warn/15 text-[10px] font-bold cursor-help">
                   ⚠ {s.label}
                 </span>
               ))}
@@ -4280,7 +4280,7 @@ function DayDetailPanel({ row, onClose }: { row: FlipResult; onClose: () => void
           )}
 
           {(row.DayDiagnosticRejected || (row.DayMarketDataStatus && row.DayMarketDataStatus !== "ok")) && (
-            <div className="rounded-md border border-amber-400/40 bg-amber-400/10 p-2 space-y-1 text-[11px]">
+            <div className="rounded-[10px] bg-warn/10 p-2 space-y-1 text-[11px]">
               <div className="text-[10px] text-warn font-semibold">Diagnostic</div>
               {row.DayDiagnosticRejected && (
                 <DRRow label="Rejected by" value={row.DayDiagnosticReason || "unknown"} dim />

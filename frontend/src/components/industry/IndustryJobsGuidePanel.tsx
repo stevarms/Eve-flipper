@@ -35,13 +35,13 @@ function StatusPill({ status }: { status: string }) {
   const tone: Record<string, string> = {
     draft: "border-slate-500/40 text-slate-300 bg-slate-500/10",
     planned: "border-cyan-500/40 text-cyan-300 bg-cyan-500/10",
-    active: "border-emerald-500/40 text-emerald-300 bg-emerald-500/10",
+    active: "text-profit bg-profit/10",
     completed: "border-blue-500/40 text-blue-300 bg-blue-500/10",
-    archived: "border-eve-border text-eve-dim bg-eve-dark/40",
+    archived: "border-eve-border text-fg-tertiary bg-surface-2/40",
   };
   const cls = tone[status] ?? tone.draft;
   return (
-    <span className={`px-1.5 py-0.5 rounded-sm border text-[10px] ${cls}`}>
+    <span className={`px-1.5 py-0.5 rounded-md text-[10px] ${cls}`}>
       {status || "draft"}
     </span>
   );
@@ -51,13 +51,13 @@ function ProgressBar({ done, total, tone }: { done: number; total: number; tone:
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
   const barTone = tone === "task"
     ? "bg-cyan-400/60"
-    : "bg-emerald-400/60";
+    : "bg-profit/60";
   return (
     <div className="flex items-center gap-1.5 min-w-[6rem]">
-      <div className="flex-1 h-1.5 rounded-sm overflow-hidden bg-eve-dark/60">
+      <div className="flex-1 h-1.5 rounded-md overflow-hidden bg-surface-2/60">
         <div className={`h-full ${barTone}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-[10px] text-eve-dim font-mono tabular-nums">
+      <span className="text-[11px] text-fg-tertiary tabular-nums tabular-nums">
         {done}/{total}
       </span>
     </div>
@@ -186,19 +186,19 @@ export function IndustryJobsGuidePanel({
       </div>
 
       {error && (
-        <div className="mb-2 text-[11px] text-red-300">{error}</div>
+        <div className="mb-2 text-[11px] text-loss">{error}</div>
       )}
 
       {loading ? (
-        <div className="text-[11px] text-eve-dim">{t("industryProjectsLoading")}</div>
+        <div className="text-[11px] text-fg-tertiary">{t("industryProjectsLoading")}</div>
       ) : visibleProjects.length === 0 ? (
-        <div className="text-[11px] text-eve-dim py-4 text-center">
+        <div className="text-[11px] text-fg-tertiary py-4 text-center">
           {t("industryProjectsOverviewEmpty")}
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-[11px]">
-            <thead className="text-eve-dim">
+            <thead className="text-fg-tertiary">
               <tr>
                 <th className="px-2 py-1 text-left">{t("industryProjectsColName")}</th>
                 <th className="px-2 py-1 text-left">{t("industryProjectsColStatus")}</th>
@@ -218,12 +218,12 @@ export function IndustryJobsGuidePanel({
                 return (
                   <tr
                     key={project.id}
-                    className={`border-t border-eve-border/30 cursor-pointer hover:bg-eve-accent/5 ${
+                    className={`border-t border-eve-border/40 cursor-pointer hover:bg-eve-accent/5 ${
                       isCurrent ? "bg-eve-accent/10" : ""
                     }`}
                     onClick={() => onOpen(project.id)}
                   >
-                    <td className="px-2 py-1 font-medium text-eve-text">
+                    <td className="px-2 py-1 font-medium text-fg">
                       {project.name}
                     </td>
                     <td className="px-2 py-1">
@@ -243,28 +243,28 @@ export function IndustryJobsGuidePanel({
                         tone="job"
                       />
                     </td>
-                    <td className="px-2 py-1 text-right font-mono">
+                    <td className="px-2 py-1 text-right tabular-nums">
                       {(project.materials_to_buy ?? 0) > 0 ? (
-                        <span className="text-amber-300">{project.materials_to_buy}</span>
+                        <span className="text-warn">{project.materials_to_buy}</span>
                       ) : (
-                        <span className="text-eve-dim">—</span>
+                        <span className="text-fg-tertiary">—</span>
                       )}
                     </td>
-                    <td className="px-2 py-1 text-right font-mono">
+                    <td className="px-2 py-1 text-right tabular-nums">
                       {(project.blueprints_missing ?? 0) > 0 ? (
-                        <span className="text-red-300">{project.blueprints_missing}</span>
+                        <span className="text-loss">{project.blueprints_missing}</span>
                       ) : (
-                        <span className="text-eve-dim">—</span>
+                        <span className="text-fg-tertiary">—</span>
                       )}
                     </td>
-                    <td className="px-2 py-1 text-eve-dim">
+                    <td className="px-2 py-1 text-fg-tertiary">
                       {formatUpdated(project.updated_at)}
                     </td>
                     <td className="px-2 py-1 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => onOpen(project.id)}
-                        className="px-1.5 py-0.5 text-[10px] rounded-sm border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10"
+                        className="px-1.5 py-0.5 text-[10px] rounded-md border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10"
                       >
                         {t("industryProjectOpenAction")}
                       </button>{" "}
@@ -272,7 +272,7 @@ export function IndustryJobsGuidePanel({
                         type="button"
                         onClick={() => handleArchiveToggle(project)}
                         disabled={busy}
-                        className="px-1.5 py-0.5 text-[10px] rounded-sm border border-eve-border text-eve-dim hover:text-eve-text hover:border-eve-border/80 disabled:opacity-40"
+                        className="px-1.5 py-0.5 text-[10px] rounded-md border border-eve-border text-fg-tertiary hover:text-fg hover:border-eve-border/80 disabled:opacity-40"
                       >
                         {archived
                           ? t("industryProjectRestoreAction")
@@ -282,7 +282,7 @@ export function IndustryJobsGuidePanel({
                         type="button"
                         onClick={() => openDeleteModal(project)}
                         disabled={busy}
-                        className="px-1.5 py-0.5 text-[10px] rounded-sm border border-red-500/40 text-red-300 hover:bg-red-500/10 disabled:opacity-40"
+                        className="px-1.5 py-0.5 text-[10px] rounded-md border text-loss hover:bg-loss/10 disabled:opacity-40"
                       >
                         {t("industryProjectDeleteAction")}
                       </button>
@@ -310,7 +310,7 @@ export function IndustryJobsGuidePanel({
             )}
           </div>
           <div>
-            <label className="block text-[11px] text-eve-dim mb-1">
+            <label className="block text-[11px] text-fg-tertiary mb-1">
               {t("industryProjectDeleteTypeToConfirm").replace(
                 "{name}",
                 deleteTarget?.name || "",
@@ -321,8 +321,8 @@ export function IndustryJobsGuidePanel({
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
               autoFocus
-              className="w-full px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm
-                         focus:outline-none focus:border-red-400 focus:ring-1 focus:ring-red-400/30"
+              className="w-full px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg text-sm
+                         focus:outline-none focus:border-loss focus:ring-1 focus:ring-loss/30"
             />
           </div>
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-eve-border/40">
@@ -330,7 +330,7 @@ export function IndustryJobsGuidePanel({
               type="button"
               onClick={cancelDelete}
               disabled={deleting}
-              className="px-3 py-1.5 text-xs rounded-sm border border-eve-border text-eve-dim hover:text-eve-text disabled:opacity-50"
+              className="px-3 py-1.5 text-xs rounded-md border border-eve-border text-fg-tertiary hover:text-fg disabled:opacity-50"
             >
               {t("cancel")}
             </button>
@@ -338,7 +338,7 @@ export function IndustryJobsGuidePanel({
               type="button"
               onClick={confirmDelete}
               disabled={deleting || !deleteTarget || deleteConfirmText !== deleteTarget.name}
-              className="px-3 py-1.5 text-xs font-semibold rounded-sm border border-red-500/60 text-red-300 hover:bg-red-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-xs font-semibold rounded-md border text-loss hover:bg-loss/10 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {deleting ? "..." : t("industryProjectDeleteAction")}
             </button>

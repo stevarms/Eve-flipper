@@ -46,7 +46,7 @@ export function ActionList({
   const beyondValue = beyond.reduce((sum, a) => sum + a.downside_isk_7d, 0);
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1">
+    <section className="rounded-md border border-eve-border bg-surface-1">
       <ul>
         {inBudget.map((a) => (
           <ActionRow key={a.id} action={a} onDone={onDone} onSkip={onSkip} onDetails={onDetails} />

@@ -31,14 +31,14 @@ function formatDate(value?: string | Date | null) {
 
 function statusTone(status?: string) {
   const normalized = (status ?? "").toLowerCase();
-  if (normalized === "active" || normalized === "trial" || normalized === "grace") return "text-eve-success border-eve-success/40 bg-eve-success/10";
-  if (normalized === "expired" || normalized === "blocked") return "text-eve-error border-eve-error/40 bg-eve-error/10";
-  return "text-eve-accent border-eve-accent/40 bg-eve-accent/10";
+  if (normalized === "active" || normalized === "trial" || normalized === "grace") return "text-profit bg-profit/10";
+  if (normalized === "expired" || normalized === "blocked") return "text-loss bg-loss/10";
+  return "bg-eve-accent/10 text-eve-accent";
 }
 
 function paymentStatusTone(status?: string) {
   const normalized = (status ?? "").toLowerCase();
-  if (normalized === "matched") return "text-eve-success border-eve-success/40 bg-eve-success/10";
+  if (normalized === "matched") return "text-profit bg-profit/10";
   if (
     normalized === "underpaid" ||
     normalized === "expired" ||
@@ -46,10 +46,10 @@ function paymentStatusTone(status?: string) {
     normalized === "sender_mismatch" ||
     normalized === "receiver_mismatch"
   ) {
-    return "text-eve-error border-eve-error/40 bg-eve-error/10";
+    return "text-loss bg-loss/10";
   }
-  if (normalized === "duplicate" || normalized === "cancelled") return "text-eve-dim border-eve-border bg-eve-dark/60";
-  return "text-eve-accent border-eve-accent/40 bg-eve-accent/10";
+  if (normalized === "duplicate" || normalized === "cancelled") return "text-fg-tertiary bg-surface-2/60";
+  return "bg-eve-accent/10 text-eve-accent";
 }
 
 function receiverDisplay(payment: HostedAccessPayment) {
@@ -140,7 +140,7 @@ export function hostedPaymentState(access: HostedAccessStatus | null, paymentHis
   const latest = latestPaymentStatus(paymentHistory);
   if (status === "active" || status === "trial" || status === "grace") {
     return {
-      tone: "text-eve-success border-eve-success/40 bg-eve-success/10",
+      tone: "text-profit bg-profit/10",
       title: status === "grace" ? "Subscription in grace period" : "Subscription active",
       body: access?.payment
         ? "Paid access is already enabled. Previous payment requests remain visible in payment history."
@@ -149,27 +149,27 @@ export function hostedPaymentState(access: HostedAccessStatus | null, paymentHis
   }
   if (access?.payment) {
     return {
-      tone: "text-eve-accent border-eve-accent/40 bg-eve-accent/10",
+      tone: "bg-eve-accent/10 text-eve-accent",
       title: "Waiting for payment",
       body: `Send the exact ISK amount to the receiver. If EVE shows a Reason / Description field, paste the optional code too. ${WALLET_SETTLEMENT_COPY}`,
     };
   }
   if (latest === "matched") {
     return {
-      tone: "text-eve-success border-eve-success/40 bg-eve-success/10",
+      tone: "text-profit bg-profit/10",
       title: "Payment found",
       body: "The payment was matched. Refresh status if the subscription state has not updated yet.",
     };
   }
   if (latest === "underpaid" || latest === "expired" || latest === "unmatched" || latest === "sender_mismatch" || latest === "receiver_mismatch") {
     return {
-      tone: "text-eve-error border-eve-error/40 bg-eve-error/10",
+      tone: "text-loss bg-loss/10",
       title: "Payment needs review",
       body: paymentHistoryHint(latest) || "The latest payment attempt could not be activated automatically. Check payment history or contact support.",
     };
   }
   return {
-    tone: "text-eve-dim border-eve-border bg-eve-dark/55",
+    tone: "text-fg-tertiary bg-surface-2/55",
     title: "Choose a plan",
     body: "Choose a plan first. A pending payment is created only after you confirm the selected plan.",
   };
@@ -349,7 +349,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
     <button
       type="button"
       onClick={() => { void copyText(key, value, copyMode); }}
-      className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap border border-eve-border bg-eve-dark/75 px-3 py-1.5 text-[10px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent"
+      className="inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-surface-2/60 px-3 py-1.5 text-[11px] text-fg-tertiary hover:border-eve-accent/60 hover:text-eve-accent"
     >
       {copiedKey === key ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
       {copiedKey === key ? "Copied" : label}
@@ -367,16 +367,16 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
     strong = false,
     onValueClick?: () => void,
   ) => {
-    const valueClass = `mt-1 block max-w-full text-left ${strong ? "font-mono text-xl font-semibold text-eve-accent" : "text-sm text-eve-text"} ${
+    const valueClass = `mt-1 block max-w-full text-left ${strong ? "tabular-nums text-xl font-semibold text-eve-accent" : "text-sm text-fg"} ${
       onValueClick ? "hover:text-eve-accent/80" : ""
     }`;
     const valueContent = <span className="break-words leading-relaxed">{value}</span>;
 
     return (
-      <div className="min-w-0 max-w-full overflow-hidden border border-eve-border/65 bg-eve-dark/45 p-3">
+      <div className="min-w-0 max-w-full overflow-hidden rounded-md bg-surface-2/60 p-3">
         <div className="flex min-w-0 flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1 basis-60">
-            <div className="text-[10px] text-eve-dim">
+            <div className="text-[11px] text-fg-tertiary">
               {step}. {title}
             </div>
             {onValueClick ? (
@@ -386,7 +386,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
             ) : (
               <div className={valueClass}>{valueContent}</div>
             )}
-            {hint && <div className="mt-1 text-xs leading-relaxed text-eve-dim">{hint}</div>}
+            {hint && <div className="mt-1 text-xs leading-relaxed text-fg-tertiary">{hint}</div>}
           </div>
           <div className="max-w-full shrink-0">{renderCopyButton(key, "Copy", copyValue, copyMode)}</div>
         </div>
@@ -397,16 +397,16 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
   const renderPlanPicker = (title = "Choose a plan", intro = "Pick a tariff to generate a fresh ISK payment request.") => (
     <div className="space-y-3">
       <div>
-        <div className="text-[10px] text-eve-dim">{title}</div>
-        <div className="mt-1 text-xs text-eve-dim">{intro}</div>
+        <div className="text-[11px] text-fg-tertiary">{title}</div>
+        <div className="mt-1 text-xs text-fg-tertiary">{intro}</div>
       </div>
       {payment && (
-        <div className="border border-eve-accent/35 bg-eve-accent/10 px-3 py-2 text-xs text-eve-accent">
+        <div className="rounded-[10px] bg-eve-accent/10 px-3 py-2 text-xs text-eve-accent">
           No payment request is created when you click a plan. Select a plan first, then confirm with the button below.
         </div>
       )}
       {planOffers.length === 0 ? (
-        <div className="text-eve-dim">No plans are available right now.</div>
+        <div className="text-fg-tertiary">No plans are available right now.</div>
       ) : (
         <>
           <div className="grid gap-2">
@@ -424,18 +424,18 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   disabled={requestingPlan !== null}
                   className={`w-full border px-3 py-2 text-left transition-colors disabled:opacity-50 ${
                     selected
-                      ? "border-eve-accent bg-eve-accent/15"
-                      : "border-eve-border bg-eve-dark/65 hover:border-eve-accent/60 hover:bg-eve-accent/10"
+                      ? "bg-eve-accent/15"
+                      : "border-eve-border bg-surface-2/65 hover:border-eve-accent/60 hover:bg-eve-accent/10"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-semibold text-eve-text">{plan.name}</span>
-                    <span className="font-mono text-eve-accent">{formatIsk(plan.price_isk)} ISK</span>
+                    <span className="font-semibold text-fg">{plan.name}</span>
+                    <span className="tabular-nums text-eve-accent">{formatIsk(plan.price_isk)} ISK</span>
                   </div>
-                  <div className="mt-1 text-xs text-eve-dim">{planLimitSummary(plan)}</div>
+                  <div className="mt-1 text-xs text-fg-tertiary">{planLimitSummary(plan)}</div>
                   <div className="mt-1 flex flex-wrap gap-2 text-[10px]">
                     {selected && <span className="text-eve-accent">Selected, not pending yet</span>}
-                    {hasPendingRequest && <span className="text-eve-dim">Current pending request</span>}
+                    {hasPendingRequest && <span className="text-fg-tertiary">Current pending request</span>}
                   </div>
                 </button>
               );
@@ -457,28 +457,28 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
           </button>
         </>
       )}
-      {paymentError && <div className="border border-eve-error/40 bg-eve-error/10 px-3 py-2 text-xs text-eve-error">{paymentError}</div>}
+      {paymentError && <div className="bg-loss/10 px-3 py-2 text-xs text-loss">{paymentError}</div>}
     </div>
   );
 
   if (loading && !access) {
-    return <div className="flex h-full items-center justify-center text-eve-dim">Loading access...</div>;
+    return <div className="flex h-full items-center justify-center text-fg-tertiary">Loading access...</div>;
   }
 
   return (
     <div className="space-y-4 text-sm">
       <div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <section className="min-w-0 border border-eve-border bg-eve-panel/65 p-4">
+        <section className="min-w-0 rounded-[10px] bg-surface-1 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="text-[10px] text-eve-dim">Current access</div>
+              <div className="text-[11px] text-fg-tertiary">Current access</div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="text-2xl font-semibold text-eve-text">{access?.plan.name ?? "Unknown"}</span>
-                <span className={`rounded-sm border px-2 py-0.5 text-[10px] ${statusTone(access?.status)}`}>
+                <span className="text-2xl font-semibold text-fg">{access?.plan.name ?? "Unknown"}</span>
+                <span className={`rounded-md border px-2 py-0.5 text-[10px] ${statusTone(access?.status)}`}>
                   {access?.status ?? "unknown"}
                 </span>
                 {!access?.hosted && (
-                  <span className="rounded-sm border border-eve-border bg-eve-dark px-2 py-0.5 text-[10px] text-eve-dim">
+                  <span className="rounded-md bg-surface-2/60 px-2 py-0.5 text-[11px] text-fg-tertiary">
                     local
                   </span>
                 )}
@@ -488,47 +488,47 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               type="button"
               onClick={onReload}
               disabled={loading}
-              className="border border-eve-border bg-eve-dark px-3 py-1.5 text-[11px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
+              className="rounded-md bg-surface-2/60 px-3 py-1.5 text-[11px] text-fg-tertiary hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
             >
               {refreshLabel}
             </button>
           </div>
 
-          {error && <div className="mt-3 border border-eve-error/40 bg-eve-error/10 px-3 py-2 text-eve-error">{error}</div>}
-          {access?.message && <div className="mt-3 text-eve-dim">{access.message}</div>}
-          {lastCheckedAt && <div className="mt-3 text-xs text-eve-dim">Last checked {formatDate(lastCheckedAt)}</div>}
-          <div className={`mt-4 border px-3 py-2 ${state.tone}`}>
+          {error && <div className="mt-3 bg-loss/10 px-3 py-2 text-loss">{error}</div>}
+          {access?.message && <div className="mt-3 text-fg-tertiary">{access.message}</div>}
+          {lastCheckedAt && <div className="mt-3 text-xs text-fg-tertiary">Last checked {formatDate(lastCheckedAt)}</div>}
+          <div className={`mt-4 rounded-[10px] px-3 py-2 ${state.tone}`}>
             <div className="text-xs font-semibold">{state.title}</div>
             <div className="mt-1 text-xs opacity-85">{state.body}</div>
           </div>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="border border-eve-border/70 bg-eve-dark/45 p-3">
-              <div className="text-[10px] text-eve-dim">Expires</div>
-              <div className="mt-1 text-eve-text">{formatDate(access?.plan.expires_at)}</div>
+            <div className="rounded-md bg-surface-2/60 p-3">
+              <div className="text-[11px] text-fg-tertiary">Expires</div>
+              <div className="mt-1 text-fg">{formatDate(access?.plan.expires_at)}</div>
             </div>
-            <div className="border border-eve-border/70 bg-eve-dark/45 p-3">
-              <div className="text-[10px] text-eve-dim">Renews</div>
-              <div className="mt-1 text-eve-text">{formatDate(access?.plan.renews_at)}</div>
+            <div className="rounded-md bg-surface-2/60 p-3">
+              <div className="text-[11px] text-fg-tertiary">Renews</div>
+              <div className="mt-1 text-fg">{formatDate(access?.plan.renews_at)}</div>
             </div>
           </div>
         </section>
 
-        <section className="min-w-0 border border-eve-border bg-eve-panel/65 p-4">
+        <section className="min-w-0 rounded-[10px] bg-surface-1 p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-[10px] text-eve-dim">Payment</div>
+            <div className="text-[11px] text-fg-tertiary">Payment</div>
             <button
               type="button"
               onClick={onReload}
               disabled={loading}
-              className="border border-eve-border bg-eve-dark px-2.5 py-1 text-[10px] text-eve-dim hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
+              className="rounded-md bg-surface-2/60 px-2.5 py-1 text-[11px] text-fg-tertiary hover:border-eve-accent/60 hover:text-eve-accent disabled:opacity-50"
             >
               {refreshStatusLabel}
             </button>
           </div>
           {payment && !showPlanPicker ? (
             <div className="mt-3 space-y-3">
-              <div className="flex flex-col gap-2 border border-eve-accent/35 bg-eve-accent/10 px-3 py-2 text-xs text-eve-accent md:flex-row md:items-center md:justify-between">
+              <div className="flex flex-col gap-2 rounded-[10px] bg-eve-accent/10 px-3 py-2 text-xs text-eve-accent md:flex-row md:items-center md:justify-between">
                 <div className="flex min-w-0 items-start gap-2">
                   <Clock3 className="h-4 w-4 shrink-0" />
                   <span className="leading-relaxed">
@@ -538,10 +538,10 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                     {WALLET_SETTLEMENT_COPY}
                   </span>
                 </div>
-                <span className={`shrink-0 font-semibold ${paymentExpired ? "text-eve-error" : "text-eve-accent"}`}>{pendingCountdown}</span>
+                <span className={`shrink-0 font-semibold ${paymentExpired ? "text-loss" : "text-eve-accent"}`}>{pendingCountdown}</span>
               </div>
 
-              <div className="min-w-0 space-y-2 border border-eve-border/70 bg-eve-dark/35 p-3">
+              <div className="min-w-0 space-y-2 rounded-md bg-surface-2/60 p-3">
                 {renderPaymentDetail(
                   "receiver",
                   "1",
@@ -572,7 +572,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   false,
                   copyPaymentCode,
                 )}
-                <div className="border border-eve-accent/25 bg-eve-accent/10 px-3 py-2 text-xs leading-relaxed text-eve-dim">
+                <div className="rounded-[10px] bg-eve-accent/10 px-3 py-2 text-xs leading-relaxed text-fg-tertiary">
                   Send ISK once. The optional code helps support, but automatic activation can still match by sender, exact amount, and wallet journal time.
                 </div>
               </div>
@@ -582,7 +582,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={() => { void markPaymentSent(); }}
                   disabled={Boolean(sentMarkedAt) || markingSentPayment}
-                  className="inline-flex items-center gap-1.5 border border-eve-success/45 bg-eve-success/10 px-3 py-2 text-xs text-eve-success hover:bg-eve-success/15 disabled:opacity-70"
+                  className="inline-flex items-center gap-1.5 bg-profit/10 px-3 py-2 text-xs text-profit hover:bg-profit/15 disabled:opacity-70"
                 >
                   {sentMarkedAt ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
                   {sentMarkedAt ? "ISK marked sent" : markingSentPayment ? "Marking..." : "I sent ISK"}
@@ -590,7 +590,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                 <button
                   type="button"
                   onClick={copyPaymentInstructions}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-2/60 px-3 py-2 text-xs text-fg-tertiary hover:border-eve-accent/50 hover:text-eve-accent"
                 >
                   {copiedKey === "all" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   <span className="truncate">{copiedKey === "all" ? "Copied instructions" : "Copy full instructions"}</span>
@@ -599,7 +599,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={onReload}
                   disabled={loading}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-2/60 px-3 py-2 text-xs text-fg-tertiary hover:border-eve-accent/50 hover:text-eve-accent"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span className="truncate">{refreshStatusLabel}</span>
@@ -607,7 +607,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                 <button
                   type="button"
                   onClick={() => setShowPlanPicker(true)}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-2 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-surface-2/60 px-3 py-2 text-xs text-fg-tertiary hover:border-eve-accent/50 hover:text-eve-accent disabled:opacity-50"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span className="truncate">Choose another plan</span>
@@ -616,14 +616,14 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                   type="button"
                   onClick={() => { void cancelPaymentRequest(); }}
                   disabled={cancelingPayment}
-                  className="inline-flex max-w-full items-center gap-1.5 border border-eve-error/45 bg-eve-error/10 px-3 py-2 text-xs text-eve-error hover:bg-eve-error/15 disabled:opacity-50"
+                  className="inline-flex max-w-full items-center gap-1.5 bg-loss/10 px-3 py-2 text-xs text-loss hover:bg-loss/15 disabled:opacity-50"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span className="truncate">{cancelingPayment ? "Canceling..." : "Cancel pending"}</span>
                 </button>
               </div>
-              {paymentError && <div className="border border-eve-error/40 bg-eve-error/10 px-3 py-2 text-xs text-eve-error">{paymentError}</div>}
-              <div className="text-xs leading-relaxed text-eve-dim">
+              {paymentError && <div className="bg-loss/10 px-3 py-2 text-xs text-loss">{paymentError}</div>}
+              <div className="text-xs leading-relaxed text-fg-tertiary">
                 Send the transfer before {formatDate(payment.expires_at)}. It can still activate later if ESI reports a wallet journal timestamp before expiry. {WALLET_SETTLEMENT_COPY}
                 {sentMarkedAt ? ` Marked sent locally at ${formatDate(sentMarkedAt)}.` : ""}
               </div>
@@ -633,7 +633,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
               <button
                 type="button"
                 onClick={() => setShowPlanPicker(false)}
-                className="inline-flex items-center gap-1.5 border border-eve-border bg-eve-dark/70 px-3 py-1.5 text-xs text-eve-dim hover:border-eve-accent/50 hover:text-eve-accent"
+                className="inline-flex items-center gap-1.5 rounded-md bg-surface-2/60 px-3 py-1.5 text-xs text-fg-tertiary hover:border-eve-accent/50 hover:text-eve-accent"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to current payment
@@ -642,7 +642,7 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
             </div>
           ) : isPaidAccessActive ? (
             <div className="mt-3 space-y-3">
-              <div className="border border-eve-success/35 bg-eve-success/10 px-3 py-2 text-xs text-eve-success">
+              <div className="bg-profit/10 px-3 py-2 text-xs text-profit">
                 No pending payment. Current hosted access is active.
               </div>
               {renderPlanPicker("Extend or change plan", "Select a tariff, then press the confirmation button to create a payment request.")}
@@ -650,22 +650,22 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
           ) : planOffers.length > 0 ? (
             <div className="mt-3">{renderPlanPicker("Choose a plan", "Select a tariff, then press the confirmation button to create a payment request.")}</div>
           ) : (
-            <div className="mt-3 text-eve-dim">No pending payment request.</div>
+            <div className="mt-3 text-fg-tertiary">No pending payment request.</div>
           )}
         </section>
       </div>
 
-      <section className="border border-eve-border bg-eve-panel/65 p-4">
+      <section className="rounded-[10px] bg-surface-1 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-[10px] text-eve-dim">Payment history</div>
-          {paymentHistory.length > 0 && <div className="text-xs text-eve-dim">latest {paymentHistory.length}</div>}
+          <div className="text-[11px] text-fg-tertiary">Payment history</div>
+          {paymentHistory.length > 0 && <div className="text-xs text-fg-tertiary">latest {paymentHistory.length}</div>}
         </div>
         {paymentHistory.length === 0 ? (
-          <div className="mt-3 text-eve-dim">No payment attempts yet.</div>
+          <div className="mt-3 text-fg-tertiary">No payment attempts yet.</div>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="min-w-full text-left text-xs">
-              <thead className="border-b border-eve-border text-[10px] text-eve-dim">
+              <thead className="border-b border-eve-border text-[11px] text-fg-tertiary">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Status</th>
                   <th className="py-2 pr-3 font-medium">Plan</th>
@@ -681,32 +681,32 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
                 {paymentHistory.map((row) => {
                   const delta = paymentDelta(row);
                   return (
-                    <tr key={`${row.code}-${row.created_at}`} className="border-b border-eve-border/55">
+                    <tr key={`${row.code}-${row.created_at}`} className="border-b border-eve-border/40">
                       <td className="py-2 pr-3">
-                        <span className={`inline-flex rounded-sm border px-2 py-0.5 ${paymentStatusTone(row.status)}`}>
+                        <span className={`inline-flex rounded-md border px-2 py-0.5 ${paymentStatusTone(row.status)}`}>
                           {formatStatus(row.status)}
                         </span>
                       </td>
-                      <td className="py-2 pr-3 font-semibold text-eve-text">{row.plan_id}</td>
-                      <td className="py-2 pr-3 font-mono text-eve-accent">{formatIsk(row.amount_isk)} ISK</td>
-                      <td className="py-2 pr-3 font-mono">
+                      <td className="py-2 pr-3 font-semibold text-fg">{row.plan_id}</td>
+                      <td className="py-2 pr-3 tabular-nums text-eve-accent">{formatIsk(row.amount_isk)} ISK</td>
+                      <td className="py-2 pr-3 tabular-nums">
                         {row.matched_amount_isk ? (
                           <div className="space-y-0.5">
-                            <div className="text-eve-text">{formatIsk(row.matched_amount_isk)} ISK</div>
+                            <div className="text-fg">{formatIsk(row.matched_amount_isk)} ISK</div>
                             {delta !== 0 && (
-                              <div className={delta && delta > 0 ? "text-eve-success" : "text-eve-error"}>
+                              <div className={delta && delta > 0 ? "text-profit" : "text-loss"}>
                                 {delta && delta > 0 ? "+" : ""}{formatIsk(delta ?? 0)} ISK
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-eve-dim">-</span>
+                          <span className="text-fg-tertiary">-</span>
                         )}
                       </td>
-                      <td className="py-2 pr-3 font-mono text-eve-text">{row.code}</td>
-                      <td className="py-2 pr-3 text-eve-dim">{formatDate(row.created_at)}</td>
-                      <td className="py-2 pr-3 text-eve-dim">{row.matched_at ? formatDate(row.matched_at) : "-"}</td>
-                      <td className="py-2 pr-3 text-eve-dim">{row.note || paymentHistoryHint(row.status) || "-"}</td>
+                      <td className="py-2 pr-3 tabular-nums text-fg">{row.code}</td>
+                      <td className="py-2 pr-3 text-fg-tertiary">{formatDate(row.created_at)}</td>
+                      <td className="py-2 pr-3 text-fg-tertiary">{row.matched_at ? formatDate(row.matched_at) : "-"}</td>
+                      <td className="py-2 pr-3 text-fg-tertiary">{row.note || paymentHistoryHint(row.status) || "-"}</td>
                     </tr>
                   );
                 })}
@@ -717,26 +717,26 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
       </section>
 
       <div className="grid gap-3 lg:grid-cols-[1fr_1fr]">
-        <section className="border border-eve-border bg-eve-panel/65 p-4">
-          <div className="text-[10px] text-eve-dim">Usage</div>
+        <section className="rounded-[10px] bg-surface-1 p-4">
+          <div className="text-[11px] text-fg-tertiary">Usage</div>
           <div className="mt-3 space-y-3">
-            {usageEntries.length === 0 && <div className="text-eve-dim">No usage counters.</div>}
+            {usageEntries.length === 0 && <div className="text-fg-tertiary">No usage counters.</div>}
             {usageEntries.map(([key, usage]) => {
               const limit = usage.limit ?? null;
               const remaining = usage.remaining ?? null;
               const pct = limit && limit > 0 ? Math.min(100, Math.max(0, (usage.used / limit) * 100)) : 0;
               return (
-                <div key={key} className="border border-eve-border/70 bg-eve-dark/45 p-3">
+                <div key={key} className="rounded-md bg-surface-2/60 p-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-eve-dim">{key}</span>
-                    <span className="text-eve-text">
+                    <span className="text-fg-tertiary">{key}</span>
+                    <span className="text-fg">
                       {usage.used} / {limit ?? "unlimited"}
                     </span>
                   </div>
-                  <div className="mt-2 h-1.5 bg-eve-dark">
+                  <div className="mt-2 h-1.5 bg-surface-2">
                     <div className="h-full bg-eve-accent" style={{ width: `${pct}%` }} />
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-eve-dim">
+                  <div className="mt-2 flex justify-between text-xs text-fg-tertiary">
                     <span>{usage.window}</span>
                     <span>{remaining == null ? "unlimited" : `${remaining} left`}</span>
                   </div>
@@ -746,12 +746,12 @@ export function HostedAccessTab({ access, loading, error, lastCheckedAt, onReloa
           </div>
         </section>
 
-        <section className="border border-eve-border bg-eve-panel/65 p-4">
-          <div className="text-[10px] text-eve-dim">Enabled features</div>
+        <section className="rounded-[10px] bg-surface-1 p-4">
+          <div className="text-[11px] text-fg-tertiary">Enabled features</div>
           <div className="mt-3 flex flex-wrap gap-2">
-            {featureEntries.length === 0 && <div className="text-eve-dim">No feature flags.</div>}
+            {featureEntries.length === 0 && <div className="text-fg-tertiary">No feature flags.</div>}
             {featureEntries.map(([feature]) => (
-              <span key={feature} className="border border-eve-border bg-eve-dark px-2 py-1 text-xs text-eve-text">
+              <span key={feature} className="rounded-md bg-surface-2/60 px-2 py-1 text-xs text-fg">
                 {feature.replace(/_/g, " ")}
               </span>
             ))}

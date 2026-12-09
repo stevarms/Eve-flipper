@@ -71,7 +71,7 @@ export function ProfitPill({ isLoggedIn, onOpen, refreshKey }: Props) {
   if (!isLoggedIn) return null;
 
   const value = totals?.combined_pnl ?? 0;
-  const tone = value >= 0 ? "text-eve-profit border-eve-profit/40" : "text-eve-error border-eve-error/40";
+  const tone = value >= 0 ? "text-profit border-profit/40" : "text-loss border-loss/40";
   const tradingPart = totals ? formatIskSigned(totals.trading_pnl) : "…";
   const mfgPart = totals ? formatIskSigned(totals.manufacturing_pnl) : "…";
   const title = totals
@@ -86,7 +86,7 @@ export function ProfitPill({ isLoggedIn, onOpen, refreshKey }: Props) {
       type="button"
       onClick={onOpen}
       title={title}
-      className={`inline-flex items-center gap-1.5 h-9 px-2 rounded-sm border bg-eve-panel hover:bg-eve-accent/5 transition-colors ${tone}`}
+      className={`inline-flex items-center gap-1.5 h-9 px-2 rounded-md border bg-surface-1 hover:bg-eve-accent/5 transition-colors ${tone}`}
       aria-label={t("profitPillAria")}
     >
       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -94,8 +94,8 @@ export function ProfitPill({ isLoggedIn, onOpen, refreshKey }: Props) {
         <polyline points="14 7 21 7 21 14" />
       </svg>
       <span className="flex items-baseline gap-1 text-[11px]">
-        <span className="text-eve-dim">{t("profitPill30d")}</span>
-        <span className="font-mono font-semibold">
+        <span className="text-fg-tertiary">{t("profitPill30d")}</span>
+        <span className="tabular-nums font-semibold">
           {loading && !totals ? "…" : formatIskSigned(value)}
         </span>
       </span>

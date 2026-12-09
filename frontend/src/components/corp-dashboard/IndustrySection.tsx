@@ -85,10 +85,10 @@ export function IndustrySection({
 
   const statusColor = (s: string) => {
     if (s === "active") return "bg-blue-500/20 text-blue-400 border-blue-500/30";
-    if (s === "delivered") return "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
-    if (s === "cancelled") return "bg-red-500/20 text-red-400 border-red-500/30";
-    if (s === "ready") return "bg-amber-500/20 text-amber-400 border-amber-500/30";
-    return "bg-eve-dim/20 text-eve-dim border-eve-dim/30";
+    if (s === "delivered") return "bg-profit/20 text-profit";
+    if (s === "cancelled") return "bg-loss/20 text-loss";
+    if (s === "ready") return "bg-warn/20 text-warn border-warn/30";
+    return "bg-eve-dim/20 text-fg-tertiary border-eve-dim/30";
   };
 
   return (
@@ -96,17 +96,17 @@ export function IndustrySection({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <KpiCard label={t("corpActiveJobs")} value={String(ind.active_jobs)} color="text-eve-accent" />
         <KpiCard label={t("corpCompletedJobs")} value={String(ind.completed_jobs_30d)} />
-        <KpiCard label="Production Value" value={`${formatIsk(ind.production_value)} ISK`} color="text-eve-profit" />
+        <KpiCard label="Production Value" value={`${formatIsk(ind.production_value)} ISK`} color="text-profit" />
       </div>
 
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-3">
         <DateRangeSelector value={days} onChange={setDays} t={t} />
-        <select value={activityFilter} onChange={e => setActivityFilter(e.target.value)} className="px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text">
+        <select value={activityFilter} onChange={e => setActivityFilter(e.target.value)} className="px-2 py-1 text-xs bg-surface-2 rounded-md text-fg">
           <option value="all">{t("corpAllActivities")}</option>
           {activities.map(a => <option key={a} value={a}>{a.replace(/_/g, " ")}</option>)}
         </select>
-        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-eve-dark border border-eve-border rounded-sm text-eve-text placeholder:text-eve-dim/50 w-48 focus:border-eve-accent outline-none" />
+        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder={t("corpSearch")} className="px-2 py-1 text-xs bg-surface-2 rounded-md text-fg placeholder:text-fg-tertiary/50 w-48 focus:border-eve-accent outline-none" />
         <CsvExportButton data={filtered} filename="corp_industry" headers={["product_name","installer_name","activity","runs","status","location_name","start_date","end_date"]} t={t} />
       </div>
 
@@ -121,14 +121,14 @@ export function IndustrySection({
       )}
 
       {/* Jobs table */}
-      <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-        <div className="text-[10px] text-eve-dim mb-3">{t("corpIndustry")} ({filtered.length})</div>
+      <div className="bg-surface-1 rounded-[10px] p-4">
+        <div className="text-[11px] text-fg-tertiary mb-3">{t("corpIndustry")} ({filtered.length})</div>
         {loading ? (
           <LoadingBlock />
         ) : (
-          <div className="border border-eve-border rounded-sm overflow-hidden max-h-[500px] overflow-y-auto">
+          <div className="rounded-[10px] bg-surface-1 overflow-hidden max-h-[500px] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-eve-panel sticky top-0 text-eve-dim">
+              <thead className="bg-surface-1 sticky top-0 text-fg-tertiary">
                 <tr>
                   <SortHeader label={t("corpProduct")} field="product" />
                   <SortHeader label={t("corpInstaller")} field="installer" />
@@ -141,7 +141,7 @@ export function IndustrySection({
               </thead>
               <tbody>
                 {filtered.map(j => (
-                  <tr key={j.job_id} className="group border-t border-eve-border/30 hover:bg-eve-panel/50">
+                  <tr key={j.job_id} className="group border-t border-eve-border/40 hover:bg-surface-2/70">
                     <td className="px-2 py-1.5">
                       <ItemRef
                         typeId={j.product_type_id}
@@ -153,14 +153,14 @@ export function IndustrySection({
                         marketLabel={t("openMarketHint")}
                       />
                     </td>
-                    <td className="px-2 py-1.5 text-eve-dim">{j.installer_name}</td>
-                    <td className="px-2 py-1.5 text-eve-dim capitalize">{j.activity.replace(/_/g, " ")}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary">{j.installer_name}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary capitalize">{j.activity.replace(/_/g, " ")}</td>
                     <td className="px-2 py-1.5 text-eve-accent text-right">{j.runs}</td>
                     <td className="px-2 py-1.5">
-                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm border ${statusColor(j.status)}`}>{j.status}</span>
+                      <span className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${statusColor(j.status)}`}>{j.status}</span>
                     </td>
-                    <td className="px-2 py-1.5 text-eve-dim max-w-[140px] truncate" title={j.location_name}>{j.location_name}</td>
-                    <td className="px-2 py-1.5 text-eve-dim whitespace-nowrap">{j.end_date?.slice(0, 10)}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary max-w-[140px] truncate" title={j.location_name}>{j.location_name}</td>
+                    <td className="px-2 py-1.5 text-fg-tertiary whitespace-nowrap">{j.end_date?.slice(0, 10)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -171,11 +171,11 @@ export function IndustrySection({
 
       {/* Top Products */}
       {ind.top_products && ind.top_products.length > 0 && (
-        <div className="bg-eve-panel border border-eve-border rounded-sm p-4">
-          <div className="text-[10px] text-eve-dim mb-3">{t("corpTopProducts")}</div>
+        <div className="bg-surface-1 rounded-[10px] p-4">
+          <div className="text-[11px] text-fg-tertiary mb-3">{t("corpTopProducts")}</div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {ind.top_products.slice(0, 10).map((p) => (
-              <div key={p.type_id} className="group bg-eve-dark/50 border border-eve-border/50 rounded-sm p-3">
+              <div key={p.type_id} className="group bg-surface-2 rounded-md p-3">
                 <div className="mb-1">
                   <ItemRef
                     typeId={p.type_id}
@@ -188,8 +188,8 @@ export function IndustrySection({
                   />
                 </div>
                 <div className="text-xs text-eve-accent font-bold">{p.runs} runs</div>
-                <div className="text-[10px] text-eve-dim">{p.jobs} jobs</div>
-                {p.estimated_isk ? <div className="text-[10px] text-eve-profit font-mono">{formatIsk(p.estimated_isk)} ISK</div> : null}
+                <div className="text-[11px] text-fg-tertiary">{p.jobs} jobs</div>
+                {p.estimated_isk ? <div className="text-[10px] text-profit tabular-nums">{formatIsk(p.estimated_isk)} ISK</div> : null}
               </div>
             ))}
           </div>

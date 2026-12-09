@@ -97,8 +97,8 @@ export function OrdersPill({ isLoggedIn, onOpen, refreshKey }: Props) {
     (summary?.needs_review ?? 0);
   const tone =
     needAction > 0
-      ? "text-amber-400 border-amber-400/40"
-      : "text-eve-dim border-eve-border";
+      ? "text-warn border-warn/40"
+      : "text-fg-tertiary border-eve-border";
   const label =
     loading && !summary
       ? "…"
@@ -117,7 +117,7 @@ export function OrdersPill({ isLoggedIn, onOpen, refreshKey }: Props) {
       type="button"
       onClick={onOpen}
       title={title}
-      className={`inline-flex items-center gap-1.5 h-9 px-2 rounded-sm border bg-eve-panel hover:bg-eve-accent/5 transition-colors ${tone}`}
+      className={`inline-flex items-center gap-1.5 h-9 px-2 rounded-md border bg-surface-1 hover:bg-eve-accent/5 transition-colors ${tone}`}
       aria-label={t("ordersPillAria")}
     >
       <svg
@@ -131,10 +131,10 @@ export function OrdersPill({ isLoggedIn, onOpen, refreshKey }: Props) {
         <path d="M3 6h18M3 12h18M3 18h18" />
       </svg>
       <span className="flex items-baseline gap-1 text-[11px]">
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           {t("ordersPillLabel")}
         </span>
-        <span className="font-mono font-semibold">{label}</span>
+        <span className="tabular-nums font-semibold">{label}</span>
       </span>
     </button>
   );

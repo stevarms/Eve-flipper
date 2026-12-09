@@ -34,7 +34,7 @@ export function AccumulatePanel({
   const top = rows.slice(0, TOP_N);
 
   return (
-    <section className="rounded-sm border border-eve-border bg-surface-1">
+    <section className="rounded-md border border-eve-border bg-surface-1">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-eve-border px-3 py-2">
         <h2 className="font-ui text-t-body font-medium text-fg">
           {t("todayAccumTitle", { n: String(rows.length) })}

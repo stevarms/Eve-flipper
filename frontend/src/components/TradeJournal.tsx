@@ -781,7 +781,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
             series.push({
               key: "trading",
               label: t("journalChartSeriesTrading"),
-              colorClass: "text-emerald-400",
+              colorClass: "text-profit",
               data: chartData.trading,
             });
           if (source === "" || source === "manufacture")
@@ -1274,7 +1274,7 @@ function LotsDrawer({
                             <span
                               className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
                                 l.source === "trade"
-                                  ? "bg-emerald-500/15 text-emerald-300"
+                                  ? "bg-profit/15 text-profit"
                                   : l.source === "manufacture"
                                     ? "bg-violet-500/15 text-violet-300"
                                     : "bg-surface-2 text-fg-tertiary"
@@ -1329,7 +1329,7 @@ function LotsDrawer({
                               <button
                                 type="button"
                                 onClick={() => void openLinkPicker(m.job_id)}
-                                className="text-[11px] px-1.5 py-0.5 rounded-md border border-eve-accent/50 bg-eve-accent/10 text-eve-accent hover:bg-eve-accent/20"
+                                className="text-[11px] px-1.5 py-0.5 rounded-md border bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25"
                               >
                                 {t("journalLinkToPlanner")}
                               </button>

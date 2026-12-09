@@ -424,12 +424,12 @@ function riskTextClass(level: string, score: number) {
 function actionBadgeClass(action: string) {
   switch (action) {
     case "increase":
-      return "bg-emerald-500/10 border-emerald-500/25 text-emerald-300";
+      return "bg-profit/10 border-profit/25 text-emerald-300";
     case "reduce":
     case "liquidate":
-      return "bg-red-500/10 border-red-500/25 text-red-300";
+      return "bg-loss/10 border-loss/25 text-red-300";
     case "pause_buy":
-      return "bg-amber-500/10 border-amber-500/25 text-warn";
+      return "bg-warn/10 border-warn/25 text-warn";
     default:
       return "bg-surface-2 border-eve-border text-fg-tertiary";
   }
@@ -605,11 +605,11 @@ function CorrelationMatrix({ assets, matrix }: { assets: AssetStats[]; matrix: n
   const cellSize = Math.min(28, Math.floor(600 / assets.length));
 
   const corrColor = (v: number) => {
-    if (v >= 0.5) return "bg-emerald-500/80";
-    if (v >= 0.2) return "bg-emerald-500/40";
+    if (v >= 0.5) return "bg-profit/80";
+    if (v >= 0.2) return "bg-profit/40";
     if (v >= -0.2) return "bg-eve-dim/20";
-    if (v >= -0.5) return "bg-red-500/40";
-    return "bg-red-500/80";
+    if (v >= -0.5) return "bg-loss/40";
+    return "bg-loss/80";
   };
 
   return (
@@ -763,11 +763,11 @@ function SuggestionsPanel({
             key={s.type_id}
             className={`group flex items-center gap-3 px-3 py-2 rounded-md border text-xs ${
               isIncrease
-                ? "bg-emerald-500/5 border-emerald-500/20"
-                : "bg-red-500/5 border-red-500/20"
+                ? "bg-profit/5 border-profit/20"
+                : "bg-loss/5 border-loss/20"
             }`}
           >
-            <span className={`text-[10px] font-bold ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`text-[10px] font-bold ${isIncrease ? "text-profit" : "text-loss"}`}>
               {isIncrease ? t("optIncrease") : t("optDecrease")}
             </span>
             <ItemRef
@@ -783,7 +783,7 @@ function SuggestionsPanel({
             <span className="text-fg-tertiary">
               {s.current_pct.toFixed(1)}% → {s.optimal_pct.toFixed(1)}%
             </span>
-            <span className={`tabular-nums ${isIncrease ? "text-emerald-400" : "text-red-400"}`}>
+            <span className={`tabular-nums ${isIncrease ? "text-profit" : "text-loss"}`}>
               {s.delta_pct >= 0 ? "+" : ""}{s.delta_pct.toFixed(1)}%
             </span>
             {s.reason && (

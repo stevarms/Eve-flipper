@@ -47,13 +47,13 @@ export function IndustryJobsProjectHeader({
           value={newLedgerProjectName}
           onChange={(e) => setNewLedgerProjectName(e.target.value)}
           placeholder={t("industryLedgerNewProjectPlaceholder")}
-          className="w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text
+          className="w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg
                    focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 transition-colors"
         />
         <select
           value={newLedgerProjectStrategy}
           onChange={(e) => setNewLedgerProjectStrategy(e.target.value as "conservative" | "balanced" | "aggressive")}
-          className="px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text focus:outline-none focus:border-eve-accent"
+          className="px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg focus:outline-none focus:border-eve-accent"
         >
           <option value="conservative">{t("industryLedgerStrategyConservative")}</option>
           <option value="balanced">{t("industryLedgerStrategyBalanced")}</option>
@@ -63,14 +63,14 @@ export function IndustryJobsProjectHeader({
           type="button"
           onClick={() => { void handleCreateLedgerProject(); }}
           disabled={creatingLedgerProject || !newLedgerProjectName.trim()}
-          className="px-3 py-1.5 rounded-sm text-xs font-semibold border border-eve-border text-eve-accent hover:border-eve-accent/40 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 rounded-md text-xs font-semibold border border-eve-border text-eve-accent hover:border-eve-accent/40 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {creatingLedgerProject ? t("industryLedgerCreatingProject") : t("industryLedgerCreateProject")}
         </button>
         <button
           type="button"
           onClick={() => { void refreshLedgerProjects(selectedLedgerProjectId || undefined); }}
-          className="px-3 py-1.5 rounded-sm text-xs font-semibold border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent/40"
+          className="px-3 py-1.5 rounded-md text-xs font-semibold text-fg-secondary hover:bg-surface-2 hover:text-fg"
         >
           {t("refresh")}
         </button>
@@ -80,7 +80,7 @@ export function IndustryJobsProjectHeader({
         <select
           value={selectedLedgerProjectId}
           onChange={(e) => setSelectedLedgerProjectId(Number(e.target.value))}
-          className="w-full px-2 py-1.5 bg-eve-input border border-eve-border rounded-sm text-xs text-eve-text focus:outline-none focus:border-eve-accent"
+          className="w-full px-2 py-1.5 bg-surface-0 border border-eve-border rounded-md text-xs text-fg focus:outline-none focus:border-eve-accent"
         >
           {ledgerProjects.length === 0 && <option value={0}>{t("industryLedgerNoProjects")}</option>}
           {ledgerProjects.map((project) => (
@@ -89,7 +89,7 @@ export function IndustryJobsProjectHeader({
             </option>
           ))}
         </select>
-        <div className="text-[10px] text-eve-dim">
+        <div className="text-[11px] text-fg-tertiary">
           {ledgerLoading
             ? t("industryLedgerLoading")
             : ledgerData
@@ -98,7 +98,7 @@ export function IndustryJobsProjectHeader({
         </div>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-eve-dim">
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-fg-tertiary">
         <span>
           {ledgerSnapshotLoading
             ? t("industryLedgerSnapshotLoading")
@@ -110,7 +110,7 @@ export function IndustryJobsProjectHeader({
           type="button"
           onClick={handleLoadLedgerSnapshotToBuilder}
           disabled={!ledgerSnapshot}
-          className="px-2 py-0.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent hover:border-eve-accent/40 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-2 py-0.5 rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {t("industryLedgerLoadSnapshotToBuilder")}
         </button>

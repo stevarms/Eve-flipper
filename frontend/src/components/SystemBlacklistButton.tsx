@@ -88,8 +88,8 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
         onClick={() => setOpen(true)}
         className={
           compact
-            ? "relative p-1 text-eve-dim hover:text-eve-accent transition-colors"
-            : "h-[34px] px-2.5 rounded-sm border border-eve-border bg-eve-input text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs font-medium"
+            ? "relative p-1 text-fg-tertiary hover:text-eve-accent transition-colors"
+            : "h-[34px] px-2.5 rounded-md border border-eve-border bg-surface-0 text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors text-xs font-medium"
         }
         title={t("systemBlacklistOpen")}
       >
@@ -108,7 +108,7 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
               <path d="M8.8 8.8l6.4 6.4" />
             </svg>
             {selectedCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-[2px] rounded-full bg-eve-accent text-eve-on-accent text-[9px] font-mono leading-[14px] text-center">
+              <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-[2px] rounded-full bg-eve-accent text-eve-on-accent text-[11px] tabular-nums leading-[14px] text-center">
                 {selectedCount > 99 ? "99+" : selectedCount}
               </span>
             )}
@@ -145,32 +145,32 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("systemBlacklistSearch")}
-              className="flex-1 px-3 py-1.5 bg-eve-input border border-eve-border rounded-sm text-eve-text text-sm focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
+              className="flex-1 px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg text-sm focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30"
             />
             <button
               type="button"
               onClick={() => setDraft(new Set())}
-              className="px-2.5 py-1.5 text-xs border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+              className="px-2.5 py-1.5 text-xs border border-eve-border rounded-md text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
             >
               {t("clear")}
             </button>
           </div>
 
-          <div className="text-xs text-eve-dim">
+          <div className="text-xs text-fg-tertiary">
             {t("systemBlacklistSelected", { count: draft.size })}
           </div>
 
-          <div className="max-h-[52vh] overflow-y-auto border border-eve-border/60 rounded-sm divide-y divide-eve-border/40">
+          <div className="max-h-[52vh] overflow-y-auto border border-eve-border/60 rounded-md divide-y divide-eve-border/40">
             {loading && (
-              <div className="px-3 py-4 text-sm text-eve-dim">
+              <div className="px-3 py-4 text-sm text-fg-tertiary">
                 {t("loading")}
               </div>
             )}
             {!loading && error && (
-              <div className="px-3 py-4 text-sm text-red-400">{error}</div>
+              <div className="px-3 py-4 text-sm text-loss">{error}</div>
             )}
             {!loading && !error && displaySystems.length === 0 && (
-              <div className="px-3 py-4 text-sm text-eve-dim">
+              <div className="px-3 py-4 text-sm text-fg-tertiary">
                 {t("systemBlacklistEmpty")}
               </div>
             )}
@@ -181,7 +181,7 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
                 return (
                   <label
                     key={system.id}
-                    className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-eve-panel/50"
+                    className="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-surface-2/70"
                   >
                     <input
                       type="checkbox"
@@ -189,10 +189,10 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
                       onChange={(e) => toggleSystem(system.id, e.target.checked)}
                       className="accent-eve-accent"
                     />
-                    <span className="text-eve-text flex-1 min-w-0 truncate">
+                    <span className="text-fg flex-1 min-w-0 truncate">
                       {system.name}
                     </span>
-                    <span className="text-[11px] text-eve-dim font-mono">
+                    <span className="text-[11px] text-fg-tertiary tabular-nums">
                       {system.security.toFixed(1)}
                     </span>
                   </label>
@@ -204,14 +204,14 @@ export function SystemBlacklistButton({ value, onChange, compact = false }: Prop
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="px-3 py-1.5 text-xs border border-eve-border rounded-sm text-eve-dim hover:text-eve-text transition-colors"
+              className="px-3 py-1.5 text-xs border border-eve-border rounded-md text-fg-tertiary hover:text-fg transition-colors"
             >
               {t("cancel")}
             </button>
             <button
               type="button"
               onClick={apply}
-              className="px-3 py-1.5 text-xs rounded-sm bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover transition-colors font-medium"
+              className="px-3 py-1.5 text-xs rounded-md bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover transition-colors font-medium"
             >
               {t("systemBlacklistApply")}
             </button>

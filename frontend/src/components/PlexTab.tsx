@@ -519,7 +519,7 @@ export function PlexTab({ isLoggedIn = false, activeCharacterId, taxProfile, onT
                 </div>
 
                 {arbTab === "spread" && (
-                  <div className="mt-3 border-t border-eve-border/30 pt-2.5">
+                  <div className="mt-3 border-t border-eve-border/40 pt-2.5">
                     <h4 className="text-[10px] font-semibold text-fg-tertiary mb-1.5">
                       {t("mmTipsTitle")}
                     </h4>

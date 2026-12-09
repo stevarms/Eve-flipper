@@ -46,7 +46,7 @@ const HELP_STEPS: Record<TabForParams, { steps: string[]; wiki: string }> = {
 };
 
 const inputClass =
-  "w-full px-2.5 py-1.5 bg-eve-input border border-eve-border rounded text-eve-text text-sm font-mono " +
+  "w-full px-2.5 py-1.5 bg-surface-0 border border-eve-border rounded text-fg text-sm tabular-nums " +
   "focus:outline-none focus:border-eve-accent focus:ring-1 focus:ring-eve-accent/30 transition-colors " +
   "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
@@ -68,7 +68,7 @@ const EVE_CATEGORIES: { id: number; label: string; hint: string }[] = [
 ];
 
 const sectionClass =
-  "rounded-sm border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40";
+  "rounded-md border border-eve-border/60 bg-gradient-to-br from-eve-panel to-eve-dark/40";
 
 const MAJOR_HUB_SOURCE_REGIONS = [
   "The Forge",
@@ -461,7 +461,7 @@ export function ParametersPanel({
             <>
               {/* Card 1 — Route */}
               <div className={`${sectionClass} p-2.5`}>
-                <div className="text-[9px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
+                <div className="text-[11px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
                   <span className="text-eve-accent">⌁</span> Route
                 </div>
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
@@ -519,11 +519,11 @@ export function ParametersPanel({
                   </Field>
                   <Field label={t("targetMarketplaceLocation")} hint={t("targetMarketplaceLocationHint")}>
                     {!targetMarketSystem ? (
-                      <div className="h-[34px] flex items-center text-xs text-eve-dim">{t("selectTargetMarketplaceSystemFirst")}</div>
+                      <div className="h-[34px] flex items-center text-xs text-fg-tertiary">{t("selectTargetMarketplaceSystemFirst")}</div>
                     ) : loadingTargetStations || loadingTargetStructures ? (
-                      <div className="h-[34px] flex items-center text-xs text-eve-dim">{t("loadingDestinations")}</div>
+                      <div className="h-[34px] flex items-center text-xs text-fg-tertiary">{t("loadingDestinations")}</div>
                     ) : targetMarketplaceStations.length === 0 ? (
-                      <div className="h-[34px] flex items-center text-xs text-eve-dim">{t("noDestinationsFound")}</div>
+                      <div className="h-[34px] flex items-center text-xs text-fg-tertiary">{t("noDestinationsFound")}</div>
                     ) : (
                       <select
                         value={String(params.target_market_location_id ?? 0)}
@@ -559,7 +559,7 @@ export function ParametersPanel({
 
               {/* Card 2 — Profitability Filters */}
               <div className={`${sectionClass} p-2.5`}>
-                <div className="text-[9px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
+                <div className="text-[11px] text-eve-accent/70 font-bold mb-2 flex items-center gap-1.5">
                   <span className="text-eve-accent">◈</span> Filters
                 </div>
                 <div className="grid grid-cols-3 lg:grid-cols-7 gap-2">
@@ -587,17 +587,17 @@ export function ParametersPanel({
                 </div>
                 {/* ── Revenue mode toggle ── */}
                 <div className="mt-2.5 pt-2 border-t border-eve-border/40 flex items-center gap-2">
-                  <span className="text-[9px] text-eve-dim font-bold shrink-0">
+                  <span className="text-[11px] text-fg-tertiary font-bold shrink-0">
                     Revenue Mode
                   </span>
-                  <div className="flex items-center rounded-sm border border-eve-border overflow-hidden text-[11px] font-medium">
+                  <div className="flex items-center rounded-md border border-eve-border overflow-hidden text-[11px] font-medium">
                     <button
                       type="button"
                       onClick={() => set("sell_order_mode", false)}
                       className={`px-3 py-1 transition-colors ${
                         !params.sell_order_mode
                           ? "bg-eve-accent/20 text-eve-accent border-r border-eve-border"
-                          : "text-eve-dim hover:text-eve-light border-r border-eve-border"
+                          : "text-fg-tertiary hover:text-eve-light border-r border-eve-border"
                       }`}
                     >
                       ⚡ Instant
@@ -608,23 +608,23 @@ export function ParametersPanel({
                       onClick={() => set("sell_order_mode", true)}
                       className={`px-3 py-1 transition-colors ${
                         params.sell_order_mode
-                          ? "bg-amber-400/15 text-amber-300"
-                          : "text-eve-dim hover:text-eve-light"
+                          ? "bg-warn/15 text-warn"
+                          : "text-fg-tertiary hover:text-eve-light"
                       }`}
                     >
                       📋 Sell Order
                     </button>
                   </div>
                   {params.sell_order_mode && (
-                    <span className="text-[10px] text-amber-300/70 italic">
+                    <span className="text-[10px] text-warn/70 italic">
                       Revenue = lowest ask at destination
                     </span>
                   )}
                   <label
-                    className={`ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-sm border text-[10px] cursor-pointer transition-colors ${
+                    className={`ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] cursor-pointer transition-colors ${
                       params.regional_diagnostic_mode
-                        ? "border-amber-400/60 bg-amber-400/10 text-amber-300"
-                        : "border-eve-border text-eve-dim hover:text-eve-light"
+                        ? "border-warn/60 bg-warn/10 text-warn"
+                        : "border-eve-border text-fg-tertiary hover:text-eve-light"
                     }`}
                     title="Show capped rejected rows with filter reason and market-data status. Diagnostic only, not trade advice."
                   >
@@ -651,19 +651,19 @@ export function ParametersPanel({
                 />
                 <div className="hidden">
                 <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-                  <span className="text-[9px] text-eve-accent/70 font-bold self-center shrink-0">
+                  <span className="text-[11px] text-eve-accent/70 font-bold self-center shrink-0">
                     ∑ Fees
                   </span>
                   {!splitTradeFees ? (
                     <>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsTax")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsTax")}</span>
                         <div className="w-20">
                           <NumberInput value={params.sales_tax_percent} onChange={setLegacySalesTax} min={0} max={100} step={0.1} />
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsBrokerFee")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsBrokerFee")}</span>
                         <div className="w-20">
                           <NumberInput value={params.broker_fee_percent} onChange={setLegacyBrokerFee} min={0} max={10} step={0.1} />
                         </div>
@@ -672,25 +672,25 @@ export function ParametersPanel({
                   ) : (
                     <>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsBuyTax")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsBuyTax")}</span>
                         <div className="w-16">
                           <NumberInput value={params.buy_sales_tax_percent ?? 0} onChange={(v) => set("buy_sales_tax_percent", v)} min={0} max={100} step={0.1} />
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsSellTax")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsSellTax")}</span>
                         <div className="w-16">
                           <NumberInput value={params.sell_sales_tax_percent ?? params.sales_tax_percent} onChange={(v) => set("sell_sales_tax_percent", v)} min={0} max={100} step={0.1} />
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsBuyBrokerFee")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsBuyBrokerFee")}</span>
                         <div className="w-16">
                           <NumberInput value={params.buy_broker_fee_percent ?? params.broker_fee_percent} onChange={(v) => set("buy_broker_fee_percent", v)} min={0} max={10} step={0.1} />
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-eve-dim shrink-0">{t("paramsSellBrokerFee")}</span>
+                        <span className="text-[11px] text-fg-tertiary shrink-0">{t("paramsSellBrokerFee")}</span>
                         <div className="w-16">
                           <NumberInput value={params.sell_broker_fee_percent ?? params.broker_fee_percent} onChange={(v) => set("sell_broker_fee_percent", v)} min={0} max={10} step={0.1} />
                         </div>
@@ -702,13 +702,13 @@ export function ParametersPanel({
                     disabled={!isLoggedIn || esiSkillsLoading}
                     onClick={fetchSkillsFromESI}
                     title={isLoggedIn ? "Auto-fill fees from Accounting + Broker Relations skill levels" : "Login via ESI to use this feature"}
-                    className="flex items-center gap-1 px-2 py-1 rounded-sm text-[11px] border border-eve-accent/40 text-eve-accent bg-eve-accent/10 hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+                    className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
                   >
                     {esiSkillsLoading ? <span className="animate-pulse">⟳</span> : "⚡"}
                     {esiSkillsLoading ? "Loading…" : "ESI Skills"}
                   </button>
                   <label className="flex items-center gap-1.5 cursor-pointer select-none ml-auto shrink-0">
-                    <span className="text-[10px] text-eve-dim">{t("splitTradeFees")}</span>
+                    <span className="text-[11px] text-fg-tertiary">{t("splitTradeFees")}</span>
                     <input
                       type="checkbox"
                       checked={splitTradeFees}
@@ -718,7 +718,7 @@ export function ParametersPanel({
                   </label>
                 </div>
                 {esiSkillsMsg && (
-                  <div className={`mt-1.5 text-[11px] font-mono ${esiSkillsMsg.startsWith("✓") ? "text-green-300" : "text-red-400"}`}>
+                  <div className={`mt-1.5 text-[11px] tabular-nums ${esiSkillsMsg.startsWith("✓") ? "text-profit" : "text-loss"}`}>
                     {esiSkillsMsg}
                   </div>
                 )}
@@ -731,20 +731,20 @@ export function ParametersPanel({
                 <button
                   type="button"
                   onClick={() => setShowAdvanced((a) => !a)}
-                  className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
+                  className="w-full flex items-center justify-between gap-3 text-[11px] text-fg-tertiary hover:text-eve-accent font-medium transition-colors"
                 >
                   <span className="flex items-center gap-1.5">
                     <span className={`transition-transform ${showAdvanced ? "rotate-90" : ""}`}>▸</span>
                     {t("advancedFilters")}
                   </span>
                   {activeAdvancedCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-sm border border-eve-accent/40 text-eve-accent text-[10px] font-mono">
+                    <span className="px-1.5 py-0.5 rounded-md bg-eve-accent/15 text-eve-accent text-[10px] tabular-nums">
                       {activeAdvancedCount}
                     </span>
                   )}
                 </button>
                 {showAdvanced && (
-                  <div className="mt-2.5 pt-2.5 border-t border-eve-border/50 space-y-2">
+                  <div className="mt-2.5 pt-2.5 border-t border-eve-border/40 space-y-2">
                     <div className="grid grid-cols-3 gap-2">
                       <Field label={t("minDailyVolume")}>
                         <NumberInput value={params.min_daily_volume ?? 0} onChange={(v) => set("min_daily_volume", v)} min={0} max={999999999} />
@@ -773,14 +773,14 @@ export function ParametersPanel({
                     {/* ── Category filter ── */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] text-eve-dim font-medium">
+                        <span className="text-[11px] text-fg-tertiary font-medium">
                           {t("categoryFilter")}
                         </span>
                         {(params.category_ids ?? []).length > 0 && (
                           <button
                             type="button"
                             onClick={() => set("category_ids", [])}
-                            className="text-[10px] text-eve-dim hover:text-eve-accent transition-colors"
+                            className="text-[11px] text-fg-tertiary hover:text-eve-accent transition-colors"
                           >
                             {t("categoryFilterClear")}
                           </button>
@@ -803,10 +803,10 @@ export function ParametersPanel({
                                     : [...current, cat.id],
                                 );
                               }}
-                              className={`px-2 py-0.5 rounded-sm text-[11px] font-medium border transition-colors ${
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition-colors ${
                                 active
-                                  ? "bg-eve-accent/20 border-eve-accent text-eve-accent"
-                                  : "border-eve-border text-eve-dim hover:border-eve-accent/50 hover:text-eve-light"
+                                  ? "bg-eve-accent/15 text-eve-accent"
+                                  : "border-eve-border text-fg-tertiary hover:border-eve-accent/50 hover:text-eve-light"
                               }`}
                             >
                               {cat.label}
@@ -909,8 +909,8 @@ export function ParametersPanel({
                 icon="∑"
               />
 
-              <label className="mt-2 h-[34px] px-2.5 py-1.5 bg-eve-input border border-eve-border rounded text-eve-text text-sm flex items-center justify-between">
-                <span className="text-eve-dim text-xs">
+              <label className="mt-2 h-[34px] px-2.5 py-1.5 bg-surface-0 border border-eve-border rounded text-fg text-sm flex items-center justify-between">
+                <span className="text-fg-tertiary text-xs">
                   {t("splitTradeFeesHint")}
                 </span>
                 <input
@@ -1002,7 +1002,7 @@ export function ParametersPanel({
                     disabled={!isLoggedIn || esiSkillsLoading}
                     onClick={fetchSkillsFromESI}
                     title={isLoggedIn ? "Auto-fill fees from ESI (Accounting + Broker Relations skill levels)" : "Login via ESI to use this feature"}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded-sm text-[11px] border border-eve-accent/40 text-eve-accent bg-eve-accent/10 hover:bg-eve-accent/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     {esiSkillsLoading ? (
                       <span className="animate-pulse">⟳</span>
@@ -1011,13 +1011,13 @@ export function ParametersPanel({
                     )}
                     {esiSkillsLoading ? "Loading…" : "Fetch from ESI"}
                   </button>
-                  <span className="text-[10px] text-eve-dim">
+                  <span className="text-[11px] text-fg-tertiary">
                     Accounting + Broker Relations skills
                   </span>
                 </div>
                 {esiSkillsMsg && (
                   <span
-                    className={`text-[11px] font-mono ${esiSkillsMsg.startsWith("✓") ? "text-green-300" : "text-red-400"}`}
+                    className={`text-[11px] tabular-nums ${esiSkillsMsg.startsWith("✓") ? "text-profit" : "text-loss"}`}
                   >
                     {esiSkillsMsg}
                   </span>
@@ -1033,7 +1033,7 @@ export function ParametersPanel({
             <button
               type="button"
               onClick={() => setShowAdvanced((a) => !a)}
-              className="w-full flex items-center justify-between gap-3 text-[11px] text-eve-dim hover:text-eve-accent font-medium transition-colors"
+              className="w-full flex items-center justify-between gap-3 text-[11px] text-fg-tertiary hover:text-eve-accent font-medium transition-colors"
             >
               <span className="flex items-center gap-1.5">
                 <span
@@ -1047,14 +1047,14 @@ export function ParametersPanel({
               </span>
 
               {activeAdvancedCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-sm border border-eve-accent/40 text-eve-accent text-[10px] font-mono">
+                <span className="px-1.5 py-0.5 rounded-md bg-eve-accent/15 text-eve-accent text-[10px] tabular-nums">
                   {activeAdvancedCount}
                 </span>
               )}
             </button>
 
             {showAdvanced && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 mt-3 pt-3 border-t border-eve-border/50">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 mt-3 pt-3 border-t border-eve-border/40">
                 <Field label={t("paramsSecurity")}>
                   <select
                     value={String(params.min_route_security ?? 0)}
@@ -1072,8 +1072,8 @@ export function ParametersPanel({
 
                 {tab === "radius" && (
                   <Field label={t("restrictToTargetMarket")} hint={t("restrictToTargetMarketHint")}>
-                    <label className="h-[34px] px-2.5 py-1.5 bg-eve-input border border-eve-border rounded text-eve-text text-sm flex items-center justify-between cursor-pointer">
-                      <span className="text-eve-dim text-xs truncate">
+                    <label className="h-[34px] px-2.5 py-1.5 bg-surface-0 border border-eve-border rounded text-fg text-sm flex items-center justify-between cursor-pointer">
+                      <span className="text-fg-tertiary text-xs truncate">
                         {(params.restrict_to_target_market ?? true)
                           ? (params.target_market_system?.trim() || "Jita")
                           : t("routeSecurityAll")}
@@ -1189,11 +1189,11 @@ function SectionHeader({
           <span className="text-[11px] text-eve-accent shrink-0">{icon}</span>
         )}
         <div className="min-w-0">
-          <h4 className="text-[11px] text-eve-text font-semibold truncate">
+          <h4 className="text-[11px] text-fg font-semibold truncate">
             {title}
           </h4>
           {subtitle && (
-            <p className="text-[10px] text-eve-dim truncate">{subtitle}</p>
+            <p className="text-[11px] text-fg-tertiary truncate">{subtitle}</p>
           )}
         </div>
       </div>
@@ -1213,13 +1213,13 @@ function Field({
   return (
     <div className="flex flex-col gap-1 min-w-0">
       <label
-        className="flex items-center gap-1 text-[10px] text-eve-dim font-medium truncate"
+        className="flex items-center gap-1 text-[11px] text-fg-tertiary font-medium truncate"
         title={hint}
       >
         {label}
         {hint && (
           <span
-            className="text-eve-dim/60 hover:text-eve-accent cursor-help"
+            className="text-fg-tertiary/60 hover:text-eve-accent cursor-help"
             title={hint}
           >
             <svg

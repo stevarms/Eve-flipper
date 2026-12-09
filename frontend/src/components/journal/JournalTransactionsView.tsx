@@ -254,7 +254,7 @@ export function JournalTransactionsView({
             type="button"
             onClick={exportCSV}
             disabled={sorted.length === 0}
-            className="px-2 py-1 text-xs rounded-md rounded-[10px] bg-surface-1 text-fg-tertiary hover:text-fg hover:border-eve-accent/50 disabled:opacity-40"
+            className="px-2 py-1 text-xs rounded-[10px] bg-surface-1 text-fg-tertiary hover:text-fg hover:border-eve-accent/50 disabled:opacity-40"
             title={t("journalExportCsvHint")}
           >
             {t("journalExportCsv")}
@@ -399,7 +399,7 @@ export function JournalTransactionsView({
               type="button"
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
+              className="px-2 py-0.5 rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
             >
               ‹
             </button>
@@ -410,7 +410,7 @@ export function JournalTransactionsView({
               type="button"
               onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
               disabled={page >= pageCount - 1}
-              className="px-2 py-0.5 rounded-md rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
+              className="px-2 py-0.5 rounded-md bg-surface-2/60 hover:text-fg disabled:opacity-40"
             >
               ›
             </button>
@@ -567,7 +567,7 @@ function SourceBadge({
     <span
       className={`inline-flex px-1.5 py-0.5 rounded-md text-[11px] ${
         source === "trade"
-          ? "bg-emerald-500/15 text-emerald-300"
+          ? "bg-profit/15 text-profit"
           : source === "manufacture"
             ? "bg-violet-500/15 text-violet-300"
             : "bg-surface-2 text-fg-tertiary"

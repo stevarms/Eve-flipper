@@ -34,7 +34,7 @@ describe("hosted access payment state", () => {
     );
 
     expect(state.title).toBe("Subscription active");
-    expect(state.tone).toContain("text-eve-success");
+    expect(state.tone).toContain("text-profit");
     expect(state.body).toContain("Paid access is already enabled");
   });
 
@@ -70,7 +70,7 @@ describe("hosted access payment state", () => {
     ]);
 
     expect(state.title).toBe("Payment needs review");
-    expect(state.tone).toContain("text-eve-error");
+    expect(state.tone).toContain("text-loss");
     expect(state.body).toContain("Sender");
   });
 });

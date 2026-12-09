@@ -862,8 +862,8 @@ function Stat({
 // unresolved / unknown tiers.
 const TIER_STYLES: Record<string, { stripe: string; badge: string }> = {
   P1: {
-    stripe: "bg-emerald-500/70",
-    badge: "bg-emerald-500/15 text-emerald-300",
+    stripe: "bg-profit/70",
+    badge: "bg-profit/15 text-profit",
   },
   P2: {
     stripe: "bg-sky-500/70",
@@ -874,8 +874,8 @@ const TIER_STYLES: Record<string, { stripe: string; badge: string }> = {
     badge: "bg-violet-500/15 text-violet-300",
   },
   P4: {
-    stripe: "bg-amber-500/70",
-    badge: "bg-amber-500/15 text-amber-300",
+    stripe: "bg-warn/70",
+    badge: "bg-warn/15 text-warn",
   },
 };
 
@@ -975,10 +975,10 @@ function FactoryCard({
       />
       {/* Drop indicator — thin accent bar on the edge the drop would target. */}
       {dropEdge === "top" && (
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-eve-accent shadow-eve-glow" />
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-eve-accent shadow-xl" />
       )}
       {dropEdge === "bottom" && (
-        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-eve-accent shadow-eve-glow" />
+        <div className="absolute inset-x-0 bottom-0 h-0.5 bg-eve-accent shadow-xl" />
       )}
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="min-w-0">

@@ -36,7 +36,7 @@ export function StatusBar() {
   const esiDetail = status?.esi_error ? `${t("esiLastError")}: ${status.esi_error}` : undefined;
 
   return (
-    <div className="eve-header-status flex min-w-0 items-center gap-2 h-[34px] px-2 bg-eve-panel border border-eve-border rounded-sm">
+    <div className="eve-header-status flex min-w-0 items-center gap-2 h-[34px] px-2 bg-surface-1 rounded-[10px]">
       <StatusDot
         ok={sdeOk}
         loading={status === null && backendReachable}
@@ -78,13 +78,13 @@ function StatusDot({
           loading
             ? "bg-eve-accent animate-pulse"
             : ok
-              ? "bg-eve-success"
+              ? "bg-profit"
               : warning
-                ? "bg-eve-error animate-pulse"
-                : "bg-eve-error"
+                ? "bg-loss animate-pulse"
+                : "bg-loss"
         }`}
       />
-      <span className={`${ok ? "text-eve-text" : warning ? "text-eve-error" : "text-eve-dim"} min-w-0 truncate`}>{label}</span>
+      <span className={`${ok ? "text-fg" : warning ? "text-loss" : "text-fg-tertiary"} min-w-0 truncate`}>{label}</span>
     </div>
   );
 }

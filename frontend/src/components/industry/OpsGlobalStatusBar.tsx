@@ -62,33 +62,33 @@ export function OpsGlobalStatusBar({
 
   return (
     <>
-    <div className="mt-2 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-sm bg-eve-dark/20 text-[11px]">
-      <span className="text-eve-text font-semibold">
-        {counts.total} <span className="text-eve-dim font-normal">tasks</span>
+    <div className="mt-2 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-md bg-surface-2/20 text-[11px]">
+      <span className="text-fg font-semibold">
+        {counts.total} <span className="text-fg-tertiary font-normal">tasks</span>
       </span>
       <span className="text-eve-border">·</span>
-      <span className="text-emerald-300">
-        {counts.ready} <span className="text-eve-dim">ready</span>
+      <span className="text-profit">
+        {counts.ready} <span className="text-fg-tertiary">ready</span>
       </span>
       <span className="text-eve-border">·</span>
-      <span className="text-amber-300">
-        {counts.soft} <span className="text-eve-dim">partial</span>
+      <span className="text-warn">
+        {counts.soft} <span className="text-fg-tertiary">partial</span>
       </span>
       <span className="text-eve-border">·</span>
-      <span className="text-red-300">
-        {counts.hard} <span className="text-eve-dim">blocked</span>
+      <span className="text-loss">
+        {counts.hard} <span className="text-fg-tertiary">blocked</span>
       </span>
       {counts.unknown > 0 && (
         <>
           <span className="text-eve-border">·</span>
           <span className="text-slate-300">
-            {counts.unknown} <span className="text-eve-dim">unknown</span>
+            {counts.unknown} <span className="text-fg-tertiary">unknown</span>
           </span>
         </>
       )}
       <span className="text-eve-border">·</span>
       <span className="text-blue-300">
-        {activeJobs} <span className="text-eve-dim">active jobs</span>
+        {activeJobs} <span className="text-fg-tertiary">active jobs</span>
       </span>
 
       <div className="flex-1" />
@@ -96,10 +96,10 @@ export function OpsGlobalStatusBar({
       <button
         type="button"
         onClick={onOpenSettings}
-        className={`px-2 py-0.5 text-[10px] rounded-sm border transition-colors ${
+        className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
           settingsOpen
-            ? "border-eve-accent text-eve-accent bg-eve-accent/10"
-            : "border-eve-border text-eve-dim hover:text-eve-text"
+            ? "bg-eve-accent/15 text-eve-accent"
+            : "border-eve-border text-fg-tertiary hover:text-fg"
         }`}
         title="Scheduler + rebalance defaults"
       >
@@ -111,45 +111,45 @@ export function OpsGlobalStatusBar({
         what's still unfunded. Only rendered once there's something to value —
         an empty project shouldn't show a wall of 0 ISK. */}
     {(valuation.hasRevenueEstimate || valuation.totalCost > 0) && (
-      <div className="mt-1 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-sm bg-eve-dark/20 text-[11px]">
-        <span className="text-eve-dim text-[10px]">Project value</span>
+      <div className="mt-1 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-md bg-surface-2/20 text-[11px]">
+        <span className="text-fg-tertiary text-[11px]">Project value</span>
         <span className="text-eve-border">·</span>
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           Revenue{" "}
           {valuation.hasRevenueEstimate ? (
-            <span className="text-emerald-300 font-semibold" title={`${formatISKFull(valuation.expectedRevenue)} ISK`}>
+            <span className="text-profit font-semibold" title={`${formatISKFull(valuation.expectedRevenue)} ISK`}>
               {formatISK(valuation.expectedRevenue)}
             </span>
           ) : (
-            <span className="text-eve-dim italic">not estimated</span>
+            <span className="text-fg-tertiary italic">not estimated</span>
           )}
         </span>
         <span className="text-eve-border">·</span>
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           Materials{" "}
-          <span className="text-eve-text font-semibold" title={`${formatISKFull(valuation.materialCost)} ISK`}>
+          <span className="text-fg font-semibold" title={`${formatISKFull(valuation.materialCost)} ISK`}>
             {formatISK(valuation.materialCost)}
           </span>
         </span>
         <span className="text-eve-border">·</span>
-        <span className="text-eve-dim">
+        <span className="text-fg-tertiary">
           Job fees{" "}
-          <span className="text-eve-text font-semibold" title={`${formatISKFull(valuation.jobCost)} ISK`}>
+          <span className="text-fg font-semibold" title={`${formatISKFull(valuation.jobCost)} ISK`}>
             {formatISK(valuation.jobCost)}
           </span>
         </span>
         {valuation.hasRevenueEstimate && (
           <>
             <span className="text-eve-border">·</span>
-            <span className="text-eve-dim">
+            <span className="text-fg-tertiary">
               Profit{" "}
               <span
-                className={`font-semibold ${valuation.expectedProfit >= 0 ? "text-emerald-300" : "text-red-300"}`}
+                className={`font-semibold ${valuation.expectedProfit >= 0 ? "text-profit" : "text-loss"}`}
                 title={`${formatISKFull(valuation.expectedProfit)} ISK`}
               >
                 {formatISK(valuation.expectedProfit)}
               </span>{" "}
-              <span className={valuation.expectedProfit >= 0 ? "text-emerald-400/70" : "text-red-400/70"}>
+              <span className={valuation.expectedProfit >= 0 ? "text-profit/70" : "text-loss/70"}>
                 ({(valuation.marginPct * 100).toFixed(1)}%)
               </span>
             </span>
@@ -158,9 +158,9 @@ export function OpsGlobalStatusBar({
         {valuation.remainingBuyCost > 0 && (
           <>
             <span className="text-eve-border">·</span>
-            <span className="text-eve-dim" title="Priced from the material shortfall still outstanding">
+            <span className="text-fg-tertiary" title="Priced from the material shortfall still outstanding">
               Still to buy{" "}
-              <span className="text-amber-300 font-semibold" title={`${formatISKFull(valuation.remainingBuyCost)} ISK`}>
+              <span className="text-warn font-semibold" title={`${formatISKFull(valuation.remainingBuyCost)} ISK`}>
                 {formatISK(valuation.remainingBuyCost)}
               </span>
             </span>

@@ -1759,7 +1759,7 @@ function App() {
         corpCapable={CORP_SCOPED_TABS.has(tab)}
       >
       <div
-        className={`cockpit-density-${effectiveCockpitDensity} h-screen flex flex-col gap-1.5 sm:gap-3 p-1.5 sm:p-4 bg-eve-dark text-eve-text select-none overflow-hidden transition-[opacity,transform,filter] duration-500 ease-out ${
+        className={`cockpit-density-${effectiveCockpitDensity} h-screen flex flex-col gap-1.5 sm:gap-3 p-1.5 sm:p-4 bg-surface-2 text-fg select-none overflow-hidden transition-[opacity,transform,filter] duration-500 ease-out ${
           bootSplashState === "hidden"
             ? "opacity-100 scale-100 blur-0"
             : "opacity-0 scale-[0.995] blur-[1px]"
@@ -1768,8 +1768,8 @@ function App() {
       {/* Header */}
       <div className="flex items-center gap-2 min-w-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
-          <div className="min-w-0 flex items-center gap-2 sm:gap-2.5 px-2 sm:px-2.5 py-1 bg-eve-panel border border-eve-border rounded-sm">
-            <div className="flex items-center justify-center w-6 h-6 rounded-sm bg-eve-dark border border-eve-border/70">
+          <div className="min-w-0 flex items-center gap-2 sm:gap-2.5 px-2 sm:px-2.5 py-1 bg-surface-1 rounded-[10px]">
+            <div className="flex items-center justify-center w-6 h-6 rounded-md bg-surface-2">
               <img
                 src={logo}
                 alt="EVE Flipper logo"
@@ -1781,7 +1781,7 @@ function App() {
                 {t("appTitle")}
               </h1>
               <span
-                className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] font-mono bg-eve-accent/10 text-eve-accent border border-eve-accent/30 rounded-sm"
+                className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] tabular-nums bg-eve-accent/10 text-eve-accent border border-eve-accent/30 rounded-md"
                 title={
                   hasUpdate && latestVersion
                     ? t("versionUpdateHint", { latest: latestVersion })
@@ -1795,7 +1795,7 @@ function App() {
                   href={releaseURL || "https://github.com/ilyaux/Eve-flipper/releases/latest"}
                   target="_blank"
                   rel="noreferrer"
-                  className="hidden sm:inline-flex px-1.5 py-0.5 text-[9px] rounded-sm bg-eve-warning/10 text-eve-warning border border-eve-warning/40 hover:bg-eve-warning/20 transition-colors"
+                  className="hidden sm:inline-flex px-1.5 py-0.5 text-[11px] rounded-md bg-warn/10 text-warn border border-warn/40 hover:bg-warn/20 transition-colors"
                 >
                   {t("versionUpdateAvailable")}
                 </a>
@@ -1814,7 +1814,7 @@ function App() {
                 onClick={() => {
                   setShowHistory(true);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title={t("tabHistory")}
                 aria-label={t("tabHistory")}
               >
@@ -1827,7 +1827,7 @@ function App() {
                 onClick={() => {
                   setShowItemIntelligence(true);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Item Intelligence"
                 aria-label="Item Intelligence"
               >
@@ -1841,7 +1841,7 @@ function App() {
                   setTab(tab === "region" || tab === "route" ? tab : "station");
                   addToast("Select a result row and click Build Execution Plan.", "info", 2800);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Mission Control"
                 aria-label="Mission Control"
               >
@@ -1854,7 +1854,7 @@ function App() {
                 onClick={() => {
                   openLedger();
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Ledger"
                 aria-label="Ledger"
               >
@@ -1867,7 +1867,7 @@ function App() {
                 onClick={() => {
                   setShowPaperTradeJournal(true);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Paper Trade Journal"
                 aria-label="Paper Trade Journal"
               >
@@ -1880,7 +1880,7 @@ function App() {
                 onClick={() => {
                   void openExternalURL("https://evemaps.dotlan.net/route");
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Open DOTLAN"
                 aria-label="Open DOTLAN"
               >
@@ -1893,7 +1893,7 @@ function App() {
                 onClick={() => {
                   setShowCommandPalette(true);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Command Palette"
                 aria-label="Command Palette"
               >
@@ -1906,7 +1906,7 @@ function App() {
                 onClick={() => {
                   setShowShortcutsHelp(true);
                 }}
-                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
+                className="eve-header-action flex items-center gap-1.5 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary hover:text-eve-accent hover:border-eve-accent/50 transition-colors"
                 title="Keyboard shortcuts"
                 aria-label="Keyboard shortcuts"
               >
@@ -1916,24 +1916,24 @@ function App() {
             )}
             {authStatus.logged_in && characterCount > 1 && <CharacterGroupPicker characterCount={characterCount} />}
             {/* Auth chip */}
-            <div className="eve-header-auth flex items-center gap-1 h-[34px] px-3 bg-eve-panel border border-eve-border rounded-sm text-xs">
+            <div className="eve-header-auth flex items-center gap-1 h-[34px] px-3 bg-surface-1 rounded-[10px] text-xs">
               {authStatus.logged_in ? (
                 <>
                   <button
                     onClick={() => openCharacterProfile()}
-                    className="flex items-center gap-2 hover:bg-eve-dark/50 rounded-sm px-1 py-0.5 transition-colors"
+                    className="flex items-center gap-2 hover:bg-surface-2/70 rounded-md px-1 py-0.5 transition-colors"
                     title={t("charViewInfo")}
                   >
                     <img
                       src={`https://images.evetech.net/characters/${authStatus.character_id}/portrait?size=32`}
                       alt=""
-                      className="w-5 h-5 rounded-sm"
+                      className="w-5 h-5 rounded-md"
                     />
                     <span className="text-eve-accent font-medium">
                       {authStatus.character_name}
                     </span>
                     {characterCount > 1 && (
-                      <span className="text-[10px] text-eve-dim bg-eve-dark px-1.5 py-0.5 rounded-sm">
+                      <span className="text-[11px] text-fg-tertiary bg-surface-2 px-1.5 py-0.5 rounded-md">
                         {characterCount}
                       </span>
                     )}
@@ -1941,7 +1941,7 @@ function App() {
                   <button
                     onClick={handleLogin}
                     disabled={loginPolling}
-                    className="ml-1 p-1 text-eve-dim hover:text-eve-accent hover:bg-eve-dark/50 rounded-sm transition-colors disabled:opacity-60"
+                    className="ml-1 p-1 text-fg-tertiary hover:text-eve-accent hover:bg-surface-2/70 rounded-md transition-colors disabled:opacity-60"
                     title={t("charAddCharacter")}
                     aria-label={t("charAddCharacter")}
                   >
@@ -1951,7 +1951,7 @@ function App() {
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="ml-1 p-1 text-eve-dim hover:text-eve-error hover:bg-eve-dark/50 rounded-sm transition-colors"
+                    className="ml-1 p-1 text-fg-tertiary hover:text-loss hover:bg-surface-2/70 rounded-md transition-colors"
                     title={t("logout")}
                     aria-label={t("logout")}
                   >
@@ -2010,15 +2010,15 @@ function App() {
             )}
             sectionContent={{
               general: (
-                <section className="rounded-sm border border-eve-border/70 bg-eve-panel/70 p-4">
+                <section className="rounded-[10px] bg-surface-1 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="text-xs text-eve-accent">Trading Edge Engine</div>
-                      <div className="mt-1 text-[11px] text-eve-dim max-w-3xl leading-relaxed">
+                      <div className="mt-1 text-[11px] text-fg-tertiary max-w-3xl leading-relaxed">
                         Personal learning layer for scanner results, Mission Control plans and reconciled journal trades. Disable it if you do not want the app to calculate personal item/category recommendations.
                       </div>
                     </div>
-                    <label className="inline-flex items-center gap-2 text-xs text-eve-dim">
+                    <label className="inline-flex items-center gap-2 text-xs text-fg-tertiary">
                       <input
                         type="checkbox"
                         checked={cockpitPreferences.tradingEdgeEnabled}
@@ -2031,7 +2031,7 @@ function App() {
                 </section>
               ),
               fees: (
-                <section className="rounded-sm border border-eve-border/70 bg-eve-panel/70 p-4">
+                <section className="rounded-[10px] bg-surface-1 p-4">
                   <TaxProfileEditor
                     value={params}
                     onChange={(profile) => setParams((prev) => ({ ...prev, ...profile }))}
@@ -2054,12 +2054,12 @@ function App() {
           {/* Hamburger menu — visible only on mobile */}
           <button
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="sm:hidden flex items-center justify-center h-[34px] w-[34px] rounded-sm
-                       bg-eve-panel border border-eve-border hover:border-eve-accent/50 transition-colors"
+            className="sm:hidden flex items-center justify-center h-[34px] w-[34px] rounded-md
+                       bg-surface-1 border border-eve-border hover:border-eve-accent/50 transition-colors"
             aria-label="Menu"
           >
             <svg
-              className="w-4 h-4 text-eve-dim"
+              className="w-4 h-4 text-fg-tertiary"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -2091,7 +2091,7 @@ function App() {
               setTab("watchlist");
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-1.5 h-9 px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim"
+            className="flex items-center gap-1.5 h-9 px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary"
           >
             <span>&#11088;</span>
             <span>{t("tabWatchlist")}</span>
@@ -2101,7 +2101,7 @@ function App() {
               setShowHistory(true);
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-1.5 h-9 px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim"
+            className="flex items-center gap-1.5 h-9 px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary"
           >
             <span>&#128203;</span>
             <span>{t("tabHistory")}</span>
@@ -2111,12 +2111,12 @@ function App() {
               setShowItemIntelligence(true);
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-1.5 h-9 px-3 bg-eve-panel border border-eve-border rounded-sm text-xs text-eve-dim"
+            className="flex items-center gap-1.5 h-9 px-3 bg-surface-1 rounded-[10px] text-xs text-fg-tertiary"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Item Intel</span>
           </button>
-          <div className="flex items-center gap-1 h-9 px-3 bg-eve-panel border border-eve-border rounded-sm text-xs">
+          <div className="flex items-center gap-1 h-9 px-3 bg-surface-1 rounded-[10px] text-xs">
             {authStatus.logged_in ? (
               <>
                 <button
@@ -2129,13 +2129,13 @@ function App() {
                   <img
                     src={`https://images.evetech.net/characters/${authStatus.character_id}/portrait?size=32`}
                     alt=""
-                    className="w-5 h-5 rounded-sm"
+                    className="w-5 h-5 rounded-md"
                   />
                   <span className="text-eve-accent font-medium">
                     {authStatus.character_name}
                   </span>
                   {characterCount > 1 && (
-                    <span className="text-[10px] text-eve-dim bg-eve-dark px-1.5 py-0.5 rounded-sm">
+                    <span className="text-[11px] text-fg-tertiary bg-surface-2 px-1.5 py-0.5 rounded-md">
                       {characterCount}
                     </span>
                   )}
@@ -2143,7 +2143,7 @@ function App() {
                 <button
                   onClick={handleLogin}
                   disabled={loginPolling}
-                  className="ml-1 p-1 text-eve-dim hover:text-eve-accent disabled:opacity-60"
+                  className="ml-1 p-1 text-fg-tertiary hover:text-eve-accent disabled:opacity-60"
                   title={t("charAddCharacter")}
                   aria-label={t("charAddCharacter")}
                 >
@@ -2163,7 +2163,7 @@ function App() {
                 </button>
                 <button
                   onClick={handleLogout}
-                  className="ml-1 p-1 text-eve-dim hover:text-eve-error"
+                  className="ml-1 p-1 text-fg-tertiary hover:text-loss"
                 >
                   <svg
                     className="w-3.5 h-3.5"
@@ -2194,7 +2194,7 @@ function App() {
             href="https://github.com/ilyaux/Eve-flipper"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center h-9 w-9 bg-eve-panel border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent"
+            className="flex items-center justify-center h-9 w-9 bg-surface-1 rounded-[10px] text-fg-tertiary hover:text-eve-accent"
             aria-label="GitHub"
           >
             <svg className="w-4 h-4" viewBox="0 0 16 16" fill="currentColor">
@@ -2205,7 +2205,7 @@ function App() {
             href={donationURL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center h-9 w-9 bg-eve-panel border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent"
+            className="flex items-center justify-center h-9 w-9 bg-surface-1 rounded-[10px] text-fg-tertiary hover:text-eve-accent"
             aria-label={t("supportDonation")}
             title={t("supportDonation")}
           >
@@ -2217,7 +2217,7 @@ function App() {
               setShowPatrons(true);
               setMobileMenuOpen(false);
             }}
-            className="flex items-center justify-center h-9 w-9 bg-eve-panel border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent"
+            className="flex items-center justify-center h-9 w-9 bg-surface-1 rounded-[10px] text-fg-tertiary hover:text-eve-accent"
             aria-label={t("patronsOpenList")}
             title={t("patronsOpenList")}
           >
@@ -2229,7 +2229,7 @@ function App() {
             href="https://discord.gg/rnR2bw6XXX"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center h-9 w-9 bg-eve-panel border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent"
+            className="flex items-center justify-center h-9 w-9 bg-surface-1 rounded-[10px] text-fg-tertiary hover:text-eve-accent"
             aria-label="Discord"
           >
             <svg className="w-4 h-4 discord-icon-animated" viewBox="0 0 16 16" fill="currentColor">
@@ -2240,7 +2240,7 @@ function App() {
             href="https://discord.gg/rnR2bw6XXX"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center h-9 px-3 rounded-sm border border-[#5865F2]/45 bg-[#5865F2]/12 text-[#9ca8ff] text-[11px]"
+            className="inline-flex items-center h-9 px-3 rounded-md border border-[#5865F2]/45 bg-[#5865F2]/12 text-[#9ca8ff] text-[11px]"
             aria-label={t("discordCta")}
             title={t("discordPitch")}
           >
@@ -2255,7 +2255,7 @@ function App() {
       {/* Industry doesn't use global params - has its own settings panel */}
 
       {/* Workspace rail + active workspace */}
-      <div className="flex-1 flex min-h-0 bg-eve-panel border border-eve-border rounded-sm overflow-hidden">
+      <div className="flex-1 flex min-h-0 bg-surface-1 rounded-[10px] overflow-hidden">
         <Sidebar
           pages={railWorkspaces}
           active={activeWorkspace}
@@ -2290,13 +2290,13 @@ function App() {
                     : !params.system_name
                 }
                 title="Ctrl+S"
-                className={`px-4 py-1.5 rounded-sm font-ui text-t-caption font-semibold transition-all
+                className={`px-4 py-1.5 rounded-md font-ui text-t-caption font-semibold transition-all
                 ${
                   scanning
-                    ? "bg-eve-error/80 text-white hover:bg-eve-error"
-                    : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-eve-glow"
+                    ? "bg-loss/80 text-white hover:bg-loss"
+                    : "bg-eve-accent text-eve-on-accent hover:bg-eve-accent-hover shadow-xl"
                 }
-                disabled:bg-eve-input disabled:text-eve-dim disabled:cursor-not-allowed disabled:shadow-none`}
+                disabled:bg-surface-0 disabled:text-fg-tertiary disabled:cursor-not-allowed disabled:shadow-none`}
               >
                 {scanning ? t("stop") : t("scan")}
               </button>
@@ -2332,7 +2332,7 @@ function App() {
           <TabPanel active={tab === "radius"}>
               {tab === "radius" && showTabActionBars && (
               <TabActionBar>
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-eve-dim hover:text-eve-text transition-colors">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-fg-tertiary hover:text-fg transition-colors">
                   <input
                     type="checkbox"
                     checked={autoRefreshRadius}
@@ -2371,7 +2371,7 @@ function App() {
             {/* Auto-refresh toggle for region tab */}
             {tab === "region" && showTabActionBars && (
               <TabActionBar>
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-eve-dim hover:text-eve-text transition-colors">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none text-fg-tertiary hover:text-fg transition-colors">
                   <input
                     type="checkbox"
                     checked={autoRefreshRegion}
@@ -2392,9 +2392,9 @@ function App() {
             {showTabActionBars && regionRestorePrompt && regionResults.length === 0 && !scanning && (
               <TabActionBar tone="accent" className="gap-3">
                 <span className="text-eve-accent">💾</span>
-                <span className="text-eve-text flex-1">
+                <span className="text-fg flex-1">
                   Previous scan saved{" "}
-                  <span className="text-eve-dim">
+                  <span className="text-fg-tertiary">
                     ({new Date(regionRestorePrompt.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })},{" "}
                     {regionRestorePrompt.results.length} items)
                   </span>
@@ -2410,7 +2410,7 @@ function App() {
                   Restore
                 </button>
                 <button
-                  className="px-2 py-0.5 rounded bg-transparent text-eve-dim hover:text-eve-text transition-colors"
+                  className="px-2 py-0.5 rounded bg-transparent text-fg-tertiary hover:text-fg transition-colors"
                   onClick={() => {
                     setRegionRestorePrompt(null);
                     localStorage.removeItem("eve_flipper_region_scan");
@@ -2423,7 +2423,7 @@ function App() {
             {showTabActionBars && params.regional_diagnostic_mode && (
               <TabActionBar tone="warning" className="text-[11px]">
                 Regional diagnostic mode is active: rejected rows are shown for market-data debugging, capped at 500.{" "}
-                <span className="font-mono text-amber-300">
+                <span className="tabular-nums text-warn">
                   {regionResults.filter((row) => row.DayDiagnosticRejected).length.toLocaleString()} rejected
                 </span>
               </TabActionBar>
@@ -2450,7 +2450,7 @@ function App() {
           </TabPanel>
           <TabPanel active={tab === "contracts"}>
             {/* Contract-specific settings */}
-            <div className="shrink-0 border-b border-eve-border/30 bg-eve-dark/30">
+            <div className="shrink-0 border-b border-eve-border/40 bg-surface-2/30">
               <ContractParametersPanel params={params} onChange={setParams} />
             </div>
             <ContractResultsTable
@@ -2617,26 +2617,26 @@ function App() {
         width="max-w-xl"
       >
         <div className="p-4 sm:p-5 space-y-3">
-          <p className="text-sm text-eve-text">{t("updateModalBody")}</p>
+          <p className="text-sm text-fg">{t("updateModalBody")}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div className="px-2.5 py-2 rounded-sm border border-eve-border bg-eve-panel/60 text-eve-dim">
-              {t("updateModalCurrent")}: <span className="text-eve-text">{appVersion}</span>
+            <div className="px-2.5 py-2 rounded-[10px] bg-surface-1 text-fg-tertiary">
+              {t("updateModalCurrent")}: <span className="text-fg">{appVersion}</span>
             </div>
-            <div className="px-2.5 py-2 rounded-sm border border-eve-border bg-eve-panel/60 text-eve-dim">
+            <div className="px-2.5 py-2 rounded-[10px] bg-surface-1 text-fg-tertiary">
               {t("updateModalLatest")}: <span className="text-eve-accent">{latestVersion ?? "-"}</span>
             </div>
           </div>
-          <div className="text-[11px] text-eve-dim">
+          <div className="text-[11px] text-fg-tertiary">
             {t("updateModalPlatform")}: {autoUpdateSupported ? t("updateModalAuto") : t("updateModalManual")} ({updatePlatform || "unknown"})
           </div>
 
           {updateApplyStarted && (
-            <div className="text-xs text-eve-warning border border-eve-warning/40 bg-eve-warning/10 rounded-sm px-2.5 py-2">
+            <div className="text-xs text-warn bg-warn/10 rounded-md px-2.5 py-2">
               {t("updateModalWillRestart")}
             </div>
           )}
           {updateApplyError && (
-            <div className="text-xs text-eve-error border border-eve-error/40 bg-eve-error/10 rounded-sm px-2.5 py-2">
+            <div className="text-xs text-loss bg-loss/10 rounded-md px-2.5 py-2">
               {t("updateModalFailed")}: {updateApplyError}
             </div>
           )}
@@ -2644,7 +2644,7 @@ function App() {
           <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-text disabled:opacity-60"
+              className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-fg disabled:opacity-60"
               onClick={handleSkipUpdate}
               disabled={updateApplying}
             >
@@ -2654,14 +2654,14 @@ function App() {
               href={releaseURL || "https://github.com/ilyaux/Eve-flipper/releases/latest"}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 rounded-sm border border-eve-border text-eve-dim hover:text-eve-accent"
+              className="px-3 py-1.5 rounded-md border border-eve-border text-fg-tertiary hover:text-eve-accent"
             >
               {t("updateModalOpenRelease")}
             </a>
             {autoUpdateSupported && (
               <button
                 type="button"
-                className="px-3 py-1.5 rounded-sm bg-eve-accent text-black font-medium hover:brightness-110 disabled:opacity-60"
+                className="px-3 py-1.5 rounded-md bg-eve-accent text-eve-on-accent font-medium hover:brightness-110 disabled:opacity-60"
                 onClick={() => void handleStartUpdate()}
                 disabled={updateApplying || updateApplyStarted}
               >
@@ -2798,33 +2798,33 @@ function App() {
               type="button"
               onClick={() => void loadPatrons()}
               disabled={patronsLoading}
-              className="px-2.5 py-1 text-xs bg-eve-panel border border-eve-border rounded-sm text-eve-dim hover:text-eve-accent disabled:opacity-60"
+              className="px-2.5 py-1 text-xs bg-surface-1 rounded-[10px] text-fg-tertiary hover:text-eve-accent disabled:opacity-60"
             >
               {t("patronsRefresh")}
             </button>
           </div>
 
           {patronsLoading && (
-            <div className="py-8 text-center text-sm text-eve-dim">
+            <div className="py-8 text-center text-sm text-fg-tertiary">
               {t("patronsLoading")}
             </div>
           )}
 
           {!patronsLoading && patronsError !== "" && (
-            <div className="py-4 px-3 rounded-sm border border-eve-error/50 bg-eve-error/10 text-sm text-eve-error">
+            <div className="py-4 px-3 rounded-[10px] bg-loss/10 text-sm text-loss">
               {t("patronsFetchError")}: {patronsError}
             </div>
           )}
 
           {!patronsLoading && patronsError === "" && patrons.length === 0 && (
-            <div className="py-8 text-center text-sm text-eve-dim">
+            <div className="py-8 text-center text-sm text-fg-tertiary">
               {t("patronsEmpty")}
             </div>
           )}
 
           {!patronsLoading && patronsError === "" && patrons.length > 0 && (
             <div>
-              <div className="text-xs text-eve-dim mb-2">
+              <div className="text-xs text-fg-tertiary mb-2">
                 {t("patronsCountLabel", { count: patrons.length })}
                 {patronsUpdatedAt ? ` • ${t("patronsUpdatedAt", { date: patronsUpdatedAt })}` : ""}
                 {patronsProject ? ` • ${patronsProject}` : ""}
@@ -2833,7 +2833,7 @@ function App() {
                 {patrons.map((patron, idx) => (
                   <div
                     key={`${patron.name}-${idx}`}
-                    className="rounded-sm border border-eve-border bg-eve-panel/60 px-3 py-2"
+                    className="rounded-[10px] bg-surface-1 px-3 py-2"
                   >
                     <div className="flex items-center justify-between gap-2">
                       {patron.url ? (
@@ -2846,21 +2846,21 @@ function App() {
                           {patron.name}
                         </a>
                       ) : (
-                        <span className="text-sm text-eve-text truncate">{patron.name}</span>
+                        <span className="text-sm text-fg truncate">{patron.name}</span>
                       )}
                       {patron.tier && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-sm border border-eve-accent/35 text-eve-accent">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-eve-accent/15 text-eve-accent">
                           {patron.tier}
                         </span>
                       )}
                     </div>
                     {patron.since && (
-                      <div className="mt-1 text-[11px] text-eve-dim">
+                      <div className="mt-1 text-[11px] text-fg-tertiary">
                         {t("patronsSince")}: {patron.since}
                       </div>
                     )}
                     {patron.note && (
-                      <div className="mt-1 text-[11px] text-eve-dim">{patron.note}</div>
+                      <div className="mt-1 text-[11px] text-fg-tertiary">{patron.note}</div>
                     )}
                   </div>
                 ))}
@@ -2868,7 +2868,7 @@ function App() {
             </div>
           )}
 
-          <div className="mt-4 pt-3 border-t border-eve-border/50">
+          <div className="mt-4 pt-3 border-t border-eve-border/40">
             <a
               href={donationURL}
               target="_blank"
@@ -2951,10 +2951,10 @@ function App() {
       {/* ESI Unavailable Overlay */}
       {esiAvailable === false && (
         <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center">
-          <div className="bg-eve-panel border border-eve-error/50 rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-eve-error/20 flex items-center justify-center">
+          <div className="bg-surface-1 border border-loss/50 rounded-lg p-8 max-w-md mx-4 text-center shadow-2xl">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-loss/20 flex items-center justify-center">
               <svg
-                className="w-8 h-8 text-eve-error animate-pulse"
+                className="w-8 h-8 text-loss animate-pulse"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -2967,16 +2967,16 @@ function App() {
                 />
               </svg>
             </div>
-            <h2 className="text-xl font-bold text-eve-error mb-2">
+            <h2 className="text-xl font-bold text-loss mb-2">
               {t("esiUnavailable")}
             </h2>
-            <p className="text-eve-dim mb-4">{t("esiUnavailableDesc")}</p>
+            <p className="text-fg-tertiary mb-4">{t("esiUnavailableDesc")}</p>
             {esiError && (
-              <p className="text-eve-dim/80 mb-4 break-words font-mono text-xs">
+              <p className="text-fg-tertiary/80 mb-4 break-words font-mono text-xs">
                 {t("esiLastError")}: {esiError}
               </p>
             )}
-            <div className="flex items-center justify-center gap-2 text-sm text-eve-dim">
+            <div className="flex items-center justify-center gap-2 text-sm text-fg-tertiary">
               <div className="w-2 h-2 bg-eve-accent rounded-full animate-pulse" />
               <span>{t("esiWaiting")}</span>
             </div>
