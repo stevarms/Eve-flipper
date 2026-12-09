@@ -828,7 +828,12 @@ func readCorpTxnRows(rows *sql.Rows, out *[]ArchivedTxn) error {
 }
 
 func readCharJournalRows(rows *sql.Rows, out *[]ArchivedJournalEntry, d *DB, userID string) error {
-	defer rows.Close()
+	// Scan everything first and decrypt after the rows are closed. The DB
+	// allows one connection, and opening a private value can itself query
+	// (the vault reads its key on a cold cache) — decrypting inside the loop
+	// would wait forever for the connection this loop is holding.
+	start := len(*out)
+	var rawContextTypes []string
 	for rows.Next() {
 		var r ArchivedJournalEntry
 		var contextIDType string
@@ -836,18 +841,27 @@ func readCharJournalRows(rows *sql.Rows, out *[]ArchivedJournalEntry, d *DB, use
 			&r.CharacterID, &r.EntryID, &r.Date, &r.RefType, &r.Amount,
 			&r.Tax, &r.ContextID, &contextIDType,
 		); err != nil {
+			rows.Close()
 			return err
-		}
-		// context_id_type is protectPrivateString-wrapped in v34+ writers.
-		if plain, err := d.openPrivateString(userID, "wallet_journal_archive.context_id_type", contextIDType); err == nil {
-			r.ContextIDType = plain
-		} else {
-			r.ContextIDType = contextIDType
 		}
 		r.WalletKey = fmt.Sprintf("char:%d", r.CharacterID)
 		*out = append(*out, r)
+		rawContextTypes = append(rawContextTypes, contextIDType)
 	}
-	return rows.Err()
+	err := rows.Err()
+	rows.Close()
+	if err != nil {
+		return err
+	}
+	for i, contextIDType := range rawContextTypes {
+		// context_id_type is protectPrivateString-wrapped in v34+ writers.
+		if plain, openErr := d.openPrivateString(userID, "wallet_journal_archive.context_id_type", contextIDType); openErr == nil {
+			(*out)[start+i].ContextIDType = plain
+		} else {
+			(*out)[start+i].ContextIDType = contextIDType
+		}
+	}
+	return nil
 }
 
 func readCorpJournalRows(rows *sql.Rows, out *[]ArchivedJournalEntry) error {

@@ -178,26 +178,39 @@ func (d *DB) ListIncomeSessions(userID string, limit int) ([]IncomeSession, erro
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	out := []IncomeSession{}
+	var summaries []string
 	for rows.Next() {
 		var s IncomeSession
 		var ids, summary string
 		if err := rows.Scan(&s.ID, &s.Scope, &ids, &s.StartedAt, &s.EndedAt, &summary); err != nil {
+			rows.Close()
 			return nil, err
 		}
 		_ = json.Unmarshal([]byte(ids), &s.CharacterIDs)
-		if strings.TrimSpace(summary) != "" {
-			opened, err := d.openPrivateString(userID, incomeSummaryPurpose, summary)
-			if err != nil {
-				return nil, err
-			}
-			var sum IncomeSessionSummary
-			if json.Unmarshal([]byte(opened), &sum) == nil {
-				s.Summary = &sum
-			}
-		}
 		out = append(out, s)
+		summaries = append(summaries, summary)
 	}
-	return out, rows.Err()
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	// Decrypt only after the rows are closed: the DB has one connection and
+	// opening a private value can query (cold vault key), which would wait
+	// forever on the connection the open rows still hold.
+	for i, summary := range summaries {
+		if strings.TrimSpace(summary) == "" {
+			continue
+		}
+		opened, err := d.openPrivateString(userID, incomeSummaryPurpose, summary)
+		if err != nil {
+			return nil, err
+		}
+		var sum IncomeSessionSummary
+		if json.Unmarshal([]byte(opened), &sum) == nil {
+			out[i].Summary = &sum
+		}
+	}
+	return out, nil
 }
