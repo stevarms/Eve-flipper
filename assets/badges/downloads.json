@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "repo": "stevarms/Eve-flipper",
-  "generated_at": "2026-12-10T20:46:12.532Z",
+  "generated_at": "2026-12-10T22:58:22.716Z",
   "latest_release": "v1.19.0",
-  "total_downloads": 1969,
-  "current_github_total": 103,
+  "total_downloads": 1972,
+  "current_github_total": 106,
   "active_asset_count": 60,
   "archived_asset_count": 404,
   "clone_stats": {
@@ -5568,13 +5568,13 @@
       "tag_name": "v1.19.0",
       "release_id": "477299717",
       "state": "active",
-      "download_count": 0,
-      "github_download_count": 0,
+      "download_count": 1,
+      "github_download_count": 1,
       "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.19.0/eve-flipper-desktop-windows-amd64.exe",
       "created_at": "2026-12-10T20:46:02Z",
       "updated_at": "2026-12-10T20:46:03Z",
       "first_seen_at": "2026-12-10T20:46:12.532Z",
-      "last_seen_at": "2026-12-10T20:46:12.532Z"
+      "last_seen_at": "2026-12-10T22:58:22.716Z"
     },
     {
       "id": "862258422",
@@ -5582,13 +5582,13 @@
       "tag_name": "v1.19.0",
       "release_id": "477299717",
       "state": "active",
-      "download_count": 0,
-      "github_download_count": 0,
+      "download_count": 1,
+      "github_download_count": 1,
       "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.19.0/eve-flipper-web-windows-amd64.exe",
       "created_at": "2026-12-10T20:46:02Z",
       "updated_at": "2026-12-10T20:46:03Z",
       "first_seen_at": "2026-12-10T20:46:12.532Z",
-      "last_seen_at": "2026-12-10T20:46:12.532Z"
+      "last_seen_at": "2026-12-10T22:58:22.716Z"
     },
     {
       "id": "862258417",
@@ -5596,13 +5596,13 @@
       "tag_name": "v1.19.0",
       "release_id": "477299717",
       "state": "active",
-      "download_count": 0,
-      "github_download_count": 0,
+      "download_count": 1,
+      "github_download_count": 1,
       "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.19.0/SHA256SUMS.txt",
       "created_at": "2026-12-10T20:46:02Z",
       "updated_at": "2026-12-10T20:46:02Z",
       "first_seen_at": "2026-12-10T20:46:12.532Z",
-      "last_seen_at": "2026-12-10T20:46:12.532Z"
+      "last_seen_at": "2026-12-10T22:58:22.716Z"
     },
     {
       "id": "856249937",
