@@ -2984,9 +2984,12 @@ func (d *DB) UpdateIndustryTaskStatusForUser(
 	now := time.Now().UTC().Format(time.RFC3339)
 	_, err = d.sql.Exec(`
 		UPDATE industry_tasks
-		   SET status = ?, priority = ?, updated_at = ?
+		   SET status = ?, priority = ?, updated_at = ?,
+		       -- A hand-set status sticks: auto-tracking leaves the step alone
+		       -- until the user turns it back on. A priority-only edit doesn't.
+		       tracking = CASE WHEN status <> ? THEN 'manual' ELSE tracking END
 		 WHERE user_id = ? AND id = ?
-	`, normalizedStatus, nextPriority, now, userID, taskID)
+	`, normalizedStatus, nextPriority, now, normalizedStatus, userID, taskID)
 	if err != nil {
 		return nil, err
 	}
@@ -3088,7 +3091,8 @@ func (d *DB) UpdateIndustryTaskStatusesForUser(
 	now := time.Now().UTC().Format(time.RFC3339)
 	stmt, err := tx.Prepare(`
 		UPDATE industry_tasks
-		   SET status = ?, priority = ?, updated_at = ?
+		   SET status = ?, priority = ?, updated_at = ?,
+		       tracking = CASE WHEN status <> ? THEN 'manual' ELSE tracking END
 		 WHERE user_id = ? AND id = ?
 	`)
 	if err != nil {
@@ -3103,7 +3107,7 @@ func (d *DB) UpdateIndustryTaskStatusesForUser(
 		if priority != nil {
 			nextPriority = *priority
 		}
-		if _, err := stmt.Exec(normalizedStatus, nextPriority, now, userID, taskID); err != nil {
+		if _, err := stmt.Exec(normalizedStatus, nextPriority, now, normalizedStatus, userID, taskID); err != nil {
 			return nil, err
 		}
 		task.Status = normalizedStatus

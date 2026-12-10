@@ -136,6 +136,13 @@ function directBOMByProduct(
         if (child.should_split) {
           buyQty = Math.max(0, Math.ceil(child.buy_units ?? 0));
           buildQty = Math.max(0, Math.ceil(child.build_units ?? 0));
+        } else if (built && (child.stock_units ?? 0) > 0) {
+          // Partly from the user's stock: only the remainder is built by
+          // its own task; the stock part is sourced like a purchase, which
+          // the coverage pass then marks "in stock".
+          const fromStock = Math.min(qty, Math.max(0, Math.ceil(child.stock_units ?? 0)));
+          buyQty = fromStock;
+          buildQty = qty - fromStock;
         }
         // buy_price is the walked cost of the FULL quantity, not per unit.
         const unitCost = qty > 0 ? (child.buy_price ?? 0) / qty : 0;

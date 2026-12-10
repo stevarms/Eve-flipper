@@ -17,6 +17,7 @@ import type {
   IndustryCoverageResult,
   IndustryParams,
   IndustryPlanPatch,
+  MaterialNode,
   ProfitableScanRow,
 } from "@/lib/types";
 import {
@@ -144,7 +145,7 @@ export interface RunsSuggestionPrefs {
 export const DEFAULT_RUNS_PREFS: RunsSuggestionPrefs = {
   tiers: [400, 200, 100],
   marketSharePct: 10,
-  maxFillDays: 90,
+  maxFillDays: 30,
   maxBatchCapitalISK: 3_000_000_000,
 };
 
@@ -181,6 +182,23 @@ export interface RunsSuggestion {
  * blueprint granularity outranks the tier: 403 runs off 31 whole copies
  * beats 400 runs off 30 copies and a stub.
  */
+/**
+ * Days for the market to absorb `runs` worth of this row's product, at the
+ * same market share the runs suggestion assumes: units ÷ (daily volume ×
+ * share). Null when there is no 30-day volume to go on.
+ */
+export function daysToSellForRow(
+  row: ProfitableScanRow,
+  runs: number,
+  prefs: RunsSuggestionPrefs = DEFAULT_RUNS_PREFS,
+): number | null {
+  const daily = row.product_daily_volume ?? 0;
+  if (!(daily > 0) || !(runs > 0)) return null;
+  const outputQty = row.output_qty_per_run && row.output_qty_per_run > 0 ? row.output_qty_per_run : 1;
+  const share = Math.max(0.001, prefs.marketSharePct / 100);
+  return (runs * outputQty) / (daily * share);
+}
+
 export function suggestRunsForRow(
   row: ProfitableScanRow,
   prefs: RunsSuggestionPrefs = DEFAULT_RUNS_PREFS,
@@ -364,6 +382,107 @@ export interface BatchPreview {
   coverageWarnings: string[];
 }
 
+/**
+ * Sub-components the analyses plan to build (manufacturing / reaction steps
+ * other than each row's own product), summed by type. These are what the
+ * stock re-plan asks the asset scan about.
+ */
+export function builtComponentNeeds(
+  analyses: Array<{ row: ProfitableScanRow; analysis: IndustryAnalysis }>,
+): Map<number, IndustryCoverageMaterialNeed> {
+  const needs = new Map<number, IndustryCoverageMaterialNeed>();
+  for (const { row, analysis } of analyses) {
+    for (const step of analysis.activity_plan ?? []) {
+      const activity = step.activity || "manufacturing";
+      if (activity !== "manufacturing" && activity !== "reaction") continue;
+      if (!step.product_type_id || step.product_type_id === row.product_type_id) continue;
+      const qty = Math.max(0, Math.ceil(step.output_quantity ?? 0));
+      if (qty <= 0) continue;
+      const prev = needs.get(step.product_type_id);
+      needs.set(step.product_type_id, {
+        type_id: step.product_type_id,
+        type_name: step.product_name || prev?.type_name || "",
+        required_qty: (prev?.required_qty ?? 0) + qty,
+      });
+    }
+  }
+  return needs;
+}
+
+/** Units the analyzer took from owned_stock, summed by type over the tree. */
+export function stockUsedByTree(root: MaterialNode | null | undefined): Map<number, number> {
+  const used = new Map<number, number>();
+  const walk = (node: MaterialNode) => {
+    const took = Math.max(0, Math.floor(node.stock_units ?? 0));
+    if (took > 0) used.set(node.type_id, (used.get(node.type_id) ?? 0) + took);
+    for (const child of node.children ?? []) walk(child);
+  };
+  if (root) walk(root);
+  return used;
+}
+
+/**
+ * Re-plan rows whose build steps make something the user already holds.
+ * The analyzer decides build-vs-buy on price alone, so without this a
+ * component sitting in a (corp) hangar still gets its own build step and
+ * its raw materials on the shopping list. Stock is shared across the batch
+ * in row order, so two rows never both claim the same units. Failures keep
+ * the original analysis — this only ever improves a plan.
+ */
+async function replanWithOwnedStock(
+  analyses: BatchPreview["analyses"],
+  context: ScannerAnalysisContext,
+  onProgress: ((msg: string) => void) | undefined,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  const needs = builtComponentNeeds(analyses);
+  if (needs.size === 0) return;
+  let remaining: Map<number, number>;
+  try {
+    onProgress?.("Checking stock for components…");
+    const resp = await getAuthIndustryCoverage({
+      scope: "all",
+      materials: Array.from(needs.values()),
+      blueprints: [],
+      include_corp_assets: true,
+      include_corp_blueprints: false,
+    });
+    remaining = new Map(
+      (resp.coverage?.materials ?? [])
+        .map((m) => [m.type_id, Math.max(0, Math.floor(m.available_qty ?? 0))] as [number, number])
+        .filter(([, qty]) => qty > 0),
+    );
+  } catch {
+    return;
+  }
+  if (remaining.size === 0) return;
+
+  for (let i = 0; i < analyses.length; i++) {
+    if (signal?.aborted) return;
+    const entry = analyses[i];
+    const usesStock = builtComponentNeeds([entry]);
+    const ownedStock = Array.from(usesStock.keys())
+      .filter((typeID) => (remaining.get(typeID) ?? 0) > 0)
+      .map((typeID) => ({ type_id: typeID, quantity: remaining.get(typeID) ?? 0 }));
+    if (ownedStock.length === 0) continue;
+    onProgress?.(`Using stock for ${entry.row.product_name || `Type ${entry.row.product_type_id}`}…`);
+    try {
+      const params: IndustryParams = {
+        ...buildParamsForRow(entry.row, context, entry.runs),
+        owned_stock: ownedStock,
+      };
+      const analysis = await analyzeIndustry(params, () => {}, signal);
+      analyses[i] = { ...entry, analysis };
+      for (const [typeID, took] of stockUsedByTree(analysis.material_tree)) {
+        if (remaining.has(typeID)) remaining.set(typeID, Math.max(0, (remaining.get(typeID) ?? 0) - took));
+      }
+    } catch {
+      if (signal?.aborted) return;
+      // keep the original analysis
+    }
+  }
+}
+
 export async function previewBatch(args: PreviewBatchArgs): Promise<BatchPreview> {
   const {
     rows,
@@ -478,6 +597,12 @@ export async function previewBatch(args: PreviewBatchArgs): Promise<BatchPreview
     }
   }
 
+  if (signal?.aborted) {
+    return { analyses: [], dedupedCount, coverage: null, materials: [], shortfall: [], coverageWarnings: [] };
+  }
+
+  // --- Phase 1b: components already in stock come from stock, not builds ---
+  await replanWithOwnedStock(analyses, context, onProgress, signal);
   if (signal?.aborted) {
     return { analyses: [], dedupedCount, coverage: null, materials: [], shortfall: [], coverageWarnings: [] };
   }

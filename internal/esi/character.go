@@ -639,13 +639,64 @@ func (c *Client) GetCharacterRoles(characterID int64, accessToken string) (*Char
 }
 
 // GetCharacterCorporationID fetches which corporation a character belongs to.
+//
+// It asks POST /characters/affiliation/ first. The public /characters/{id}/
+// record is cached by ESI for a long time and can keep reporting a character's
+// previous corporation for days after they move, which makes every corp
+// endpoint fail with "Character is not in the corporation". The record is
+// only the fallback.
 func (c *Client) GetCharacterCorporationID(characterID int64) (int32, error) {
-	url := fmt.Sprintf("%s/characters/%d/?datasource=tranquility", baseURL, characterID)
+	return c.getCharacterCorporationIDFrom(baseURL, characterID)
+}
+
+func (c *Client) getCharacterCorporationIDFrom(base string, characterID int64) (int32, error) {
+	var affiliations []struct {
+		CharacterID   int64 `json:"character_id"`
+		CorporationID int32 `json:"corporation_id"`
+	}
+	affURL := fmt.Sprintf("%s/characters/affiliation/?datasource=tranquility", base)
+	affErr := c.PostJSON(affURL, []int64{characterID}, &affiliations)
+	if affErr == nil {
+		for _, a := range affiliations {
+			if a.CharacterID == characterID && a.CorporationID > 0 {
+				return a.CorporationID, nil
+			}
+		}
+	}
+
+	url := fmt.Sprintf("%s/characters/%d/?datasource=tranquility", base, characterID)
 	var info struct {
 		CorporationID int32 `json:"corporation_id"`
 	}
 	if err := c.GetJSON(url, &info); err != nil {
+		if affErr != nil {
+			return 0, fmt.Errorf("character affiliation: %v; character info: %w", affErr, err)
+		}
 		return 0, fmt.Errorf("character info: %w", err)
 	}
 	return info.CorporationID, nil
+}
+
+// GetCorporationIndustryJobs fetches every page of a corporation's industry
+// jobs, finished ones included (ESI keeps about 90 days). Jobs installed with
+// corporation blueprints are listed here, not on the installer's character.
+// Same JSON shape as the character endpoint; InstallerID says who started it.
+//
+// Requires scope esi-industry.read_corporation_jobs.v1 and the Factory
+// Manager (or Director) role; otherwise ESI returns 403.
+func (c *Client) GetCorporationIndustryJobs(corporationID int32, accessToken string) ([]CharacterIndustryJob, error) {
+	url := fmt.Sprintf("%s/corporations/%d/industry/jobs/?datasource=tranquility&include_completed=true", baseURL, corporationID)
+	raw, err := c.AuthGetPaginated(url, accessToken)
+	if err != nil {
+		return nil, fmt.Errorf("corporation industry jobs: %w", err)
+	}
+	jobs := make([]CharacterIndustryJob, 0, len(raw))
+	for _, msg := range raw {
+		var j CharacterIndustryJob
+		if err := json.Unmarshal(msg, &j); err != nil {
+			continue
+		}
+		jobs = append(jobs, j)
+	}
+	return jobs, nil
 }

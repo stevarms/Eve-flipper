@@ -1027,6 +1027,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/industry/projects/{projectID}/materials/recalc-remaining", s.handleAuthRecalcRemainingIndustryProjectMaterials)
 	mux.HandleFunc("POST /api/auth/industry/projects/{projectID}/blueprints/sync", s.handleAuthSyncIndustryProjectBlueprintPool)
 	mux.HandleFunc("POST /api/auth/industry/projects/{projectID}/jobs/resplit", s.handleAuthResplitIndustryProjectJobs)
+	mux.HandleFunc("GET /api/auth/industry/projects/{projectID}/tracking", s.handleAuthIndustryProjectTracking)
+	mux.HandleFunc("POST /api/auth/industry/tracking/sync", s.handleAuthIndustryTrackingSync)
+	mux.HandleFunc("POST /api/auth/industry/tracking/link", s.handleAuthIndustryTrackingLink)
+	mux.HandleFunc("POST /api/auth/industry/tracking/reset", s.handleAuthIndustryTrackingReset)
+	mux.HandleFunc("POST /api/auth/industry/tracking/mode", s.handleAuthIndustryTrackingMode)
 	mux.HandleFunc("POST /api/auth/industry/blueprints/profitable-scan", s.handleAuthIndustryProfitableScan)
 	mux.HandleFunc("GET /api/auth/industry/favorites", s.handleAuthListIndustryFavorites)
 	mux.HandleFunc("POST /api/auth/industry/favorites", s.handleAuthAddIndustryFavorite)
@@ -7829,6 +7834,7 @@ func (s *Server) handleAuthIndustryCoverage(w http.ResponseWriter, r *http.Reque
 			}
 			corpBPs, corpErr2 := s.esi.GetCorporationBlueprints(corpID, token)
 			if corpErr2 != nil {
+				log.Printf("[AUTH] corp blueprints fetch failed (corp %d): %v", corpID, corpErr2)
 				msg := strings.ToLower(corpErr2.Error())
 				if strings.Contains(msg, "403") && !corpForbiddenWarnAdded {
 					appendWarningOnce("corp blueprints skipped: missing scope or insufficient corp role (re-authenticate to grant esi-corporations.read_blueprints.v1)")
@@ -8537,6 +8543,7 @@ func (s *Server) handleAuthIndustryOwnedBlueprints(w http.ResponseWriter, r *htt
 		}
 		roles, rolesErr := s.esi.GetCharacterRoles(sess.CharacterID, token)
 		if rolesErr != nil {
+			log.Printf("[AUTH] corp blueprints: roles lookup failed (%s): %v", sess.CharacterName, rolesErr)
 			msg := strings.ToLower(rolesErr.Error())
 			if (strings.Contains(msg, "403") || strings.Contains(msg, "scope")) && !corpScopeWarned {
 				appendWarningOnce("corp blueprints skipped: missing esi-characters.read_corporation_roles.v1 scope (re-authenticate)")
@@ -8558,6 +8565,7 @@ func (s *Server) handleAuthIndustryOwnedBlueprints(w http.ResponseWriter, r *htt
 		}
 		corpBPs, corpBpErr := s.esi.GetCorporationBlueprints(corpID, token)
 		if corpBpErr != nil {
+			log.Printf("[AUTH] corp blueprints fetch failed (corp %d via %s): %v", corpID, sess.CharacterName, corpBpErr)
 			msg := strings.ToLower(corpBpErr.Error())
 			if strings.Contains(msg, "403") && !corpForbiddenWarned {
 				appendWarningOnce("corp blueprints scope missing or insufficient corp role (re-authenticate to grant esi-corporations.read_blueprints.v1)")
@@ -12659,6 +12667,13 @@ func (s *Server) handleIndustryAnalyze(w http.ResponseWriter, r *http.Request) {
 			TargetME int32 `json:"target_me,omitempty"`
 			TargetTE int32 `json:"target_te,omitempty"`
 		} `json:"owned_blueprints"`
+		// OwnedStock lists components the user already holds; the analyzer
+		// draws sub-components from it before planning builds. See
+		// engine.IndustryParams.OwnedStock.
+		OwnedStock []struct {
+			TypeID   int32 `json:"type_id"`
+			Quantity int64 `json:"quantity"`
+		} `json:"owned_stock,omitempty"`
 	}
 
 	r.Body = http.MaxBytesReader(w, r.Body, industryAnalyzeMaxBodyBytes)
@@ -12870,6 +12885,18 @@ func (s *Server) handleIndustryAnalyze(w http.ResponseWriter, r *http.Request) {
 		}
 		if len(bpMap) > 0 {
 			params.OwnedBlueprints = bpMap
+		}
+	}
+
+	if len(req.OwnedStock) > 0 {
+		stock := make(map[int32]int64, len(req.OwnedStock))
+		for _, row := range req.OwnedStock {
+			if row.TypeID > 0 && row.Quantity > 0 {
+				stock[row.TypeID] += row.Quantity
+			}
+		}
+		if len(stock) > 0 {
+			params.OwnedStock = stock
 		}
 	}
 

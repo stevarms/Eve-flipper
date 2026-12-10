@@ -10,9 +10,11 @@ import type {
 } from "@/lib/types";
 import {
   deriveTaskBlockStatus,
+  estimateWallClockSeconds,
   formatDuration,
   sortOperationsTasks,
   splitTaskDecryptorSuffix,
+  summarizeJobRuns,
   taskConstraintNumber,
   taskConstraintRecord,
   type IndustryTaskDependencyBoard,
@@ -51,6 +53,8 @@ interface OpsNextActionCardProps {
   handleSetLedgerTaskStatus: (taskId: number, status: IndustryTaskStatus) => Promise<void>;
   updatingLedgerTaskId: number;
   updatingLedgerTasksBulk: boolean;
+  /** Parallel job slots (Settings), for the wall-clock estimate. */
+  slotCount: number;
 }
 
 // EVE's own verbs for the industry window, so the card reads like the UI
@@ -100,7 +104,9 @@ export function OpsNextActionCard({
   handleSetLedgerTaskStatus,
   updatingLedgerTaskId,
   updatingLedgerTasksBulk,
+  slotCount,
 }: OpsNextActionCardProps) {
+  const { t } = useI18n();
   const picked = useMemo((): NextAction | null => {
     if (!ledgerSnapshot) return null;
     const ordered = sortOperationsTasks(ledgerSnapshot.tasks, taskDependencyBoard.depth_by_task);
@@ -166,7 +172,7 @@ export function OpsNextActionCard({
     const inFlight = picked?.inFlight ?? 0;
     if (inFlight > 0) {
       return (
-        <div className="mt-2 px-3 py-2 border border-sky-500/40 rounded-md bg-sky-900/10 text-[12px] text-sky-300">
+        <div className="mt-2 px-3 py-2 rounded-[10px] bg-eve-accent/10 text-[12px] text-eve-accent">
           <span className="tabular-nums">{inFlight}</span> job{inFlight === 1 ? "" : "s"} in flight —
           nothing new to install. Mark one complete when it pops and the next step appears here.
         </div>
@@ -194,6 +200,9 @@ export function OpsNextActionCard({
   const { base, decryptor } = splitTaskDecryptorSuffix(task.name || "", task.activity);
   const verb = ACTIVITY_VERB[task.activity] ?? task.activity;
   const busy = updatingLedgerTaskId === task.id || updatingLedgerTasksBulk;
+  // One entry per install; a task that was never split is a single job.
+  const jobRuns = taskJobs.length > 0 ? taskJobs.map((j) => j.runs) : [runs];
+  const slots = Math.max(1, slotCount || 1);
 
   // ME/TE only apply to jobs run off a blueprint's efficiency; invention and
   // copying ignore them, and showing 0/0 there just invites the user to go
@@ -220,9 +229,9 @@ export function OpsNextActionCard({
         : level === "hard"
           ? { border: "border-loss/50", bg: "bg-loss/10", text: "text-loss", label: "BLOCKED" }
           : {
-              border: "border-slate-500/50",
-              bg: "bg-slate-800/20",
-              text: "text-slate-300",
+              border: "border-transparent",
+              bg: "bg-surface-2",
+              text: "text-fg-secondary",
               label: "NO MATERIAL PLAN",
             };
 
@@ -251,7 +260,7 @@ export function OpsNextActionCard({
               void handleSetLedgerTaskStatus(task.id, "active");
             }}
             disabled={busy}
-            className="px-2 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
+            className="px-2 py-0.5 text-[10px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
           >
             Started it
           </button>
@@ -271,7 +280,13 @@ export function OpsNextActionCard({
       <div className="px-3 py-2">
         <div className="text-[13px] text-fg font-semibold">
           {verb}
-          {base ? <span className="text-fg-tertiary font-normal"> — {base}</span> : null}
+          {base ? (
+            <span className="text-fg-tertiary font-normal">
+              {" — "}
+              {/* The verb already says the activity; drop it from the name. */}
+              {base.replace(/^(manufacturing|invention|reaction|copy|research_material|research_time)\s+/i, "")}
+            </span>
+          ) : null}
         </div>
 
         <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-2">
@@ -285,14 +300,29 @@ export function OpsNextActionCard({
               </span>
             </div>
           )}
-          {decryptor && <CopyField label="Decryptor" value={decryptor} accent="text-sky-300" />}
+          {decryptor && <CopyField label="Decryptor" value={decryptor} accent="text-eve-accent" />}
           {systemName && <CopyField label="System" value={systemName} />}
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] text-fg-tertiary">Est. duration</span>
+            <span className="text-[11px] text-fg-tertiary">
+              {jobRuns.length > 1 ? t("industryNextTimePerJob") : t("industryNextDuration")}
+            </span>
             <span className="text-[12px] tabular-nums text-fg">
-              {perRunSeconds > 0 && runs > 0 ? formatDuration(perRunSeconds * runs) : "—"}
+              {perRunSeconds > 0 && runs > 0 ? formatDuration(perRunSeconds * Math.max(...jobRuns)) : "—"}
             </span>
           </div>
+          {jobRuns.length > 1 && perRunSeconds > 0 && (
+            <div
+              className="flex flex-col gap-0.5"
+              title={t("industryNextAllDoneTitle")}
+            >
+              <span className="text-[11px] text-fg-tertiary">
+                {t("industryNextAllDoneIn", { slots })}
+              </span>
+              <span className="text-[12px] tabular-nums text-fg">
+                {formatDuration(estimateWallClockSeconds(jobRuns.map((r) => r * perRunSeconds), slots))}
+              </span>
+            </div>
+          )}
           <div className="flex flex-col gap-0.5">
             <span className="text-[11px] text-fg-tertiary">Est. job fee</span>
             <span className="text-[12px] tabular-nums text-fg">
@@ -303,11 +333,7 @@ export function OpsNextActionCard({
 
         {taskJobs.length > 1 && (
           <div className="mt-2 text-[11px] text-fg-tertiary">
-            Queue <span className="tabular-nums text-fg">{taskJobs.length}</span> separate jobs:{" "}
-            <span className="tabular-nums text-eve-accent">
-              {taskJobs.map((j) => j.runs).join(" + ")}
-            </span>{" "}
-            runs
+            {t("industryNextQueueAs")} <span className="tabular-nums text-eve-accent">{summarizeJobRuns(jobRuns)}</span>
           </div>
         )}
 

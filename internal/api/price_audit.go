@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"math"
 	"net/http"
 	"strings"
@@ -76,17 +77,55 @@ func (s *Server) handlePriceAudit(w http.ResponseWriter, r *http.Request) {
 	s.mu.RUnlock()
 	_ = scanner // reserved for future depth-aware pricing
 
-	station, ok := sdeData.Stations[req.StationID]
-	if !ok {
-		writeError(w, http.StatusBadRequest, "unknown station")
-		return
+	var (
+		stationName string
+		systemID    int32
+		// structureOrders is the structure's own book, read with the
+		// character's token. Nil for NPC stations, or when no token works —
+		// public structures still show up in the region book below.
+		structureOrders []esi.MarketOrder
+	)
+	if isPlayerStructure(req.StationID) {
+		token := s.priceAuditStructureToken(r)
+		sid, ok := s.esi.StructureSystemID(req.StationID)
+		if !ok && token != "" {
+			if _, resolved, err := s.esi.StructureDetails(req.StationID, token); err == nil && resolved > 0 {
+				sid, ok = resolved, true
+			}
+		}
+		if !ok {
+			writeError(w, http.StatusBadRequest, "unknown structure location — log in with a character that can see it")
+			return
+		}
+		systemID = sid
+		stationName = s.resolveStationLabel(req.StationID, token)
+		if token != "" {
+			orders, err := s.esi.FetchStructureOrdersContext(r.Context(), req.StationID, token)
+			if err != nil {
+				log.Printf("[API] price-audit structure %d market: %v", req.StationID, err)
+			} else {
+				structureOrders = orders
+			}
+		}
+	} else {
+		station, ok := sdeData.Stations[req.StationID]
+		if !ok {
+			writeError(w, http.StatusBadRequest, "unknown station")
+			return
+		}
+		systemID = station.SystemID
+		stationName = station.Name
 	}
-	system, ok := sdeData.Systems[station.SystemID]
+	system, ok := sdeData.Systems[systemID]
 	if !ok {
 		writeError(w, http.StatusInternalServerError, "station has no system")
 		return
 	}
 	regionID := system.RegionID
+	structureByType := map[int32][]esi.MarketOrder{}
+	for _, o := range structureOrders {
+		structureByType[o.TypeID] = append(structureByType[o.TypeID], o)
+	}
 
 	// Fetch global market prices once (cached, 10-min TTL) for the last-resort
 	// "avg" fallback. Failure here is non-fatal — we just won't have averages.
@@ -158,6 +197,9 @@ func (s *Server) handlePriceAudit(w http.ResponseWriter, r *http.Request) {
 					continue
 				}
 				stationTopBuy, stationLowSell := aggregateStationBook(orders, req.StationID)
+				if book := structureByType[job.typeID]; len(book) > 0 {
+					stationTopBuy, stationLowSell = aggregateStationBook(book, req.StationID)
+				}
 				regionLowSell := aggregateRegionLowSell(orders)
 
 				mu.Lock()
@@ -204,8 +246,32 @@ func (s *Server) handlePriceAudit(w http.ResponseWriter, r *http.Request) {
 		Results:     results,
 		RegionID:    regionID,
 		StationID:   req.StationID,
-		StationName: station.Name,
+		StationName: stationName,
 	})
+}
+
+// priceAuditStructureToken returns an access token for the request's
+// character, or "" when nobody is logged in or the refresh fails. The audit
+// is not an auth route, so a missing token just means region data only.
+func (s *Server) priceAuditStructureToken(r *http.Request) string {
+	userID := userIDFromRequest(r)
+	if userID == "" || s.sessions == nil || s.sso == nil {
+		return ""
+	}
+	characterID, allScope, err := parseAuthScope(r)
+	if err != nil {
+		return ""
+	}
+	sessions, err := s.authSessionsForScope(parseCharacterIDsFilter(r), userID, characterID, allScope, false)
+	if err != nil || len(sessions) == 0 {
+		return ""
+	}
+	token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sessions[0].CharacterID)
+	if err != nil {
+		log.Printf("[API] price-audit token refresh: %v", err)
+		return ""
+	}
+	return token
 }
 
 // aggregateStationBook scans a per-type region order slice and returns the

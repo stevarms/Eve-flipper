@@ -2451,6 +2451,11 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v60 (character groups)")
 	}
 
+	// Unnumbered on purpose — see industry_tracking.go.
+	if err := d.ensureIndustryTrackingSchema(); err != nil {
+		return err
+	}
+
 	return nil
 }
 

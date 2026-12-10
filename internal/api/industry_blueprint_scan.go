@@ -330,6 +330,7 @@ func (s *Server) aggregateOwnedBlueprints(
 			if rolesErr != nil {
 				msg := strings.ToLower(rolesErr.Error())
 				if strings.Contains(msg, "403") || strings.Contains(msg, "scope") {
+					log.Printf("[AUTH] Blueprint aggregate roles forbidden (%s): %v", sess.CharacterName, rolesErr)
 					if !corpScopeMissingWarnAdded {
 						warnings = append(warnings, "corp blueprints skipped: missing esi-characters.read_corporation_roles.v1 scope (re-authenticate)")
 						corpScopeMissingWarnAdded = true
@@ -356,6 +357,7 @@ func (s *Server) aggregateOwnedBlueprints(
 			if corpBpErr != nil {
 				msg := strings.ToLower(corpBpErr.Error())
 				if strings.Contains(msg, "403") {
+					log.Printf("[AUTH] Blueprint aggregate corp blueprints forbidden (corp %d via %s): %v", corpID, sess.CharacterName, corpBpErr)
 					stats.CorporationsForbidden++
 					if !corpForbiddenWarnAdded {
 						warnings = append(warnings, "corp blueprints scope missing or insufficient corp role (re-authenticate to grant esi-corporations.read_blueprints.v1)")

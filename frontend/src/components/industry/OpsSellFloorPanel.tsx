@@ -1,10 +1,14 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n";
 import { CopyPrice } from "@/components/ui/CopyPrice";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { priceAudit, type PriceAuditRow } from "@/lib/api";
+import { isLocalInstall } from "@/lib/localInstall";
 import { formatISK, formatISKFull } from "@/lib/format";
 import type { IndustryProjectSnapshot } from "@/lib/types";
+
+/** Market net within this fraction of plan counts as on plan. */
+const PLAN_TOLERANCE = 0.01;
 
 /**
  * Sell-floor guard.
@@ -101,7 +105,9 @@ export function OpsSellFloorPanel({
   // Fraction of a listed price that survives broker fee + sales tax.
   const netFactor = Math.max(0, 1 - (brokerFeePercent + salesTaxPercent) / 100);
 
-  const check = useCallback(async () => {
+  // quiet: the automatic check stays silent on failure — an error toast on
+  // every batch load would be noise. The button reports errors.
+  const check = useCallback(async (quiet = false) => {
     if (rows.length === 0) return;
     if (stationID <= 0) {
       onError("Pick a build station first — the sell-floor check needs a market to price against.");
@@ -120,11 +126,30 @@ export function OpsSellFloorPanel({
       setQuotes(map);
       setCheckedAt(new Date().toLocaleTimeString());
     } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
+      if (!quiet) onError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
   }, [rows, stationID, onError]);
+
+  // Price automatically once per batch + station + product set, quietly:
+  // the user shouldn't have to press a button to see whether today's market
+  // still clears the plan. "Re-check market" stays for a manual refresh.
+  const autoKey = `${ledgerSnapshot?.project?.id ?? 0}:${stationID}:${rows.map((r) => r.typeID).join(",")}`;
+  const autoKeyRef = useRef("");
+  // Latest check() without making it an effect dependency: its identity
+  // follows onError, and re-running the effect must not re-trigger pricing.
+  const checkRef = useRef(check);
+  checkRef.current = check;
+  useEffect(() => {
+    if (rows.length === 0 || stationID <= 0) return;
+    if (autoKeyRef.current === autoKey) return;
+    autoKeyRef.current = autoKey;
+    setQuotes(null);
+    void isLocalInstall().then((ok) => {
+      if (ok && autoKeyRef.current === autoKey) void checkRef.current(true);
+    });
+  }, [autoKey, rows.length, stationID]);
 
   if (!ledgerSnapshot || rows.length === 0) return null;
 
@@ -180,6 +205,9 @@ export function OpsSellFloorPanel({
               const netNow = ask * netFactor;
               const haveQuote = quotes !== null && ask > 0;
               const deltaPct = haveQuote && r.plannedNet > 0 ? (netNow - r.plannedNet) / r.plannedNet : 0;
+              // Within 1% of plan is on plan: a few hundred thousand ISK on a
+              // 400 M hull is one undercut, not a reason to worry.
+              const onPlan = Math.abs(deltaPct) < PLAN_TOLERANCE;
 
               let verdict = "—";
               let verdictClass = "text-fg-tertiary";
@@ -187,16 +215,19 @@ export function OpsSellFloorPanel({
                 if (netNow < r.costBasis) {
                   verdict = "BELOW COST";
                   verdictClass = "text-loss";
+                } else if (onPlan) {
+                  verdict = "AT PLAN";
+                  verdictClass = "text-profit";
                 } else if (netNow < r.plannedNet) {
                   verdict = "UNDER PLAN";
                   verdictClass = "text-warn";
                 } else {
-                  verdict = "AT OR ABOVE PLAN";
+                  verdict = "ABOVE PLAN";
                   verdictClass = "text-profit";
                 }
               } else if (quotes !== null) {
                 verdict = "NO MARKET DATA";
-                verdictClass = "text-slate-300";
+                verdictClass = "text-fg-secondary";
               }
 
               return (
@@ -236,10 +267,16 @@ export function OpsSellFloorPanel({
                   </td>
                   <td
                     className={`px-1.5 py-1 text-right tabular-nums ${
-                      !haveQuote ? "text-fg-tertiary" : deltaPct >= 0 ? "text-profit" : "text-loss"
+                      !haveQuote ? "text-fg-tertiary" : onPlan ? "text-fg" : deltaPct > 0 ? "text-profit" : "text-loss"
                     }`}
                   >
-                    {haveQuote ? `${deltaPct >= 0 ? "+" : ""}${(deltaPct * 100).toFixed(1)}%` : "—"}
+                    {/* Round first so a −0.02% miss reads 0.0%, not "−0.0%". */}
+                    {haveQuote
+                      ? (() => {
+                          const pct = Math.round(deltaPct * 1000) / 10;
+                          return `${pct > 0 ? "+" : ""}${pct === 0 ? "0.0" : pct.toFixed(1)}%`;
+                        })()
+                      : "—"}
                   </td>
                   <td className={`px-1.5 py-1 text-[10px] ${verdictClass}`}>{verdict}</td>
                 </tr>

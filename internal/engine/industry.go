@@ -152,6 +152,16 @@ type IndustryParams struct {
 	// When nil (or empty), the analyzer falls back to the legacy cascade
 	// so pre-owned-BP callers see identical output.
 	OwnedBlueprints map[int32]OwnedBlueprint
+	// OwnedStock, when non-empty, is units of each typeID the user already
+	// holds (character + corp hangars). Sub-components found here are drawn
+	// from stock before the analyzer plans to build them: fully covered →
+	// no build step (the node becomes a stock/buy leaf); partly covered →
+	// only the remainder is built. Units are consumed as the tree is walked,
+	// so a component shared by two branches is never counted twice. The
+	// root item is never taken from stock — the user asked to build it.
+	// Stock is costed at market value (opportunity cost), so profit figures
+	// don't change just because the parts are already in a hangar.
+	OwnedStock map[int32]int64
 }
 
 // OwnedBlueprint captures a user-owned blueprint's ME/TE plus originality
@@ -224,6 +234,42 @@ type MaterialNode struct {
 	BuildUnits       int32   `json:"build_units"`
 	BuyPortionCost   float64 `json:"buy_portion_cost"`   // walked cost of BuyUnits from market
 	BuildPortionCost float64 `json:"build_portion_cost"` // pro-rated BuildCost for BuildUnits
+	// StockUnits is how much of Quantity comes out of the user's own stock
+	// (IndustryParams.OwnedStock). Runs, Children, MaterialCost and JobCost
+	// cover only the remaining Quantity-StockUnits; StockValue is the
+	// market value of the stock part and is folded into BuildCost so
+	// BuildCost still prices the full Quantity.
+	StockUnits int32   `json:"stock_units,omitempty"`
+	StockValue float64 `json:"stock_value,omitempty"`
+}
+
+// buildQuantity is how many units of this node are actually produced:
+// Quantity minus whatever the user's stock covers.
+func (n *MaterialNode) buildQuantity() int32 {
+	if n.StockUnits <= 0 {
+		return n.Quantity
+	}
+	if q := n.Quantity - n.StockUnits; q > 0 {
+		return q
+	}
+	return 0
+}
+
+// takeStock draws up to want units of typeID from the per-call stock pool.
+func (a *IndustryAnalyzer) takeStock(typeID int32, want int32) int32 {
+	if want <= 0 || a.stockRemaining == nil {
+		return 0
+	}
+	have := a.stockRemaining[typeID]
+	if have <= 0 {
+		return 0
+	}
+	take := int64(want)
+	if have < take {
+		take = have
+	}
+	a.stockRemaining[typeID] = have - take
+	return int32(take)
 }
 
 // BlueprintInfo contains blueprint information for display.
@@ -505,6 +551,9 @@ type IndustryAnalyzer struct {
 	marketBuyOrders   map[int32][]esi.MarketOrder
 	systemCostIndices *esi.SystemCostIndices
 	jobCostBreakdown  JobCostBreakdown // reset at Analyze() start
+	// stockRemaining is the per-call copy of params.OwnedStock that
+	// buildMaterialTree draws down. Reset at Analyze() start.
+	stockRemaining map[int32]int64
 	// reprocessingSources indexes materialID → ores that reprocess into
 	// that material. Rebuilt once per Analyze() call when IncludeReprocessing
 	// is on. Nil when reprocessing is disabled or SDE isn't loaded.
@@ -675,6 +724,15 @@ func (a *IndustryAnalyzer) Analyze(params IndustryParams, progress func(string))
 	// mix breakdown terms across calls. (calculateCosts walks the tree and
 	// adds to jobCostBreakdown; must start from zero every Analyze.)
 	a.jobCostBreakdown = JobCostBreakdown{}
+	a.stockRemaining = nil
+	if len(params.OwnedStock) > 0 {
+		a.stockRemaining = make(map[int32]int64, len(params.OwnedStock))
+		for typeID, qty := range params.OwnedStock {
+			if qty > 0 {
+				a.stockRemaining[typeID] = qty
+			}
+		}
+	}
 
 	// Reprocessing setup (per-call): reset by default; build the reverse
 	// ore-material index and cache the net yield only when the caller
@@ -992,9 +1050,23 @@ func (a *IndustryAnalyzer) buildMaterialTree(typeID int32, quantity int32, param
 		}
 	}
 
+	// Components the user already owns come out of stock first; only the
+	// rest is built. Fully covered → leaf, no build step at all.
+	buildQty := quantity
+	if !isRoot {
+		if took := a.takeStock(typeID, quantity); took > 0 {
+			node.StockUnits = took
+			if took >= quantity {
+				node.IsBase = true
+				return node
+			}
+			buildQty = quantity - took
+		}
+	}
+
 	// Calculate how many runs we need
-	runsNeeded := quantity / productQuantity
-	if quantity%productQuantity != 0 {
+	runsNeeded := buildQty / productQuantity
+	if buildQty%productQuantity != 0 {
 		runsNeeded++
 	}
 	node.Activity = activity
@@ -1144,6 +1216,13 @@ func (a *IndustryAnalyzer) calculateCosts(node *MaterialNode, costIndex float64,
 	}
 
 	node.BuildCost = materialCost + node.JobCost
+	// Part of this node comes from the user's stock: Children/JobCost only
+	// cover the remainder, so add the stock part at market value to keep
+	// BuildCost comparable with BuyPrice (both price the full Quantity).
+	if node.StockUnits > 0 {
+		node.StockValue = a.materialCost(node.TypeID, node.StockUnits, params.CostModel)
+		node.BuildCost += node.StockValue
+	}
 
 	// The tree root (params.TypeID) is what the user asked to analyze — always
 	// build it, regardless of mode. BuildMode only governs sub-node decisions.
@@ -1181,7 +1260,10 @@ func (a *IndustryAnalyzer) calculateCosts(node *MaterialNode, costIndex float64,
 			node.ShouldBuild = false
 		}
 	default:
-		if !buildable || node.Quantity <= 0 || node.BuildCost <= 0 {
+		// Stock-backed nodes skip the market split: the "cheap head" is
+		// already in the hangar, and BuildUnits/BuyUnits would fight with
+		// StockUnits over what Runs means.
+		if !buildable || node.Quantity <= 0 || node.BuildCost <= 0 || node.StockUnits > 0 {
 			// Not buildable, or degenerate quantity — fall through to
 			// legacy binary compare.
 			if node.BuyPrice > 0 && node.BuyPrice < node.BuildCost {
@@ -1253,9 +1335,11 @@ func (a *IndustryAnalyzer) calculateEIV(node *MaterialNode) float64 {
 		productQuantity = 1
 	}
 
-	// Calculate actual blueprint runs for this node
-	runsNeeded := node.Quantity / productQuantity
-	if node.Quantity%productQuantity != 0 {
+	// Calculate actual blueprint runs for this node (stock-covered units
+	// aren't built, so they carry no job cost).
+	qty := node.buildQuantity()
+	runsNeeded := qty / productQuantity
+	if qty%productQuantity != 0 {
 		runsNeeded++
 	}
 
@@ -2192,7 +2276,7 @@ func (a *IndustryAnalyzer) buildActivityPlan(root *MaterialNode) []IndustryActiv
 			// are identical by construction for the same product+activity.
 			existing := &out[idx]
 			existing.Runs += float64(node.Runs)
-			existing.OutputQuantity += node.Quantity
+			existing.OutputQuantity += node.buildQuantity()
 			existing.MaterialCost += node.MaterialCost
 			existing.JobCost += node.JobCost
 			existing.TotalCost += node.BuildCost
@@ -2211,7 +2295,7 @@ func (a *IndustryAnalyzer) buildActivityPlan(root *MaterialNode) []IndustryActiv
 			ProductTypeID:   node.TypeID,
 			ProductName:     node.TypeName,
 			Runs:            float64(node.Runs),
-			OutputQuantity:  node.Quantity,
+			OutputQuantity:  node.buildQuantity(),
 			MaterialCost:    node.MaterialCost,
 			JobCost:         node.JobCost,
 			TotalCost:       node.BuildCost,
@@ -2309,7 +2393,14 @@ func (a *IndustryAnalyzer) collectBaseMaterials(node *MaterialNode, scale float6
 		a.addFlatMaterial(materials, node.TypeID, node.TypeName, qty, cost)
 		return
 	}
-	// Binary build: recurse into children with the current scale.
+	// Binary build: the stock-covered part is listed like a purchase (so the
+	// coverage check can show it as "in stock"); the built remainder
+	// recurses into children, which were sized for the remainder only.
+	if node.StockUnits > 0 {
+		if qty := int32(math.Round(float64(node.StockUnits) * scale)); qty > 0 {
+			a.addFlatMaterial(materials, node.TypeID, node.TypeName, qty, node.StockValue*scale)
+		}
+	}
 	for _, child := range node.Children {
 		a.collectBaseMaterials(child, scale, materials)
 	}

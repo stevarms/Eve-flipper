@@ -1,6 +1,8 @@
-import { Fragment, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { useI18n } from "@/lib/i18n";
+import type { IndustryTrackingState } from "@/lib/useIndustryTracking";
+import { StepTrackingLine, StepTrackingSection } from "./IndustryTrackingParts";
 import type {
   IndustryBlueprintPoolRecord,
   IndustryJobStatus,
@@ -60,13 +62,49 @@ interface OpsTaskListPanelProps {
   handleSetLedgerJobStatus: (jobId: number, status: IndustryJobStatus) => Promise<void>;
   updatingLedgerJobId: number;
   updatingLedgerJobsBulk: boolean;
+  /** Which tasks to list. "open" = still to do (anything not completed or
+   *  cancelled), "done" = completed or cancelled. Omitted = every task.
+   *  The batch page renders the panel twice, once per section. */
+  show?: "open" | "done";
+  /** Text shown instead of the table when the filter leaves nothing. */
+  emptyMessage?: string;
+  /** Product type IDs the user owns a blueprint for. A step short on one of
+   *  these says so — the user can build it instead of buying it. */
+  ownedProductTypeIDs?: Set<number>;
+  /** EVE job tracking for this batch; omitted = no tracking UI. */
+  tracking?: IndustryTrackingState;
 }
+
+// Task names are stored as "<activity> <product>"; read them with EVE's verbs.
+const ACTIVITY_PREFIX_VERB: Array<[string, string]> = [
+  ["manufacturing ", "Build "],
+  ["invention ", "Invent "],
+  ["reaction ", "React "],
+  ["copy ", "Copy "],
+  ["research_material ", "Research ME "],
+  ["research_time ", "Research TE "],
+];
+
+export function stepDisplayName(name: string): string {
+  for (const [prefix, verb] of ACTIVITY_PREFIX_VERB) {
+    if (name.startsWith(prefix)) return verb + name.slice(prefix.length);
+  }
+  return name;
+}
+
+function compactQty(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1)}M`;
+  if (n >= 10_000) return `${Math.round(n / 1000)}k`;
+  return n.toLocaleString();
+}
+
+const DONE_TASK_STATUSES = new Set(["completed", "cancelled"]);
 
 const BLOCK_PILL_CLASSES: Record<TaskBlockLevel, string> = {
   ready: "text-profit bg-profit/15",
   soft: "text-warn bg-warn/15",
   hard: "text-loss bg-loss/15",
-  unknown: "border-slate-500/60 text-slate-300 bg-slate-800/40",
+  unknown: "text-fg-tertiary bg-surface-2",
 };
 
 // Internal type names kept as ready/soft/hard for continuity; display
@@ -105,7 +143,29 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
     handleSetLedgerJobStatus,
     updatingLedgerJobId,
     updatingLedgerJobsBulk,
+    show,
+    emptyMessage,
+    ownedProductTypeIDs,
+    tracking,
   } = props;
+
+  const [menuTaskID, setMenuTaskID] = useState(0);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!menuTaskID) return;
+    const onDown = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuTaskID(0);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuTaskID(0);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuTaskID]);
 
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const toggleExpanded = (id: number) => {
@@ -166,8 +226,27 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
   // at the same row here.
   const sortedTasks: IndustryTaskRecord[] = useMemo(() => {
     if (!ledgerSnapshot) return [];
-    return sortOperationsTasks(ledgerSnapshot.tasks, taskDependencyBoard.depth_by_task);
-  }, [ledgerSnapshot, taskDependencyBoard.depth_by_task]);
+    const all = sortOperationsTasks(ledgerSnapshot.tasks, taskDependencyBoard.depth_by_task);
+    if (show === "open") return all.filter((task) => !DONE_TASK_STATUSES.has(task.status));
+    if (show === "done") return all.filter((task) => DONE_TASK_STATUSES.has(task.status));
+    return all;
+  }, [ledgerSnapshot, taskDependencyBoard.depth_by_task, show]);
+
+  // With a filter, "select all" covers only the rows this panel shows, so
+  // ticking it in Steps doesn't also select finished tasks in Done.
+  const shownTaskIDs = useMemo(() => sortedTasks.map((task) => task.id), [sortedTasks]);
+  const allShownSelected = show
+    ? shownTaskIDs.length > 0 && shownTaskIDs.every((id) => selectedLedgerTaskIDSet.has(id))
+    : allVisibleLedgerTasksSelected;
+  const handleSelectAllShown = (selected: boolean) => {
+    if (!show) {
+      handleSelectAllVisibleLedgerTasks(selected);
+      return;
+    }
+    const shown = new Set(shownTaskIDs);
+    const others = selectedLedgerTaskIDs.filter((id) => !shown.has(id));
+    setSelectedLedgerTaskIDs(selected ? [...others, ...shownTaskIDs] : others);
+  };
 
   if (!ledgerSnapshot) {
     return (
@@ -177,17 +256,77 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
     );
   }
 
+  if (show && sortedTasks.length === 0) {
+    return (
+      <div className="rounded-[10px] bg-surface-1 px-4 py-3 text-xs text-fg-tertiary">
+        {emptyMessage ?? "Nothing here."}
+      </div>
+    );
+  }
+
+  const nameByTaskID = new Map<number, string>();
+  for (const task of ledgerSnapshot.tasks) nameByTaskID.set(task.id, task.name || `Step ${task.id}`);
+
+  // Plain-language "why is this step not ready": the materials it is short on
+  // by name (worst first), then what it is waiting for.
+  const whyStuck = (task: IndustryTaskRecord, block: ReturnType<typeof deriveTaskBlockStatus> | undefined) => {
+    const parts: string[] = [];
+    const short = (materialsByTaskID.get(task.id) ?? [])
+      .filter((m) => (m.required_qty ?? 0) > (m.available_qty ?? 0) && (m.build_qty ?? 0) <= 0)
+      .sort((a, b) => (a.available_qty ?? 0) / (a.required_qty || 1) - (b.available_qty ?? 0) / (b.required_qty || 1));
+    let ownedHint = "";
+    if (short.length > 0) {
+      const named = short.slice(0, 2).map(
+        (m) => `${m.type_name || `Type ${m.type_id}`} (${t("industryStepHaveOf", { have: compactQty(Math.max(0, m.available_qty ?? 0)), need: compactQty(m.required_qty ?? 0) })})`,
+      );
+      const more = short.length - named.length;
+      parts.push(
+        t("industryStepShort", { items: named.join(", ") }) + (more > 0 ? " " + t("industryStepMoreCount", { n: more }) : ""),
+      );
+      const buildable = short.find((m) => ownedProductTypeIDs?.has(m.type_id));
+      if (buildable) {
+        ownedHint = t("industryStepOwnedBlueprintHint", { name: buildable.type_name || `Type ${buildable.type_id}` });
+      }
+    }
+    const waiting = block?.parentBlocking ?? [];
+    if (waiting.length > 0) {
+      const names = waiting.slice(0, 2).map((id) => stepDisplayName(nameByTaskID.get(id) ?? `Step ${id}`));
+      parts.push(
+        t("industryStepWaitingOn", { items: names.join(", ") }) +
+          (waiting.length > 2 ? " " + t("industryStepMoreCount", { n: waiting.length - 2 }) : ""),
+      );
+    }
+    if (parts.length === 0 && block && block.level !== "ready") parts.push(block.reason);
+    return { text: parts.join(" · "), ownedHint };
+  };
+
+  // Lifecycle state is folded into the status pill now.
+  void industryTaskStatusClass;
+
+  const quietBtn =
+    "px-2 py-0.5 text-[11px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50";
+  const COLS = 6;
+  let lastDepth = 0;
+
   return (
-    <div className="mt-2 border border-eve-border/40 rounded-md bg-surface-2/20">
-      {/* Bulk toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 border-b border-eve-border/40">
-        <div className="text-[11px] text-fg-tertiary">
-          {t("industryLedgerTaskBoardTitle", { count: ledgerSnapshot.tasks.length })}
-        </div>
-        <div className="inline-flex flex-wrap items-center gap-1 text-[11px]">
-          <span className="text-fg-tertiary">
-            {t("industryLedgerSelected")}: {selectedLedgerTaskIDs.length}
+    <div className={show ? "rounded-[10px] bg-surface-1" : "mt-2 border border-eve-border/40 rounded-md bg-surface-2/20"}>
+      {/* Bulk actions appear only once something is ticked. */}
+      {selectedLedgerTaskIDs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1 px-3 py-1.5 border-b border-eve-border/40 text-[11px] bg-eve-accent/5 rounded-t-[10px]">
+          <span className="text-fg-secondary mr-1">
+            {t("industryLedgerSelected")}: <span className="tabular-nums text-fg">{selectedLedgerTaskIDs.length}</span>
           </span>
+          <button type="button" onClick={() => { void handleBulkSetLedgerTaskStatus("active"); }} disabled={updatingLedgerTasksBulk} className={quietBtn}>
+            {t("industryStepStarted")}
+          </button>
+          <button type="button" onClick={() => { void handleBulkSetLedgerTaskStatus("completed"); }} disabled={updatingLedgerTasksBulk} className="px-2 py-0.5 text-[11px] rounded-md text-profit hover:bg-profit/10 disabled:opacity-50">
+            {t("industryStepMarkDone")}
+          </button>
+          <button type="button" onClick={() => { void handleBulkSetLedgerTaskStatus("paused"); }} disabled={updatingLedgerTasksBulk} className={quietBtn}>
+            {t("industryLedgerTaskBoardFreeze")}
+          </button>
+          <span className="mx-1 text-eve-border">|</span>
+          <span className="text-fg-tertiary">{t("industryLedgerTaskBoardPriority")}</span>
           <input
             type="number"
             value={bulkLedgerTaskPriority}
@@ -195,73 +334,34 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
             className="w-16 px-1.5 py-0.5 bg-surface-0 border border-eve-border rounded-md text-[11px] text-fg tabular-nums"
             title={t("industryLedgerTaskBoardBulkPriorityTitle")}
           />
-          <button
-            type="button"
-            onClick={() => { void handleBulkSetLedgerTaskPriority(bulkLedgerTaskPriority); }}
-            disabled={updatingLedgerTasksBulk || selectedLedgerTaskIDs.length === 0}
-            className="px-1.5 py-0.5 border border-fuchsia-500/40 text-fuchsia-300 rounded-md hover:bg-fuchsia-500/10 disabled:opacity-50"
-          >
-            {t("industryLedgerTaskBoardPriorityShort")}
+          <button type="button" onClick={() => { void handleBulkSetLedgerTaskPriority(bulkLedgerTaskPriority); }} disabled={updatingLedgerTasksBulk} className={quietBtn}>
+            {t("industryStepSetPriority")}
           </button>
-          <button
-            type="button"
-            onClick={() => { void handleBulkSetLedgerTaskStatus("active"); }}
-            disabled={updatingLedgerTasksBulk || selectedLedgerTaskIDs.length === 0}
-            className="px-1.5 py-0.5 border border-blue-500/40 text-blue-300 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
-          >
-            {t("industryLedgerSetActive")}
-          </button>
-          <button
-            type="button"
-            onClick={() => { void handleBulkSetLedgerTaskStatus("paused"); }}
-            disabled={updatingLedgerTasksBulk || selectedLedgerTaskIDs.length === 0}
-            className="px-1.5 py-0.5 border border-indigo-500/40 text-indigo-300 rounded-md hover:bg-indigo-500/10 disabled:opacity-50"
-          >
-            {t("industryLedgerTaskBoardFreeze")}
-          </button>
-          <button
-            type="button"
-            onClick={() => { void handleBulkSetLedgerTaskStatus("completed"); }}
-            disabled={updatingLedgerTasksBulk || selectedLedgerTaskIDs.length === 0}
-            className="px-1.5 py-0.5 border text-profit rounded-md hover:bg-profit/10 disabled:opacity-50"
-          >
-            {t("industryLedgerTaskBoardComplete")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedLedgerTaskIDs([])}
-            disabled={selectedLedgerTaskIDs.length === 0}
-            className="px-1.5 py-0.5 border border-eve-border text-fg-tertiary rounded-md hover:text-eve-accent hover:border-eve-accent/40 disabled:opacity-50"
-          >
+          <div className="flex-1" />
+          <button type="button" onClick={() => setSelectedLedgerTaskIDs([])} className={quietBtn}>
             {t("industryLedgerClearSelection")}
           </button>
         </div>
-      </div>
+      )}
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-[11px]">
-          <thead className="sticky top-0 bg-surface-2 z-10">
-            <tr className="text-fg-tertiary border-b border-eve-border/40 text-[10px]">
-              <th className="px-1.5 py-1 text-left w-6">
+      <div>
+        <table className="w-full text-[12px]">
+          <thead>
+            <tr className="text-fg-tertiary border-b border-eve-border/40 text-[11px]">
+              <th className="px-2 py-1.5 text-left w-6">
                 <input
                   type="checkbox"
-                  checked={allVisibleLedgerTasksSelected}
-                  onChange={(e) => handleSelectAllVisibleLedgerTasks(e.target.checked)}
+                  checked={allShownSelected}
+                  onChange={(e) => handleSelectAllShown(e.target.checked)}
                   className="accent-eve-accent"
+                  aria-label="Select all"
                 />
               </th>
-              <th className="px-1.5 py-1 text-left w-4" />
-              <th className="px-1.5 py-1 text-left">{t("industryLedgerTask")}</th>
-              <th className="px-1.5 py-1 text-left">{t("industryLedgerActivity")}</th>
-              <th className="px-1.5 py-1 text-right">{t("industryLedgerRuns")}</th>
-              <th className="px-1.5 py-1 text-right">{t("industryLedgerTaskBoardPriority")}</th>
-              {/* "State" = task lifecycle (planned/active/paused/etc);
-                  "Status" = workflow-blocker health (ready/partial/blocked).
-                  Separate columns so both readouts are available at a glance. */}
-              <th className="px-1.5 py-1 text-left">State</th>
-              <th className="px-1.5 py-1 text-left">Status</th>
-              <th className="px-1.5 py-1 text-left">{t("industryLedgerTaskBoardWindow")}</th>
-              <th className="px-1.5 py-1 text-right">{t("industryLedgerActions")}</th>
+              <th className="py-1.5 w-4" />
+              <th className="px-2 py-1.5 text-left font-normal">{t("industryStepColStep")}</th>
+              <th className="px-2 py-1.5 text-right font-normal w-16">{t("industryLedgerRuns")}</th>
+              <th className="px-2 py-1.5 text-left font-normal">{t("industryStepColStatus")}</th>
+              <th className="px-2 py-1.5 w-40" />
             </tr>
           </thead>
           <tbody>
@@ -275,27 +375,71 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
               const bpRecord = bpTypeID > 0 ? blueprintByTypeID.get(bpTypeID) : undefined;
               const bpME = taskConstraintNumber(task.constraints, "me");
               const bpTE = taskConstraintNumber(task.constraints, "te");
-              const hasExpandable = taskJobs.length > 0 || taskMaterials.length > 0 || bpTypeID > 0;
+              const tracked = tracking?.byTask.get(task.id);
+              const hasExpandable = !!tracking || taskJobs.length > 0 || taskMaterials.length > 0 || bpTypeID > 0;
               const parentID = taskDependencyBoard.parent_by_task[task.id] ?? 0;
               const depth = taskDependencyBoard.depth_by_task[task.id] ?? 1;
               const isCP = taskDependencyBoard.critical_task_ids.has(task.id);
+              const busy = updatingLedgerTaskId === task.id || updatingLedgerTasksBulk;
+              const isDone = DONE_TASK_STATUSES.has(task.status);
+              const { base, decryptor } = splitTaskDecryptorSuffix(task.name || "", task.activity);
+              const why = isDone ? { text: "", ownedHint: "" } : whyStuck(task, block);
+              const showStage = show !== "done" && depth !== lastDepth;
+              lastDepth = depth;
+
+              const pillLabel = isDone
+                ? task.status === "cancelled" ? t("industryStepCancelled") : t("industryStepDone")
+                : task.status === "active"
+                  ? t("industryStepRunning")
+                  : task.status === "paused"
+                    ? t("industryStepFrozen")
+                    : level === "soft" && (block?.prereqPending ?? 0) > 0
+                      ? t("industryStepWaiting")
+                      : BLOCK_PILL_LABELS[level];
+              const pillClass = isDone
+                ? "text-fg-tertiary bg-surface-2"
+                : task.status === "active"
+                  ? "text-eve-accent bg-eve-accent/15"
+                  : task.status === "paused"
+                    ? "text-fg-tertiary bg-surface-2"
+                    : BLOCK_PILL_CLASSES[level];
+
+              // One obvious next move per step; everything else in the menu.
+              const primary = isDone
+                ? null
+                : task.status === "active"
+                  ? { label: t("industryStepMarkDone"), status: "completed" as IndustryTaskStatus, done: true }
+                  : task.status === "paused"
+                    ? { label: t("industryLedgerTaskBoardUnfreeze"), status: "ready" as IndustryTaskStatus, done: false }
+                    : { label: t("industryStepStarted"), status: "active" as IndustryTaskStatus, done: false };
+
               return (
                 <Fragment key={`task-${task.id}`}>
-                  <tr className="border-b border-eve-border/40 hover:bg-eve-accent/5">
-                    <td className="px-1.5 py-1 text-fg-tertiary">
+                  {showStage && (
+                    <tr>
+                      <td colSpan={COLS} className="px-3 pt-3 pb-1 text-[11px] text-fg-tertiary">
+                        <span className="text-fg-secondary font-medium">{t("industryStepStage", { n: depth })}</span>
+                        <span className="ml-2">{depth <= 1 ? t("industryStepStageFirst") : t("industryStepStageAfter", { n: depth - 1 })}</span>
+                      </td>
+                    </tr>
+                  )}
+                  <tr className="border-t border-eve-border/30 hover:bg-surface-2/40 align-top">
+                    <td className="px-2 py-2">
                       <input
                         type="checkbox"
                         checked={selectedLedgerTaskIDSet.has(task.id)}
                         onChange={(e) => toggleLedgerTaskSelection(task.id, e.target.checked)}
                         className="accent-eve-accent"
+                        aria-label={`Select ${base}`}
                       />
                     </td>
-                    <td className="px-1.5 py-1">
+                    <td className="py-2">
                       <button
                         type="button"
                         onClick={() => toggleExpanded(task.id)}
                         disabled={!hasExpandable}
                         className="text-fg-tertiary hover:text-eve-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        aria-label={isExpanded ? "Hide details" : "Show details"}
                         title={
                           !hasExpandable
                             ? "No requirements or jobs bound to this task"
@@ -305,128 +449,110 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                         {isExpanded ? "▾" : "▸"}
                       </button>
                     </td>
-                    <td className="px-1.5 py-1 text-fg">
-                      <div className="truncate">
-                        {(() => {
-                          // Highlight the decryptor suffix that stepLabel
-                          // appended for invention tasks — same sky-300 the
-                          // Scanner uses for its per-row decryptor chip so the
-                          // pairing pops visually and matches "[Accelerant]"-
-                          // style tags there.
-                          const { base, decryptor } = splitTaskDecryptorSuffix(task.name || "", task.activity);
-                          if (!decryptor) return base;
-                          return (
-                            <>
-                              {base}
-                              <span className="text-fg-tertiary"> · </span>
-                              <span className="text-sky-300">{decryptor}</span>
-                            </>
-                          );
-                        })()}
-                      </div>
-                      <div className="text-[11px] text-fg-tertiary">
-                        #{task.id}
-                        {parentID > 0 && (
-                          <span className="ml-2 text-fg-tertiary">
-                            ← <span className={taskDependencyBoard.parent_missing_by_task[task.id] ? "text-warn" : "text-fg-tertiary"}>#{parentID}</span>
-                          </span>
-                        )}
-                        <span className="ml-2 tabular-nums">d{depth}</span>
-                        {isCP && (
-                          <span className="ml-1 px-1 py-0.5 text-[11px] rounded-md border border-fuchsia-500/40 text-fuchsia-300 bg-fuchsia-500/10">
-                            CP
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-1.5 py-1 text-fg-tertiary">{task.activity}</td>
-                    <td className="px-1.5 py-1 text-right text-eve-accent tabular-nums">{task.target_runs || 0}</td>
-                    <td className="px-1.5 py-1 text-right text-fg-tertiary tabular-nums">{task.priority || 0}</td>
-                    <td className="px-1.5 py-1">
-                      <span className={`px-1.5 py-0.5 text-[10px] rounded ${industryTaskStatusClass(task.status)}`}>
-                        {task.status}
-                      </span>
-                    </td>
-                    <td className="px-1.5 py-1">
-                      <span
-                        className={`px-1.5 py-0.5 text-[10px] rounded-md border font-bold cursor-help ${BLOCK_PILL_CLASSES[level]}`}
-                        title={block?.reason ?? ""}
-                      >
-                        {level === "soft" && (block?.prereqPending ?? 0) > 0
-                          ? "WAITING"
-                          : BLOCK_PILL_LABELS[level]}
-                      </span>
-                    </td>
-                    <td className="px-1.5 py-1 text-fg-tertiary whitespace-nowrap text-[10px]">
-                      {formatUtcShort(task.planned_start)} – {formatUtcShort(task.planned_end)}
-                    </td>
-                    <td className="px-1.5 py-1 text-right">
-                      <div className="inline-flex gap-1">
-                        <button
-                          type="button"
-                          onClick={() => { void handleSetLedgerTaskPriority(task.id, (task.priority || 0) + 10); }}
-                          disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                          className="px-1 py-0.5 text-[10px] border border-fuchsia-500/40 text-fuchsia-300 rounded-md hover:bg-fuchsia-500/10 disabled:opacity-50"
-                          title={t("industryLedgerTaskBoardPriorityUpTitle")}
-                        >
-                          +P
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { void handleSetLedgerTaskPriority(task.id, (task.priority || 0) - 10); }}
-                          disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                          className="px-1 py-0.5 text-[10px] border border-fuchsia-500/40 text-fuchsia-300 rounded-md hover:bg-fuchsia-500/10 disabled:opacity-50"
-                          title={t("industryLedgerTaskBoardPriorityDownTitle")}
-                        >
-                          -P
-                        </button>
-                        {task.status !== "active" && task.status !== "completed" && task.status !== "cancelled" && (
-                          <button
-                            type="button"
-                            onClick={() => { void handleSetLedgerTaskStatus(task.id, "active"); }}
-                            disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                            className="px-1 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
-                          >
-                            {t("industryLedgerSetActive")}
-                          </button>
-                        )}
-                        {task.status === "paused" ? (
-                          <button
-                            type="button"
-                            onClick={() => { void handleSetLedgerTaskStatus(task.id, "ready"); }}
-                            disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                            className="px-1 py-0.5 text-[10px] border border-cyan-500/40 text-cyan-300 rounded-md hover:bg-cyan-500/10 disabled:opacity-50"
-                          >
-                            {t("industryLedgerTaskBoardUnfreeze")}
-                          </button>
-                        ) : (
-                          task.status !== "completed" && task.status !== "cancelled" && (
-                            <button
-                              type="button"
-                              onClick={() => { void handleSetLedgerTaskStatus(task.id, "paused"); }}
-                              disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                              className="px-1 py-0.5 text-[10px] border border-indigo-500/40 text-indigo-300 rounded-md hover:bg-indigo-500/10 disabled:opacity-50"
+                    <td className="px-2 py-2 text-fg">
+                      <div style={{ paddingLeft: show === "done" ? 0 : (depth - 1) * 16 }}>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {depth > 1 && show !== "done" && <span className="text-fg-tertiary" aria-hidden>↳</span>}
+                          <span className="truncate">{stepDisplayName(base)}</span>
+                          {decryptor && <span className="text-eve-accent text-[11px] shrink-0">· {decryptor}</span>}
+                          {isCP && !isDone && (
+                            <span
+                              className="shrink-0 px-1 rounded bg-eve-accent/15 text-eve-accent text-[10px]"
+                              title={t("industryStepCriticalTitle")}
                             >
-                              {t("industryLedgerTaskBoardFreeze")}
-                            </button>
-                          )
+                              {t("industryStepCritical")}
+                            </span>
+                          )}
+                        </div>
+                        {parentID > 0 && show !== "done" && (
+                          <div className={`text-[11px] ${taskDependencyBoard.parent_missing_by_task[task.id] ? "text-warn" : "text-fg-tertiary"}`}>
+                            {t("industryStepAfter", { name: stepDisplayName(splitTaskDecryptorSuffix(nameByTaskID.get(parentID) ?? "", "").base) })}
+                          </div>
                         )}
-                        {task.status !== "completed" && task.status !== "cancelled" && (
+                      </div>
+                    </td>
+                    <td className="px-2 py-2 text-right text-eve-accent tabular-nums">{task.target_runs || 0}</td>
+                    <td className="px-2 py-2 max-w-[28rem]">
+                      <span className={`inline-block px-1.5 py-0.5 text-[10px] rounded-md font-bold ${pillClass}`}>
+                        {pillLabel}
+                      </span>
+                      {why.text && (
+                        <div className="mt-0.5 text-[11px] text-fg-tertiary leading-snug" title={why.text}>
+                          {why.text}
+                        </div>
+                      )}
+                      {why.ownedHint && <div className="mt-0.5 text-[11px] text-eve-accent leading-snug">{why.ownedHint}</div>}
+                      <StepTrackingLine task={task} tracked={tracked} />
+                    </td>
+                    <td className="px-2 py-2 text-right whitespace-nowrap">
+                      <div className="relative inline-flex items-center gap-1">
+                        {primary && (
                           <button
                             type="button"
-                            onClick={() => { void handleSetLedgerTaskStatus(task.id, "completed"); }}
-                            disabled={updatingLedgerTaskId === task.id || updatingLedgerTasksBulk}
-                            className="px-1 py-0.5 text-[10px] border text-profit rounded-md hover:bg-profit/10 disabled:opacity-50"
+                            onClick={() => { void handleSetLedgerTaskStatus(task.id, primary.status); }}
+                            disabled={busy}
+                            className={
+                              primary.done
+                                ? "px-2 py-0.5 text-[11px] rounded-md text-profit border border-profit/40 hover:bg-profit/10 disabled:opacity-50"
+                                : "px-2 py-0.5 text-[11px] rounded-md text-fg border border-eve-border hover:bg-surface-2 disabled:opacity-50"
+                            }
                           >
-                            {t("industryLedgerTaskBoardComplete")}
+                            {primary.label}
                           </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setMenuTaskID((cur) => (cur === task.id ? 0 : task.id))}
+                          className="px-1.5 py-0.5 rounded-md text-fg-tertiary hover:bg-surface-2 hover:text-fg"
+                          aria-haspopup="menu"
+                          aria-expanded={menuTaskID === task.id}
+                          aria-label={t("industryStepMore")}
+                        >
+                          ⋯
+                        </button>
+                        {menuTaskID === task.id && (
+                          <div
+                            ref={menuRef}
+                            role="menu"
+                            className="absolute right-0 top-full z-20 mt-1 w-44 rounded-md border border-eve-border bg-surface-1 py-1 text-left shadow-xl"
+                          >
+                            {[
+                              !isDone && task.status !== "active" && { label: t("industryStepMarkDone"), run: () => handleSetLedgerTaskStatus(task.id, "completed") },
+                              !isDone && task.status !== "paused" && { label: t("industryLedgerTaskBoardFreeze"), run: () => handleSetLedgerTaskStatus(task.id, "paused") },
+                              isDone && { label: t("industryStepReopen"), run: () => handleSetLedgerTaskStatus(task.id, "ready") },
+                              tracking && tracked?.tracking === "manual" && { label: t("industryTrackResume"), run: () => tracking.setMode(task.id, "auto") },
+                              { label: t("industryStepPriorityUp"), run: () => handleSetLedgerTaskPriority(task.id, (task.priority || 0) + 10) },
+                              { label: t("industryStepPriorityDown"), run: () => handleSetLedgerTaskPriority(task.id, (task.priority || 0) - 10) },
+                              !isDone && { label: t("industryStepCancel"), run: () => handleSetLedgerTaskStatus(task.id, "cancelled"), danger: true },
+                            ]
+                              .filter(Boolean)
+                              .map((item) => {
+                                const it = item as { label: string; run: () => Promise<void>; danger?: boolean };
+                                return (
+                                  <button
+                                    key={it.label}
+                                    type="button"
+                                    role="menuitem"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      setMenuTaskID(0);
+                                      void it.run();
+                                    }}
+                                    className={`block w-full px-3 py-1.5 text-left text-[12px] hover:bg-surface-2 disabled:opacity-50 ${it.danger ? "text-loss" : "text-fg"}`}
+                                  >
+                                    {it.label}
+                                  </button>
+                                );
+                              })}
+                          </div>
                         )}
                       </div>
                     </td>
                   </tr>
                   {isExpanded && hasExpandable && (
                     <tr className="border-b border-eve-border/40 bg-surface-2/40">
-                      <td colSpan={10} className="px-3 py-2 space-y-3">
+                      <td colSpan={COLS} className="px-3 py-2 space-y-3">
+                        {tracking && <StepTrackingSection task={task} tracked={tracked} tracking={tracking} />}
                         {/* Blueprint required — comes from task.constraints */}
                         {bpTypeID > 0 && (
                           <section>
@@ -583,7 +709,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                         type="button"
                                         onClick={() => { void handleSetLedgerJobStatus(entry.job_id, "active"); }}
                                         disabled={updatingLedgerJobId === entry.job_id || updatingLedgerJobsBulk}
-                                        className="px-1.5 py-0.5 text-[10px] border border-blue-500/40 text-blue-300 rounded-md hover:bg-blue-500/10 disabled:opacity-50"
+                                        className="px-1.5 py-0.5 text-[10px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
                                       >
                                         {t("industryLedgerSetActive")}
                                       </button>
@@ -593,7 +719,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                         type="button"
                                         onClick={() => { void handleSetLedgerJobStatus(entry.job_id, "queued"); }}
                                         disabled={updatingLedgerJobId === entry.job_id || updatingLedgerJobsBulk}
-                                        className="px-1.5 py-0.5 text-[10px] border border-cyan-500/40 text-cyan-300 rounded-md hover:bg-cyan-500/10 disabled:opacity-50"
+                                        className="px-1.5 py-0.5 text-[10px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
                                       >
                                         {t("industryLedgerResume")}
                                       </button>
@@ -603,7 +729,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                           type="button"
                                           onClick={() => { void handleSetLedgerJobStatus(entry.job_id, "paused"); }}
                                           disabled={updatingLedgerJobId === entry.job_id || updatingLedgerJobsBulk}
-                                          className="px-1.5 py-0.5 text-[10px] border border-indigo-500/40 text-indigo-300 rounded-md hover:bg-indigo-500/10 disabled:opacity-50"
+                                          className="px-1.5 py-0.5 text-[10px] rounded-md text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-50"
                                         >
                                           {t("industryLedgerPause")}
                                         </button>
@@ -636,7 +762,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
             })}
             {sortedTasks.length === 0 && (
               <tr>
-                <td colSpan={10} className="px-2 py-4 text-center text-fg-tertiary text-xs">
+                <td colSpan={COLS} className="px-2 py-4 text-center text-fg-tertiary text-xs">
                   {t("industryLedgerTaskBoardNoTasks")}
                 </td>
               </tr>

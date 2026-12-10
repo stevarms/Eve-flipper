@@ -16,6 +16,21 @@ export interface ToastMessage {
 
 let toastId = 0;
 
+// Callers pass short durations (often 2–3 s) that are too quick to read.
+// Enforce a per-type floor plus reading time for longer messages; errors and
+// warnings stay up longest because they usually need acting on.
+const MIN_DURATION_MS: Record<ToastType, number> = {
+  info: 5000,
+  success: 5000,
+  warning: 8000,
+  error: 10000,
+};
+
+function readableDuration(text: string, type: ToastType, requested: number): number {
+  const readingMs = 2000 + text.length * 60;
+  return Math.max(requested, MIN_DURATION_MS[type], readingMs);
+}
+
 export function useToast() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const timersRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
@@ -40,18 +55,44 @@ export function useToast() {
     }
   }, []);
 
-  const addToast = useCallback((text: string, type: ToastType = "info", duration = 4000, action?: ToastAction) => {
-    const id = ++toastId;
-    setToasts((prev) => [...prev, { id, text, type, action }]);
+  // Remaining on-screen time per toast, so hovering can pause and resume it.
+  const remainingRef = useRef<Map<number, { ms: number; startedAt: number }>>(new Map());
+
+  const schedule = useCallback((id: number, ms: number) => {
+    remainingRef.current.set(id, { ms, startedAt: Date.now() });
     const timer = setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
       timersRef.current.delete(id);
-    }, duration);
+      remainingRef.current.delete(id);
+    }, ms);
     timersRef.current.set(id, timer);
-    return id;
   }, []);
 
-  return { toasts, addToast, removeToast };
+  const addToast = useCallback((text: string, type: ToastType = "info", duration = 4000, action?: ToastAction) => {
+    const id = ++toastId;
+    setToasts((prev) => [...prev, { id, text, type, action }]);
+    schedule(id, readableDuration(text, type, duration));
+    return id;
+  }, [schedule]);
+
+  const pauseToast = useCallback((id: number) => {
+    const timer = timersRef.current.get(id);
+    const rem = remainingRef.current.get(id);
+    if (!timer || !rem) return;
+    clearTimeout(timer);
+    timersRef.current.delete(id);
+    remainingRef.current.set(id, { ms: Math.max(0, rem.ms - (Date.now() - rem.startedAt)), startedAt: 0 });
+  }, []);
+
+  const resumeToast = useCallback((id: number) => {
+    if (timersRef.current.has(id)) return;
+    const rem = remainingRef.current.get(id);
+    if (!rem) return;
+    // Give the reader a moment after the pointer leaves.
+    schedule(id, Math.max(rem.ms, 1500));
+  }, [schedule]);
+
+  return { toasts, addToast, removeToast, pauseToast, resumeToast };
 }
 
 // Context for global toast access
@@ -63,7 +104,7 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const { toasts, addToast, removeToast } = useToast();
+  const { toasts, addToast, removeToast, pauseToast, resumeToast } = useToast();
 
   // `toasts` lives in this component, so it re-renders on every toast. An
   // object literal here would hand every useGlobalToast() consumer a new
@@ -76,7 +117,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <ToastContainer toasts={toasts} removeToast={removeToast} />
+      <ToastContainer toasts={toasts} removeToast={removeToast} onPause={pauseToast} onResume={resumeToast} />
     </ToastContext.Provider>
   );
 }
@@ -102,19 +143,39 @@ export function useOptionalToast(): ToastContextType {
   return useContext(ToastContext) ?? NO_TOASTS;
 }
 
-export function ToastContainer({ toasts, removeToast }: { toasts: ToastMessage[]; removeToast: (id: number) => void }) {
+export function ToastContainer({
+  toasts,
+  removeToast,
+  onPause,
+  onResume,
+}: {
+  toasts: ToastMessage[];
+  removeToast: (id: number) => void;
+  onPause?: (id: number) => void;
+  onResume?: (id: number) => void;
+}) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+    <div className="fixed top-4 right-4 z-[100] flex max-w-md flex-col gap-2 pointer-events-none">
       {toasts.map((toast) => (
-        <ToastItem key={toast.id} toast={toast} onRemove={removeToast} />
+        <ToastItem key={toast.id} toast={toast} onRemove={removeToast} onPause={onPause} onResume={onResume} />
       ))}
     </div>
   );
 }
 
-function ToastItem({ toast, onRemove }: { toast: ToastMessage; onRemove: (id: number) => void }) {
+function ToastItem({
+  toast,
+  onRemove,
+  onPause,
+  onResume,
+}: {
+  toast: ToastMessage;
+  onRemove: (id: number) => void;
+  onPause?: (id: number) => void;
+  onResume?: (id: number) => void;
+}) {
   const { text, type, action, id } = toast;
   const [visible, setVisible] = useState(false);
 
@@ -122,40 +183,56 @@ function ToastItem({ toast, onRemove }: { toast: ToastMessage; onRemove: (id: nu
     requestAnimationFrame(() => setVisible(true));
   }, []);
 
-  // Toast bg must be OPAQUE — semi-transparent bg lets the app text underneath
-  // bleed through (white-on-white unreadable). Use near-black darkened variants
-  // so the type still reads visually while the fg text stays legible.
-  const typeStyles: Record<ToastType, string> = {
-    info: "border-eve-accent/60 bg-surface-1",
-    success: "bg-profit/10",
-    error: "border-loss/60 bg-loss/10",
-    warning: "bg-warn/10",
+  // The card itself is always the OPAQUE surface colour; the type tint is a
+  // separate layer inside it. A translucent card lets the page text behind it
+  // bleed through and makes the toast unreadable.
+  const accent: Record<ToastType, { border: string; tint: string; bar: string; icon: string }> = {
+    info: { border: "border-eve-accent/60", tint: "bg-eve-accent/10", bar: "bg-eve-accent", icon: "text-eve-accent" },
+    success: { border: "border-profit/60", tint: "bg-profit/10", bar: "bg-profit", icon: "text-profit" },
+    error: { border: "border-loss/70", tint: "bg-loss/15", bar: "bg-loss", icon: "text-loss" },
+    warning: { border: "border-warn/70", tint: "bg-warn/15", bar: "bg-warn", icon: "text-warn" },
   };
+  const a = accent[type];
 
   const iconMap: Record<ToastType, string> = {
-    info: "ℹ️",
+    info: "i",
     success: "✓",
     error: "✕",
-    warning: "⚠️",
+    warning: "!",
   };
 
   return (
     <div
-      className={`flex items-center gap-2 px-4 py-3 border rounded-md shadow-xl text-xs text-fg pointer-events-auto
-        transition-all duration-300 ${typeStyles[type]} ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
+      role={type === "error" || type === "warning" ? "alert" : "status"}
+      onMouseEnter={() => onPause?.(id)}
+      onMouseLeave={() => onResume?.(id)}
+      className={`relative overflow-hidden rounded-md border bg-surface-1 shadow-2xl pointer-events-auto
+        transition-all duration-300 ${a.border} ${visible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-4"}`}
     >
-      <span className={type === "success" ? "text-profit" : type === "error" ? "text-loss" : ""}>
-        {iconMap[type]}
-      </span>
-      <span>{text}</span>
-      {action && (
+      <div className={`absolute inset-0 ${a.tint}`} aria-hidden />
+      <div className={`absolute inset-y-0 left-0 w-1 ${a.bar}`} aria-hidden />
+      <div className="relative flex items-start gap-2.5 py-3 pl-4 pr-2 text-sm text-fg">
+        <span className={`mt-px w-4 shrink-0 text-center font-bold ${a.icon}`} aria-hidden>
+          {iconMap[type]}
+        </span>
+        <span className="min-w-0 flex-1 break-words leading-snug">{text}</span>
+        {action && (
+          <button
+            className="ml-1 shrink-0 rounded border border-eve-accent/40 px-2 py-0.5 text-xs font-semibold text-eve-accent transition-colors hover:bg-eve-accent/10"
+            onClick={() => { action.onClick(); onRemove(id); }}
+          >
+            {action.label}
+          </button>
+        )}
         <button
-          className="ml-2 px-2 py-0.5 rounded text-eve-accent border border-eve-accent/40 hover:bg-eve-accent/10 transition-colors font-semibold"
-          onClick={() => { action.onClick(); onRemove(id); }}
+          type="button"
+          onClick={() => onRemove(id)}
+          aria-label="Dismiss"
+          className="-my-0.5 shrink-0 rounded px-1.5 text-fg-tertiary transition-colors hover:bg-surface-2 hover:text-fg"
         >
-          {action.label}
+          ×
         </button>
-      )}
+      </div>
     </div>
   );
 }

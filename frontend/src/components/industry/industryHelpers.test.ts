@@ -3,10 +3,12 @@ import type { IndustryProjectSnapshot } from "@/lib/types";
 import {
   deriveProjectValuation,
   deriveTaskBlockStatus,
+  estimateWallClockSeconds,
   inferTaskPrerequisites,
   materialDiffToCoverageRows,
   sortOperationsTasks,
   splitTaskDecryptorSuffix,
+  summarizeJobRuns,
 } from "./industryHelpers";
 
 // Fixtures are partial-by-design: deriveProjectValuation only reads the
@@ -346,11 +348,43 @@ describe("materialDiffToCoverageRows in-project builds", () => {
     expect(row.status).toBe("covered");
   });
 
+  it("counts a planned market buy as still to acquire", () => {
+    // The backend's missing_qty treats the plan's buy_qty as covered, so a
+    // straight market buy arrives with missing_qty 0. The shopping list must
+    // still show it — it is exactly what the user has to go and buy.
+    const [row] = materialDiffToCoverageRows([
+      { type_id: 37, type_name: "Isogen", required_qty: 1_164_240, available_qty: 186_554, buy_qty: 977_686, build_qty: 0, missing_qty: 0 },
+    ]);
+    expect(row.status).toBe("partial");
+    expect(row.missing_qty).toBe(977_686);
+  });
+
   it("leaves an ordinary market buy untouched", () => {
     const [row] = materialDiffToCoverageRows([
       { type_id: 34, type_name: "Tritanium", required_qty: 200, available_qty: 0, buy_qty: 200, build_qty: 0, missing_qty: 200 },
     ]);
     expect(row.status).toBe("missing");
     expect(row.missing_qty).toBe(200);
+  });
+});
+
+describe("summarizeJobRuns", () => {
+  it("groups identical installs", () => {
+    expect(summarizeJobRuns(new Array(107).fill(1))).toBe("107 jobs × 1 run");
+  });
+  it("lists mixed sizes largest first", () => {
+    expect(summarizeJobRuns([12, 40, 40, 40])).toBe("3 jobs × 40 runs + 1 job × 12 runs");
+  });
+});
+
+describe("estimateWallClockSeconds", () => {
+  it("spreads jobs across slots", () => {
+    expect(estimateWallClockSeconds([10, 10, 10, 10], 2)).toBe(20);
+  });
+  it("is never shorter than the longest job", () => {
+    expect(estimateWallClockSeconds([100, 1, 1], 10)).toBe(100);
+  });
+  it("treats a bad slot count as one slot", () => {
+    expect(estimateWallClockSeconds([5, 5], 0)).toBe(10);
   });
 });

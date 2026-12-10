@@ -56,10 +56,10 @@ function row(parts: Partial<ProfitableScanRow>): ProfitableScanRow {
 /**
  * Drone-shaped: invents in 10-run copies, trades steadily, clears its batch
  * long before the build queue would be the problem.
- *   demand 50/day x 10% x 90d = 450 runs, capital 3b / 500k = 6,000 runs
- *   -> tier 400, 400 units
- *   fill 400 / (50 x 10%) = 80d, build 1,200s x 400 / 86,400 / 10 = 0.56d
- *   gross 850k x 400 = 340m -> 4.25m ISK/day, no penalties
+ *   demand 50/day x 10% x 30d = 150 runs, capital 3b / 500k = 6,000 runs
+ *   -> tier 100, 100 units
+ *   fill 100 / (50 x 10%) = 20d, build 1,200s x 100 / 86,400 / 10 = 0.14d
+ *   gross 850k x 100 = 85m -> 4.25m ISK/day, no penalties
  */
 const steadyMover = row({
   scan_mode: "t2_invention",
@@ -109,7 +109,7 @@ const moonPrice = row({
  * terms, but a 1.3% return means an ordinary move in the price turns the batch
  * into a loss, and it is 6b that cannot be spent on anything else meanwhile.
  * Nothing else about the row is wrong — it isolates the capital factor.
- *   demand 5/day x 10% x 90d = 45 runs, capital 3b / 6b = 0.5 runs -> 1 run
+ *   demand 5/day x 10% x 30d = 15 runs, capital 3b / 6b = 0.5 runs -> 1 run
  *   fill 1 / (5 x 10%) = 2d -> 37.5m ISK/day before capital
  */
 const capitalHog = row({
@@ -122,7 +122,7 @@ const capitalHog = row({
   unit_profit_30d: 75_000_000,
 });
 
-/** 40m earned on 400m committed — a 10% return, exactly half the target. */
+/** 10m earned on 100m committed — a 10% return, exactly half the target. */
 const thinReturn = row({
   runs: 1,
   manufacturing_time: 3600,
@@ -146,18 +146,18 @@ describe("calcRowScore", () => {
   it("scores the batch the Planned column would commit, not one run", () => {
     const s = calcRowScore(steadyMover)!;
     expect(s.runs).toBe(suggestRunsForRow(steadyMover).runs);
-    expect(s.runs).toBe(400);
-    expect(s.units).toBe(400);
-    expect(s.grossProfit).toBe(340_000_000);
-    expect(s.capital).toBe(200_000_000);
+    expect(s.runs).toBe(100);
+    expect(s.units).toBe(100);
+    expect(s.grossProfit).toBe(85_000_000);
+    expect(s.capital).toBe(50_000_000);
   });
 
   it("binds a fast-building, slow-selling row on sell-through", () => {
     const s = calcRowScore(steadyMover)!;
-    expect(s.fillDays).toBeCloseTo(80, 6);
-    expect(s.buildDays).toBeCloseTo(0.5556, 3);
+    expect(s.fillDays).toBeCloseTo(20, 6);
+    expect(s.buildDays).toBeCloseTo(0.1389, 3);
     expect(s.boundBy).toBe("fill");
-    expect(s.cycleDays).toBeCloseTo(80, 6);
+    expect(s.cycleDays).toBeCloseTo(20, 6);
     expect(s.iskPerDay).toBeCloseTo(4_250_000, 3);
     expect(s.reliability).toBe(1);
     expect(s.score).toBeCloseTo(4_250_000, 3);
@@ -274,7 +274,7 @@ describe("calcRowScore", () => {
 
 describe("calcRowScore capital margin of safety", () => {
   it("leaves a healthy return on capital alone", () => {
-    // 340m earned on 200m committed, well past the 20% target.
+    // 85m earned on 50m committed, well past the 20% target.
     const s = calcRowScore(steadyMover)!;
     expect(s.batchRoi).toBeCloseTo(1.7, 6);
     expect(s.capitalFactor).toBe(1);
@@ -288,8 +288,8 @@ describe("calcRowScore capital margin of safety", () => {
 
   it("scales linearly between the floor and the target", () => {
     const s = calcRowScore(thinReturn)!;
-    expect(s.capital).toBe(400_000_000);
-    expect(s.grossProfit).toBe(40_000_000);
+    expect(s.capital).toBe(100_000_000);
+    expect(s.grossProfit).toBe(10_000_000);
     expect(s.batchRoi).toBeCloseTo(0.1, 6);
     expect(s.capitalFactor).toBeCloseTo(0.5, 6);
     expect(s.iskPerDay).toBeCloseTo(500_000, 6);
@@ -385,7 +385,7 @@ describe("buildScoreTooltip", () => {
     const v = verdictOf(buildScoreTooltip(calcRowScore(steadyMover)!, "strong", t));
     expect(v.startsWith("Strong earner.")).toBe(true);
     expect(v).toContain("About 50 of these trade per day");
-    expect(v).toContain("your 400 would take roughly 80 days to clear");
+    expect(v).toContain("your 100 would take roughly 20 days to clear");
     expect(v).toContain("sell-through, not build time");
     expect(v).not.toContain("Demand is not the limit");
   });
@@ -426,8 +426,8 @@ describe("buildScoreTooltip", () => {
 
   it("backs the verdict with a batch matching the Planned column", () => {
     const tip = buildScoreTooltip(calcRowScore(steadyMover)!, "strong", t);
-    expect(tip).toContain("Batch: 400 runs → 400 units");
-    expect(tip).toContain("Cycle: 80d — bound by sell-through; building takes 1d across 10 slots");
+    expect(tip).toContain("Batch: 100 runs → 100 units");
+    expect(tip).toContain("Cycle: 20d — bound by sell-through; building takes 1d across 10 slots");
     expect(tip).toContain("Trust: ×1.00 — no market-quality penalties");
   });
 
@@ -443,7 +443,7 @@ describe("buildScoreTooltip", () => {
 
   it("reports a healthy return on capital without a multiplier", () => {
     const tip = buildScoreTooltip(calcRowScore(steadyMover)!, "strong", t);
-    expect(tip).toContain("Capital: 200 M tied up for a 170.0% return");
+    expect(tip).toContain("Capital: 50 M tied up for a 170.0% return");
     // No trailing multiplier: a healthy return is stated, not scored.
     expect(tip).not.toContain("170.0% return —");
   });

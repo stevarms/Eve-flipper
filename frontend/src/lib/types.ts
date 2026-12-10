@@ -2549,6 +2549,11 @@ export interface IndustryParams {
    *  and passes it on every analyze call — matches the scanner's server-side
    *  index (buildOwnedBlueprintIndex). Omit for anonymous / unauthenticated
    *  callers; the analyzer falls back to legacy cascade in that case. */
+  /** Components the user already holds (character + corp hangars). The
+   *  analyzer draws sub-components from this before planning builds:
+   *  fully covered → no build step; partly covered → builds the rest.
+   *  The analyzed item itself is never taken from stock. */
+  owned_stock?: Array<{ type_id: number; quantity: number }>;
   owned_blueprints?: Array<{
     product_type_id: number;
     me: number;
@@ -2632,6 +2637,11 @@ export interface MaterialNode {
   buy_portion_cost?: number;
   /** Pro-rated build cost for the build portion — build_cost × build_units / quantity. */
   build_portion_cost?: number;
+  /** Units of `quantity` taken from the user's own stock (owned_stock).
+   *  runs / children cover only quantity − stock_units. */
+  stock_units?: number;
+  /** Market value of the stock part, already included in build_cost. */
+  stock_value?: number;
 }
 
 export interface FlatMaterial {
@@ -3366,6 +3376,9 @@ export interface IndustryCoverageMaterialRow {
    *  (both the coverage endpoint and the project snapshot). Absent or zero
    *  when the SDE has no volume for the type. */
   unit_volume?: number;
+  /** Plan-time unit price, when the caller knows it (the batch page does,
+   *  from the committed material plan). Prices the "to buy" figure. */
+  unit_cost_isk?: number;
 }
 
 export interface IndustryCoverageBlueprintRow {
@@ -4793,4 +4806,53 @@ export interface NetWorthResponse {
   history: { date: string; total_isk: number }[];
   excluded_corporation_ids: number[];
   warnings?: string[];
+}
+
+// ── Automatic step tracking from EVE industry jobs ──────────────────────
+// Mirrors internal/api/industry_tracking.go.
+
+export type IndustryTrackingMode = "auto" | "manual";
+
+export interface IndustryTrackedJob {
+  job_id: number;
+  character_id: number;
+  corporation_id: number;
+  activity_id: number;
+  blueprint_type_id: number;
+  product_type_id: number;
+  runs: number;
+  successful_runs: number;
+  /** ESI status: active | paused | ready | delivered | cancelled | reverted */
+  status: string;
+  facility_id: number;
+  start_date: string;
+  end_date: string;
+  completed_date: string;
+  character_name?: string;
+  product_name?: string;
+  /** For a linked job: who linked it. */
+  source?: "auto" | "manual";
+  /** Marked by the user as belonging to no step. */
+  ignored?: boolean;
+  /** In the unmatched list: the step (and batch) it counts toward instead. */
+  task_id?: number;
+  project_id?: number;
+}
+
+export interface IndustryTrackedTask {
+  task_id: number;
+  tracking: IndustryTrackingMode;
+  linked_runs: number;
+  done_runs: number;
+  running: number;
+  next_end?: string;
+  last_end?: string;
+  jobs: IndustryTrackedJob[];
+}
+
+export interface IndustryProjectTracking {
+  tasks: IndustryTrackedTask[];
+  unmatched: IndustryTrackedJob[];
+  synced_at: string;
+  errors: string;
 }

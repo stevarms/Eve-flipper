@@ -13,6 +13,12 @@ interface TabSettingsPanelProps {
   headerExtra?: ReactNode;
   /** If set, persist expanded/collapsed state to localStorage under this key */
   persistKey?: string;
+  /** Shown in place of the hint while collapsed — a one-line read-out of the
+   *  current settings, so they can stay folded away once set. */
+  collapsedSummary?: ReactNode;
+  /** Collapse whenever this number changes (e.g. bump it when a scan starts
+   *  so the results, not the form, fill the screen). */
+  collapseSignal?: number;
   children: ReactNode;
 }
 
@@ -30,6 +36,8 @@ export function TabSettingsPanel({
   help,
   headerExtra,
   persistKey,
+  collapsedSummary,
+  collapseSignal,
   children,
 }: TabSettingsPanelProps) {
   const [expanded, setExpanded] = useState(() => {
@@ -39,6 +47,12 @@ export function TabSettingsPanel({
     }
     return defaultExpanded;
   });
+
+  useEffect(() => {
+    if (!collapseSignal) return;
+    setExpanded(false);
+    if (persistKey) localStorage.setItem(STORAGE_PREFIX + persistKey, "0");
+  }, [collapseSignal, persistKey]);
 
   const toggle = () => {
     setExpanded((prev) => {
@@ -62,7 +76,14 @@ export function TabSettingsPanel({
           {/* Emoji icons from older callers are ignored; one glyph keeps headers consistent. */}
           <SlidersHorizontal className="h-4 w-4 shrink-0 text-fg-tertiary" aria-hidden="true" />
           <span className="text-[13px] font-semibold text-fg">{title}</span>
-          {hint && <span className="hidden truncate text-xs text-fg-tertiary sm:inline">{hint}</span>}
+          {!expanded && collapsedSummary ? (
+            <span className="min-w-0 truncate text-xs text-fg-secondary">
+              {collapsedSummary}
+              <span className="ml-2 text-eve-accent group-hover:underline">Edit</span>
+            </span>
+          ) : (
+            hint && <span className="hidden truncate text-xs text-fg-tertiary sm:inline">{hint}</span>
+          )}
           <ChevronDown
             className={`h-3.5 w-3.5 shrink-0 text-fg-tertiary transition-transform group-hover:text-fg-secondary ${expanded ? "rotate-180" : ""}`}
             aria-hidden="true"

@@ -1,4 +1,5 @@
 import { Segmented } from "@/components/ui/stat";
+import { ArrowLeft, Search } from "lucide-react";
 import { useState, useCallback, useRef, useMemo, useEffect, lazy, Suspense } from "react";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -81,21 +82,23 @@ import { PricingHubPicker } from "./industry/PricingHubPicker";
 import { getStructureRigs } from "@/lib/api";
 import type { StructureRig } from "@/lib/types";
 
-const IndustryJobsLedgerPanel = lazy(async () => {
-  const mod = await import("./industry/IndustryJobsLedgerPanel");
-  return { default: mod.IndustryJobsLedgerPanel };
+const IndustryJobsGuidePanel = lazy(async () => {
+  const mod = await import("./industry/IndustryJobsGuidePanel");
+  return { default: mod.IndustryJobsGuidePanel };
 });
 // Operations-side inline panels (eager — the parent conditional already
 // gates them and they're small compared to the scanner/analysis paths).
-import { IndustryJobsProjectHeader } from "./industry/IndustryJobsProjectHeader";
+import { IndustryBatchHeader } from "./industry/IndustryBatchHeader";
 import { IndustryRecalcRemainingModal } from "./industry/IndustryRecalcRemainingModal";
 import { MaterialsPreviewPanel } from "./industry/MaterialsPreviewPanel";
 import { OpsGlobalStatusBar } from "./industry/OpsGlobalStatusBar";
 import { OpsNextActionCard } from "./industry/OpsNextActionCard";
 import { OpsSellFloorPanel } from "./industry/OpsSellFloorPanel";
 import { OpsSettingsDrawer } from "./industry/OpsSettingsDrawer";
+import { IndustryTrackingPanel } from "./industry/IndustryTrackingParts";
+import { useIndustryTracking } from "@/lib/useIndustryTracking";
 import { OpsTaskListPanel } from "./industry/OpsTaskListPanel";
-import { materialDiffToCoverageRows } from "./industry/industryHelpers";
+import { materialDiffToAcquireQty, materialDiffToCoverageRows } from "./industry/industryHelpers";
 
 const IndustryAnalysisResultsPanel = lazy(async () => {
   const mod = await import("./industry/IndustryAnalysisResultsPanel");
@@ -138,7 +141,10 @@ interface Props {
 // Analysis/Jobs top-level split + nested sub-tabs collapsed into one bar.
 // Stockpiles moved to the Assets workspace as its own main tab — it is an
 // inventory view, not an industry step. See WORKSPACE_META in lib/cockpit.ts.
-type IndustryTab = "projects" | "discover" | "operations";
+// Industry is batch-first: it opens on the batch being built (the screen
+// used for weeks), with Find blueprints and the list of all batches as
+// places you visit from it.
+type IndustryTab = "batch" | "find" | "batches";
 type DiscoverSource = "search" | "scan";
 const INDUSTRY_TAB_LS_KEY = "eve-settings:industry-tab";
 const DISCOVER_SOURCE_LS_KEY = "eve-settings:industry-discover-source";
@@ -407,15 +413,6 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   // scanner-side preview so both surfaces remember their state independently.
   const [opsSettingsOpen, setOpsSettingsOpen] = useState(false);
   const [opsRecalcOpen, setOpsRecalcOpen] = useState(false);
-  const [opsMaterialsCollapsed, setOpsMaterialsCollapsed] = useState<boolean>(false);
-  const [opsMaterialsHeightVh, setOpsMaterialsHeightVh] = useState<number>(() => {
-    try {
-      const raw = sessionStorage.getItem("eve-flipper:ops-materials-height-vh");
-      const n = raw ? parseFloat(raw) : NaN;
-      if (Number.isFinite(n) && n >= 15 && n <= 80) return n;
-    } catch { /* ignore */ }
-    return 30;
-  });
   const [opsMaterialsTab, setOpsMaterialsTab] = useState<"full" | "shortfall">(() => {
     try {
       const raw = sessionStorage.getItem("eve-flipper:ops-materials-tab");
@@ -423,9 +420,6 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     } catch { /* ignore */ }
     return "full";
   });
-  useEffect(() => {
-    try { sessionStorage.setItem("eve-flipper:ops-materials-height-vh", String(opsMaterialsHeightVh)); } catch { /* ignore */ }
-  }, [opsMaterialsHeightVh]);
   useEffect(() => {
     try { sessionStorage.setItem("eve-flipper:ops-materials-tab", opsMaterialsTab); } catch { /* ignore */ }
   }, [opsMaterialsTab]);
@@ -458,19 +452,16 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   const plannerWarningSeqRef = useRef(1);
   const ledgerLoadSeqRef = useRef(0);
   const schedulerDefaultsProjectKeyRef = useRef("");
-  // Single top-level tab: Projects (home base) → Discover → Operations.
-  // Plan was removed — its "verify materials before commit" role moved into
-  // Discover as a reactive preview panel, and its post-Apply role belongs to
-  // Operations. See the arc that deleted IndustryPlannerBuilderPanel &co.
-  // Projects is the default landing so cyclical users see their workflows first.
+  // Which Industry view is open. Older stored values from the
+  // Projects / Discover / Operations switch map onto the new views; anything
+  // unknown opens the batch, since that's where the user spends their time.
   const [industryTab, setIndustryTabRaw] = useState<IndustryTab>(() => {
     try {
       const raw = localStorage.getItem(INDUSTRY_TAB_LS_KEY);
-      if (raw === "projects" || raw === "discover" || raw === "operations") return raw;
-      // Migrate old "plan" persistence → operations, since Plan is gone.
-      if (raw === "plan") return "operations";
+      if (raw === "batch" || raw === "find" || raw === "batches") return raw;
+      if (raw === "discover") return "find";
     } catch { /* ignore */ }
-    return "projects";
+    return "batch";
   });
   const setIndustryTab = useCallback((next: IndustryTab) => {
     setIndustryTabRaw(next);
@@ -494,15 +485,10 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       localStorage.setItem(DISCOVER_SOURCE_LS_KEY, next);
     } catch { /* ignore */ }
   }, []);
-  // Kept only because IndustryJobsLedgerPanel still reads it to dispatch
-  // between guide / planning / operations content. Derived from industryTab
-  // now — no user-facing sub-nav toggles it anymore.
-  // Kept for the IndustryJobsLedgerPanel dispatch since Projects and
-  // Operations still share the shell. With Plan gone, the "planning" case
-  // is no longer reachable via industryTab; leaving the type intact keeps
-  // panel-level gating in IndustryJobsLedgerPanel unambiguous.
+  // Legacy workspace flag still read by the old operations-board props
+  // (parked dead code below). "operations" while the batch page is open.
   const jobsWorkspaceTab: IndustryJobsWorkspaceTab =
-    industryTab === "operations" ? "operations" : "guide";
+    industryTab === "batch" ? "operations" : "guide";
   // Planner Visual Builder compact mode + page size are UX prefs, so they
   // persist across reloads via localStorage keyed by user (not project).
   const [planBuilderCompactMode, setPlanBuilderCompactMode] = useState<boolean>(() => {
@@ -661,7 +647,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     // authoritatively via its own clear-effect. Running this effect at
     // the same time causes a race where IndustryTab's fetch may lag and
     // wrongly clear a fresh pick. Skip while Discover→Scan is active.
-    if (industryTab === "discover" && discoverSource === "scan") return;
+    if (industryTab === "find" && discoverSource === "scan") return;
     // Skip when data isn't authoritative yet:
     //   - stations still loading (allStations may be empty for a beat)
     //   - includeStructures off + non-NPC-shaped ID (another surface owns it)
@@ -779,6 +765,38 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       }
     }
   }, [isLoggedIn, onError]);
+
+  // Reload the batch without blanking it — for background changes (EVE job
+  // tracking) where refreshLedger's loading state would make the page jump
+  // and collapse every expanded step.
+  const reloadLedgerQuietly = useCallback(async (projectId: number) => {
+    if (!isLoggedIn || projectId <= 0) return;
+    const loadSeq = ledgerLoadSeqRef.current;
+    try {
+      const [ledger, snapshot] = await Promise.all([
+        getAuthIndustryLedger({ project_id: projectId, limit: 200 }),
+        getAuthIndustryProjectSnapshot(projectId),
+      ]);
+      // A full reload or batch switch started meanwhile: its result wins.
+      if (loadSeq !== ledgerLoadSeqRef.current) return;
+      setLedgerData(ledger);
+      setLedgerSnapshot(snapshot);
+    } catch (e) {
+      console.error("Industry quiet reload:", e);
+    }
+  }, [isLoggedIn]);
+
+  const industryTracking = useIndustryTracking(
+    selectedLedgerProjectId,
+    isLoggedIn,
+    ledgerSnapshot,
+    () => { void reloadLedgerQuietly(selectedLedgerProjectId); },
+    (msg) => onError?.(msg),
+  );
+  const ledgerProjectNames = useMemo(
+    () => new Map(ledgerProjects.map((p) => [p.id, p.name] as [number, string])),
+    [ledgerProjects],
+  );
 
   useEffect(() => {
     refreshLedgerProjects();
@@ -1247,7 +1265,8 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     const diff = ledgerSnapshot?.material_diff ?? [];
     const lines = diff
       .map((row) => {
-        const qty = (row.buy_qty || 0) + (row.missing_qty || 0);
+        // Only what is still to buy: need − have − built in this batch.
+        const qty = materialDiffToAcquireQty(row);
         if (qty <= 0) return "";
         const name = String(row.type_name || `Type ${row.type_id}`).trim();
         return name ? `${name}\t${qty}` : "";
@@ -1874,7 +1893,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
   const handleSeedCurrentIndustryPlanFromAnalysis = useCallback(() => {
     handleGeneratePlanDraft();
-    setIndustryTab("operations");
+    setIndustryTab("batch");
   }, [handleGeneratePlanDraft, setIndustryTab]);
 
   // buildLedgerPlanPatchToSend deleted — Plan tab is gone; the scanner
@@ -2475,11 +2494,56 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     updatingLedgerJobId,
   ]);
 
-  const industryTabDefs: Array<{ id: IndustryTab; labelKey: "industryTabProjects" | "industryTabDiscover" | "industryTabOperations" }> = [
-    { id: "projects", labelKey: "industryTabProjects" },
-    { id: "discover", labelKey: "industryTabDiscover" },
-    { id: "operations", labelKey: "industryTabOperations" },
-  ];
+  const currentBatch = ledgerProjects.find((p) => p.id === selectedLedgerProjectId) ?? null;
+  const batchOpenTaskCount = (ledgerSnapshot?.tasks ?? []).filter(
+    (task) => task.status !== "completed" && task.status !== "cancelled",
+  ).length;
+  const batchHasNoSteps = !!ledgerSnapshot && ledgerSnapshot.tasks.length === 0;
+  const batchDoneTaskCount = (ledgerSnapshot?.tasks.length ?? 0) - batchOpenTaskCount;
+  // The batch list's step counts are only as fresh as the last list load;
+  // marking a step done updates the snapshot, not the list. Read the current
+  // batch's progress from the snapshot so the header and its bar keep up.
+  const headerProjects =
+    ledgerSnapshot && ledgerSnapshot.project?.id === selectedLedgerProjectId
+      ? ledgerProjects.map((p) =>
+          p.id === selectedLedgerProjectId
+            ? { ...p, tasks_total: ledgerSnapshot.tasks.length, tasks_done: batchDoneTaskCount }
+            : p,
+        )
+      : ledgerProjects;
+  // Shared by the Steps and Done task lists on the batch page.
+  const ownedProductTypeIDs = useMemo(
+    () => new Set(ownedBlueprints.map((b) => b.product_type_id)),
+    [ownedBlueprints],
+  );
+  const batchTaskListProps = {
+    ledgerSnapshot,
+    ledgerData,
+    taskDependencyBoard,
+    selectedLedgerTaskIDs,
+    bulkLedgerTaskPriority,
+    setBulkLedgerTaskPriority,
+    handleBulkSetLedgerTaskPriority,
+    updatingLedgerTasksBulk,
+    handleBulkSetLedgerTaskStatus,
+    setSelectedLedgerTaskIDs,
+    allVisibleLedgerTasksSelected,
+    handleSelectAllVisibleLedgerTasks,
+    selectedLedgerTaskIDSet,
+    toggleLedgerTaskSelection,
+    industryTaskStatusClass,
+    industryJobStatusClass,
+    formatUtcShort,
+    formatISK,
+    handleSetLedgerTaskPriority,
+    updatingLedgerTaskId,
+    handleSetLedgerTaskStatus,
+    handleSetLedgerJobStatus,
+    updatingLedgerJobId,
+    updatingLedgerJobsBulk,
+    ownedProductTypeIDs,
+    tracking: industryTracking,
+  };
 
   // ── Plan-tab dead-code parking lot ─────────────────────────────────────
   // These bindings became orphaned when the Plan sub-tab was removed. They
@@ -2506,6 +2570,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   void visiblePlanDraftMaterials; void visiblePlanDraftBlueprints;
   void visualTaskBlueprintBindingStats;
   void togglePlanBuilderSection;
+  void handleLoadLedgerSnapshotToBuilder;
   void changePlanBuilderPage;
   void updateVisualJobRow; void updateVisualMaterialRow; void updateVisualBlueprintRow;
   void updateVisualTaskRow; void updateVisualTaskConstraint;
@@ -2525,29 +2590,56 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     // visible even when a tab's inner content scrolls. Only the wrapper
     // below the nav takes overflow-y-auto.
     <div className="flex-1 flex flex-col min-h-0">
-      {/* One nav band, not two. The Discover source picker used to sit in a
-          second row below this one (and inside the scroll container, so it
-          scrolled away); it now rides on the right of this same row and
-          stays pinned. Styled to match the workspace tab row in the shell
-          rather than as a third distinct pill-group idiom. */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-eve-border px-4 py-2">
-        <Segmented<IndustryTab>
-          ariaLabel={t("tabIndustry")}
-          value={industryTab}
-          options={industryTabDefs.map((def) => ({ value: def.id, label: t(def.labelKey) }))}
-          onChange={setIndustryTab}
-        />
-
-        {industryTab === "discover" && (
-          <Segmented<"scan" | "search">
-            ariaLabel={t("industryTabDiscover")}
-            value={discoverSource}
-            options={[
-              { value: "scan", label: t("industryDiscoverSourceScan") },
-              { value: "search", label: t("industryDiscoverSourceSearch") },
-            ]}
-            onChange={setDiscoverSource}
+      {/* Header row, pinned above the scrolling content. The batch page
+          shows which batch is open with its switcher; Find blueprints and
+          All batches show a way back to the batch. */}
+      <div className="shrink-0 border-b border-eve-border/40 px-4 py-2.5">
+        {industryTab === "batch" && (
+          <IndustryBatchHeader
+            projects={headerProjects}
+            selectedProjectID={selectedLedgerProjectId}
+            onSelectProject={setSelectedLedgerProjectId}
+            onOpenAllBatches={() => setIndustryTab("batches")}
+            onFindBlueprints={() => setIndustryTab("find")}
+            newName={newLedgerProjectName}
+            setNewName={setNewLedgerProjectName}
+            newStrategy={newLedgerProjectStrategy}
+            setNewStrategy={setNewLedgerProjectStrategy}
+            creating={creatingLedgerProject}
+            onCreate={handleCreateLedgerProject}
+            loading={ledgerProjectsLoading}
+            syncing={ledgerProjectsLoading || ledgerLoading || ledgerSnapshotLoading}
           />
+        )}
+        {industryTab !== "batch" && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIndustryTab("batch")}
+                className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-secondary hover:bg-surface-2 hover:text-fg"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {currentBatch ? t("industryBatchBack", { name: currentBatch.name }) : t("industryBatchBackPlain")}
+                </span>
+              </button>
+              <span className="text-[15px] font-semibold text-fg">
+                {industryTab === "find" ? t("industryBatchFind") : t("industryBatchAllTitle")}
+              </span>
+            </div>
+            {industryTab === "find" && (
+              <Segmented<"scan" | "search">
+                ariaLabel={t("industryBatchFind")}
+                value={discoverSource}
+                options={[
+                  { value: "scan", label: t("industryDiscoverSourceScan") },
+                  { value: "search", label: t("industryDiscoverSourceSearch") },
+                ]}
+                onChange={setDiscoverSource}
+              />
+            )}
+          </div>
         )}
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto bg-surface-0 eve-scrollbar">
@@ -2555,9 +2647,10 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       {/* The Discover source picker (Scan owned BPs / Search one item) now
           lives in the nav band above, so it no longer costs a row here. */}
 
-      {industryTab === "discover" && discoverSource === "scan" && (
+      {industryTab === "find" && discoverSource === "scan" && (
         <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading scanner...</div>}>
           <IndustryProfitableScannerPanel
+            targetProjectID={selectedLedgerProjectId}
             isLoggedIn={isLoggedIn}
             ownedBlueprints={ownedBlueprints}
             jobSplit={jobSplitLimits}
@@ -2608,7 +2701,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
             }}
             onProjectCreated={(projectID: number) => {
               setSelectedLedgerProjectId(projectID);
-              setIndustryTab("operations");
+              setIndustryTab("batch");
               void refreshLedgerProjects(projectID);
               void (async () => {
                 try {
@@ -2628,7 +2721,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
         </Suspense>
       )}
 
-      {industryTab === "discover" && discoverSource === "search" && (
+      {industryTab === "find" && discoverSource === "search" && (
       <>
       {/* Settings Panel */}
       <div className="shrink-0 m-2">
@@ -3057,89 +3150,61 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       </>
       )}
 
-      {/* Projects — the project picker + guide list. Shell simplified after
-          Plan was removed; Operations no longer shares this panel. */}
-      {industryTab === "projects" && (
-        <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading jobs workspace...</div>}>
-          <IndustryJobsLedgerPanel
-            isLoggedIn={isLoggedIn}
-            ledgerProjectsLoading={ledgerProjectsLoading}
-            projectHeaderProps={{
-              newLedgerProjectName,
-              setNewLedgerProjectName,
-              newLedgerProjectStrategy,
-              setNewLedgerProjectStrategy,
-              creatingLedgerProject,
-              handleCreateLedgerProject,
-              refreshLedgerProjects,
-              selectedLedgerProjectId,
-              setSelectedLedgerProjectId,
-              ledgerProjects,
-              ledgerLoading,
-              ledgerData,
-              ledgerSnapshotLoading,
-              ledgerSnapshot,
-              handleLoadLedgerSnapshotToBuilder,
-            }}
-            guidePanelProps={{
-              currentProjectID: selectedLedgerProjectId,
-              refreshCounter: projectListRefresh,
-              isLoggedIn,
-              onOpen: (projectID: number) => {
-                setSelectedLedgerProjectId(projectID);
-                setIndustryTab("operations");
-              },
-              onProjectDeleted: (deletedID: number) => {
-                if (deletedID === selectedLedgerProjectId) {
-                  setSelectedLedgerProjectId(0);
-                  setLedgerSnapshot(null);
-                  setLastLedgerPlanPreview(null);
-                  setLastLedgerPlanPreviewPatch(null);
-                }
-              },
-            }}
-          />
-        </Suspense>
+      {/* All batches — every batch with progress, Open / Archive / Delete.
+          Opening one returns to the batch page. */}
+      {industryTab === "batches" && (
+        <div className="m-2 mt-2 rounded-[10px] bg-surface-1 p-4">
+          {!isLoggedIn ? (
+            <div className="text-xs text-fg-tertiary">{t("industryLedgerLoginRequired")}</div>
+          ) : (
+            <Suspense fallback={<div className="text-xs text-fg-tertiary">{t("industryLedgerLoading")}</div>}>
+              <IndustryJobsGuidePanel
+                currentProjectID={selectedLedgerProjectId}
+                refreshCounter={projectListRefresh}
+                isLoggedIn={isLoggedIn}
+                onOpen={(projectID: number) => {
+                  setSelectedLedgerProjectId(projectID);
+                  setIndustryTab("batch");
+                }}
+                onProjectDeleted={(deletedID: number) => {
+                  void refreshLedgerProjects();
+                  if (deletedID === selectedLedgerProjectId) {
+                    setSelectedLedgerProjectId(0);
+                    setLedgerSnapshot(null);
+                    setLastLedgerPlanPreview(null);
+                    setLastLedgerPlanPreviewPatch(null);
+                  }
+                }}
+              />
+            </Suspense>
+          )}
+        </div>
       )}
 
-      {/* Operations — one narrative flow (status bar → tasks → materials
-          footer) that answers "what next, am I blocked, what to buy?"
-          Replaces the old 5-panel stack. Settings drawer holds the
-          rarely-touched knobs; actions live in the materials footer's
-          headerActions slot. */}
-      {industryTab === "operations" && (
-        <div className="shrink-0 m-2 mt-0 pb-2" style={{
-          paddingBottom: opsMaterialsCollapsed ? "3.5rem" : `calc(${opsMaterialsHeightVh}vh + 3.5rem)`,
-        }}>
-          <div className="rounded-[10px] bg-surface-1 p-4">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="text-[13px] font-semibold text-fg">{t("industryLedgerTitle")}</div>
-              {ledgerProjectsLoading && (
-                <span className="text-[11px] text-fg-tertiary">{t("industryLedgerSyncingProjects")}</span>
-              )}
+      {/* The batch page — the screen a batch is worked from for weeks.
+          Sections follow the in-game order: what to build next (Steps),
+          what to buy (Materials), and what's finished (Done). Every panel
+          and action from the old Operations view is here. */}
+      {industryTab === "batch" && (
+        <div className="m-2 mt-2 space-y-5 pb-6">
+          {!isLoggedIn ? (
+            <div className="rounded-[10px] bg-surface-1 p-4 text-xs text-fg-tertiary">{t("industryLedgerLoginRequired")}</div>
+          ) : !ledgerProjectsLoading && ledgerProjects.length === 0 ? (
+            <div className="rounded-[10px] bg-surface-1 px-6 py-10 text-center">
+              <div className="text-[15px] font-semibold text-fg">{t("industryBatchEmptyTitle")}</div>
+              <p className="mx-auto mt-2 max-w-md text-xs text-fg-secondary">{t("industryBatchEmptyBody")}</p>
+              <button
+                type="button"
+                onClick={() => setIndustryTab("find")}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-eve-accent px-3 py-1.5 text-xs font-semibold text-eve-on-accent hover:opacity-90"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                {t("industryBatchFind")}
+              </button>
             </div>
-            {!isLoggedIn ? (
-              <div className="text-xs text-fg-tertiary">{t("industryLedgerLoginRequired")}</div>
-            ) : (
-              <>
-                <IndustryJobsProjectHeader
-                  newLedgerProjectName={newLedgerProjectName}
-                  setNewLedgerProjectName={setNewLedgerProjectName}
-                  newLedgerProjectStrategy={newLedgerProjectStrategy}
-                  setNewLedgerProjectStrategy={setNewLedgerProjectStrategy}
-                  creatingLedgerProject={creatingLedgerProject}
-                  handleCreateLedgerProject={handleCreateLedgerProject}
-                  refreshLedgerProjects={refreshLedgerProjects}
-                  selectedLedgerProjectId={selectedLedgerProjectId}
-                  setSelectedLedgerProjectId={setSelectedLedgerProjectId}
-                  ledgerProjects={ledgerProjects}
-                  ledgerLoading={ledgerLoading}
-                  ledgerData={ledgerData}
-                  ledgerSnapshotLoading={ledgerSnapshotLoading}
-                  ledgerSnapshot={ledgerSnapshot}
-                  handleLoadLedgerSnapshotToBuilder={handleLoadLedgerSnapshotToBuilder}
-                />
-
+          ) : (
+            <>
+              <div>
                 <OpsGlobalStatusBar
                   ledgerSnapshot={ledgerSnapshot}
                   ledgerData={ledgerData}
@@ -3147,24 +3212,6 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   onOpenSettings={() => setOpsSettingsOpen((v) => !v)}
                   settingsOpen={opsSettingsOpen}
                 />
-
-                <OpsNextActionCard
-                  ledgerSnapshot={ledgerSnapshot}
-                  taskDependencyBoard={taskDependencyBoard}
-                  handleSetLedgerTaskStatus={handleSetLedgerTaskStatus}
-                  updatingLedgerTaskId={updatingLedgerTaskId}
-                  updatingLedgerTasksBulk={updatingLedgerTasksBulk}
-                />
-
-                <OpsSellFloorPanel
-                  ledgerSnapshot={ledgerSnapshot}
-                  stationID={selectedStationId}
-                  stationName={selectedStationLabel}
-                  brokerFeePercent={brokerFee}
-                  salesTaxPercent={salesTaxPercent}
-                  onError={(msg) => onError?.(msg)}
-                />
-
                 <OpsSettingsDrawer
                   open={opsSettingsOpen}
                   enablePlanScheduler={enablePlanScheduler}
@@ -3192,106 +3239,161 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                   blueprintSyncDefaultBPCRuns={blueprintSyncDefaultBPCRuns}
                   setBlueprintSyncDefaultBPCRuns={setBlueprintSyncDefaultBPCRuns}
                 />
+              </div>
 
-                <OpsTaskListPanel
-                  ledgerSnapshot={ledgerSnapshot}
-                  ledgerData={ledgerData}
-                  taskDependencyBoard={taskDependencyBoard}
-                  selectedLedgerTaskIDs={selectedLedgerTaskIDs}
-                  bulkLedgerTaskPriority={bulkLedgerTaskPriority}
-                  setBulkLedgerTaskPriority={setBulkLedgerTaskPriority}
-                  handleBulkSetLedgerTaskPriority={handleBulkSetLedgerTaskPriority}
-                  updatingLedgerTasksBulk={updatingLedgerTasksBulk}
-                  handleBulkSetLedgerTaskStatus={handleBulkSetLedgerTaskStatus}
-                  setSelectedLedgerTaskIDs={setSelectedLedgerTaskIDs}
-                  allVisibleLedgerTasksSelected={allVisibleLedgerTasksSelected}
-                  handleSelectAllVisibleLedgerTasks={handleSelectAllVisibleLedgerTasks}
-                  selectedLedgerTaskIDSet={selectedLedgerTaskIDSet}
-                  toggleLedgerTaskSelection={toggleLedgerTaskSelection}
-                  industryTaskStatusClass={industryTaskStatusClass}
-                  industryJobStatusClass={industryJobStatusClass}
-                  formatUtcShort={formatUtcShort}
-                  formatISK={formatISK}
-                  handleSetLedgerTaskPriority={handleSetLedgerTaskPriority}
-                  updatingLedgerTaskId={updatingLedgerTaskId}
-                  handleSetLedgerTaskStatus={handleSetLedgerTaskStatus}
-                  handleSetLedgerJobStatus={handleSetLedgerJobStatus}
-                  updatingLedgerJobId={updatingLedgerJobId}
-                  updatingLedgerJobsBulk={updatingLedgerJobsBulk}
+              <section aria-label={t("industryBatchSectionSteps")}>
+                <BatchSectionTitle
+                  title={t("industryBatchSectionSteps")}
+                  note={t("industryBatchStepsLeft", { count: batchOpenTaskCount })}
                 />
-              </>
-            )}
-          </div>
+                {batchHasNoSteps ? (
+                  <div className="rounded-[10px] bg-surface-1 px-4 py-6 text-center">
+                    <p className="text-xs text-fg-secondary">{t("industryBatchNoStepsBody")}</p>
+                    <button
+                      type="button"
+                      onClick={() => setIndustryTab("find")}
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-eve-accent px-3 py-1.5 text-xs font-semibold text-eve-on-accent hover:opacity-90"
+                    >
+                      <Search className="h-4 w-4" aria-hidden="true" />
+                      {t("industryBatchFind")}
+                    </button>
+                  </div>
+                ) : (
+                <div className="space-y-2">
+                  <OpsNextActionCard
+                    ledgerSnapshot={ledgerSnapshot}
+                    taskDependencyBoard={taskDependencyBoard}
+                    handleSetLedgerTaskStatus={handleSetLedgerTaskStatus}
+                    updatingLedgerTaskId={updatingLedgerTaskId}
+                    updatingLedgerTasksBulk={updatingLedgerTasksBulk}
+                    slotCount={schedulerSlotCount}
+                  />
+                  <IndustryTrackingPanel
+                    tracking={industryTracking}
+                    tasks={ledgerSnapshot?.tasks ?? []}
+                    projectNames={ledgerProjectNames}
+                  />
+                  <OpsTaskListPanel
+                    {...batchTaskListProps}
+                    show="open"
+                    emptyMessage={t("industryBatchNoOpenSteps")}
+                  />
+                </div>
+                )}
+              </section>
 
-          {isLoggedIn && ledgerSnapshot && (() => {
-            const rows = materialDiffToCoverageRows(ledgerSnapshot.material_diff);
-            // Shortfall on Operations = anything not already in stock —
-            // materials the plan intends to BUY or BUILD, plus anything the
-            // plan can't source (missing_qty > 0). "Covered" (already stocked)
-            // is the only excluded state.
-            const shortfall = rows.filter((m) => m.status !== "covered");
-            return (
-              <MaterialsPreviewPanel
-                materials={rows}
-                shortfall={shortfall}
-                collapsed={opsMaterialsCollapsed}
-                onToggleCollapse={() => setOpsMaterialsCollapsed((v) => !v)}
-                activeTab={opsMaterialsTab}
-                onTabChange={setOpsMaterialsTab}
-                heightVh={opsMaterialsHeightVh}
-                onHeightChange={setOpsMaterialsHeightVh}
-                title="Committed materials"
-                bottomPx={0}
-                emptyFullMessage="No materials in the committed plan."
-                emptyShortMessage="Everything is covered — the plan can start."
-                emptyPreloadMessage="Load a project to see its committed materials."
-                emptyHeaderNote="no snapshot"
-                headerActions={
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => { void handleRebalanceLedgerMaterialsFromInventory(); }}
-                      disabled={rebalancingLedgerMaterials || !ledgerSnapshot}
-                      className="px-2 py-0.5 text-[10px] rounded-md border border-cyan-500/60 text-cyan-300 bg-cyan-900/10 hover:bg-cyan-900/20 disabled:opacity-40"
-                      title="Rebalance material sourcing from current inventory"
-                    >
-                      Rebalance
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOpsRecalcOpen(true)}
-                      disabled={selectedLedgerProjectId <= 0}
-                      className="px-2 py-0.5 text-[10px] rounded-md border text-warn bg-warn/15 hover:bg-warn/15 disabled:opacity-40"
-                    >
-                      Recalc
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { void handleSyncLedgerBlueprintPoolFromAssets(); }}
-                      disabled={syncingLedgerBlueprintPool}
-                      className="px-2 py-0.5 text-[10px] rounded-md border border-fuchsia-500/60 text-fuchsia-300 bg-fuchsia-900/10 hover:bg-fuchsia-900/20 disabled:opacity-40"
-                    >
-                      Sync BP
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExportOpsMaterialsCSV}
-                      className="px-2 py-0.5 text-[10px] rounded-md border border-eve-border text-fg-tertiary hover:text-fg"
-                    >
-                      CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { void handleExportOpsMaterialsMultibuy(); }}
-                      className="px-2 py-0.5 text-[10px] rounded-md bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25"
-                    >
-                      Multibuy
-                    </button>
-                  </>
-                }
-              />
-            );
-          })()}
+              <section aria-label={t("industryBatchSectionMaterials")}>
+                <BatchSectionTitle title={t("industryBatchSectionMaterials")} />
+                {(() => {
+                  // Highest quoted unit cost per type, same as the valuation's
+                  // shortfall estimate, so the two figures agree.
+                  const unitCost = new Map<number, number>();
+                  for (const m of ledgerSnapshot?.materials ?? []) {
+                    const u = m.unit_cost_isk ?? 0;
+                    if (u > (unitCost.get(m.type_id) ?? 0)) unitCost.set(m.type_id, u);
+                  }
+                  const rows = ledgerSnapshot ? materialDiffToCoverageRows(ledgerSnapshot.material_diff, unitCost) : [];
+                  // Shortfall = anything not already in stock: materials the
+                  // plan intends to BUY or BUILD, plus anything it can't
+                  // source. "Covered" (already stocked) is the only exclusion.
+                  const shortfall = rows.filter((m) => (m.missing_qty ?? 0) > 0);
+                  return (
+                    <MaterialsPreviewPanel
+                      inline
+                      materials={rows}
+                      shortfall={shortfall}
+                      collapsed={false}
+                      onToggleCollapse={() => {}}
+                      activeTab={opsMaterialsTab}
+                      onTabChange={setOpsMaterialsTab}
+                      heightVh={30}
+                      onHeightChange={() => {}}
+                      title={t("industryBatchSectionMaterials")}
+                      emptyFullMessage="No materials in this batch."
+                      emptyShortMessage="Everything is covered — the batch can start."
+                      emptyPreloadMessage={ledgerSnapshot ? t("industryBatchNoMaterials") : t("industryLedgerLoading")}
+                      emptyHeaderNote={ledgerSnapshot ? t("industryBatchNoMaterialsShort") : ""}
+                      headerActions={
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => { void handleRebalanceLedgerMaterialsFromInventory(); }}
+                            disabled={rebalancingLedgerMaterials || !ledgerSnapshot}
+                            className="rounded-md px-2 py-1 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-40"
+                            title="Rebalance material sourcing from current inventory"
+                          >
+                            Rebalance
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setOpsRecalcOpen(true)}
+                            disabled={selectedLedgerProjectId <= 0}
+                            className="rounded-md px-2 py-1 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-40"
+                          >
+                            Recalc
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { void handleSyncLedgerBlueprintPoolFromAssets(); }}
+                            disabled={syncingLedgerBlueprintPool}
+                            className="rounded-md px-2 py-1 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg disabled:opacity-40"
+                          >
+                            Sync BP
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleExportOpsMaterialsCSV}
+                            className="rounded-md px-2 py-1 text-[11px] text-fg-secondary hover:bg-surface-2 hover:text-fg"
+                          >
+                            CSV
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { void handleExportOpsMaterialsMultibuy(); }}
+                            className="rounded-md bg-eve-accent/15 px-2 py-1 text-[11px] text-eve-accent hover:bg-eve-accent/25"
+                          >
+                            Multibuy
+                          </button>
+                        </>
+                      }
+                    />
+                  );
+                })()}
+              </section>
+
+              <section aria-label={t("industryBatchSectionDone")}>
+                <BatchSectionTitle
+                  title={t("industryBatchSectionDone")}
+                  note={t("industryBatchDoneCount", { count: batchDoneTaskCount })}
+                />
+                <div className="space-y-2">
+                  <OpsTaskListPanel
+                    {...batchTaskListProps}
+                    show="done"
+                    emptyMessage={t("industryBatchNoDoneSteps")}
+                  />
+                  <OpsSellFloorPanel
+                    ledgerSnapshot={ledgerSnapshot}
+                    // Price where the batch is built (NPC station or a structure
+                    // the character can see); with no station picked, fall back
+                    // to the Analyze pricing hub, else Jita 4-4.
+                    {...(selectedStationId > 0
+                      ? { stationID: selectedStationId, stationName: selectedStationLabel }
+                      : sharedPrefs.analyzePricingStationID > 0
+                        ? {
+                            stationID: sharedPrefs.analyzePricingStationID,
+                            stationName: sharedPrefs.analyzePricingSystem || t("industrySellFloorPricingHub"),
+                          }
+                        : // In-game station name, a proper noun like the SDE names shown elsewhere.
+                          { stationID: 60003760, stationName: "Jita IV - Moon 4 - Caldari Navy Assembly Plant" })}
+                    brokerFeePercent={brokerFee}
+                    salesTaxPercent={salesTaxPercent}
+                    onError={(msg) => onError?.(msg)}
+                  />
+                </div>
+              </section>
+            </>
+          )}
 
           <IndustryRecalcRemainingModal
             open={opsRecalcOpen}
@@ -3303,7 +3405,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       )}
 
       {/* Results */}
-      {industryTab === "discover" && discoverSource === "search" && result && (
+      {industryTab === "find" && discoverSource === "search" && result && (
         <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading analysis view...</div>}>
           <IndustryAnalysisResultsPanel
             result={result}
@@ -3332,7 +3434,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       )}
 
       {/* Empty State */}
-      {industryTab === "discover" && discoverSource === "search" && !result && !analyzing && (
+      {industryTab === "find" && discoverSource === "search" && !result && !analyzing && (
         <div className="flex-1 flex items-center justify-center min-h-[200px]">
           <EmptyState reason="no_item_selected" wikiSlug="Industry-Chain-Optimizer" />
         </div>
@@ -3354,3 +3456,12 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   );
 }
 
+/** Heading for one section of the batch page, with an optional count. */
+function BatchSectionTitle({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="mb-2 flex items-baseline gap-2 px-1">
+      <h3 className="text-[13px] font-semibold text-fg">{title}</h3>
+      {note && <span className="text-[12px] text-fg-tertiary">{note}</span>}
+    </div>
+  );
+}

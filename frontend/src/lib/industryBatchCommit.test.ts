@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_RUNS_PREFS, suggestRunsForRow, type RunsSuggestionPrefs } from "./industryBatchCommit";
-import type { ProfitableScanRow } from "./types";
+import {
+  DEFAULT_RUNS_PREFS,
+  builtComponentNeeds,
+  stockUsedByTree,
+  suggestRunsForRow,
+  type RunsSuggestionPrefs,
+} from "./industryBatchCommit";
+import type { IndustryAnalysis, MaterialNode, ProfitableScanRow } from "./types";
 
 // ProfitableScanRow has ~60 columns; only the ones suggestRunsForRow reads
 // are worth spelling out, the rest would bury the assertion.
@@ -63,18 +69,19 @@ describe("suggestRunsForRow", () => {
   });
 
   it("uses a whole blueprint rather than a single run on a thin mover", () => {
-    // The user's example: 3/day means the demand ceiling is ~27 runs, which
-    // snaps to two whole 10-run BPCs. Inventing a copy to build one item off
-    // it is how a hangar fills up with part-used blueprints.
-    const s = suggestRunsForRow(
-      atCostPerRun(30_000_000, {
-        scan_mode: "t2_invention",
-        output_bpc_runs: 10,
-        product_daily_volume: 3,
-      }),
-    );
+    // 3/day over 90 days puts the demand ceiling at ~27 runs, which snaps to
+    // two whole 10-run BPCs. Inventing a copy to build one item off it is how
+    // a hangar fills up with part-used blueprints.
+    const row = atCostPerRun(30_000_000, {
+      scan_mode: "t2_invention",
+      output_bpc_runs: 10,
+      product_daily_volume: 3,
+    });
+    const s = suggestRunsForRow(row, { ...DEFAULT_RUNS_PREFS, maxFillDays: 90 });
     expect(s.runs).toBe(20);
     expect(s.runs % 10).toBe(0);
+    // At the 30-day default the ceiling is ~9 runs: still one whole copy.
+    expect(suggestRunsForRow(row).runs).toBe(10);
   });
 
   it("respects a decryptor-widened blueprint step", () => {
@@ -141,10 +148,13 @@ describe("suggestRunsForRow", () => {
       output_qty_per_run: 100,
       product_daily_volume: 5_000,
     });
+    const ninety = { ...DEFAULT_RUNS_PREFS, maxFillDays: 90 };
     // 5000/day x 10% x 90d = 45,000 units = 450 runs -> top tier.
-    expect(suggestRunsForRow(perRun).runs).toBe(400);
+    expect(suggestRunsForRow(perRun, ninety).runs).toBe(400);
     // A tenth of the volume leaves 45 runs, below the smallest tier.
-    expect(suggestRunsForRow({ ...perRun, product_daily_volume: 500 }).runs).toBe(40);
+    expect(suggestRunsForRow({ ...perRun, product_daily_volume: 500 }, ninety).runs).toBe(40);
+    // Default 30 days: 15,000 units = 150 runs -> the 100 tier.
+    expect(suggestRunsForRow(perRun).runs).toBe(100);
   });
 
   it("never suggests less than one run", () => {
@@ -161,5 +171,34 @@ describe("suggestRunsForRow", () => {
       prefs,
     );
     expect(s.runs).toBe(50);
+  });
+});
+
+describe("stock re-plan helpers", () => {
+  const rocket = row({ product_type_id: 2817, product_name: "Mjolnir Rage Rocket" });
+  const analysis = {
+    activity_plan: [
+      { activity: "manufacturing", product_type_id: 11694, product_name: "EM Pulse Generator", output_quantity: 70 },
+      { activity: "manufacturing", product_type_id: 2817, product_name: "Mjolnir Rage Rocket", output_quantity: 7000 },
+      { activity: "invention", product_type_id: 2818, product_name: "Rocket BP", output_quantity: 1 },
+    ],
+  } as unknown as IndustryAnalysis;
+
+  it("lists built sub-components, not the row's own product or invention output", () => {
+    const needs = builtComponentNeeds([{ row: rocket, analysis }]);
+    expect(Array.from(needs.keys())).toEqual([11694]);
+    expect(needs.get(11694)?.required_qty).toBe(70);
+  });
+
+  it("sums stock taken across the whole tree", () => {
+    const tree = {
+      type_id: 2817,
+      children: [
+        { type_id: 11694, stock_units: 50, children: [] },
+        { type_id: 9999, children: [{ type_id: 11694, stock_units: 20, children: [] }] },
+      ],
+    } as unknown as MaterialNode;
+    expect(stockUsedByTree(tree).get(11694)).toBe(70);
+    expect(stockUsedByTree(tree).has(9999)).toBe(false);
   });
 });

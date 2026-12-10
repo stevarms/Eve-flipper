@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { formatISK, formatISKFull } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { IndustryLedger, IndustryProjectSnapshot } from "@/lib/types";
 import {
   deriveProjectValuation,
@@ -60,91 +61,62 @@ export function OpsGlobalStatusBar({
 
   const activeJobs = ledgerData?.active ?? 0;
 
+  const { t } = useI18n();
+  const hasValue = valuation.hasRevenueEstimate || valuation.totalCost > 0;
+  const stat = (n: number, label: string, cls: string) => (
+    <span className={cls}>
+      <span className="tabular-nums font-semibold">{n}</span> <span className="text-fg-tertiary">{label}</span>
+    </span>
+  );
+  const sep = <span className="text-eve-border">·</span>;
+
+  // One strip: where the steps stand on the left, what the batch is worth
+  // on the right. The step total and progress live in the batch header.
   return (
-    <>
-    <div className="mt-2 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-md bg-surface-2/20 text-[11px]">
-      <span className="text-fg font-semibold">
-        {counts.total} <span className="text-fg-tertiary font-normal">tasks</span>
-      </span>
-      <span className="text-eve-border">·</span>
-      <span className="text-profit">
-        {counts.ready} <span className="text-fg-tertiary">ready</span>
-      </span>
-      <span className="text-eve-border">·</span>
-      <span className="text-warn">
-        {counts.soft} <span className="text-fg-tertiary">partial</span>
-      </span>
-      <span className="text-eve-border">·</span>
-      <span className="text-loss">
-        {counts.hard} <span className="text-fg-tertiary">blocked</span>
-      </span>
+    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 px-3 py-2 rounded-[10px] bg-surface-1 text-[11px]">
+      {stat(counts.ready, t("industryStatusReady"), "text-profit")}
+      {sep}
+      {stat(counts.soft, t("industryStatusPartial"), "text-warn")}
+      {sep}
+      {stat(counts.hard, t("industryStatusBlocked"), "text-loss")}
       {counts.unknown > 0 && (
         <>
-          <span className="text-eve-border">·</span>
-          <span className="text-slate-300">
-            {counts.unknown} <span className="text-fg-tertiary">unknown</span>
-          </span>
+          {sep}
+          {stat(counts.unknown, t("industryStatusUnknown"), "text-fg-secondary")}
         </>
       )}
-      <span className="text-eve-border">·</span>
-      <span className="text-blue-300">
-        {activeJobs} <span className="text-fg-tertiary">active jobs</span>
-      </span>
+      {sep}
+      {stat(activeJobs, t("industryStatusRunningInEve"), "text-eve-accent")}
 
       <div className="flex-1" />
 
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        className={`px-2 py-0.5 text-[10px] rounded-md transition-colors ${
-          settingsOpen
-            ? "bg-eve-accent/15 text-eve-accent"
-            : "border-eve-border text-fg-tertiary hover:text-fg"
-        }`}
-        title="Scheduler + rebalance defaults"
-      >
-        Settings {settingsOpen ? "▾" : "▸"}
-      </button>
-    </div>
-
-    {/* Project value rollup: what the whole run is worth, what it costs, and
-        what's still unfunded. Only rendered once there's something to value —
-        an empty project shouldn't show a wall of 0 ISK. */}
-    {(valuation.hasRevenueEstimate || valuation.totalCost > 0) && (
-      <div className="mt-1 flex items-center flex-wrap gap-3 px-3 py-1.5 border border-eve-border/40 rounded-md bg-surface-2/20 text-[11px]">
-        <span className="text-fg-tertiary text-[11px]">Project value</span>
-        <span className="text-eve-border">·</span>
-        <span className="text-fg-tertiary">
-          Revenue{" "}
-          {valuation.hasRevenueEstimate ? (
-            <span className="text-profit font-semibold" title={`${formatISKFull(valuation.expectedRevenue)} ISK`}>
-              {formatISK(valuation.expectedRevenue)}
-            </span>
-          ) : (
-            <span className="text-fg-tertiary italic">not estimated</span>
-          )}
-        </span>
-        <span className="text-eve-border">·</span>
-        <span className="text-fg-tertiary">
-          Materials{" "}
-          <span className="text-fg font-semibold" title={`${formatISKFull(valuation.materialCost)} ISK`}>
-            {formatISK(valuation.materialCost)}
+      {hasValue && (
+        <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
+          <span className="text-fg-tertiary">
+            {t("industryStatusRevenue")}{" "}
+            {valuation.hasRevenueEstimate ? (
+              <span className="text-fg font-semibold tabular-nums" title={`${formatISKFull(valuation.expectedRevenue)} ISK`}>
+                {formatISK(valuation.expectedRevenue)}
+              </span>
+            ) : (
+              <span className="italic">{t("industryStatusNotEstimated")}</span>
+            )}
           </span>
-        </span>
-        <span className="text-eve-border">·</span>
-        <span className="text-fg-tertiary">
-          Job fees{" "}
-          <span className="text-fg font-semibold" title={`${formatISKFull(valuation.jobCost)} ISK`}>
-            {formatISK(valuation.jobCost)}
+          <span
+            className="text-fg-tertiary"
+            title={t("industryStatusCostTitle", {
+              materials: formatISKFull(valuation.materialCost),
+              fees: formatISKFull(valuation.jobCost),
+            })}
+          >
+            {t("industryStatusCost")}{" "}
+            <span className="text-fg font-semibold tabular-nums">{formatISK(valuation.totalCost)}</span>
           </span>
-        </span>
-        {valuation.hasRevenueEstimate && (
-          <>
-            <span className="text-eve-border">·</span>
+          {valuation.hasRevenueEstimate && (
             <span className="text-fg-tertiary">
-              Profit{" "}
+              {t("industryStatusProfit")}{" "}
               <span
-                className={`font-semibold ${valuation.expectedProfit >= 0 ? "text-profit" : "text-loss"}`}
+                className={`font-semibold tabular-nums ${valuation.expectedProfit >= 0 ? "text-profit" : "text-loss"}`}
                 title={`${formatISKFull(valuation.expectedProfit)} ISK`}
               >
                 {formatISK(valuation.expectedProfit)}
@@ -153,21 +125,28 @@ export function OpsGlobalStatusBar({
                 ({(valuation.marginPct * 100).toFixed(1)}%)
               </span>
             </span>
-          </>
-        )}
-        {valuation.remainingBuyCost > 0 && (
-          <>
-            <span className="text-eve-border">·</span>
-            <span className="text-fg-tertiary" title="Priced from the material shortfall still outstanding">
-              Still to buy{" "}
-              <span className="text-warn font-semibold" title={`${formatISKFull(valuation.remainingBuyCost)} ISK`}>
+          )}
+          {valuation.remainingBuyCost > 0 && (
+            <span className="text-fg-tertiary" title={t("industryStatusStillToBuyTitle")}>
+              {t("industryStatusStillToBuy")}{" "}
+              <span className="text-warn font-semibold tabular-nums" title={`${formatISKFull(valuation.remainingBuyCost)} ISK`}>
                 {formatISK(valuation.remainingBuyCost)}
               </span>
             </span>
-          </>
-        )}
-      </div>
-    )}
-    </>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        className={`px-2 py-0.5 text-[11px] rounded-md transition-colors ${
+          settingsOpen ? "bg-eve-accent/15 text-eve-accent" : "text-fg-tertiary hover:bg-surface-2 hover:text-fg"
+        }`}
+        title="Scheduler + rebalance defaults"
+      >
+        Settings {settingsOpen ? "▾" : "▸"}
+      </button>
+    </div>
   );
 }

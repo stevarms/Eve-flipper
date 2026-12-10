@@ -106,6 +106,8 @@ import type {
   HoldingRulePercentilesResponse,
   AccumulateEnvelope,
   AccumulateResult,
+  IndustryProjectTracking,
+  IndustryTrackingMode,
 } from "./types";
 import type { CockpitLoadout, CockpitPreferences } from "./cockpit";
 import {
@@ -4808,4 +4810,54 @@ export async function setLPBPCPrice(typeID: number, pricePerRun: number | null):
   });
   const body = await handleResponse<{ prices: Record<number, number> }>(res);
   return body.prices ?? {};
+}
+
+// ── Automatic step tracking from EVE industry jobs ──────────────────────
+
+export async function syncIndustryTracking(force = false): Promise<{ fetched: boolean; synced_at: string; errors: string }> {
+  const res = await apiFetch(`${BASE}/api/auth/industry/tracking/sync`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ force }),
+  });
+  return handleResponse(res);
+}
+
+export async function getIndustryProjectTracking(projectID: number): Promise<IndustryProjectTracking> {
+  const res = await apiFetch(`${BASE}/api/auth/industry/projects/${projectID}/tracking`);
+  const data = await handleResponse<IndustryProjectTracking>(res);
+  return {
+    ...data,
+    tasks: Array.isArray(data.tasks) ? data.tasks.map((t) => ({ ...t, jobs: Array.isArray(t.jobs) ? t.jobs : [] })) : [],
+    unmatched: Array.isArray(data.unmatched) ? data.unmatched : [],
+  };
+}
+
+/** Pin an EVE job to a step; taskID 0 marks it as belonging to no step. */
+export async function linkIndustryTrackingJob(jobID: number, taskID: number): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/auth/industry/tracking/link`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobID, task_id: taskID }),
+  });
+  await handleResponse(res);
+}
+
+/** Drop the user's correction for a job so it is matched automatically again. */
+export async function resetIndustryTrackingJob(jobID: number): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/auth/industry/tracking/reset`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobID }),
+  });
+  await handleResponse(res);
+}
+
+export async function setIndustryTaskTracking(taskIDs: number[], mode: IndustryTrackingMode): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/auth/industry/tracking/mode`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ task_ids: taskIDs, mode }),
+  });
+  await handleResponse(res);
 }

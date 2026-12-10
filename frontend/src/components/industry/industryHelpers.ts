@@ -498,15 +498,32 @@ export function deriveTaskBlockStatus(
  *   coverage_pct = available / required (clamped 0..1)
  *   status       = "covered" if missing===0, else "partial" if available>0, else "missing"
  */
+/**
+ * Units of a material still to acquire: what the plan needs, minus what is
+ * already on hand, minus what another task in this project builds.
+ *
+ * Deliberately NOT the backend's missing_qty — that one also subtracts the
+ * plan's buy_qty (buying is "covered" from the planner's point of view), so a
+ * pure market-buy material always reads 0 and the shopping list comes out
+ * empty.
+ */
+export function materialDiffToAcquireQty(m: Pick<IndustryMaterialDiff, "required_qty" | "available_qty" | "build_qty">): number {
+  const required = Math.max(0, m.required_qty ?? 0);
+  const available = Math.max(0, m.available_qty ?? 0);
+  const build = Math.max(0, m.build_qty ?? 0);
+  return Math.max(0, required - available - build);
+}
+
 export function materialDiffToCoverageRows(
   diff: IndustryMaterialDiff[] | undefined | null,
+  unitCostByType?: Map<number, number>,
 ): IndustryCoverageMaterialRow[] {
   if (!Array.isArray(diff) || diff.length === 0) return [];
   return diff.map((m) => {
     const required = Math.max(0, m.required_qty ?? 0);
     const available = Math.max(0, m.available_qty ?? 0);
-    const missing = Math.max(0, m.missing_qty ?? 0);
     const build = Math.max(0, m.build_qty ?? 0);
+    const missing = materialDiffToAcquireQty(m);
     const coveragePct = required > 0 ? Math.max(0, Math.min(1, available / required)) : 1;
     // Match the "can I start work right now?" block semantic:
     //   covered  = available >= required (stocked, ready to go)
@@ -533,6 +550,7 @@ export function materialDiffToCoverageRows(
       coverage_pct: coveragePct,
       status,
       unit_volume: m.unit_volume,
+      unit_cost_isk: unitCostByType?.get(m.type_id),
     };
   });
 }
@@ -619,7 +637,7 @@ export function deriveProjectValuation(
 
   let remainingBuyCost = 0;
   for (const d of snapshot.material_diff ?? []) {
-    const missing = Math.max(0, d.missing_qty ?? 0);
+    const missing = materialDiffToAcquireQty(d);
     if (missing <= 0) continue;
     remainingBuyCost += missing * (unitCostByType.get(d.type_id) ?? 0);
   }
@@ -695,4 +713,38 @@ export function splitTaskDecryptorSuffix(
   const idx = name.lastIndexOf(sep);
   if (idx < 0) return { base: name, decryptor: "" };
   return { base: name.slice(0, idx), decryptor: name.slice(idx + sep.length) };
+}
+
+/**
+ * "107 jobs × 1 run" / "3 jobs × 40 runs + 1 job × 12 runs".
+ *
+ * Auto-split produces many identical installs; listing every one ("1 + 1 + 1
+ * …") turns into a wall of text, so group equal run counts.
+ */
+export function summarizeJobRuns(runs: number[]): string {
+  const counts = new Map<number, number>();
+  for (const r of runs) {
+    if (!(r > 0)) continue;
+    counts.set(r, (counts.get(r) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[0] - a[0])
+    .map(([r, n]) => `${n} job${n === 1 ? "" : "s"} × ${r} run${r === 1 ? "" : "s"}`)
+    .join(" + ");
+}
+
+/**
+ * Wall-clock time to finish a set of jobs on `slots` parallel job slots:
+ * longest jobs first, each onto the least-loaded slot. Good enough for an
+ * estimate and never shorter than the longest single job.
+ */
+export function estimateWallClockSeconds(jobSeconds: number[], slots: number): number {
+  const n = Math.max(1, Math.floor(slots) || 1);
+  const loads = new Array<number>(n).fill(0);
+  for (const d of [...jobSeconds].filter((x) => x > 0).sort((a, b) => b - a)) {
+    let min = 0;
+    for (let i = 1; i < n; i++) if (loads[i] < loads[min]) min = i;
+    loads[min] += d;
+  }
+  return Math.max(0, ...loads);
 }

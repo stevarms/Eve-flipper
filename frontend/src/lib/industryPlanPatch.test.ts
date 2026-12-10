@@ -492,6 +492,46 @@ describe("buildIndustryPlanPatch per-task material attribution", () => {
     expect(row?.source).toBe("market");
   });
 
+  it("sources a child's stock part from stock and builds only the rest", () => {
+    // 100 needed, the analyzer took 60 from owned stock and builds 40. The
+    // stock part is a buy obligation the coverage pass marks "in stock".
+    const patch = applyCoverageToIndustryPlanPatch(
+      buildIndustryPlanPatch(
+        patchInput(
+          analysis({
+            material_tree: {
+              type_id: T2_ITEM,
+              is_base: false,
+              should_build: true,
+              blueprint: { blueprint_type_id: T2_BP },
+              children: [
+                {
+                  type_id: COMPONENT,
+                  type_name: "Linear Shield Emitter",
+                  quantity: 100,
+                  is_base: false,
+                  should_build: true,
+                  stock_units: 60,
+                  blueprint: { blueprint_type_id: 11558 },
+                  children: [],
+                },
+              ],
+            },
+            activity_plan: [
+              { activity: "manufacturing", product_type_id: T2_ITEM, blueprint_type_id: T2_BP, runs: 1 },
+            ],
+          }),
+        ),
+      ),
+      coverage([{ type_id: COMPONENT, available_qty: 60 }]),
+    );
+    const row = (patch.materials ?? []).find((m) => m.type_id === COMPONENT);
+    expect(row?.required_qty).toBe(100);
+    expect(row?.build_qty).toBe(40);
+    expect(row?.buy_qty).toBe(0);
+    expect(row?.source).toBe("stock");
+  });
+
   it("splits a part-buy part-build child across buy_qty and build_qty", () => {
     const patch = buildIndustryPlanPatch(
       patchInput(

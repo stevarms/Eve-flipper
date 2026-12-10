@@ -23,6 +23,8 @@ import { useGlobalToast } from "../Toast";
 import {
   commitBatchToProject,
   suggestRunsForRow,
+  daysToSellForRow,
+  DEFAULT_RUNS_PREFS,
   previewBatch,
   type BatchPreview,
   type RowCommitStatus,
@@ -62,7 +64,14 @@ const PARAMS_LS_KEY = INDUSTRY_SCANNER_PARAMS_KEY;
 // Versioned: the persisted blob carries sortKey, and "isk_per_hour" is a
 // legitimate user choice that cannot be told apart from a stale pre-Score
 // default. Bumping the key drops one cached scan once, and Score defaults.
-const SCAN_STATE_SS_KEY = "eve-flipper:scanner-state:v2";
+const SCAN_STATE_SS_KEY = "eve-flipper:scanner-state:v3";
+// The scan response is several MB for a full scan, so it lives under its own
+// key and is written only when a new scan lands — not on every selection,
+// sort or search keystroke.
+const SCAN_RESPONSE_SS_KEY = "eve-flipper:scanner-response:v3";
+// Rendering thousands of rows at once makes the whole page sluggish; show the
+// best rows first and let the user page in more.
+const ROW_PAGE_SIZE = 200;
 
 type SortKey =
   | "selected"
@@ -81,6 +90,7 @@ type SortKey =
   | "manufacturing_time"
   | "unit_ask_price"
   | "flag_score"
+  | "days_to_sell"
   | "score";
 
 type SortDir = "asc" | "desc";
@@ -250,6 +260,9 @@ interface Props {
    *  scheduler switched off, in which case each task gets one job however
    *  long it runs. */
   jobSplit?: JobSplitLimits;
+  /** The batch the user came from. When set, "add to project" starts in
+   *  "existing" mode aimed at this batch instead of creating a new one. */
+  targetProjectID?: number;
 }
 
 export function IndustryProfitableScannerPanel({
@@ -258,6 +271,7 @@ export function IndustryProfitableScannerPanel({
   onViewInAnalysis,
   ownedBlueprints,
   jobSplit,
+  targetProjectID = 0,
 }: Props) {
   const { t } = useI18n();
   const { addToast } = useGlobalToast();
@@ -273,14 +287,26 @@ export function IndustryProfitableScannerPanel({
   // table. Reads happen lazily inside each useState initializer.
   const initialScanState = useMemo(() => {
     try {
+      // One-time migration from v2, which kept everything under one key.
+      const legacy = sessionStorage.getItem("eve-flipper:scanner-state:v2");
+      if (legacy) {
+        sessionStorage.removeItem("eve-flipper:scanner-state:v2");
+        const { response: legacyResponse, ...legacySmall } = JSON.parse(legacy) as Record<string, unknown>;
+        if (legacyResponse) sessionStorage.setItem(SCAN_RESPONSE_SS_KEY, JSON.stringify(legacyResponse));
+        sessionStorage.setItem(SCAN_STATE_SS_KEY, JSON.stringify(legacySmall));
+      }
       const raw = sessionStorage.getItem(SCAN_STATE_SS_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw) as {
-        response: ProfitableScanResponse | null;
-        searchQuery: string;
-        selectedIDs: string[];
-        sortKey: SortKey;
-        sortDir: SortDir;
+      const rawResponse = sessionStorage.getItem(SCAN_RESPONSE_SS_KEY);
+      if (!raw && !rawResponse) return null;
+      const small = (raw ? JSON.parse(raw) : {}) as {
+        searchQuery?: string;
+        selectedIDs?: string[];
+        sortKey?: SortKey;
+        sortDir?: SortDir;
+      };
+      return {
+        ...small,
+        response: rawResponse ? (JSON.parse(rawResponse) as ProfitableScanResponse) : null,
       };
     } catch {
       return null;
@@ -409,12 +435,21 @@ export function IndustryProfitableScannerPanel({
   // doesn't inherit stale runs overrides from a previous scan's row set.
   const [manualRunsByRowKey, setManualRunsByRowKey] = useState<Map<string, number>>(new Map());
   const [dirtyRunsByRowKey, setDirtyRunsByRowKey] = useState<Set<string>>(new Set());
-  const [commitMode, setCommitMode] = useState<"new" | "existing">("new");
+  const [commitMode, setCommitMode] = useState<"new" | "existing">(targetProjectID > 0 ? "existing" : "new");
   const [commitName, setCommitName] = useState<string>(
     () => `Scanner ${new Date().toISOString().slice(0, 19).replace("T", " ")}`,
   );
   const [commitStrategy, setCommitStrategy] = useState<"conservative" | "balanced" | "aggressive">("balanced");
-  const [existingProjectID, setExistingProjectID] = useState<number>(0);
+  const [existingProjectID, setExistingProjectID] = useState<number>(targetProjectID > 0 ? targetProjectID : 0);
+  // The batch list loads after this panel can mount, so targetProjectID often
+  // arrives as 0 first and the real id a moment later. Follow it, so the
+  // footer defaults to the batch the user came from.
+  useEffect(() => {
+    if (targetProjectID > 0) {
+      setCommitMode("existing");
+      setExistingProjectID(targetProjectID);
+    }
+  }, [targetProjectID]);
   const [projects, setProjects] = useState<IndustryProject[]>([]);
   const [projectsLoading, setProjectsLoading] = useState<boolean>(false);
   const [rowCommitStatuses, setRowCommitStatuses] = useState<Map<string, RowCommitStatus>>(new Map());
@@ -453,7 +488,20 @@ export function IndustryProfitableScannerPanel({
   });
   const [previewLoading, setPreviewLoading] = useState<boolean>(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [previewCollapsed, setPreviewCollapsed] = useState<boolean>(false);
+  // Starts as its one-line summary (materials · short · m³) so it doesn't
+  // cover half the results table; remembered for the session once toggled.
+  const [previewCollapsed, setPreviewCollapsed] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem("eve-flipper:scanner-preview-collapsed") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("eve-flipper:scanner-preview-collapsed", previewCollapsed ? "1" : "0");
+    } catch { /* ignore */ }
+  }, [previewCollapsed]);
   // Persist Full/Shortfall tab across scanner remounts (tab-switching within
   // the app unmounts this panel; sessionStorage restores the user's
   // last-picked view on remount). Also persist the drag-resized panel
@@ -491,13 +539,22 @@ export function IndustryProfitableScannerPanel({
   const { importFees, loading: importingFees } = useEsiFeeImport();
   const [searchQuery, setSearchQuery] = useState(initialScanState?.searchQuery ?? "");
 
-  // Persist transient state back to sessionStorage on every change.
+  // Persist the (large) response only when it changes.
+  useEffect(() => {
+    try {
+      if (response) sessionStorage.setItem(SCAN_RESPONSE_SS_KEY, JSON.stringify(response));
+      else sessionStorage.removeItem(SCAN_RESPONSE_SS_KEY);
+    } catch {
+      // Quota exceeded or unavailable — silently skip.
+    }
+  }, [response]);
+
+  // Persist the small transient state on every change.
   useEffect(() => {
     try {
       sessionStorage.setItem(
         SCAN_STATE_SS_KEY,
         JSON.stringify({
-          response,
           searchQuery,
           selectedIDs: Array.from(selectedIDs),
           sortKey,
@@ -507,7 +564,7 @@ export function IndustryProfitableScannerPanel({
     } catch {
       // Quota exceeded or unavailable — silently skip.
     }
-  }, [response, searchQuery, selectedIDs, sortKey, sortDir]);
+  }, [searchQuery, selectedIDs, sortKey, sortDir]);
 
   const handleImportFees = useCallback(() => {
     void importFees((fees) => {
@@ -623,12 +680,36 @@ export function IndustryProfitableScannerPanel({
       });
   }, [includeStructures, systemId, systemRegionId]);
 
+  // Bumped when a scan starts, which folds the settings panel away.
+  const [settingsCollapseSignal, setSettingsCollapseSignal] = useState(0);
+
   const allStations = useMemo(() => {
     if (includeStructures && structureStations.length > 0) {
       return [...stations, ...structureStations];
     }
     return stations;
   }, [stations, structureStations, includeStructures]);
+
+  const settingsSummary = useMemo(() => {
+    const station = allStations.find((st) => Number(st.id) === sharedPrefs.buildStationID);
+    const rigCount = (sharedPrefs.structureRigTypeIDs ?? []).filter((id) => id > 0).length;
+    return [
+      station?.name || sharedPrefs.buildSystem || "No build station",
+      `sell in ${params.pricingSystem || "build region"}`,
+      `broker ${sharedPrefs.brokerFee}% · tax ${sharedPrefs.salesTaxPercent}%`,
+      rigCount > 0 ? `${rigCount} rig${rigCount === 1 ? "" : "s"}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }, [
+    allStations,
+    sharedPrefs.buildStationID,
+    sharedPrefs.buildSystem,
+    sharedPrefs.structureRigTypeIDs,
+    sharedPrefs.brokerFee,
+    sharedPrefs.salesTaxPercent,
+    params.pricingSystem,
+  ]);
 
   // Hull-inherent bonuses by structure typeID. Rigs stack on top (via the
   // separate StructureRigPicker → rigContribution → engine math).
@@ -777,6 +858,7 @@ export function IndustryProfitableScannerPanel({
     setScanning(true);
     setError(null);
     setProgressMsg(busyLabel);
+    setSettingsCollapseSignal((n) => n + 1);
     try {
       const resp = await scanProfitableBlueprints(req, (m) => setProgressMsg(m), controller.signal);
       setResponse(resp);
@@ -887,6 +969,26 @@ export function IndustryProfitableScannerPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response]);
 
+  // How many result rows are mounted. Resets whenever the row set or its
+  // order changes so the best rows are always the ones on screen.
+  const [visibleRowCount, setVisibleRowCount] = useState(ROW_PAGE_SIZE);
+  useEffect(() => {
+    setVisibleRowCount(ROW_PAGE_SIZE);
+  }, [response, searchQuery, sortKey, sortDir]);
+
+  // Selection only affects row order under the "selected" sort; depend on it
+  // only then so a checkbox click doesn't re-filter and re-sort every row.
+  const selectionForSort = sortKey === "selected" ? selectedIDs : null;
+  // Days to sell uses the runs the cell shows: edited runs on a selected row,
+  // the suggestion otherwise. Only watched while that column is the sort, so
+  // editing runs doesn't re-sort the table under any other key.
+  const daysRunsForSort = useMemo(
+    () =>
+      sortKey === "days_to_sell"
+        ? { runs: manualRunsByRowKey, selected: selectedIDs }
+        : null,
+    [sortKey, manualRunsByRowKey, selectedIDs],
+  );
   const sortedRows = useMemo(() => {
     if (!response) return [];
     // Apply filters client-side so threshold tweaks are instant. The scan
@@ -961,10 +1063,30 @@ export function IndustryProfitableScannerPanel({
     }
     if (sortKey === "selected") {
       rows.sort((a, b) => {
-        const av = selectedIDs.has(rowKey(a)) ? 1 : 0;
-        const bv = selectedIDs.has(rowKey(b)) ? 1 : 0;
+        const av = selectionForSort?.has(rowKey(a)) ? 1 : 0;
+        const bv = selectionForSort?.has(rowKey(b)) ? 1 : 0;
         if (av !== bv) return mul * (av - bv);
         // Stable secondary sort: keep ISK/h-desc within each selection bucket.
+        return b.isk_per_hour - a.isk_per_hour;
+      });
+      return pinFavorites(rows);
+    }
+    if (sortKey === "days_to_sell") {
+      // Same runs as the cell. Rows with no volume history sink to the bottom
+      // both ways.
+      const days = new Map<string, number | null>();
+      for (const r of rows) {
+        const k = rowKey(r);
+        const edited = daysRunsForSort?.selected.has(k) ? daysRunsForSort.runs.get(k) : undefined;
+        days.set(k, daysToSellForRow(r, edited && edited > 0 ? edited : suggestRunsForRow(r).runs));
+      }
+      rows.sort((a, b) => {
+        const av = days.get(rowKey(a));
+        const bv = days.get(rowKey(b));
+        if (av == null && bv == null) return b.isk_per_hour - a.isk_per_hour;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        if (av !== bv) return mul * (av - bv);
         return b.isk_per_hour - a.isk_per_hour;
       });
       return pinFavorites(rows);
@@ -1001,7 +1123,7 @@ export function IndustryProfitableScannerPanel({
       return mul * (aNum - bNum);
     });
     return pinFavorites(rows);
-  }, [response, sortKey, sortDir, selectedIDs, scoreByKey, favoriteKeys, favoritesOnly, params.minISKPerHour, params.minProfit, params.minMarginPct, params.flagFilter, params.showT1Rows, params.showT2Rows, params.showT3Rows, params.showReactionRows, params.ownedFilter, searchQuery]);
+  }, [response, sortKey, sortDir, selectionForSort, daysRunsForSort, scoreByKey, favoriteKeys, favoritesOnly, params.minISKPerHour, params.minProfit, params.minMarginPct, params.flagFilter, params.showT1Rows, params.showT2Rows, params.showT3Rows, params.showReactionRows, params.ownedFilter, searchQuery]);
 
   // Band cutoffs come from the current result set, not an absolute ISK
   // threshold: what counts as a good row depends on what else you could
@@ -1263,7 +1385,7 @@ export function IndustryProfitableScannerPanel({
           (p) => p.status === "draft" || p.status === "planned" || p.status === "active",
         );
         setProjects(eligible);
-        if (eligible.length > 0 && existingProjectID === 0) {
+        if (eligible.length > 0 && !eligible.some((p) => p.id === existingProjectID)) {
           setExistingProjectID(eligible[0].id);
         }
       } catch {
@@ -1359,6 +1481,18 @@ export function IndustryProfitableScannerPanel({
       setDirtyRunsByRowKey(new Set());
       setRowCommitStatuses(new Map());
       setCommitProgress("");
+      // onProjectCreated below switches the Industry view away, which
+      // unmounts this panel in the same render — the persistence effect never
+      // sees the cleared selection, and the next visit would restore the rows
+      // just committed. Write the cleared state now.
+      try {
+        sessionStorage.setItem(
+          SCAN_STATE_SS_KEY,
+          JSON.stringify({ searchQuery, selectedIDs: [], sortKey, sortDir }),
+        );
+        sessionStorage.removeItem("eve-flipper:scanner-preview-data");
+        sessionStorage.removeItem("eve-flipper:scanner-preview-sig");
+      } catch { /* ignore */ }
       // Refresh timestamped default so the next batch doesn't collide.
       setCommitName(`Scanner ${new Date().toISOString().slice(0, 19).replace("T", " ")}`);
       if (onProjectCreated) onProjectCreated(result.projectID);
@@ -1390,6 +1524,9 @@ export function IndustryProfitableScannerPanel({
     addToast,
     t,
     onProjectCreated,
+    searchQuery,
+    sortKey,
+    sortDir,
   ]);
 
   const handleCommitCancel = useCallback(() => {
@@ -1617,8 +1754,12 @@ export function IndustryProfitableScannerPanel({
         title={t("industryScannerTitle")}
         hint={t("industryScannerIntro")}
         icon="⚙"
-        defaultExpanded={true}
+        // Open only until a build station is set; after that the settings
+        // fold into a one-line summary and the results get the screen.
+        defaultExpanded={sharedPrefs.buildStationID <= 0}
         persistKey={SCANNER_PERSIST_KEY}
+        collapsedSummary={settingsSummary}
+        collapseSignal={settingsCollapseSignal}
       >
         {/* ==== Item & Build ====
             Layout: (1) "Include" chip row — three toggles for what feeds the
@@ -2317,6 +2458,7 @@ export function IndustryProfitableScannerPanel({
                     <th className="px-2 py-1.5 text-right" title={t("industryScannerColPlannedTooltip")}>
                       {t("industryScannerColPlanned")}
                     </th>
+                    <SortableHeader sortKey="days_to_sell" align="right" label={t("industryScannerColDaysToSell")} active={sortKey} dir={sortDir} onClick={toggleSort} titleText={t("industryScannerColDaysToSellTooltip")} />
                     <SortableHeader sortKey="owned_quantity" align="right" label={t("industryScannerColOwned")} active={sortKey} dir={sortDir} onClick={toggleSort} />
                     <SortableHeader sortKey="available_runs" align="right" label={t("industryScannerColRunsAvail")} active={sortKey} dir={sortDir} onClick={toggleSort} titleText={t("industryScannerColRunsAvailTooltip")} />
                     <SortableHeader sortKey="me" align="right" label={t("industryScannerColME")} active={sortKey} dir={sortDir} onClick={toggleSort} />
@@ -2342,7 +2484,7 @@ export function IndustryProfitableScannerPanel({
                   </tr>
                 </thead>
                 <tbody>
-                  {sortedRows.map((row) => {
+                  {sortedRows.slice(0, visibleRowCount).map((row) => {
                     const k = rowKey(row);
                     return (
                       <ScannerRow
@@ -2364,6 +2506,22 @@ export function IndustryProfitableScannerPanel({
                   })}
                 </tbody>
               </table>
+              {sortedRows.length > visibleRowCount && (
+                <div className="flex items-center justify-center gap-3 border-t border-eve-border/40 px-3 py-2 text-xs text-fg-tertiary">
+                  <span>
+                    {t("industryScannerShowingRows")
+                      .replace("{shown}", String(visibleRowCount))
+                      .replace("{total}", String(sortedRows.length))}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleRowCount((n) => n + ROW_PAGE_SIZE)}
+                    className="rounded-md px-2 py-1 text-fg-secondary hover:bg-surface-2 hover:text-fg"
+                  >
+                    {t("industryScannerShowMoreRows").replace("{n}", String(Math.min(ROW_PAGE_SIZE, sortedRows.length - visibleRowCount)))}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2916,6 +3074,26 @@ const ScannerRow = memo(function ScannerRow({ row, k, checked, onToggle, onView,
           </span>
         )}
       </td>
+      {(() => {
+        const plannedRuns = checked && batchRuns ? batchRuns : suggestedRuns;
+        const days = daysToSellForRow(row, plannedRuns);
+        const units = plannedRuns * (row.output_qty_per_run && row.output_qty_per_run > 0 ? row.output_qty_per_run : 1);
+        const tone =
+          days == null ? "text-fg-tertiary" : days <= 7 ? "text-profit" : days <= 30 ? "text-fg" : days <= 60 ? "text-warn" : "text-loss";
+        const title =
+          days == null
+            ? t("industryScannerDaysToSellNoVolume")
+            : t("industryScannerDaysToSellFormula", {
+                units: units.toLocaleString(),
+                daily: Math.round(row.product_daily_volume ?? 0).toLocaleString(),
+                share: DEFAULT_RUNS_PREFS.marketSharePct,
+              });
+        return (
+          <td className={`px-2 py-1 text-right tabular-nums cursor-help ${tone}`} title={title}>
+            {days == null ? "—" : days < 1 ? "<1d" : `${Math.round(days).toLocaleString()}d`}
+          </td>
+        );
+      })()}
       <td className="px-2 py-1 text-right tabular-nums">{row.owned_quantity}</td>
       <td className="px-2 py-1 text-right tabular-nums text-fg-tertiary">
         {row.is_bpo

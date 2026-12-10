@@ -720,6 +720,7 @@ func hostedQuotaFeatureForRequest(r *http.Request) (string, bool) {
 		path == "/api/auth/industry/blueprints/profitable-scan",
 		path == "/api/auth/today/refresh",
 		path == "/api/auth/journal/sync",
+		path == "/api/auth/industry/tracking/sync",
 		path == "/api/auth/journal/link-job",
 		path == "/api/lp/analyze",
 		isHostedQuotaFWPlanPath(path),

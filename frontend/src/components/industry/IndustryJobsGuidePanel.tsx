@@ -33,10 +33,10 @@ function formatUpdated(iso: string): string {
 
 function StatusPill({ status }: { status: string }) {
   const tone: Record<string, string> = {
-    draft: "border-slate-500/40 text-slate-300 bg-slate-500/10",
-    planned: "border-cyan-500/40 text-cyan-300 bg-cyan-500/10",
+    draft: "text-fg-tertiary bg-surface-2",
+    planned: "text-eve-accent bg-eve-accent/15",
     active: "text-profit bg-profit/10",
-    completed: "border-blue-500/40 text-blue-300 bg-blue-500/10",
+    completed: "text-eve-accent bg-eve-accent/15",
     archived: "border-eve-border text-fg-tertiary bg-surface-2/40",
   };
   const cls = tone[status] ?? tone.draft;
@@ -50,7 +50,7 @@ function StatusPill({ status }: { status: string }) {
 function ProgressBar({ done, total, tone }: { done: number; total: number; tone: "task" | "job" }) {
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
   const barTone = tone === "task"
-    ? "bg-cyan-400/60"
+    ? "bg-eve-accent/60"
     : "bg-profit/60";
   return (
     <div className="flex items-center gap-1.5 min-w-[6rem]">
@@ -78,7 +78,6 @@ export function IndustryJobsGuidePanel({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("active");
   const [busyProjectID, setBusyProjectID] = useState<number>(0);
   const [deleteTarget, setDeleteTarget] = useState<IndustryProject | null>(null);
-  const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   const loadProjects = useCallback(async () => {
@@ -128,17 +127,15 @@ export function IndustryJobsGuidePanel({
 
   const openDeleteModal = useCallback((project: IndustryProject) => {
     setDeleteTarget(project);
-    setDeleteConfirmText("");
   }, []);
 
   const cancelDelete = useCallback(() => {
     setDeleteTarget(null);
-    setDeleteConfirmText("");
     setDeleting(false);
   }, []);
 
   const confirmDelete = useCallback(async () => {
-    if (!deleteTarget || deleteConfirmText !== deleteTarget.name) return;
+    if (!deleteTarget) return;
     setDeleting(true);
     setBusyProjectID(deleteTarget.id);
     try {
@@ -153,7 +150,7 @@ export function IndustryJobsGuidePanel({
     } finally {
       setBusyProjectID(0);
     }
-  }, [deleteTarget, deleteConfirmText, cancelDelete, loadProjects, onProjectDeleted]);
+  }, [deleteTarget, cancelDelete, loadProjects, onProjectDeleted]);
 
   if (!isLoggedIn) {
     return (
@@ -264,7 +261,7 @@ export function IndustryJobsGuidePanel({
                       <button
                         type="button"
                         onClick={() => onOpen(project.id)}
-                        className="px-1.5 py-0.5 text-[10px] rounded-md border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10"
+                        className="px-1.5 py-0.5 text-[10px] rounded-md bg-eve-accent/15 text-eve-accent hover:bg-eve-accent/25"
                       >
                         {t("industryProjectOpenAction")}
                       </button>{" "}
@@ -295,7 +292,7 @@ export function IndustryJobsGuidePanel({
         </div>
       )}
 
-      {/* Type-name-to-confirm modal so a stray click doesn't nuke a plan. */}
+      {/* Simple yes/no confirm so a stray click doesn't delete a batch. */}
       <Modal
         open={deleteTarget !== null}
         onClose={cancelDelete}
@@ -309,22 +306,6 @@ export function IndustryJobsGuidePanel({
               deleteTarget?.name || "",
             )}
           </div>
-          <div>
-            <label className="block text-[11px] text-fg-tertiary mb-1">
-              {t("industryProjectDeleteTypeToConfirm").replace(
-                "{name}",
-                deleteTarget?.name || "",
-              )}
-            </label>
-            <input
-              type="text"
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              autoFocus
-              className="w-full px-3 py-1.5 bg-surface-0 border border-eve-border rounded-md text-fg text-sm
-                         focus:outline-none focus:border-loss focus:ring-1 focus:ring-loss/30"
-            />
-          </div>
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-eve-border/40">
             <button
               type="button"
@@ -337,7 +318,8 @@ export function IndustryJobsGuidePanel({
             <button
               type="button"
               onClick={confirmDelete}
-              disabled={deleting || !deleteTarget || deleteConfirmText !== deleteTarget.name}
+              disabled={deleting || !deleteTarget}
+              autoFocus
               className="px-3 py-1.5 text-xs font-semibold rounded-md border text-loss hover:bg-loss/10 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {deleting ? "..." : t("industryProjectDeleteAction")}
