@@ -1,5 +1,61 @@
 # Changelog
 
+## v1.19.0 - 2026-12-10
+
+### Industry opens on your current batch
+
+Industry is now built around the batch you're working on rather than a list
+of projects.
+
+- **Batch page first.** Industry opens on the current batch: what to do
+  next, its steps, materials, and the sell floor. A switcher at the top
+  handles two batches running at once; **All batches** lists every batch
+  with Open, Archive and Delete.
+- **Steps tell you what to do.** Each step shows one main action plus a ⋯
+  menu, and says why it's stuck (missing materials, waiting on another
+  step, no blueprint).
+- **Materials** are grouped and priced, with a Missing column.
+- **Scanner:** settings fold into a one-line summary, and a new
+  **Days to sell** column (it follows the runs you edit on selected rows).
+  The suggested runs now aim to sell within 30 days instead of 90.
+- **Deleting a batch** asks a simple yes/no instead of making you type its
+  name.
+
+### New: steps track your EVE industry jobs
+
+Steps now follow your real jobs in EVE. Your characters' jobs are read,
+plus the corp jobs your characters installed (needs the Factory Manager
+or Director role).
+
+- A job counts toward a step when it's the same activity and item and was
+  started after the batch was created (an hour's grace). Any split works:
+  20 jobs of 10 runs fill a 200-run step.
+- Steps go to running, part done and done by themselves. When two batches
+  need the same item, the oldest batch is filled first.
+- **Manual fixes when it guesses wrong.** Set a status yourself and that
+  step stops following EVE until you choose **Track from EVE again**.
+  Expand a step to see its jobs, mark one **Not this step**, or **Count
+  another job**. The batch's "N EVE jobs not counted here" list lets you
+  point a job at a step or ignore it.
+- Syncs when a batch opens, every 5 minutes, or with **Sync now**. On a
+  hosted install it syncs only when you click Sync now, because syncs count
+  against the scan quota.
+
+### New: batches use components you already have
+
+When you add items to a batch, it checks your hangars (corp hangars
+included) for the components it plans to build. Components you have
+enough of come from stock, with no build step and no raw materials for
+them; if you have some, only the rest is built. Stock is shared across the
+items in the batch so nothing is counted twice.
+
+### Fixes
+
+- The sell floor now prices at the station or player structure you
+  picked, instead of failing with "unknown station" for structures.
+- "At plan" on the sell floor allows a 1% tolerance and no longer shows
+  "−0.0%".
+
 ## v1.18.1 - 2026-12-09
 
 ### Fix: app server could freeze after a restart
