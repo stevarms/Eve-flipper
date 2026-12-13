@@ -47,6 +47,7 @@ import {
   WalletWorkspaceTab,
 } from "./components/character/CharacterTools";
 import { PositionsTab } from "./components/PositionsTab";
+import { AdvisorTab } from "./components/AdvisorTab";
 const IndustryStockpilePanel = lazy(() => import("./components/industry/IndustryStockpilePanel"));
 import { PaperTradeJournalPopup } from "./components/PaperTradeJournalPopup";
 import { useAchievements } from "./components/achievements";
@@ -2541,6 +2542,9 @@ function App() {
           {/* Promoted out of the character modal — see
               docs/ARCHITECTURE.md §7a. Each reads the shared scope from
               CharacterScopeProvider rather than the modal's local state. */}
+          <TabPanel active={tab === "advisor"}>
+            <AdvisorTab />
+          </TabPanel>
           <TabPanel active={tab === "positions"}>
             <PositionsTab />
           </TabPanel>

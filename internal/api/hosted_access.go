@@ -728,7 +728,8 @@ func hostedQuotaFeatureForRequest(r *http.Request) (string, bool) {
 		isHostedQuotaStockpileScanPath(path):
 		return "scans", true
 	case path == "/api/auth/station/ai/chat",
-		path == "/api/auth/station/ai/chat/stream":
+		path == "/api/auth/station/ai/chat/stream",
+		path == "/api/auth/advisor/chat":
 		return "station_ai", true
 	default:
 		return "", false

@@ -966,6 +966,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/orders/desk", s.handleAuthOrderDesk)
 	// Today, the ranked work order. See internal/api/today.go.
 	mux.HandleFunc("GET /api/auth/today", s.handleAuthToday)
+	mux.HandleFunc("GET /api/auth/capital/review", s.handleAuthCapitalReview)
 	mux.HandleFunc("POST /api/auth/today/refresh", s.handleAuthTodayRefresh)
 	mux.HandleFunc("POST /api/auth/today/state", s.handleAuthTodayState)
 	// FW Supply: campaigns, lots and the campaign-to-desk reconciliation.
@@ -1067,6 +1068,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/station/ai/chat", s.handleAuthStationAIChat)
 	mux.HandleFunc("POST /api/auth/station/ai/chat/stream", s.handleAuthStationAIChatStream)
 	mux.HandleFunc("POST /api/auth/station/ai/models", s.handleAuthStationAIModels)
+	mux.HandleFunc("POST /api/auth/advisor/chat", s.handleAuthAdvisorChat)
 	mux.HandleFunc("GET /api/auth/ledger", s.handleAuthLedger)
 	mux.HandleFunc("GET /api/auth/networth", s.handleAuthNetWorth)
 	mux.HandleFunc("PUT /api/auth/networth/settings", s.handleAuthNetWorthSettings)
