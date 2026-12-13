@@ -34,6 +34,7 @@ export const MAIN_TAB_IDS = [
   "edge",
   "income",
   "watchlist",
+  "advisor",
 ] as const;
 
 export type MainTabId = (typeof MAIN_TAB_IDS)[number];
@@ -225,6 +226,7 @@ export const MAIN_TAB_META: Record<
   edge: { labelKey: "tabEdge", fallback: "Edge", group: "tools" },
   income: { labelKey: "tabIncome", fallback: "ISK/h", group: "tools" },
   watchlist: { labelKey: "tabWatchlist", fallback: "Watchlist", group: "tools" },
+  advisor: { labelKey: "tabAdvisor", fallback: "Advisor", group: "tools" },
 };
 
 /* ------------------------------------------------------------------
@@ -241,6 +243,7 @@ export const MAIN_TAB_META: Record<
 
 export const WORKSPACE_IDS = [
   "home",
+  "advisor",
   "find_trades",
   "orders",
   "watchlist",
@@ -281,7 +284,8 @@ export type NavIcon =
   | "Package"
   | "Factory"
   | "Globe"
-  | "Radar";
+  | "Radar"
+  | "Sparkles";
 
 export interface WorkspaceMeta {
   labelKey: TranslationKey;
@@ -327,6 +331,7 @@ export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
   industry: { labelKey: "tabIndustry", fallback: "Industry", icon: "Factory", section: "industry", tabs: ["industry", "jobs"] },
   planets: { labelKey: "navPlanets", fallback: "Planets", icon: "Globe", section: "industry", tabs: ["pi_planets", "pi_factory"] },
   intel: { labelKey: "wsIntel", fallback: "Intel", icon: "Radar", section: "intel", tabs: ["route", "demand"] },
+  advisor: { labelKey: "tabAdvisor", fallback: "Advisor", icon: "Sparkles", section: "money", tabs: ["advisor"] },
 };
 
 /**
@@ -337,6 +342,7 @@ export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
  */
 export const CHARACTER_SCOPED_TABS = new Set<MainTabId>([
   "positions",
+  "advisor",
   "jobs",
   "pi_planets",
   "transactions",

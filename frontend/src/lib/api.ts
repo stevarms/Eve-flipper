@@ -4861,3 +4861,71 @@ export async function setIndustryTaskTracking(taskIDs: number[], mode: IndustryT
   });
   await handleResponse(res);
 }
+
+// --- Capital review & advisor ---
+
+export async function getCapitalReview(
+  scope: number | "all",
+  hurdlePctDay?: number,
+): Promise<import("./types").CapitalReviewResponse> {
+  const params = new URLSearchParams();
+  if (scope === "all") params.set("scope", "all");
+  else params.set("character_id", String(scope));
+  if (hurdlePctDay && hurdlePctDay > 0) params.set("hurdle_pct_day", String(hurdlePctDay));
+  const res = await apiFetch(`${BASE}/api/auth/capital/review?${params.toString()}`);
+  return handleResponse<import("./types").CapitalReviewResponse>(res);
+}
+
+/**
+ * Runs one advisor turn. Tool events arrive as the model asks for data; the
+ * promise resolves with the final answer.
+ */
+export async function advisorChat(
+  req: import("./types").AdvisorChatRequest,
+  onTool: (ev: import("./types").AdvisorToolEvent) => void,
+  signal?: AbortSignal,
+): Promise<import("./types").AdvisorAnswer> {
+  const res = await apiFetch(`${BASE}/api/auth/advisor/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(req),
+    signal,
+  });
+  if (!res.ok) {
+    let msg = "Advisor request failed";
+    try {
+      const err = await res.json();
+      msg = err.error || err.message || msg;
+    } catch {
+      // not JSON
+    }
+    throw new Error(msg);
+  }
+  if (!res.body) throw new Error("Response body is null");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let answer: import("./types").AdvisorAnswer | null = null;
+  const handle = (line: string) => {
+    if (!line.trim()) return;
+    const msg = JSON.parse(line) as
+      | import("./types").AdvisorToolEvent
+      | import("./types").AdvisorAnswer
+      | { type: "error"; message: string };
+    if (msg.type === "tool") onTool(msg);
+    else if (msg.type === "answer") answer = msg;
+    else if (msg.type === "error") throw new Error(msg.message);
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    lines.forEach(handle);
+  }
+  buffer += decoder.decode();
+  handle(buffer);
+  if (!answer) throw new Error("The advisor ended without an answer");
+  return answer;
+}

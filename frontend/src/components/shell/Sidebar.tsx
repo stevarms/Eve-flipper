@@ -14,6 +14,7 @@ import {
   Radar,
   Search,
   ShieldAlert,
+  Sparkles,
   Star,
   Swords,
   type LucideIcon,
@@ -53,6 +54,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   Factory,
   Globe,
   Radar,
+  Sparkles,
 };
 
 const COLLAPSED_KEY = "eve-flipper-sidebar-collapsed";

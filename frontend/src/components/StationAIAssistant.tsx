@@ -787,7 +787,7 @@ function renderCodeBlock(block: MarkdownCodeBlock, key: string): ReactNode {
   );
 }
 
-function renderMarkdownToNodes(markdown: string): ReactNode[] {
+export function renderMarkdownToNodes(markdown: string): ReactNode[] {
   const blocks = splitMarkdownCodeBlocks(markdown);
   return blocks.flatMap((block, idx) => {
     const key = `md-${idx}`;
@@ -2451,4 +2451,60 @@ export function StationAIAssistant({
       )}
     </>
   );
+}
+
+/**
+ * The provider settings the user configured here, for other AI surfaces (the
+ * Advisor) that share them rather than asking for a second API key.
+ */
+export function loadSharedAIProviderSettings(): {
+  provider: StationAIProvider;
+  providerLabel: string;
+  local: boolean;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  temperature: number;
+  maxTokens: number;
+} {
+  const cfg = loadAIConfig();
+  const option = aiProviderOption(cfg.provider);
+  return {
+    provider: cfg.provider,
+    providerLabel: option.label,
+    local: option.local,
+    baseUrl: (cfg.baseUrls[cfg.provider] ?? option.defaultBaseUrl).trim(),
+    apiKey: cfg.apiKey.trim(),
+    model: ((cfg.useCustomModel ? cfg.customModel.trim() : "") || cfg.model).trim(),
+    temperature: cfg.temperature,
+    maxTokens: cfg.maxTokens,
+  };
+}
+
+/** The provider list, for settings UIs outside this component. */
+export const SHARED_AI_PROVIDERS: ReadonlyArray<{ id: StationAIProvider; label: string; local: boolean; defaultBaseUrl: string }> =
+  AI_PROVIDERS;
+
+/**
+ * Updates the shared provider settings from another AI surface. Only the
+ * fields given change; base URL is stored per provider like the editor here
+ * does, so switching providers keeps each one's address.
+ */
+export function saveSharedAIProviderSettings(update: {
+  provider?: StationAIProvider;
+  baseUrl?: string;
+  apiKey?: string;
+}) {
+  const cfg = loadAIConfig();
+  const provider = update.provider ?? cfg.provider;
+  const next: StationAIConfig = { ...cfg, provider };
+  if (update.baseUrl !== undefined) next.baseUrls = { ...cfg.baseUrls, [provider]: update.baseUrl.trim() };
+  if (update.apiKey !== undefined) next.apiKey = update.apiKey.trim();
+  saveAIConfig(next);
+}
+
+/** The stored base URL for one provider, else its default. */
+export function sharedAIBaseUrlFor(provider: StationAIProvider): string {
+  const cfg = loadAIConfig();
+  return (cfg.baseUrls[provider] ?? aiProviderOption(provider).defaultBaseUrl).trim();
 }

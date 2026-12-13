@@ -4856,3 +4856,110 @@ export interface IndustryProjectTracking {
   synced_at: string;
   errors: string;
 }
+
+// --- Capital review (GET /api/auth/capital/review) ---
+
+export type CapitalVerdict = "target_met" | "decline" | "sell" | "hold" | "review" | "no_price" | "kept";
+
+export interface CapitalLocation {
+  qty: number;
+  location_name: string;
+  container_name?: string;
+  flag?: string;
+  character_name?: string;
+}
+
+export interface CapitalReviewRow {
+  type_id: number;
+  type_name: string;
+  qty: number;
+  tradeable_qty: number;
+  listed_qty: number;
+  kept_qty: number;
+  untracked_qty?: number;
+  kept_note?: string;
+  kept_value_isk: number;
+  locations?: CapitalLocation[];
+  cost_basis: number;
+  days_held: number;
+  market_price: number;
+  value_now_isk: number;
+  unrealized_isk: number;
+  carry_isk_per_day: number;
+  carry_so_far_isk: number;
+  avg_daily_volume: number;
+  /** -1 when unknown */
+  days_to_exit: number;
+  illiquid: boolean;
+  history_basis: string;
+  price_percentile: number;
+  year_median_price: number;
+  year_low_price: number;
+  year_high_price: number;
+  trend_pct_day: number;
+  declining: boolean;
+  reverts: boolean;
+  recovery_episodes: number;
+  recovery_median_days: number;
+  expected_price: number;
+  expected_basis: "target" | "median" | "none";
+  wait_days: number;
+  wait_assumed: boolean;
+  upside_isk: number;
+  hold_value_isk: number;
+  target_price?: number;
+  verdict: CapitalVerdict;
+  reason: string;
+}
+
+export interface CapitalReviewSummary {
+  wallet_isk: number;
+  buy_order_isk: number;
+  holdings_isk: number;
+  kept_isk: number;
+  sell_order_isk: number;
+  total_isk: number;
+  hurdle_pct_day: number;
+  hurdle_basis: "measured" | "default" | "override";
+  carry_isk_per_day: number;
+  freeable_isk: number;
+  freeable_carry_isk_per_day: number;
+  illiquid_isk: number;
+  verdict_counts: Partial<Record<CapitalVerdict, number>>;
+}
+
+export interface CapitalReviewResponse {
+  summary: CapitalReviewSummary;
+  rows: CapitalReviewRow[];
+  warnings?: string[];
+  generated_at: string;
+}
+
+// --- Advisor chat (POST /api/auth/advisor/chat, NDJSON) ---
+
+export interface AdvisorToolEvent {
+  type: "tool";
+  name: string;
+  args?: string;
+  summary: string;
+}
+
+export interface AdvisorAnswer {
+  type: "answer";
+  content: string;
+  model?: string;
+  tools_used: string[];
+}
+
+export interface AdvisorChatRequest {
+  provider: string;
+  base_url: string;
+  api_key: string;
+  model: string;
+  temperature: number;
+  max_tokens: number;
+  user_message: string;
+  history: Array<{ role: "user" | "assistant"; content: string }>;
+  character_id?: number;
+  all_scope?: boolean;
+}
