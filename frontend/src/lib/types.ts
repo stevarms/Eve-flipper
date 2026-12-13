@@ -1644,6 +1644,12 @@ export interface AppStatus {
   esi_ok: boolean;
   esi_last_ok?: number; // Unix timestamp of last successful ESI check
   esi_error?: string; // Why the last health probe failed, when it did
+  sde_build?: number; // SDE build being served
+  sde_release_date?: string; // ISO date CCP released that build
+  sde_latest_build?: number; // newest build CCP had at the last check
+  sde_last_check?: number; // Unix time of the last update check
+  sde_update_state?: "idle" | "checking" | "loading";
+  sde_update_error?: string;
 }
 
 export type NdjsonMessage =

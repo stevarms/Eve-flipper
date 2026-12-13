@@ -69,7 +69,12 @@ function sameStatus(a: AppStatus | null, b: AppStatus | null): boolean {
     a.sde_types === b.sde_types &&
     a.esi_ok === b.esi_ok &&
     a.esi_last_ok === b.esi_last_ok &&
-    a.esi_error === b.esi_error
+    a.esi_error === b.esi_error &&
+    a.sde_build === b.sde_build &&
+    a.sde_latest_build === b.sde_latest_build &&
+    a.sde_last_check === b.sde_last_check &&
+    a.sde_update_state === b.sde_update_state &&
+    a.sde_update_error === b.sde_update_error
   );
 }
 

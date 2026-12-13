@@ -697,6 +697,7 @@ func TestHostedQuotaFeatureMappingClassifiesAllPostAPIRoutes(t *testing.T) {
 		"/api/auth/station/trade-states/clear":           "trade-state CRUD",
 		"/api/auth/paper-trades":                         "paper-trade CRUD",
 		"/api/auth/access-tokens":                        "access-token CRUD",
+		"/api/sde/update":                                "SDE update check; refused on hosted",
 		"/api/auth/industry/tracking/link":               "job-to-step link CRUD",
 		"/api/auth/industry/tracking/reset":              "job-to-step link CRUD",
 		"/api/auth/industry/tracking/mode":               "step tracking setting",

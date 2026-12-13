@@ -94,6 +94,7 @@ type Server struct {
 	authRevision   map[string]int64
 
 	appVersion string
+	sdeUpdater *sdeUpdater
 	appFlavor  string
 	updateHTTP *http.Client
 
@@ -758,6 +759,18 @@ func (s *Server) SetAppFlavor(v string) {
 
 // SetSDE is called when SDE data finishes loading.
 func (s *Server) SetSDE(data *sde.Data) {
+	s.installSDE(data)
+
+	// Kick off a background Trade Journal sync for any authorized wallet
+	// whose archive is stale. Best-effort — errors are logged, never
+	// fatal. Runs off the main goroutine so SetSDE doesn't block.
+	go s.backgroundJournalSync()
+}
+
+// installSDE swaps in SDE data and everything built from it. Startup and
+// the background updater both come through here; handlers read sdeData under
+// s.mu, so a request already holding the old pointer finishes on it.
+func (s *Server) installSDE(data *sde.Data) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.sdeData = data
@@ -776,11 +789,6 @@ func (s *Server) SetSDE(data *sde.Data) {
 	s.ganker = gankcheck.NewChecker(zkillboard.NewClient(), s.esi, data, data.Universe)
 
 	s.ready = true
-
-	// Kick off a background Trade Journal sync for any authorized wallet
-	// whose archive is stale. Best-effort — errors are logged, never
-	// fatal. Runs off the main goroutine so SetSDE doesn't block.
-	go s.backgroundJournalSync()
 }
 
 // backgroundJournalSync iterates authorized characters and syncs any
@@ -967,6 +975,7 @@ func (s *Server) Handler() http.Handler {
 	// Today, the ranked work order. See internal/api/today.go.
 	mux.HandleFunc("GET /api/auth/today", s.handleAuthToday)
 	mux.HandleFunc("GET /api/auth/capital/review", s.handleAuthCapitalReview)
+	mux.HandleFunc("POST /api/sde/update", s.handleSDEUpdate)
 	mux.HandleFunc("GET /api/auth/access-tokens", s.handleAuthAccessTokensList)
 	mux.HandleFunc("POST /api/auth/access-tokens", s.handleAuthAccessTokensCreate)
 	mux.HandleFunc("DELETE /api/auth/access-tokens/{id}", s.handleAuthAccessTokensDelete)
@@ -2036,6 +2045,8 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		"sde_types":   typeCount,
 		"esi_ok":      esiOK,
 	}
+
+	s.sdeStatusFields(result)
 
 	// Add last successful ESI connection time if available
 	if !lastOK.IsZero() {

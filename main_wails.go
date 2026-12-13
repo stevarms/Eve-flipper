@@ -208,6 +208,10 @@ func startBackend(host string, preferredPort int) (*backendRuntime, error) {
 		srv.SetSDE(data)
 		logger.Success("SDE", "Scanner ready")
 		refreshShipPackagedVolumesInBackground(dataDir, missingShipVolumes, esiClient)
+		srv.StartSDEUpdater(dataDir, func(fresh *sde.Data) {
+			missing := prepareShipPackagedVolumes(dataDir, fresh)
+			refreshShipPackagedVolumesInBackground(dataDir, missing, esiClient)
+		})
 	}()
 
 	addr := fmt.Sprintf("%s:%d", host, port)

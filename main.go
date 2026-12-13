@@ -181,6 +181,10 @@ func main() {
 		srv.SetSDE(data)
 		logger.Success("SDE", "Scanner ready")
 		refreshShipPackagedVolumesInBackground(dataDir, missingShipVolumes, esiClient)
+		srv.StartSDEUpdater(dataDir, func(fresh *sde.Data) {
+			missing := prepareShipPackagedVolumes(dataDir, fresh)
+			refreshShipPackagedVolumesInBackground(dataDir, missing, esiClient)
+		})
 	}()
 
 	// Combine API + embedded frontend into a single handler

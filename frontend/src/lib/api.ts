@@ -342,6 +342,12 @@ async function streamNdjson<T>(
   return results;
 }
 
+/** Ask the server to check CCP for a newer SDE now. Progress shows in /api/status. */
+export async function requestSDEUpdate(): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/sde/update`, { method: "POST" });
+  await handleResponse<{ started: boolean; state: string }>(res);
+}
+
 export async function getStatus(signal?: AbortSignal): Promise<AppStatus> {
   const res = await apiFetch(`${BASE}/api/status`, { signal });
   return handleResponse<AppStatus>(res);

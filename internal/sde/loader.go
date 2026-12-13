@@ -51,6 +51,10 @@ type Data struct {
 	RigsByFitsGroup map[int32][]*StructureRig
 	RigAffinities   map[int32]StructureRigCategory
 
+	// Version is the build this data was loaded from (from _sde.jsonl).
+	// Zero when the extract carries no version record.
+	Version Version
+
 	shipTypesMissingPackagedVolume map[int32]bool
 }
 
@@ -166,6 +170,10 @@ func Load(dataDir string) (*Data, error) {
 		Universe:     graph.NewUniverse(),
 
 		shipTypesMissingPackagedVolume: make(map[int32]bool),
+	}
+
+	if v, err := readExtractVersion(extractDir); err == nil {
+		data.Version = v
 	}
 
 	logger.Info("SDE", "Loading regions...")
