@@ -3,9 +3,11 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -170,6 +172,7 @@ func (s *Server) buildCapitalReview(
 	}
 	wg.Wait()
 	holdings = addUntrackedStock(holdings, sellOrders)
+	s.fillMissingTypeNames(holdings)
 	s.fillCapitalDerived(ctx, holdings)
 	in.Holdings = holdings
 
@@ -333,4 +336,24 @@ func addUntrackedStock(holdings []engine.CapitalHolding, sellOrders []engine.Ord
 		})
 	}
 	return holdings
+}
+
+// fillMissingTypeNames names holdings whose type is newer than the loaded
+// SDE (they arrive empty or as "Type #<id>") from ESI's public type lookup,
+// which the client caches. Unresolvable ones keep the "Type #<id>" form.
+func (s *Server) fillMissingTypeNames(holdings []engine.CapitalHolding) {
+	if s.esi == nil {
+		return
+	}
+	for i := range holdings {
+		name := strings.TrimSpace(holdings[i].TypeName)
+		if name != "" && !strings.HasPrefix(name, "Type #") {
+			continue
+		}
+		if n := strings.TrimSpace(s.esi.TypeName(holdings[i].TypeID)); n != "" {
+			holdings[i].TypeName = n
+		} else if name == "" {
+			holdings[i].TypeName = fmt.Sprintf("Type #%d", holdings[i].TypeID)
+		}
+	}
 }

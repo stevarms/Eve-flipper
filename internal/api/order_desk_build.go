@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"math"
 	"net/http"
@@ -117,6 +118,10 @@ func (s *Server) buildOrderDesk(
 	// owner tags on each row. The type lives in order_desk_corp.go because a
 	// corporation is an owner too.
 	ownerByOrderID := make(map[int64]orderOwner)
+	// Tokens by character, kept for resolving player-structure names below:
+	// /universe/structures/{id}/ answers only to a character with docking
+	// access, which is the one whose order sits there.
+	tokenByCharacter := make(map[int64]string, len(selectedSessions))
 	for _, sess := range selectedSessions {
 		token, tokenErr := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
 		if tokenErr != nil {
@@ -126,6 +131,7 @@ func (s *Server) buildOrderDesk(
 			}
 			continue
 		}
+		tokenByCharacter[sess.CharacterID] = token
 		charOrders, fetchErr := s.esi.GetCharacterOrders(sess.CharacterID, token)
 		if fetchErr != nil {
 			log.Printf("[AUTH] OrderDesk orders error (%s): %v", sess.CharacterName, fetchErr)
@@ -176,11 +182,16 @@ func (s *Server) buildOrderDesk(
 		}
 		s.esi.PrefetchStationNames(locationIDs)
 		for i := range orders {
-			if t, ok := sdeData.Types[orders[i].TypeID]; ok {
-				orders[i].TypeName = t.Name
-			}
 			orders[i].LocationName = s.esi.StationName(orders[i].LocationID)
 		}
+		resolveOrderTypeNames(orders, func(typeID int32) (string, bool) {
+			t, ok := sdeData.Types[typeID]
+			if !ok || t == nil {
+				return "", false
+			}
+			return t.Name, true
+		}, s.esi.TypeName)
+		resolveOrderStructureNames(orders, ownerByOrderID, tokenByCharacter, s.esi.StructureName)
 	}
 
 	// Range awareness for buy rows. Both inputs come from here because the
@@ -423,4 +434,106 @@ func parseBoundedFloat(raw string, min, max float64, exclusiveMin bool) (float64
 		return 0, false
 	}
 	return f, true
+}
+
+// resolveOrderTypeNames names every order's item. The SDE is the first
+// source; a type newer than the loaded SDE falls back to ESI's public
+// /universe/types/{id}/ (cached by the client), and failing that to
+// "Type #<id>" -- the same placeholder the corp provider uses, so a character
+// order and a corp order of one unknown type never read differently.
+func resolveOrderTypeNames(
+	orders []esi.CharacterOrder,
+	sdeName func(typeID int32) (string, bool),
+	esiName func(typeID int32) string,
+) {
+	resolved := make(map[int32]string)
+	for i := range orders {
+		typeID := orders[i].TypeID
+		if name, ok := resolved[typeID]; ok {
+			orders[i].TypeName = name
+			continue
+		}
+		name := ""
+		if n, ok := sdeName(typeID); ok {
+			name = strings.TrimSpace(n)
+		}
+		if name == "" && esiName != nil {
+			name = strings.TrimSpace(esiName(typeID))
+		}
+		if name == "" {
+			name = fmt.Sprintf("Type #%d", typeID)
+		}
+		resolved[typeID] = name
+		orders[i].TypeName = name
+	}
+}
+
+// resolveOrderStructureNames replaces the tokenless placeholder on orders at
+// player structures with the structure's name, asking with the token of the
+// character that owns the order (for a corp order, the character who issued
+// it, else any character in scope). Unresolvable structures read
+// "Structure <id>". Lookups run with bounded concurrency; the ESI client
+// caches names and remembers denials, so repeat builds are cheap.
+func resolveOrderStructureNames(
+	orders []esi.CharacterOrder,
+	owners map[int64]orderOwner,
+	tokenByCharacter map[int64]string,
+	structureName func(structureID int64, token string) string,
+) {
+	anyToken := ""
+	for _, tok := range tokenByCharacter {
+		if tok != "" {
+			anyToken = tok
+			break
+		}
+	}
+	tokenFor := make(map[int64]string)
+	for _, o := range orders {
+		if !isPlayerStructure(o.LocationID) {
+			continue
+		}
+		if tok := tokenFor[o.LocationID]; tok != "" {
+			continue
+		}
+		tok := ""
+		if owner, ok := owners[o.OrderID]; ok {
+			tok = tokenByCharacter[owner.feeCharacterID]
+			if tok == "" && owner.kind == orderOwnerKindCharacter {
+				tok = tokenByCharacter[owner.id]
+			}
+		}
+		if tok == "" {
+			tok = anyToken
+		}
+		tokenFor[o.LocationID] = tok
+	}
+	if len(tokenFor) == 0 {
+		return
+	}
+
+	names := make(map[int64]string, len(tokenFor))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 8)
+	for id, tok := range tokenFor {
+		wg.Add(1)
+		go func(id int64, tok string) {
+			defer wg.Done()
+			sem <- struct{}{}
+			name := strings.TrimSpace(structureName(id, tok))
+			<-sem
+			if name == "" || strings.HasPrefix(name, "Location ") {
+				name = fmt.Sprintf("Structure %d", id)
+			}
+			mu.Lock()
+			names[id] = name
+			mu.Unlock()
+		}(id, tok)
+	}
+	wg.Wait()
+	for i := range orders {
+		if name, ok := names[orders[i].LocationID]; ok {
+			orders[i].LocationName = name
+		}
+	}
 }

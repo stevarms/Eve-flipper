@@ -1322,6 +1322,10 @@ func (c *Client) PrefetchStationNames(locationIDs map[int64]bool) {
 		}
 		if id >= 60000000 && id < 64000000 {
 			toFetch = append(toFetch, id)
+		} else if isPlayerStructure(id) {
+			// Same placeholder StationName uses, so a structure nobody could
+			// resolve reads as one; StructureName skips it when a token can.
+			c.stationCache.Store(id, fmt.Sprintf("Structure %d", id))
 		} else {
 			c.stationCache.Store(id, fmt.Sprintf("Location %d", id))
 		}
