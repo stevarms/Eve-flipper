@@ -60,6 +60,10 @@ func mcpInstructions() string {
 		"- Units with kept_by_pilot / verdict \"kept\" are not for sale. Never advise selling them.",
 		"- When advising action on a holding, say where it is (the \"where\" field) and whether some is already on sell orders.",
 		"- Some tools read the pilot's last run of a tab (Station Trade, Accumulate, Checklist); if a result says missing or stale, name the tab to run.",
+		"- get_net_worth for totals by character and corp, including corp wallets the capital review leaves out.",
+		"- get_industry_jobs and get_pi_colonies show running and stalled income; call them before advising where to put ISK.",
+		"- get_skills_summary gives slot and colony capacity per character; compare it with jobs and colonies to find idle capacity.",
+		"- get_lp_balances lists LP; value it with the LP Store tab.",
 		"- These tools are read-only: give the pilot in-game steps (item, quantity, price, where).",
 	}, "\n")
 }

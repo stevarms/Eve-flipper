@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"eve-flipper/internal/auth"
 	"eve-flipper/internal/engine"
 	"eve-flipper/internal/esi"
 	"eve-flipper/internal/sde"
@@ -115,21 +116,34 @@ func (s *Server) handleLPBalances(w http.ResponseWriter, r *http.Request) {
 		unavailable("not_logged_in")
 		return
 	}
+	balances, reason := s.characterLPBalances(userID, sess)
+	if reason != "" {
+		unavailable(reason)
+		return
+	}
+	writeJSON(w, map[string]interface{}{
+		"available":      true,
+		"character_name": sess.CharacterName,
+		"balances":       balances,
+	})
+}
+
+// characterLPBalances reads one character's LP per corporation, largest
+// first. reason is "" on success, else "token", "missing_scope" (the token
+// predates the loyalty scope) or "esi". The tab and the advisor's
+// get_lp_balances both use it.
+func (s *Server) characterLPBalances(userID string, sess *auth.Session) ([]lpBalance, string) {
 	token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
 	if err != nil {
-		unavailable("token")
-		return
+		return nil, "token"
 	}
 	points, err := s.esi.GetCharacterLoyaltyPoints(sess.CharacterID, token)
 	if err != nil {
 		if strings.Contains(err.Error(), "ESI 403") {
-			unavailable("missing_scope")
-			return
+			return nil, "missing_scope"
 		}
-		unavailable("esi")
-		return
+		return nil, "esi"
 	}
-
 	ids := make([]int64, 0, len(points))
 	for _, p := range points {
 		ids = append(ids, int64(p.CorporationID))
@@ -145,11 +159,7 @@ func (s *Server) handleLPBalances(w http.ResponseWriter, r *http.Request) {
 		balances = append(balances, lpBalance{CorporationID: p.CorporationID, Name: name, LoyaltyPoints: p.LoyaltyPoints})
 	}
 	sort.Slice(balances, func(i, j int) bool { return balances[i].LoyaltyPoints > balances[j].LoyaltyPoints })
-	writeJSON(w, map[string]interface{}{
-		"available":      true,
-		"character_name": sess.CharacterName,
-		"balances":       balances,
-	})
+	return balances, ""
 }
 
 // handleLPBPCPricesGet returns the user's price-per-run overrides.

@@ -292,6 +292,7 @@ func advisorSystemPrompt(now time.Time) string {
 		"- Be blunt about holdings that are costing more to keep than they are likely to recover. Say sell when the data says sell.",
 		"- Flag risks: thin books, low daily volume, high scam score (SDS), extreme-price flags, declining trends, positions too large for the market to absorb.",
 		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist).",
+		"- Look beyond market stock: get_net_worth (corp wallets too), get_industry_jobs and get_pi_colonies (running and stalled income), get_skills_summary (slot and colony capacity), get_lp_balances, get_plex_market. Compare capacity with what is running to find idle slots and colonies.",
 		"- You cannot place orders or move ISK. Give concrete next steps the pilot can do in game: item, quantity, price, where.",
 		"- Be concise. Lead with the answer, then a short list of specifics. Format ISK as e.g. 1.2B, 340M, 15k.",
 	}, "\n")
@@ -342,6 +343,24 @@ func advisorToolDefinitions() []map[string]any {
 		advisorTool("get_industry_batches",
 			"The pilot's industry batches (projects) with progress: steps done, jobs done, materials still to buy, blueprints missing.",
 			none, nil),
+		advisorTool("get_net_worth",
+			"Net worth across every character and their player corporations, including corp wallet divisions the capital review leaves out: total, breakdown (wallets, assets, sell orders, buy escrow), each holder's figures, largest assets, and the last 30 daily totals. Uses a snapshot under an hour old, else recomputes.",
+			none, nil),
+		advisorTool("get_industry_jobs",
+			"Industry jobs actually running in EVE for every character (and corp jobs they installed): status (active, ready to deliver, paused), product, runs, facility, time left, and per character the manufacturing/science/reaction slots used versus the maximum their skills allow. Finds idle slots and jobs waiting to be delivered.",
+			map[string]any{"include_completed": map[string]any{"type": "boolean", "description": "Also list delivered and cancelled jobs. Default false."}}, nil),
+		advisorTool("get_pi_colonies",
+			"Planetary Interaction colonies on every character: stalled colonies (expired extractor programs, idle factories), programs expiring within 24h, ISK per day, ISK per day lost to stalled extractors, and colonies used versus the maximum each character's skills allow.",
+			none, nil),
+		advisorTool("get_lp_balances",
+			"Loyalty points held by every character, summed per corporation with who holds them. Not valued in ISK; the LP Store tab does that.",
+			none, nil),
+		advisorTool("get_skills_summary",
+			"What each character's skills allow: market order slots and trading fee skills, manufacturing/science/reaction slots, PI colony maximum, total SP, and the training queue (what trains, when the queue runs out, and loudly whether it is empty: wasted Omega time).",
+			map[string]any{"character": map[string]any{"type": "string", "description": "Optional character name; default all characters."}}, nil),
+		advisorTool("get_plex_market",
+			"PLEX market: buy/sell price and spread, 24h volume, position in the last 30 and 90 days, 24h/7d/30d change, moving averages, RSI, a buy/sell/hold signal with reasons, and ISK per Omega month per account. The account PLEX vault is not readable through ESI; only PLEX in hangars shows up, as an asset.",
+			none, nil),
 	}
 }
 
@@ -378,6 +397,18 @@ func (s *Server) advisorDispatch(ctx context.Context, scope advisorScope, name s
 		return s.advisorTradeRecord(scope)
 	case "get_industry_batches":
 		return s.advisorIndustryBatches(scope)
+	case "get_net_worth":
+		return s.advisorNetWorth(scope)
+	case "get_industry_jobs":
+		return s.advisorIndustryJobs(scope, advisorBoolArg(args, "include_completed"))
+	case "get_pi_colonies":
+		return s.advisorPIColonies(scope)
+	case "get_lp_balances":
+		return s.advisorLPBalances(scope)
+	case "get_skills_summary":
+		return s.advisorSkillsSummary(scope, advisorStrArg(args, "character"))
+	case "get_plex_market":
+		return s.advisorPLEXMarket(scope)
 	default:
 		return nil, "", fmt.Errorf("unknown tool %q", name)
 	}
@@ -811,6 +842,16 @@ func advisorStrArg(args map[string]any, key string) string {
 		return v
 	}
 	return ""
+}
+
+func advisorBoolArg(args map[string]any, key string) bool {
+	switch v := args[key].(type) {
+	case bool:
+		return v
+	case string:
+		return strings.EqualFold(v, "true")
+	}
+	return false
 }
 
 func advisorNumArg(args map[string]any, key string) float64 {

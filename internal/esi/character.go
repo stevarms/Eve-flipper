@@ -700,3 +700,24 @@ func (c *Client) GetCorporationIndustryJobs(corporationID int32, accessToken str
 	}
 	return jobs, nil
 }
+
+// SkillQueueEntry is one entry of a character's training queue.
+type SkillQueueEntry struct {
+	SkillID       int32  `json:"skill_id"`
+	FinishedLevel int    `json:"finished_level"`
+	QueuePosition int    `json:"queue_position"`
+	StartDate     string `json:"start_date,omitempty"`
+	FinishDate    string `json:"finish_date,omitempty"`
+}
+
+// GetSkillQueue fetches the character's training queue
+// (scope esi-skills.read_skillqueue.v1). An empty slice means nothing is
+// queued; a paused queue has entries without dates.
+func (c *Client) GetSkillQueue(characterID int64, accessToken string) ([]SkillQueueEntry, error) {
+	url := fmt.Sprintf("%s/characters/%d/skillqueue/?datasource=tranquility", baseURL, characterID)
+	var queue []SkillQueueEntry
+	if err := c.AuthGetJSON(url, accessToken, &queue); err != nil {
+		return nil, fmt.Errorf("skill queue: %w", err)
+	}
+	return queue, nil
+}

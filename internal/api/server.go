@@ -13648,12 +13648,22 @@ func (s *Server) handlePLEXDashboard(w http.ResponseWriter, r *http.Request) {
 
 	log.Printf("[API] PLEX Dashboard: salesTax=%.1f, brokerFee=%.1f, nes=%+v, omegaUSD=%.2f", salesTax, brokerFee, nes, omegaUSD)
 
-	// Check cache (5 min TTL, keyed by user params)
+	dashboard, err := s.plexDashboardFor(salesTax, brokerFee, nes, omegaUSD)
+	if err != nil {
+		writeError(w, 502, fmt.Sprintf("failed to fetch PLEX dashboard: %v", err))
+		return
+	}
+	writeJSON(w, dashboard)
+}
+
+// plexDashboardFor returns the PLEX dashboard for these fee and price
+// settings: from the 5-minute cache, else one shared build (concurrent
+// callers wait for it), falling back to a stale cache when ESI fails. The
+// tab's handler and the advisor's get_plex_market both use it.
+func (s *Server) plexDashboardFor(salesTax, brokerFee float64, nes engine.NESPrices, omegaUSD float64) (engine.PLEXDashboard, error) {
 	cacheKey := fmt.Sprintf("%.2f_%.2f_%d_%d_%.2f", salesTax, brokerFee, nes.ExtractorPLEX, nes.OmegaPLEX, omegaUSD)
 	if cached, ok := s.getPLEXCache(cacheKey, plexCacheTTL); ok {
-		log.Printf("[PLEX] Serving fresh cache")
-		writeJSON(w, cached)
-		return
+		return cached, nil
 	}
 	// Safety for tests/manual Server{} construction.
 	if s.plexBuildSem == nil {
@@ -13686,18 +13696,16 @@ func (s *Server) handlePLEXDashboard(w http.ResponseWriter, r *http.Request) {
 		return dashboard, nil
 	})
 	if err != nil {
-		writeError(w, 502, fmt.Sprintf("failed to fetch PLEX dashboard: %v", err))
-		return
+		return engine.PLEXDashboard{}, err
 	}
 	dashboard, ok := value.(engine.PLEXDashboard)
 	if !ok {
-		writeError(w, 500, "unexpected PLEX dashboard type")
-		return
+		return engine.PLEXDashboard{}, fmt.Errorf("unexpected PLEX dashboard type")
 	}
 	if shared {
 		log.Printf("[PLEX] Shared in-flight dashboard build")
 	}
-	writeJSON(w, dashboard)
+	return dashboard, nil
 }
 
 // ============================================================

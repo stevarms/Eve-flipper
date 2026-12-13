@@ -73,22 +73,10 @@ func (s *Server) handleAuthNetWorth(w http.ResponseWriter, r *http.Request) {
 	resp := netWorthResponse{Status: "empty", Excluded: excluded, History: []netWorthHistoryPoint{}}
 
 	if r.URL.Query().Get("refresh") == "1" {
-		lock := netWorthUserLock(userID)
-		lock.Lock()
-		detail, err := s.computeNetWorth(userID, excluded)
-		lock.Unlock()
+		detail, now, err := s.refreshNetWorth(userID, excluded)
 		if err != nil {
 			writeError(w, http.StatusBadGateway, err.Error())
 			return
-		}
-		now := time.Now().UTC()
-		if s.db != nil {
-			if raw, err := json.Marshal(detail); err == nil {
-				if err := s.db.UpsertNetWorthSnapshot(userID, now, detail.NetWorth.TotalISK, string(raw)); err != nil {
-					log.Printf("[NETWORTH] snapshot store failed: %v", err)
-					detail.Warnings = append(detail.Warnings, "could not store today's snapshot")
-				}
-			}
 		}
 		nw := detail.NetWorth
 		resp.Status, resp.AsOf, resp.NetWorth, resp.Warnings = "fresh", now.Format(time.RFC3339), &nw, detail.Warnings
@@ -115,6 +103,29 @@ func (s *Server) handleAuthNetWorth(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeJSON(w, resp)
+}
+
+// refreshNetWorth computes net worth from ESI under the user's refresh lock
+// and stores it as today's snapshot. The handler's ?refresh=1 and the
+// advisor's get_net_worth both come through here.
+func (s *Server) refreshNetWorth(userID string, excluded []int64) (netWorthDetail, time.Time, error) {
+	lock := netWorthUserLock(userID)
+	lock.Lock()
+	detail, err := s.computeNetWorth(userID, excluded)
+	lock.Unlock()
+	if err != nil {
+		return netWorthDetail{}, time.Time{}, err
+	}
+	now := time.Now().UTC()
+	if s.db != nil {
+		if raw, err := json.Marshal(detail); err == nil {
+			if err := s.db.UpsertNetWorthSnapshot(userID, now, detail.NetWorth.TotalISK, string(raw)); err != nil {
+				log.Printf("[NETWORTH] snapshot store failed: %v", err)
+				detail.Warnings = append(detail.Warnings, "could not store today's snapshot")
+			}
+		}
+	}
+	return detail, now, nil
 }
 
 type netWorthSettingsRequest struct {

@@ -1,5 +1,47 @@
 # Changelog
 
+## v1.22.0 - Unreleased
+
+### Advisor and Claude Code see your whole economy
+
+Six new read-only tools for the in-app Advisor and for Claude Code over MCP.
+Each covers every signed-in character. A character whose login expired or
+lacks a scope shows up as a warning that says to re-authenticate, and the
+rest still return.
+
+- **get_net_worth**: totals by character and corporation, including corp
+  wallet divisions the capital review leaves out, the largest assets, and
+  the last 30 days. Uses a snapshot under an hour old, else recomputes.
+- **get_industry_jobs**: what is actually running in EVE, jobs ready to
+  deliver (ESI reports finished jobs as active until delivered), facility
+  names, and manufacturing/science/reaction slots used against what each
+  character's skills allow.
+- **get_pi_colonies**: stalled colonies first, programs expiring within
+  24 hours, ISK per day, ISK per day lost to expired extractors, and
+  colonies used against each character's maximum.
+- **get_lp_balances**: LP per corporation summed across characters, with
+  who holds it. The LP Store tab still does the valuation.
+- **get_skills_summary**: order slots, trading skills, industry slots, PI
+  colony maximum, and the training queue, which is flagged when empty or
+  paused. Reads the skill queue (scope already granted; no re-login).
+- **get_plex_market**: PLEX price, spread, 30/90-day position, trend,
+  signal, and ISK per Omega month, using your saved fee settings.
+
+### Static data keeps itself current
+
+The SDE used to be downloaded once and never again. The server now checks
+CCP daily and installs a newer build in the background without a restart.
+A failed download never touches the working copy. The status bar's SDE
+tooltip shows the build and last check; click it to check now.
+
+### Fixes
+
+- Orders and holdings of items newer than the SDE showed a blank name or
+  "Type #id". They are now named through ESI, the same way on character
+  and corp orders.
+- Orders at player structures showed "Location <id>". They now show the
+  structure's name when your character can see it, else "Structure <id>".
+
 ## v1.21.0 - 2026-12-13
 
 ### New: connect Claude Code to your data
