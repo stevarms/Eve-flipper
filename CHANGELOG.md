@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.20.0 - 2026-12-13
+
+### New: Advisor tab
+
+A new **Advisor** tab (under Money) answers "where is my ISK, and what
+should I do with it?"
+
+**Where your ISK is** prices every holding against what the same ISK would
+earn if it were working: your measured return from the Checklist, or
+0.25%/day until you've run it.
+
+- Each row shows what the item costs you per day to hold, how long it
+  would take to sell, where its price sits in the past year, and a
+  verdict: Sell, Hold, Declining, Target met, or Review.
+- **Listed stock counts.** Items on sell orders and items with no purchase
+  record are included, so the total matches what you actually have.
+- **Where it is:** station, container, cargo hold or corp hangar, which
+  character or corp holds it, and how many are on sell orders.
+- **Keep back:** reserve some or all units of an item (e.g. keep 1 of 5,
+  "moving to mission hub"). Kept units are never advised for sale. This is
+  the same reserve Positions and the Checklist use.
+
+**Advisor chat** answers questions by reading the app's own data: your
+capital review, open orders, Today plan, item price history, buy-the-dip
+and station-trading candidates, trade record and industry batches. Its
+numbers come from those reads, not guesses.
+
+- Works with OpenRouter or a local OpenAI-compatible server (LM Studio,
+  Ollama, llama-swap). The model needs to support tool calling.
+- The settings gear loads the server's model list into a dropdown. If
+  EVE Flipper runs in Docker, use your PC's LAN address, not 127.0.0.1.
+
 ## v1.19.0 - 2026-12-10
 
 ### Industry opens on your current batch
