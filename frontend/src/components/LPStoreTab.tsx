@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LPCorpBalances } from "@/components/LPCorpBalances";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { Segmented } from "@/components/ui/stat";
@@ -204,6 +205,8 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
   const [search, setSearch] = useState("");
   const [detail, setDetail] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+  const [corpLPOpen, setCorpLPOpen] = useState(false);
+  const reportError = useCallback((msg: string) => onError?.(msg), [onError]);
 
   const [corporations, setCorporations] = useState<LPCorporation[]>([]);
   const [balances, setBalances] = useState<LPBalancesResponse | null>(null);
@@ -625,6 +628,17 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           )}
         </label>
 
+        {isLoggedIn && (
+          <button
+            className={`${BTN} ${corpLPOpen ? "text-fg" : ""}`}
+            title={t("lpCorpLPTip")}
+            aria-expanded={corpLPOpen}
+            onClick={() => setCorpLPOpen((o) => !o)}
+          >
+            {t("lpCorpLP")}
+          </button>
+        )}
+
         <span className="text-[11px] text-fg-tertiary" title={t("lpSettingsFromScannerHint")}>
           {t("lpSettingsFromScanner", {
             pricing: loadScannerPricingLocation().pricingSystem,
@@ -645,6 +659,13 @@ export function LPStoreTab({ isLoggedIn, onError }: Props) {
           )}
         </span>
       </div>
+
+      {isLoggedIn && corpLPOpen && (
+        <div className={`${PANEL} px-3 py-2`}>
+          <div className="mb-1 text-xs font-medium text-fg">{t("lpCorpLPTitle")}</div>
+          <LPCorpBalances storeCorporationID={prefs.corporationID} onError={reportError} />
+        </div>
+      )}
 
       {notice && <div className="px-1 text-[11px] text-eve-accent">{notice}</div>}
 

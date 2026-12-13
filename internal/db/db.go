@@ -2475,6 +2475,31 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v61 (access tokens)")
 	}
 
+	if version < 62 {
+		// Corporation LP entered by hand. ESI has no corporation loyalty
+		// endpoint, so the only record of a player corp's LP wallet is what
+		// the user types. One row per (player corp, LP store corporation);
+		// names are kept so the row reads correctly without an ESI lookup.
+		_, err := d.sql.Exec(`
+			CREATE TABLE IF NOT EXISTS lp_corp_manual (
+				user_id               TEXT    NOT NULL,
+				holder_corporation_id INTEGER NOT NULL,
+				holder_name           TEXT    NOT NULL DEFAULT '',
+				corporation_id        INTEGER NOT NULL,
+				corporation_name      TEXT    NOT NULL DEFAULT '',
+				loyalty_points        INTEGER NOT NULL,
+				updated_at            TEXT    NOT NULL,
+				PRIMARY KEY (user_id, holder_corporation_id, corporation_id)
+			);
+
+			INSERT OR IGNORE INTO schema_version (version) VALUES (62);
+		`)
+		if err != nil {
+			return fmt.Errorf("migration v62: %w", err)
+		}
+		logger.Info("DB", "Applied migration v62 (manual corp LP)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err

@@ -1004,6 +1004,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/lp/balances", s.handleLPBalances)
 	mux.HandleFunc("GET /api/auth/lp/bpc-prices", s.handleLPBPCPricesGet)
 	mux.HandleFunc("PUT /api/auth/lp/bpc-prices", s.handleLPBPCPricesPut)
+	mux.HandleFunc("GET /api/auth/lp/corp-balances", s.handleLPCorpBalancesGet)
+	mux.HandleFunc("PUT /api/auth/lp/corp-balances", s.handleLPCorpBalancesPut)
 	mux.HandleFunc("GET /api/auth/orders/history", s.handleAuthOrderHistory)
 	// Assets → Positions. See internal/api/positions.go.
 	mux.HandleFunc("GET /api/auth/positions", s.handleAuthPositions)

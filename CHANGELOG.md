@@ -20,7 +20,10 @@ rest still return.
   24 hours, ISK per day, ISK per day lost to expired extractors, and
   colonies used against each character's maximum.
 - **get_lp_balances**: LP per corporation summed across characters, with
-  who holds it. The LP Store tab still does the valuation.
+  who holds it, plus corporation LP you type in the LP Store tab
+  (**Corp LP** button; ESI cannot read corporation LP), reported as
+  entered by hand with its date. The LP Store tab still does the
+  valuation.
 - **get_skills_summary**: order slots, trading skills, industry slots, PI
   colony maximum, and the training queue, which is flagged when empty or
   paused. Reads the skill queue (scope already granted; no re-login).

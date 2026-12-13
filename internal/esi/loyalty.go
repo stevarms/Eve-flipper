@@ -134,3 +134,13 @@ func (c *Client) resolveNamesAt(url string, ids []int64) (map[int64]string, erro
 	}
 	return out, nil
 }
+
+// GetNPCCorporationIDs lists every NPC corporation (public
+// /corporations/npccorps/). Every LP store belongs to one of them.
+func (c *Client) GetNPCCorporationIDs() ([]int64, error) {
+	var ids []int64
+	if err := c.GetJSON(baseURL+"/corporations/npccorps/?datasource=tranquility", &ids); err != nil {
+		return nil, fmt.Errorf("npc corporations: %w", err)
+	}
+	return ids, nil
+}

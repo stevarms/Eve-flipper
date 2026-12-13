@@ -4819,6 +4819,40 @@ export async function setLPBPCPrice(typeID: number, pricePerRun: number | null):
   return body.prices ?? {};
 }
 
+export interface CorpLPEntry {
+  holder_corporation_id: number;
+  holder_name: string;
+  corporation_id: number;
+  corporation_name: string;
+  loyalty_points: number;
+  updated_at: string;
+}
+
+export interface CorpLPBalances {
+  entries: CorpLPEntry[];
+  /** Player corporations of the user's characters: who can hold corp LP. */
+  holders: { corporation_id: number; name: string }[];
+  /** Every NPC corporation (LP store owner). */
+  lp_corporations: LPCorporation[];
+}
+
+/** Corporation LP the user typed in (ESI cannot read corporation LP). */
+export async function getCorpLPBalances(): Promise<CorpLPBalances> {
+  const res = await apiFetch(`${BASE}/api/auth/lp/corp-balances`);
+  return handleResponse<CorpLPBalances>(res);
+}
+
+/** Sets one corp LP balance; 0 removes it. Returns every entry. */
+export async function setCorpLPBalance(holderCorporationID: number, corporationID: number, loyaltyPoints: number): Promise<CorpLPEntry[]> {
+  const res = await apiFetch(`${BASE}/api/auth/lp/corp-balances`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ holder_corporation_id: holderCorporationID, corporation_id: corporationID, loyalty_points: loyaltyPoints }),
+  });
+  const body = await handleResponse<{ entries: CorpLPEntry[] }>(res);
+  return body.entries ?? [];
+}
+
 // ── Automatic step tracking from EVE industry jobs ──────────────────────
 
 export async function syncIndustryTracking(force = false): Promise<{ fetched: boolean; synced_at: string; errors: string }> {

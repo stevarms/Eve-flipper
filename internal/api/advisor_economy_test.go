@@ -205,7 +205,7 @@ func TestShapeLPBalancesSumsAcrossCharacters(t *testing.T) {
 			{CorporationID: 1000180, Name: "State Protectorate", LoyaltyPoints: 5000},
 		}},
 		{Character: "Taisho Hisoka", Reason: "missing_scope"},
-	}))
+	}, nil))
 	rows := out["total_by_corporation"].([]any)
 	fed := rows[0].(map[string]any)
 	if fed["corporation"] != "Federation Navy" || fed["lp"].(float64) != 412000 {
@@ -371,5 +371,33 @@ func TestMCPListsAllToolsReadOnly(t *testing.T) {
 		if !mcpKnownTool(tool["name"].(string)) {
 			t.Errorf("%v not dispatchable", tool["name"])
 		}
+	}
+}
+
+func TestShapeLPBalancesAddsHandEnteredCorpLP(t *testing.T) {
+	out := toJSONMap(t, shapeLPBalances(
+		[]characterLP{{Character: "spacegasm", Balances: []lpBalance{{CorporationID: 1000120, Name: "Federation Navy", LoyaltyPoints: 100000}}}},
+		[]db.CorpLPEntry{
+			{HolderCorporationID: 98850211, HolderName: "Infinite Loop Technologies", CorporationID: 1000120, CorporationName: "Federation Navy", LoyaltyPoints: 400000, UpdatedAt: "2026-12-13T12:00:00Z"},
+			{HolderCorporationID: 98850211, HolderName: "Infinite Loop Technologies", CorporationID: 1000035, CorporationName: "Caldari Navy", LoyaltyPoints: 7000, UpdatedAt: "2026-12-01T12:00:00Z"},
+		}))
+	rows := out["total_by_corporation"].([]any)
+	if len(rows) != 2 {
+		t.Fatalf("rows = %v", rows)
+	}
+	fed := rows[0].(map[string]any)
+	if fed["lp"].(float64) != 500000 || fed["corp_lp"].(float64) != 400000 {
+		t.Fatalf("fed = %v", fed)
+	}
+	held := fed["held_by"].([]any)
+	top := held[0].(map[string]any)
+	if top["corporation"] != "Infinite Loop Technologies" || top["source"] != "entered by hand" || top["as_of"] != "2026-12-13T12:00:00Z" || top["character"] != nil {
+		t.Fatalf("corp holder = %v", top)
+	}
+	if cn := rows[1].(map[string]any); cn["corporation"] != "Caldari Navy" || cn["lp"].(float64) != 7000 {
+		t.Fatalf("corp-only LP corporation still listed: %v", cn)
+	}
+	if out["corp_lp_note"] == nil {
+		t.Fatal("corp LP note missing")
 	}
 }

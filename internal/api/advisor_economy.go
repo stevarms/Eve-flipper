@@ -593,14 +593,21 @@ func (s *Server) advisorPIColonies(scope advisorScope) (any, string, error) {
 
 // --- get_lp_balances ---------------------------------------------------------
 
+// lpHolder is one holder of LP with a corporation: a character (read from
+// ESI) or a player corporation (typed by the user, since ESI cannot read
+// corporation LP; Source and AsOf say so).
 type lpHolder struct {
-	Character string `json:"character"`
-	LP        int64  `json:"lp"`
+	Character   string `json:"character,omitempty"`
+	Corporation string `json:"corporation,omitempty"`
+	LP          int64  `json:"lp"`
+	Source      string `json:"source,omitempty"`
+	AsOf        string `json:"as_of,omitempty"`
 }
 
 type lpCorpRow struct {
 	Corporation string     `json:"corporation"`
 	LP          int64      `json:"lp"`
+	CorpLP      int64      `json:"corp_lp,omitempty"`
 	HeldBy      []lpHolder `json:"held_by"`
 }
 
@@ -621,7 +628,7 @@ func lpReasonWarning(name, reason string) string {
 	}
 }
 
-func shapeLPBalances(chars []characterLP) map[string]any {
+func shapeLPBalances(chars []characterLP, corp []db.CorpLPEntry) map[string]any {
 	byCorp := map[int32]*lpCorpRow{}
 	var warnings []string
 	for _, c := range chars {
@@ -642,6 +649,19 @@ func shapeLPBalances(chars []characterLP) map[string]any {
 			row.HeldBy = append(row.HeldBy, lpHolder{Character: c.Character, LP: b.LoyaltyPoints})
 		}
 	}
+	for _, e := range corp {
+		if e.LoyaltyPoints <= 0 {
+			continue
+		}
+		row := byCorp[e.CorporationID]
+		if row == nil {
+			row = &lpCorpRow{Corporation: e.CorporationName}
+			byCorp[e.CorporationID] = row
+		}
+		row.LP += e.LoyaltyPoints
+		row.CorpLP += e.LoyaltyPoints
+		row.HeldBy = append(row.HeldBy, lpHolder{Corporation: e.HolderName, LP: e.LoyaltyPoints, Source: "entered by hand", AsOf: e.UpdatedAt})
+	}
 	rows := make([]lpCorpRow, 0, len(byCorp))
 	for _, r := range byCorp {
 		sort.Slice(r.HeldBy, func(i, j int) bool { return r.HeldBy[i].LP > r.HeldBy[j].LP })
@@ -651,6 +671,7 @@ func shapeLPBalances(chars []characterLP) map[string]any {
 	return map[string]any{
 		"total_by_corporation": rows,
 		"valuation":            "LP is not valued here. To price it, run the LP Store tab for the corporation.",
+		"corp_lp_note":         "ESI cannot read corporation LP. Corporation holders are balances the user typed in the LP Store tab, as of the date shown; they may be out of date.",
 		"warnings":             nonNilStrings(warnings),
 	}
 }
@@ -672,7 +693,11 @@ func (s *Server) advisorLPBalances(scope advisorScope) (any, string, error) {
 	for range sessions {
 		<-done
 	}
-	out := shapeLPBalances(chars)
+	corp, err := s.db.ListCorpLP(scope.userID)
+	if err != nil {
+		corp = nil
+	}
+	out := shapeLPBalances(chars, corp)
 	return out, fmt.Sprintf("LP held with %d corporations", len(out["total_by_corporation"].([]lpCorpRow))), nil
 }
 

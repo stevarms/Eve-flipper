@@ -353,7 +353,7 @@ func advisorToolDefinitions() []map[string]any {
 			"Planetary Interaction colonies on every character: stalled colonies (expired extractor programs, idle factories), programs expiring within 24h, ISK per day, ISK per day lost to stalled extractors, and colonies used versus the maximum each character's skills allow.",
 			none, nil),
 		advisorTool("get_lp_balances",
-			"Loyalty points held by every character, summed per corporation with who holds them. Not valued in ISK; the LP Store tab does that.",
+			"Loyalty points held by every character, summed per corporation with who holds them, plus player-corporation LP the user typed in the LP Store tab (ESI cannot read corp LP; those entries carry the date they were entered). Not valued in ISK; the LP Store tab does that.",
 			none, nil),
 		advisorTool("get_skills_summary",
 			"What each character's skills allow: market order slots and trading fee skills, manufacturing/science/reaction slots, PI colony maximum, total SP, and the training queue (what trains, when the queue runs out, and loudly whether it is empty: wasted Omega time).",
