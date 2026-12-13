@@ -696,6 +696,7 @@ func TestHostedQuotaFeatureMappingClassifiesAllPostAPIRoutes(t *testing.T) {
 		"/api/auth/station/trade-states/delete":          "trade-state CRUD",
 		"/api/auth/station/trade-states/clear":           "trade-state CRUD",
 		"/api/auth/paper-trades":                         "paper-trade CRUD",
+		"/api/auth/access-tokens":                        "access-token CRUD",
 		"/api/auth/industry/tracking/link":               "job-to-step link CRUD",
 		"/api/auth/industry/tracking/reset":              "job-to-step link CRUD",
 		"/api/auth/industry/tracking/mode":               "step tracking setting",
@@ -720,11 +721,11 @@ func TestHostedQuotaFeatureMappingClassifiesAllPostAPIRoutes(t *testing.T) {
 		"/api/auth/fw/campaigns/{id}/orders/apply": "FW lot bookkeeping over an unmetered desk build",
 		// Wallet + assets reads, the same ones GET /api/auth/income and
 		// GET /api/auth/ledger do unmetered, plus one row written.
-		"/api/auth/income/start":                   "ISK/h session baseline, unmetered reads",
-		"/api/auth/income/stop":                    "ISK/h session end, unmetered reads",
-		"/api/ui/open-market":                      "ESI UI action",
-		"/api/ui/set-waypoint":                     "ESI UI action",
-		"/api/ui/open-contract":                    "ESI UI action",
+		"/api/auth/income/start": "ISK/h session baseline, unmetered reads",
+		"/api/auth/income/stop":  "ISK/h session end, unmetered reads",
+		"/api/ui/open-market":    "ESI UI action",
+		"/api/ui/set-waypoint":   "ESI UI action",
+		"/api/ui/open-contract":  "ESI UI action",
 	}
 	var unclassified []string
 	for _, match := range matches {

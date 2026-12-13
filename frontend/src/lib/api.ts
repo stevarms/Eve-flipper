@@ -1,5 +1,6 @@
 import { withActiveGroup, type CharacterGroup } from "./characterGroups";
 import type {
+  AccessToken,
   AlertHistoryEntry,
   AppConfig,
   AppStatus,
@@ -4928,4 +4929,24 @@ export async function advisorChat(
   handle(buffer);
   if (!answer) throw new Error("The advisor ended without an answer");
   return answer;
+}
+
+export async function listAccessTokens(): Promise<AccessToken[]> {
+  const res = await apiFetch(`${BASE}/api/auth/access-tokens`);
+  const data = await handleResponse<{ tokens: AccessToken[] }>(res);
+  return Array.isArray(data.tokens) ? data.tokens : [];
+}
+
+export async function createAccessToken(name: string): Promise<{ token: AccessToken; secret: string }> {
+  const res = await apiFetch(`${BASE}/api/auth/access-tokens`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+  return handleResponse<{ token: AccessToken; secret: string }>(res);
+}
+
+export async function deleteAccessToken(id: string): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/auth/access-tokens/${encodeURIComponent(id)}`, { method: "DELETE" });
+  await handleResponse<{ ok: boolean }>(res);
 }

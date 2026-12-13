@@ -967,6 +967,11 @@ func (s *Server) Handler() http.Handler {
 	// Today, the ranked work order. See internal/api/today.go.
 	mux.HandleFunc("GET /api/auth/today", s.handleAuthToday)
 	mux.HandleFunc("GET /api/auth/capital/review", s.handleAuthCapitalReview)
+	mux.HandleFunc("GET /api/auth/access-tokens", s.handleAuthAccessTokensList)
+	mux.HandleFunc("POST /api/auth/access-tokens", s.handleAuthAccessTokensCreate)
+	mux.HandleFunc("DELETE /api/auth/access-tokens/{id}", s.handleAuthAccessTokensDelete)
+	// MCP for local agents (Claude Code); token auth, read-only advisor tools.
+	mux.HandleFunc("/api/mcp", s.handleMCP)
 	mux.HandleFunc("POST /api/auth/today/refresh", s.handleAuthTodayRefresh)
 	mux.HandleFunc("POST /api/auth/today/state", s.handleAuthTodayState)
 	// FW Supply: campaigns, lots and the campaign-to-desk reconciliation.

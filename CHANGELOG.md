@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.21.0 - 2026-12-13
+
+### New: connect Claude Code to your data
+
+Claude Code (or any MCP client) can now read your EVE Flipper data with the
+same read-only tools the in-app advisor uses: capital review, open orders,
+Checklist, item price history, buy-the-dip and station-trading results,
+trade record and industry batches.
+
+- In **Advisor**, click the plug icon, create a token and run the one
+  command it shows. Then ask Claude Code things like "where is my ISK tied
+  up?" and it reads the answer from your install.
+- Tokens are shown once and stored hashed. The dialog lists each token
+  with when it was last used, and revokes it with one click.
+- The endpoint is `/api/mcp`. Open EVE Flipper at the address Claude Code
+  will reach (e.g. your server's LAN address) before creating the token,
+  so the command points at the right place.
+- Read-only: nothing can place orders or change your data. Turned off on
+  hosted installs.
+
 ## v1.20.0 - 2026-12-13
 
 ### New: Advisor tab

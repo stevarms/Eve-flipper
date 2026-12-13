@@ -2451,6 +2451,30 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v60 (character groups)")
 	}
 
+	if version < 61 {
+		// Personal access tokens: let a local agent (Claude Code over MCP)
+		// read this user's data without the browser's session cookie. Only
+		// a SHA-256 of the token is stored; the token itself is shown once.
+		_, err := d.sql.Exec(`
+			CREATE TABLE IF NOT EXISTS access_tokens (
+				id           TEXT PRIMARY KEY,
+				user_id      TEXT NOT NULL,
+				name         TEXT NOT NULL DEFAULT '',
+				token_hash   TEXT NOT NULL UNIQUE,
+				prefix       TEXT NOT NULL DEFAULT '',
+				created_at   TEXT NOT NULL,
+				last_used_at TEXT NOT NULL DEFAULT ''
+			);
+			CREATE INDEX IF NOT EXISTS idx_access_tokens_user ON access_tokens(user_id);
+
+			INSERT OR IGNORE INTO schema_version (version) VALUES (61);
+		`)
+		if err != nil {
+			return fmt.Errorf("migration v61: %w", err)
+		}
+		logger.Info("DB", "Applied migration v61 (access tokens)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err
