@@ -111,6 +111,9 @@ type ssoStateEntry struct {
 	ExpiresAt time.Time
 	Desktop   bool
 	UserID    string
+	// MintTokenName is set when this login confirms creating an MCP access
+	// token rather than signing a character in (see mcp_token_confirm.go).
+	MintTokenName string
 }
 
 const walletTxnCacheTTL = 2 * time.Minute
@@ -763,10 +766,24 @@ func (s *Server) SetAppFlavor(v string) {
 func (s *Server) SetSDE(data *sde.Data) {
 	s.installSDE(data)
 
-	// Kick off a background Trade Journal sync for any authorized wallet
-	// whose archive is stale. Best-effort — errors are logged, never
-	// fatal. Runs off the main goroutine so SetSDE doesn't block.
-	go s.backgroundJournalSync()
+	// Keep every authorized wallet's archive fresh in the background.
+	// Best-effort — errors are logged, never fatal. Started once, however
+	// many times SetSDE runs.
+	journalSyncLoopOnce.Do(func() { go s.journalSyncLoop() })
+}
+
+var journalSyncLoopOnce sync.Once
+
+// journalSyncInterval is how often a long-running server looks for stale
+// wallets. A wallet counts as stale after 24h, so a few checks a day keep
+// every archive within a day of current without the app being restarted.
+const journalSyncInterval = 6 * time.Hour
+
+func (s *Server) journalSyncLoop() {
+	for {
+		s.backgroundJournalSync()
+		time.Sleep(journalSyncInterval)
+	}
 }
 
 // installSDE swaps in SDE data and everything built from it. Startup and
@@ -793,21 +810,37 @@ func (s *Server) installSDE(data *sde.Data) {
 	s.ready = true
 }
 
-// backgroundJournalSync iterates authorized characters and syncs any
-// whose wallet archive was last touched more than 24h ago. Serial with a
-// 500ms pause between characters to be polite to ESI. Also syncs any
-// corp divisions the first available character has role for.
+// backgroundJournalSync syncs, for every user with signed-in characters,
+// each character whose wallet archive was last touched more than 24h ago.
+//
+// Every user, not only the default one: the web build gives each browser
+// its own user ID, so on a server install the characters normally live
+// under an ID that is not the default, and syncing only the default user
+// synced nothing.
 func (s *Server) backgroundJournalSync() {
 	if s.sessions == nil || s.db == nil || s.esi == nil {
 		return
 	}
 	// Give the server a moment to fully warm up (SSO config, caches).
 	time.Sleep(2 * time.Second)
-	sessions := s.sessions.List()
+	userIDs, err := s.sessions.ListUserIDs()
+	if err != nil {
+		log.Printf("[TradeJournal] auto-sync: skip (list users: %v)", err)
+		return
+	}
+	for _, userID := range userIDs {
+		s.syncStaleJournalsForUser(userID)
+	}
+}
+
+// syncStaleJournalsForUser syncs one user's stale character wallets, serially
+// with a 500ms pause between characters to be polite to ESI, then any corp
+// divisions the characters have the role for.
+func (s *Server) syncStaleJournalsForUser(userID string) {
+	sessions := s.sessions.ListForUser(userID)
 	if len(sessions) == 0 {
 		return
 	}
-	const userID = "" // ListForUser normalizes empty to defaultUserID
 	staleAt := 24 * time.Hour
 	now := time.Now().UTC()
 
@@ -860,7 +893,7 @@ func (s *Server) backgroundJournalSync() {
 		}
 		journalRuntime.invalidateUser(userID)
 	}
-	log.Printf("[TradeJournal] auto-sync complete: %d wallets refreshed", synced)
+	log.Printf("[TradeJournal] auto-sync complete for user %s: %d wallets refreshed", userID, synced)
 }
 
 func findMeta(meta []db.WalletArchiveMeta, key string) (db.WalletArchiveMeta, bool) {
@@ -978,7 +1011,10 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/today", s.handleAuthToday)
 	mux.HandleFunc("GET /api/auth/capital/review", s.handleAuthCapitalReview)
 	mux.HandleFunc("POST /api/sde/update", s.handleSDEUpdate)
+	mux.HandleFunc("GET /api/auth/ai-keys", s.handleAIProviderKeysList)
+	mux.HandleFunc("POST /api/auth/ai-keys", s.handleAIProviderKeysSet)
 	mux.HandleFunc("GET /api/auth/access-tokens", s.handleAuthAccessTokensList)
+	mux.HandleFunc("GET /api/auth/access-tokens/pending", s.handleAuthAccessTokensPending)
 	mux.HandleFunc("POST /api/auth/access-tokens", s.handleAuthAccessTokensCreate)
 	mux.HandleFunc("DELETE /api/auth/access-tokens/{id}", s.handleAuthAccessTokensDelete)
 	// MCP for local agents (Claude Code); token auth, read-only advisor tools.
@@ -5610,6 +5646,13 @@ func (s *Server) handleAuthCallback(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[AUTH] Verify error: %v", err)
 		s.trackAuthEvent(r, "auth_callback_failed", nil, "token_verify_failed", map[string]interface{}{"stage": "verify"})
 		writeError(w, 500, "token verify failed")
+		return
+	}
+
+	// A login that confirms an MCP token mints the token and stops: it does
+	// not sign the character in or change the active session.
+	if entry.MintTokenName != "" {
+		s.finishMintTokenConfirmation(w, entry, info.CharacterID, info.CharacterName)
 		return
 	}
 
@@ -10354,6 +10397,7 @@ func (s *Server) handleAuthStationAIChat(w http.ResponseWriter, r *http.Request)
 		writeError(w, 400, "invalid json")
 		return
 	}
+	req.APIKey = s.storedAIKeyOr(r, req.Provider, req.APIKey)
 
 	enableWiki, enableWeb, warnings, validationErr := normalizeStationAIChatRequest(&req)
 	if validationErr != "" {
@@ -11261,6 +11305,7 @@ func (s *Server) handleAuthStationAIChatStream(w http.ResponseWriter, r *http.Re
 		writeErr("invalid json")
 		return
 	}
+	req.APIKey = s.storedAIKeyOr(r, req.Provider, req.APIKey)
 
 	enableWiki, enableWeb, warnings, validationErr := normalizeStationAIChatRequest(&req)
 	if validationErr != "" {

@@ -447,6 +447,9 @@ function App() {
   const cockpitPreferencesRef = useRef<CockpitPreferences>(cockpitPreferences);
   const cockpitRemoteReadyRef = useRef(false);
   const cockpitSaveTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Numbers each remote save; only the newest one's response is applied, so
+  // a slow older save cannot roll back a change made while it was in flight.
+  const cockpitSaveSeqRef = useRef(0);
   const visibleMainTabs = useMemo(() => getVisibleMainTabs(cockpitPreferences), [cockpitPreferences]);
 
   const [tab, setTabRaw] = useState<Tab>(() => {
@@ -898,6 +901,7 @@ function App() {
     if (!cockpitRemoteReadyRef.current) return;
     setCockpitSyncStatus("saving");
     clearTimeout(cockpitSaveTimerRef.current);
+    const seq = ++cockpitSaveSeqRef.current;
     cockpitSaveTimerRef.current = setTimeout(() => {
       const activeID = activeCockpitLoadoutID;
       const save =
@@ -906,10 +910,13 @@ function App() {
           : updateCockpitPreferencesRemote(clean);
       save
         .then((response) => {
+          if (seq !== cockpitSaveSeqRef.current) return;
           applyCockpitLoadoutState(response);
           setCockpitSyncStatus("saved");
         })
-        .catch(() => setCockpitSyncStatus("local"));
+        .catch(() => {
+          if (seq === cockpitSaveSeqRef.current) setCockpitSyncStatus("local");
+        });
     }, 500);
     return () => clearTimeout(cockpitSaveTimerRef.current);
   }, [activeCockpitLoadoutID, applyCockpitLoadoutState, cockpitPreferences, cockpitRemoteStorageReady]);
@@ -1600,11 +1607,16 @@ function App() {
   }, [scanning, tab, params, t, addToast, alertChannels, queueRegionScanPersistence, trackAchievementEvent, authStatus.character_id]);
 
   // Auto-refresh: when enabled and radius cache expires, re-trigger scan automatically
+  // The check reads scan state through refs so the 15s interval is set up
+  // once per enable, not torn down and restarted on every scan or param edit.
+  const radiusAutoRefreshStateRef = useRef({ scanning, meta: radiusCacheMeta, handleScan });
+  radiusAutoRefreshStateRef.current = { scanning, meta: radiusCacheMeta, handleScan };
   useEffect(() => {
     if (!autoRefreshRadius || tab !== "radius") return;
     const CHECK_INTERVAL = 15_000; // check every 15s
     const COOLDOWN_MS = 90_000; // avoid loops on stale metadata snapshots
     const timer = window.setInterval(() => {
+      const { scanning, meta: radiusCacheMeta, handleScan } = radiusAutoRefreshStateRef.current;
       if (scanning) return;
       if (!radiusCacheMeta?.next_expiry_at) return;
       const expiresAt = Date.parse(radiusCacheMeta.next_expiry_at);
@@ -1625,14 +1637,19 @@ function App() {
       void handleScan();
     }, CHECK_INTERVAL);
     return () => window.clearInterval(timer);
-  }, [autoRefreshRadius, tab, scanning, radiusCacheMeta, handleScan]);
+  }, [autoRefreshRadius, tab]);
 
   // Auto-refresh: when enabled and region cache expires, re-trigger scan automatically
+  // The check reads scan state through refs so the 15s interval is set up
+  // once per enable, not torn down and restarted on every scan or param edit.
+  const regionAutoRefreshStateRef = useRef({ scanning, meta: regionCacheMeta, handleScan });
+  regionAutoRefreshStateRef.current = { scanning, meta: regionCacheMeta, handleScan };
   useEffect(() => {
     if (!autoRefreshRegion || tab !== "region") return;
     const CHECK_INTERVAL = 15_000; // check every 15s
     const COOLDOWN_MS = 90_000; // avoid loops on stale metadata snapshots
     const timer = window.setInterval(() => {
+      const { scanning, meta: regionCacheMeta, handleScan } = regionAutoRefreshStateRef.current;
       if (scanning) return;
       if (!regionCacheMeta?.next_expiry_at) return;
       const expiresAt = Date.parse(regionCacheMeta.next_expiry_at);
@@ -1653,7 +1670,7 @@ function App() {
       void handleScan();
     }, CHECK_INTERVAL);
     return () => window.clearInterval(timer);
-  }, [autoRefreshRegion, tab, scanning, regionCacheMeta, handleScan]);
+  }, [autoRefreshRegion, tab]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 

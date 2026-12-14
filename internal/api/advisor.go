@@ -99,6 +99,7 @@ func (s *Server) handleAuthAdvisorChat(w http.ResponseWriter, r *http.Request) {
 	if req.Temperature < 0 || req.Temperature > 1.5 {
 		req.Temperature = 0.3
 	}
+	req.APIKey = s.storedAIKeyOr(r, req.Provider, req.APIKey)
 	target, problem := s.stationAIResolveProviderTarget(req.Provider, req.BaseURL, req.APIKey)
 	if problem != "" {
 		writeError(w, http.StatusBadRequest, problem)

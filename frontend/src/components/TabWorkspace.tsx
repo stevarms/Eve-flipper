@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 interface TabPanelProps {
   active: boolean;
@@ -32,10 +33,20 @@ export function TabPanel({ active, children, keepAlive = false }: TabPanelProps)
     // pre-overhaul behaviour, where every tab stayed mounted behind a CSS
     // `hidden` class and the browser laid out all of them on every frame.
     if (!keepAlive || !hasBeenActive.current) return null;
-    return <div className="hidden">{children}</div>;
+    return (
+      <div className="hidden">
+        <ErrorBoundary>{children}</ErrorBoundary>
+      </div>
+    );
   }
 
-  return <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{children}</div>;
+  // Each tab has its own error boundary, so a crash in one shows the error
+  // in that tab and leaves the header, navigation and other tabs working.
+  return (
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <ErrorBoundary>{children}</ErrorBoundary>
+    </div>
+  );
 }
 
 export function TabActionBar({ children, tone = "default", className = "" }: TabActionBarProps) {

@@ -1,6 +1,7 @@
 package esi
 
 import (
+	"context"
 	"fmt"
 	"sync"
 	"time"
@@ -67,17 +68,23 @@ func (c *Client) fetchLoyaltyOffersFrom(url string, now time.Time) ([]LoyaltyOff
 		return entry.offers, nil
 	}
 
-	var offers []LoyaltyOffer
-	if err := c.GetJSON(url, &offers); err != nil {
-		return nil, fmt.Errorf("loyalty store offers: %w", err)
+	v, err := sharedFetch(context.Background(), nil, "lp_offers:"+url, func(context.Context) (interface{}, error) {
+		var offers []LoyaltyOffer
+		if err := c.GetJSON(url, &offers); err != nil {
+			return nil, fmt.Errorf("loyalty store offers: %w", err)
+		}
+		if offers == nil {
+			offers = []LoyaltyOffer{}
+		}
+		loyaltyOffersMu.Lock()
+		loyaltyOffersCache[url] = loyaltyOffersEntry{offers: offers, fetched: now}
+		loyaltyOffersMu.Unlock()
+		return offers, nil
+	})
+	if err != nil {
+		return nil, err
 	}
-	if offers == nil {
-		offers = []LoyaltyOffer{}
-	}
-	loyaltyOffersMu.Lock()
-	loyaltyOffersCache[url] = loyaltyOffersEntry{offers: offers, fetched: now}
-	loyaltyOffersMu.Unlock()
-	return offers, nil
+	return v.([]LoyaltyOffer), nil
 }
 
 // GetCharacterLoyaltyPoints needs esi-characters.read_loyalty.v1. A token

@@ -102,7 +102,7 @@ func (c *Client) FetchRegionOrdersByTypeContext(ctx context.Context, regionID in
 
 	cacheKey := orderCacheKey{RegionID: regionID, OrderType: "all", Scope: "region_type", TypeID: typeID}
 	sfKey := fmt.Sprintf("region_type:%d:%d", regionID, typeID)
-	result, err, _ := cache.Do(sfKey, func() (interface{}, error) {
+	result, err := cache.DoContext(ctx, sfKey, func(ctx context.Context) (interface{}, error) {
 		orders, etag, hit := cache.GetScoped(cacheKey)
 		if hit {
 			log.Printf("[ESI] OrderCache HIT region=%d type_id=%d (%d orders)", regionID, typeID, len(orders))

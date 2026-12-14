@@ -36,11 +36,11 @@ var Decryptors = []Decryptor{
 	{Key: "accelerant", Name: "Accelerant", TypeID: 34201, ProbMult: 1.2, OutputRunsBonus: 1, MEDelta: 2, TEDelta: 10, DefaultCost: 400_000},
 	{Key: "attainment", Name: "Attainment", TypeID: 34202, ProbMult: 1.8, OutputRunsBonus: 4, MEDelta: -1, TEDelta: 4, DefaultCost: 550_000},
 	{Key: "augmentation", Name: "Augmentation", TypeID: 34203, ProbMult: 0.6, OutputRunsBonus: 9, MEDelta: -2, TEDelta: 2, DefaultCost: 350_000},
-	{Key: "optimizedAttainment", Name: "Optimized Attainment", TypeID: 34204, ProbMult: 1.9, OutputRunsBonus: 2, MEDelta: 1, TEDelta: -2, DefaultCost: 800_000},
-	{Key: "optimizedAugmentation", Name: "Optimized Augmentation", TypeID: 34205, ProbMult: 0.9, OutputRunsBonus: 7, MEDelta: 2, TEDelta: 0, DefaultCost: 700_000},
-	{Key: "parity", Name: "Parity", TypeID: 34206, ProbMult: 1.5, OutputRunsBonus: 3, MEDelta: 1, TEDelta: -2, DefaultCost: 500_000},
-	{Key: "process", Name: "Process", TypeID: 34207, ProbMult: 1.1, OutputRunsBonus: 0, MEDelta: 3, TEDelta: 6, DefaultCost: 300_000},
-	{Key: "symmetry", Name: "Symmetry", TypeID: 34208, ProbMult: 1.0, OutputRunsBonus: 2, MEDelta: 1, TEDelta: 8, DefaultCost: 300_000},
+	{Key: "optimizedAttainment", Name: "Optimized Attainment", TypeID: 34207, ProbMult: 1.9, OutputRunsBonus: 2, MEDelta: 1, TEDelta: -2, DefaultCost: 800_000},
+	{Key: "optimizedAugmentation", Name: "Optimized Augmentation", TypeID: 34208, ProbMult: 0.9, OutputRunsBonus: 7, MEDelta: 2, TEDelta: 0, DefaultCost: 700_000},
+	{Key: "parity", Name: "Parity", TypeID: 34204, ProbMult: 1.5, OutputRunsBonus: 3, MEDelta: 1, TEDelta: -2, DefaultCost: 500_000},
+	{Key: "process", Name: "Process", TypeID: 34205, ProbMult: 1.1, OutputRunsBonus: 0, MEDelta: 3, TEDelta: 6, DefaultCost: 300_000},
+	{Key: "symmetry", Name: "Symmetry", TypeID: 34206, ProbMult: 1.0, OutputRunsBonus: 2, MEDelta: 1, TEDelta: 8, DefaultCost: 300_000},
 }
 
 // EffectiveInventionParams returns the ME/TE/output-runs/probability-mult

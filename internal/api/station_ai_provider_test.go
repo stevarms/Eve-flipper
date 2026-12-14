@@ -405,3 +405,22 @@ func TestStationAIConnRemoteIP(t *testing.T) {
 		t.Fatalf("loopback conn IP %v was not treated as reachable", ip)
 	}
 }
+
+// A non-local address is refused before the connection is attempted, not
+// after a handshake with it. 203.0.113.0/24 is reserved for documentation and
+// unreachable, so a dial that got as far as connecting would hang until the
+// dial timeout instead of failing at once.
+func TestStationAIHTTPClientRefusesNonLocalAddressBeforeDialling(t *testing.T) {
+	start := time.Now()
+	resp, err := stationAIHTTPClient(localProviderTarget(t), 30*time.Second).Get("http://203.0.113.7:11434/v1/models")
+	if err == nil {
+		resp.Body.Close()
+		t.Fatal("connected to a non-local address")
+	}
+	if !strings.Contains(err.Error(), "refusing to connect to non-local address") {
+		t.Fatalf("err = %v, want a refusal", err)
+	}
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("refusal took %v; it should come before any connect attempt", elapsed)
+	}
+}

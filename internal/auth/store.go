@@ -242,6 +242,25 @@ func (s *SessionStore) List() []*Session {
 	return s.ListForUser(defaultUserID)
 }
 
+// ListUserIDs returns every user ID that has at least one stored character
+// session, for background work that must cover all of them.
+func (s *SessionStore) ListUserIDs() ([]string, error) {
+	rows, err := s.db.Query(`SELECT DISTINCT user_id FROM auth_session ORDER BY user_id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, normalizeUserID(id))
+	}
+	return out, rows.Err()
+}
+
 // ListForUser returns all stored character sessions for the given user (active first).
 func (s *SessionStore) ListForUser(userID string) []*Session {
 	userID = normalizeUserID(userID)

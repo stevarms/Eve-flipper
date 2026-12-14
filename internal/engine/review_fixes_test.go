@@ -108,3 +108,22 @@ func TestBlueprintCostChargesBPCButNotBPO(t *testing.T) {
 		t.Errorf("BPC optimal cost exceeds BPO's by %v; want 1e9", got)
 	}
 }
+
+// Decryptor type IDs, as named in the SDE. Five of these were once shifted
+// (Optimized Attainment carried Parity's ID, and so on), so a decryptor was
+// priced and listed as a different one.
+func TestDecryptorTypeIDsMatchSDE(t *testing.T) {
+	want := map[string]int32{
+		"accelerant": 34201, "attainment": 34202, "augmentation": 34203,
+		"parity": 34204, "process": 34205, "symmetry": 34206,
+		"optimizedAttainment": 34207, "optimizedAugmentation": 34208,
+	}
+	for _, d := range Decryptors {
+		if d.Key == "none" {
+			continue
+		}
+		if d.TypeID != want[d.Key] {
+			t.Errorf("%s: TypeID %d, want %d", d.Key, d.TypeID, want[d.Key])
+		}
+	}
+}

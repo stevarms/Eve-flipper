@@ -1,7 +1,6 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"net"
@@ -9,6 +8,7 @@ import (
 	"net/url"
 	"sort"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -211,28 +211,29 @@ func stationAIHTTPClient(target stationAIProviderTarget, timeout time.Duration) 
 		return client
 	}
 
-	dialer := &net.Dialer{Timeout: stationAIDialTimeout, KeepAlive: 30 * time.Second}
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		conn, err := dialer.DialContext(ctx, network, addr)
-		if err != nil {
-			return nil, err
-		}
-		// Whatever the name resolved to earlier, this is the peer we got. The
-		// Docker host alias is included deliberately: it is documented as
-		// resolving to a host-only address, so the check can only ever agree
-		// with that — and if it does not, refusing is the right answer.
-		ip := stationAIConnRemoteIP(conn)
-		if !isStationAIReachableLocalIP(ip) {
-			addrStr := "unknown address"
-			if remote := conn.RemoteAddr(); remote != nil {
-				addrStr = remote.String()
+	// Control runs once per connection attempt, after DNS and before the
+	// connect, with the address actually about to be dialled. Checking there
+	// rather than on the connected socket means a name that re-resolves to a
+	// public address is refused before any packet goes out, not after a TCP
+	// handshake with it. The Docker host alias is included deliberately: it is
+	// documented as resolving to a host-only address, so the check can only
+	// ever agree with that, and if it does not, refusing is right.
+	dialer := &net.Dialer{
+		Timeout:   stationAIDialTimeout,
+		KeepAlive: 30 * time.Second,
+		Control: func(_, address string, _ syscall.RawConn) error {
+			host, _, err := net.SplitHostPort(address)
+			if err != nil {
+				return fmt.Errorf("refusing to connect to %s: %w", address, err)
 			}
-			conn.Close()
-			return nil, fmt.Errorf("refusing to connect to non-local address %s", addrStr)
-		}
-		return conn, nil
+			if !isStationAIReachableLocalIP(net.ParseIP(host)) {
+				return fmt.Errorf("refusing to connect to non-local address %s", address)
+			}
+			return nil
+		},
 	}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.DialContext = dialer.DialContext
 	client.Transport = transport
 
 	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
@@ -358,6 +359,7 @@ func (s *Server) handleAuthStationAIModels(w http.ResponseWriter, r *http.Reques
 		writeError(w, http.StatusBadRequest, "invalid json")
 		return
 	}
+	req.APIKey = s.storedAIKeyOr(r, req.Provider, req.APIKey)
 
 	target, resolveErr := s.stationAIResolveProviderTarget(req.Provider, req.BaseURL, req.APIKey)
 	if resolveErr != "" {

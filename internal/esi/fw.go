@@ -98,20 +98,24 @@ func (c *Client) FetchFWSystemsCached(ctx context.Context, cache *FWSystemsCache
 	stale := cache.systems
 	cache.mu.RUnlock()
 
-	systems, err := c.FetchFWSystems(ctx)
+	v, err := sharedFetch(ctx, nil, fmt.Sprintf("fw_systems:%p", cache), func(ctx context.Context) (interface{}, error) {
+		systems, err := c.FetchFWSystems(ctx)
+		if err != nil {
+			return nil, err
+		}
+		cache.mu.Lock()
+		cache.systems = systems
+		cache.fetchedAt = time.Now()
+		cache.mu.Unlock()
+		return systems, nil
+	})
 	if err != nil {
 		if len(stale) > 0 {
 			return stale, nil
 		}
 		return nil, err
 	}
-
-	cache.mu.Lock()
-	cache.systems = systems
-	cache.fetchedAt = time.Now()
-	cache.mu.Unlock()
-
-	return systems, nil
+	return v.([]FWSystem), nil
 }
 
 // OccupiedBy returns the systems a militia currently holds, as a set.

@@ -35,7 +35,7 @@ func (c *Client) FetchStructureOrdersContext(ctx context.Context, structureID in
 	tokenHash := structureMarketTokenHash(accessToken)
 	cacheKey := orderCacheKey{Scope: "structure", LocationID: structureID, OrderType: "all", TokenHash: tokenHash}
 	sfKey := fmt.Sprintf("structure:%d:%s", structureID, tokenHash)
-	result, err, _ := cache.Do(sfKey, func() (interface{}, error) {
+	result, err := cache.DoContext(ctx, sfKey, func(ctx context.Context) (interface{}, error) {
 		if cached, _, hit := cache.GetScoped(cacheKey); hit {
 			log.Printf("[ESI] StructureOrderCache HIT structure=%d (%d orders)", structureID, len(cached))
 			return cached, nil

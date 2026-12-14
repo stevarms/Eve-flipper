@@ -1612,14 +1612,15 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		})
 		return cachedSell, cachedBuy, booksErr
 	})
-	scanAnalyzer.SetMarketPricesOverride(func(p engine.IndustryParams) (map[int32]float64, error) {
+	memoPrices := func(p engine.IndustryParams) (map[int32]float64, error) {
 		pricesOnce.Do(func() {
 			tmp := *analyzer
 			tmp.SetMarketPricesOverride(nil)
 			cachedPrices, pricesErr = tmp.LoadMarketPricesForParams(p)
 		})
 		return cachedPrices, pricesErr
-	})
+	}
+	scanAnalyzer.SetMarketPricesOverride(memoPrices)
 	scanAnalyzer.SetAdjustedPricesOverride(func(_ *esi.IndustryCache) (map[int32]float64, error) {
 		adjustedOnce.Do(func() {
 			tmp := *analyzer
@@ -1760,6 +1761,15 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 					}
 					params.InventionChance = chance
 					params.InventionOutputRuns = outputRuns
+					// Price the decryptor from the scan's own market prices
+					// (the same map every material is priced from); the
+					// built-in figure is only a fallback for a decryptor
+					// with no price at the pricing location.
+					if dec.TypeID > 0 {
+						if prices, err := memoPrices(baseParams); err == nil && prices[dec.TypeID] > 0 {
+							cost = prices[dec.TypeID]
+						}
+					}
 					params.DecryptorCost = cost
 					// Round Runs UP to the nearest full BPC's worth so
 					// invention amortization always spreads over a real

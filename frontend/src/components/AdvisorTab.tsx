@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Copy, MapPin, MessageSquare, Plug, RefreshCw, Send, Settings, Square, Trash2, Wrench } from "lucide-react";
 import {
   advisorChat,
-  createAccessToken,
+  startAccessTokenCreation,
+  takePendingAccessToken,
   deleteAccessToken,
   getCapitalReview,
   listAccessTokens,
@@ -21,11 +22,13 @@ import { useI18n, type TranslationKey } from "../lib/i18n";
 import { formatIsk as formatIskLib } from "../lib/format";
 import { useCharacterScope } from "./character/CharacterScopeProvider";
 import {
+  aiProviderHasServerKey,
   loadSharedAIProviderSettings,
   renderMarkdownToNodes,
   saveSharedAIProviderSettings,
   sharedAIBaseUrlFor,
   SHARED_AI_PROVIDERS,
+  syncAIServerKeys,
 } from "./StationAIAssistant";
 import { Modal } from "./Modal";
 import { Button } from "@/components/ui/button";
@@ -611,7 +614,10 @@ function AdvisorChatPanel({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const settings = useMemo(() => loadSharedAIProviderSettings(), [settingsVersion]);
   const model = modelOverride.trim() || settings.model;
-  const configured = settings.local ? !!settings.baseUrl : !!settings.apiKey;
+  const configured = settings.local ? !!settings.baseUrl : !!settings.apiKey || settings.hasServerKey;
+  useEffect(() => {
+    void syncAIServerKeys().then(() => setSettingsVersion((v) => v + 1));
+  }, []);
 
   useEffect(() => {
     try {
@@ -910,7 +916,7 @@ function AdvisorSettingsDialog({
   );
 
   const option = SHARED_AI_PROVIDERS.find((p) => p.id === provider) ?? SHARED_AI_PROVIDERS[0];
-  const canLoad = option.local ? baseUrl.trim() !== "" : apiKey.trim() !== "";
+  const canLoad = option.local ? baseUrl.trim() !== "" : apiKey.trim() !== "" || aiProviderHasServerKey(provider);
 
   // Load the list on open and whenever the address or key settles.
   useEffect(() => {
@@ -957,7 +963,7 @@ function AdvisorSettingsDialog({
           ) : (
             <label className="block space-y-1">
               <span className="text-xs text-fg-secondary">{t("advisorSettingsApiKey")}</span>
-              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} className={inputClass} autoComplete="off" />
+              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} className={inputClass} autoComplete="off" placeholder={aiProviderHasServerKey(provider) ? t("aiApiKeySavedPlaceholder") : undefined} />
               <span className="block text-xs text-fg-tertiary">{t("advisorSettingsKeyHint")}</span>
             </label>
           )}
@@ -1045,20 +1051,63 @@ function ConnectAgentDialog({ open, onClose }: { open: boolean; onClose: () => v
     void reload();
   }, [open, reload]);
 
+  // Creating a token needs an EVE sign-in to confirm it, in a window of its
+  // own: a script in this page cannot press Authorize on EVE's login page.
+  // The dialog then polls until the confirmed token is ready to collect.
+  const [confirming, setConfirming] = useState(false);
   const create = async () => {
     setBusy(true);
     setError("");
     try {
-      const res = await createAccessToken(name.trim() || "Claude Code");
-      setSecret(res.secret);
-      setCopied(false);
-      await reload();
+      const runtime = (window as unknown as { runtime?: { BrowserOpenURL?: (url: string) => void } }).runtime;
+      const desktop = typeof runtime?.BrowserOpenURL === "function";
+      const { confirm_url } = await startAccessTokenCreation(name.trim() || "Claude Code", desktop);
+      if (desktop) runtime!.BrowserOpenURL!(confirm_url);
+      else window.open(confirm_url, "_blank", "noopener");
+      setConfirming(true);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!open || !confirming) return;
+    let stopped = false;
+    const started = Date.now();
+    const poll = async () => {
+      if (stopped) return;
+      if (Date.now() - started > 10 * 60_000) {
+        setConfirming(false);
+        setError(t("advisorConnectConfirmExpired"));
+        return;
+      }
+      try {
+        const res = await takePendingAccessToken();
+        if (stopped) return;
+        if (res.ready && res.secret) {
+          setSecret(res.secret);
+          setCopied(false);
+          setConfirming(false);
+          await reload();
+          return;
+        }
+      } catch {
+        // keep polling
+      }
+      timer = setTimeout(poll, 2000);
+    };
+    let timer = setTimeout(poll, 2000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [open, confirming, reload, t]);
+
+  useEffect(() => {
+    if (!open) setConfirming(false);
+  }, [open]);
 
   const revoke = async (id: string) => {
     setError("");
@@ -1106,9 +1155,14 @@ function ConnectAgentDialog({ open, onClose }: { open: boolean; onClose: () => v
               <span className="text-xs text-fg-secondary">{t("advisorConnectName")}</span>
               <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} maxLength={80} />
             </label>
-            <Button size="sm" variant="primary" onClick={() => void create()} disabled={busy}>
+            <Button size="sm" variant="primary" onClick={() => void create()} disabled={busy || confirming}>
               {t("advisorConnectCreate")}
             </Button>
+          </div>
+        )}
+        {confirming && !secret && (
+          <div className="rounded-md border border-eve-border bg-surface-2 px-3 py-2 text-xs text-fg-secondary">
+            {t("advisorConnectConfirming")}
           </div>
         )}
 

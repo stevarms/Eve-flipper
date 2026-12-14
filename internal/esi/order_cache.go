@@ -3,6 +3,7 @@ package esi
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -89,6 +90,24 @@ func (oc *OrderCache) Do(key string, fn func() (interface{}, error)) (interface{
 		group = &singleflight.Group{}
 	}
 	return group.Do(key, fn)
+}
+
+// DoContext is Do for fetches that take a context: see sharedFetch for why
+// the fetch runs on a context of its own rather than the first caller's.
+func (oc *OrderCache) DoContext(ctx context.Context, key string, fn func(context.Context) (interface{}, error)) (interface{}, error) {
+	if oc == nil {
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		return fn(ctx)
+	}
+	oc.groupMu.RLock()
+	group := oc.group
+	oc.groupMu.RUnlock()
+	if group == nil {
+		group = &singleflight.Group{}
+	}
+	return sharedFetch(ctx, group, key, fn)
 }
 
 // EvictExpired removes all cache entries whose Expires time has passed.
@@ -384,6 +403,10 @@ func (c *Client) conditionalCheckContext(ctx context.Context, pageURL, etag stri
 	if err != nil {
 		return false, time.Time{}, err
 	}
+	// Drain before closing: a body closed unread makes net/http drop the
+	// connection instead of returning it to the keep-alive pool. Bounded,
+	// since a 200 here is a whole page the caller fetches again anyway.
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4<<20))
 	resp.Body.Close()
 
 	expires := parseExpires(resp)

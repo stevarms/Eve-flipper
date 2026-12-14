@@ -80,7 +80,7 @@ export const DECRYPTORS: Record<DecryptorKey, DecryptorInfo> = {
   optimizedAttainment: {
     key: "optimizedAttainment",
     name: "Optimized Attainment",
-    typeID: 34204,
+    typeID: 34207,
     probMult: 1.9,
     outputRunsBonus: 2,
     meDelta: 1,
@@ -90,7 +90,7 @@ export const DECRYPTORS: Record<DecryptorKey, DecryptorInfo> = {
   optimizedAugmentation: {
     key: "optimizedAugmentation",
     name: "Optimized Augmentation",
-    typeID: 34205,
+    typeID: 34208,
     probMult: 0.9,
     outputRunsBonus: 7,
     meDelta: 2,
@@ -100,7 +100,7 @@ export const DECRYPTORS: Record<DecryptorKey, DecryptorInfo> = {
   parity: {
     key: "parity",
     name: "Parity",
-    typeID: 34206,
+    typeID: 34204,
     probMult: 1.5,
     outputRunsBonus: 3,
     meDelta: 1,
@@ -110,7 +110,7 @@ export const DECRYPTORS: Record<DecryptorKey, DecryptorInfo> = {
   process: {
     key: "process",
     name: "Process",
-    typeID: 34207,
+    typeID: 34205,
     probMult: 1.1,
     outputRunsBonus: 0,
     meDelta: 3,
@@ -120,7 +120,7 @@ export const DECRYPTORS: Record<DecryptorKey, DecryptorInfo> = {
   symmetry: {
     key: "symmetry",
     name: "Symmetry",
-    typeID: 34208,
+    typeID: 34206,
     probMult: 1.0,
     outputRunsBonus: 2,
     meDelta: 1,

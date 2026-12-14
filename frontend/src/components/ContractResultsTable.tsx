@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { csvRow } from "@/lib/csv";
 import type { ContractResult, StationCacheMeta } from "@/lib/types";
 import { formatISK, formatMargin } from "@/lib/format";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
@@ -778,17 +779,15 @@ export function ContractResultsTable({
   };
 
   const exportCSV = () => {
-    const header = columnDefs.map((c) => t(c.labelKey)).join(",");
+    const header = csvRow(columnDefs.map((c) => t(c.labelKey)));
     const csvRows = displaySorted.map((row) =>
-      columnDefs.map((col) => {
-        const val = col.numeric
+      csvRow(columnDefs.map((col) =>
+        col.numeric
           ? numericCellValue(row, col.key)
           : col.key === "Title"
             ? effectiveTitle(row)
-            : row[col.key];
-        const str = String(val);
-        return str.includes(",") ? `"${str}"` : str;
-      }).join(",")
+            : row[col.key],
+      )),
     );
     const csv = [header, ...csvRows].join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });

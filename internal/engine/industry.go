@@ -2239,18 +2239,7 @@ func (a *IndustryAnalyzer) findInventionForBlueprint(blueprintTypeID int32) (*sd
 	if a == nil || a.SDE == nil || a.SDE.Industry == nil {
 		return nil, sde.BlueprintProduct{}, false
 	}
-	for _, bp := range a.SDE.Industry.Blueprints {
-		act := bp.Activities["invention"]
-		if act == nil {
-			continue
-		}
-		for _, product := range act.Products {
-			if product.TypeID == blueprintTypeID {
-				return bp, product, true
-			}
-		}
-	}
-	return nil, sde.BlueprintProduct{}, false
+	return a.SDE.Industry.InventionSourceFor(blueprintTypeID)
 }
 
 // buildActivityPlan walks the material tree post-order and emits one step per

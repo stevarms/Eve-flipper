@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"sync"
 
 	"eve-flipper/internal/logger"
 )
@@ -98,6 +99,56 @@ type IndustryData struct {
 	// the "runs" input to one full BPC's worth of manufacturing so the
 	// invention amortization isn't crushed by a single-run default.
 	InventionOutputRunsByBPC map[int32]int32
+
+	inventionSourceOnce sync.Once
+	inventionSource     map[int32]inventionSourceEntry
+}
+
+type inventionSourceEntry struct {
+	blueprintID int32
+	product     BlueprintProduct
+}
+
+// InventionSourceFor returns the blueprint whose invention activity produces
+// bpcTypeID, and that product. The index is built once, on first use, so
+// every analysis does a map lookup instead of a scan of every blueprint.
+//
+// Where several blueprints invent the same thing (T3 relics: intact,
+// malfunctioning, wrecked), the one with the best invention chance wins and
+// the lowest blueprint ID breaks a tie, so the choice no longer depends on
+// map iteration order.
+func (ind *IndustryData) InventionSourceFor(bpcTypeID int32) (*Blueprint, BlueprintProduct, bool) {
+	if ind == nil {
+		return nil, BlueprintProduct{}, false
+	}
+	ind.inventionSourceOnce.Do(func() {
+		idx := make(map[int32]inventionSourceEntry)
+		for id, bp := range ind.Blueprints {
+			if bp == nil {
+				continue
+			}
+			act := bp.Activities["invention"]
+			if act == nil {
+				continue
+			}
+			for _, product := range act.Products {
+				if product.TypeID == 0 {
+					continue
+				}
+				cur, seen := idx[product.TypeID]
+				if !seen || product.Probability > cur.product.Probability ||
+					(product.Probability == cur.product.Probability && id < cur.blueprintID) {
+					idx[product.TypeID] = inventionSourceEntry{blueprintID: id, product: product}
+				}
+			}
+		}
+		ind.inventionSource = idx
+	})
+	e, ok := ind.inventionSource[bpcTypeID]
+	if !ok {
+		return nil, BlueprintProduct{}, false
+	}
+	return ind.Blueprints[e.blueprintID], e.product, true
 }
 
 // NewIndustryData creates a new IndustryData instance.

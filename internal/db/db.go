@@ -2556,6 +2556,25 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v63 (retention indexes)")
 	}
 
+	if version < 64 {
+		// AI provider API keys, kept here (sealed by the privacy codec)
+		// instead of in browser localStorage, where any script in the page
+		// could read them.
+		if _, err := d.migrationExec(`
+			CREATE TABLE IF NOT EXISTS ai_provider_keys (
+				user_id    TEXT NOT NULL,
+				provider   TEXT NOT NULL,
+				api_key    TEXT NOT NULL,
+				updated_at TEXT NOT NULL,
+				PRIMARY KEY (user_id, provider)
+			);
+			INSERT OR IGNORE INTO schema_version (version) VALUES (64);
+		`); err != nil {
+			return fmt.Errorf("migration v64: %w", err)
+		}
+		logger.Info("DB", "Applied migration v64 (AI provider keys)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err

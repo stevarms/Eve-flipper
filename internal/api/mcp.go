@@ -245,19 +245,14 @@ func (s *Server) handleAuthAccessTokensCreate(w http.ResponseWriter, r *http.Req
 		writeError(w, http.StatusUnauthorized, "sign in with an EVE character first")
 		return
 	}
-	var req struct {
-		Name string `json:"name"`
-	}
-	_ = json.NewDecoder(r.Body).Decode(&req)
-	if strings.TrimSpace(req.Name) == "" {
-		req.Name = "Claude Code"
-	}
-	tok, secret, err := s.db.CreateAccessToken(userID, req.Name)
-	if err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+	if s.sso == nil {
+		writeError(w, http.StatusServiceUnavailable, "EVE SSO is not configured, so a token cannot be confirmed")
 		return
 	}
-	writeJSON(w, map[string]any{"token": tok, "secret": secret})
+	// The token is made only after an EVE sign-in confirms it: see
+	// mcp_token_confirm.go.
+	req := decodeMintTokenRequest(r)
+	writeJSON(w, map[string]any{"confirm_url": s.startMintTokenConfirmation(userID, req.Name, req.Desktop)})
 }
 
 func (s *Server) handleAuthAccessTokensDelete(w http.ResponseWriter, r *http.Request) {

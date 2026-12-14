@@ -168,6 +168,10 @@ function getClientUserID(): string {
   return "desktop_user";
 }
 
+/** Fired when the server answers 401: the sign-in the page believes in is
+ *  gone (revoked, or signed out in another tab). useAuth re-reads status. */
+export const AUTH_EXPIRED_EVENT = "eve-flipper:auth-expired";
+
 function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   // The active character group narrows every "all characters" request.
   if (typeof input === "string") input = withActiveGroup(input);
@@ -176,7 +180,10 @@ function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Respons
   if (isDesktopRuntime()) {
     headers.set(USER_ID_HEADER_NAME, getClientUserID());
   }
-  return window.fetch(input, { credentials: "include", ...init, headers });
+  return window.fetch(input, { credentials: "include", ...init, headers }).then((res) => {
+    if (res.status === 401) window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+    return res;
+  });
 }
 
 function hostedAccessErrorMessage(code: string, decision?: Record<string, unknown>): string {
@@ -2575,7 +2582,7 @@ export interface StationCommandParams {
   characterId?: CharacterScope;
 }
 
-export async function getStationCommand(params: StationCommandParams): Promise<StationCommandResponse> {
+export async function getStationCommand(params: StationCommandParams, signal?: AbortSignal): Promise<StationCommandResponse> {
   const { characterId, ...body } = params;
   const qp = new URLSearchParams();
   appendCharacterScope(qp, characterId);
@@ -2584,6 +2591,7 @@ export async function getStationCommand(params: StationCommandParams): Promise<S
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   return handleResponse<StationCommandResponse>(res);
 }
@@ -4977,13 +4985,40 @@ export async function listAccessTokens(): Promise<AccessToken[]> {
   return Array.isArray(data.tokens) ? data.tokens : [];
 }
 
-export async function createAccessToken(name: string): Promise<{ token: AccessToken; secret: string }> {
+/** Providers this user has an API key stored for on the server (never the keys). */
+export async function listAIProviderKeys(): Promise<string[]> {
+  const res = await apiFetch(`${BASE}/api/auth/ai-keys`);
+  const data = await handleResponse<{ providers: string[] }>(res);
+  return Array.isArray(data.providers) ? data.providers : [];
+}
+
+/** Stores an AI provider API key on the server; an empty key removes it. */
+export async function saveAIProviderKey(provider: string, apiKey: string): Promise<string[]> {
+  const res = await apiFetch(`${BASE}/api/auth/ai-keys`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider, api_key: apiKey }),
+  });
+  const data = await handleResponse<{ providers: string[] }>(res);
+  return Array.isArray(data.providers) ? data.providers : [];
+}
+
+/** Starts creating an access token. The server makes the token only after an
+ *  EVE sign-in at the returned URL confirms it; collect it with
+ *  takePendingAccessToken. */
+export async function startAccessTokenCreation(name: string, desktop: boolean): Promise<{ confirm_url: string }> {
   const res = await apiFetch(`${BASE}/api/auth/access-tokens`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, desktop }),
   });
-  return handleResponse<{ token: AccessToken; secret: string }>(res);
+  return handleResponse<{ confirm_url: string }>(res);
+}
+
+/** Collects a token whose creation was confirmed, once; ready is false until then. */
+export async function takePendingAccessToken(): Promise<{ ready: boolean; token?: AccessToken; secret?: string }> {
+  const res = await apiFetch(`${BASE}/api/auth/access-tokens/pending`);
+  return handleResponse<{ ready: boolean; token?: AccessToken; secret?: string }>(res);
 }
 
 export async function deleteAccessToken(id: string): Promise<void> {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { csvRow } from "@/lib/csv";
 import { Copy, SlidersHorizontal, X } from "lucide-react";
 import {
   Fragment,
@@ -1560,6 +1561,9 @@ export function ScanResultsTable({
 
   const insertColumn = useCallback((fromKey: SortKey, toKey: SortKey, side: "before" | "after") => {
     if (fromKey === toKey) return;
+    // A drag-and-drop reorder is a preference like the arrow-key one; without
+    // this the save effect skipped it and the order reset on reload.
+    columnsUserTouchedRef.current = true;
     setColumnOrder((prev) => {
       const without = prev.filter((k) => k !== fromKey);
       const toIdx = without.indexOf(toKey);
@@ -2074,9 +2078,19 @@ export function ScanResultsTable({
     return mapServerCacheMeta(cacheMeta, scopeLabel, fallbackRegionCount, lastScanTs);
   }, [cacheMeta, lastScanTs, showRegions, t, tradeStateTab]);
 
+  // Re-evaluated when the cache expires, not only when the expiry changes:
+  // computed once, the warning could never appear while the page sat open.
+  const [cacheExpiryTick, setCacheExpiryTick] = useState(0);
+  useEffect(() => {
+    const ms = cacheView.nextExpiryAt - Date.now();
+    if (!Number.isFinite(ms) || ms <= 0) return;
+    const id = setTimeout(() => setCacheExpiryTick((n) => n + 1), Math.min(ms + 50, 2_147_000_000));
+    return () => clearTimeout(id);
+  }, [cacheView.nextExpiryAt]);
   const isCacheStale = useMemo(
     () => Date.now() >= cacheView.nextExpiryAt,
-    [cacheView.nextExpiryAt],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cacheView.nextExpiryAt, cacheExpiryTick],
   );
 
   const refreshHiddenStates = useCallback(
@@ -2349,15 +2363,8 @@ export function ScanResultsTable({
       selectedIds.size > 0
         ? selectableVisibleRows.filter((ir) => selectedIds.has(ir.id))
         : selectableVisibleRows;
-    const header = columnDefs.map((c) => t(c.labelKey)).join(",");
-    const csvRows = rows.map((ir) =>
-      columnDefs
-        .map((col) => {
-          const str = String(getCellValue(ir.row, col.key) ?? "");
-          return str.includes(",") ? `"${str}"` : str;
-        })
-        .join(","),
-    );
+    const header = csvRow(columnDefs.map((c) => t(c.labelKey)));
+    const csvRows = rows.map((ir) => csvRow(columnDefs.map((col) => getCellValue(ir.row, col.key))));
     const csv = [header, ...csvRows].join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);

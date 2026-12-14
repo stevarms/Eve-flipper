@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { deleteAuthCharacter, getAuthStatus, getDesktopLoginUrl, getLoginUrl, getWebLoginUrl, invalidateOrderDeskCache, logout as apiLogout, selectAuthCharacter } from "./api";
+import { AUTH_EXPIRED_EVENT, deleteAuthCharacter, getAuthStatus, getDesktopLoginUrl, getLoginUrl, getWebLoginUrl, invalidateOrderDeskCache, logout as apiLogout, selectAuthCharacter } from "./api";
 import { trackClientTelemetry } from "./telemetry";
 import type { AuthStatus } from "./types";
 
@@ -65,6 +65,26 @@ export function useAuth(): UseAuthReturn {
   // Fetch initial auth status on mount
   useEffect(() => {
     getAuthStatus().then((s) => setAuthStatus(normalizeAuthStatus(s))).catch(() => {});
+  }, []);
+
+  // A 401 from any request means the server no longer has this sign-in; re-read
+  // status so the page stops showing a character it cannot act for. Throttled,
+  // since one expiry tends to fail several requests at once.
+  useEffect(() => {
+    let last = 0;
+    const onExpired = () => {
+      const now = Date.now();
+      if (now - last < 5_000) return;
+      last = now;
+      getAuthStatus()
+        .then((s) => {
+          invalidateOrderDeskCache();
+          setAuthStatus(normalizeAuthStatus(s));
+        })
+        .catch(() => {});
+    };
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
   // Cleanup login polling on unmount

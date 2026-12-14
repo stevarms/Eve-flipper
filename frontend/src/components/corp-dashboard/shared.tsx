@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { csvRow } from "@/lib/csv";
 import { type TranslationKey } from "../../lib/i18n";
 import type { DailyPnLEntry, IncomeSource, MemberContribution } from "../../lib/types";
 const BAR_COLORS: Record<string, { normal: string; hover: string }> = {
@@ -125,12 +126,8 @@ export function DateRangeSelector({ value, onChange, t }: { value: number; onCha
 export function CsvExportButton({ data, filename, headers, t }: { data: any[]; filename: string; headers: string[]; t: (key: TranslationKey) => string }) {
   const handleExport = useCallback(() => {
     if (!data.length) return;
-    const csvHeaders = headers.join(",");
-    const csvRows = data.map((row: Record<string, unknown>) => headers.map(h => {
-      const val = row[h];
-      const str = String(val ?? "");
-      return str.includes(",") || str.includes('"') ? `"${str.replace(/"/g, '""')}"` : str;
-    }).join(","));
+    const csvHeaders = csvRow(headers);
+    const csvRows = data.map((row: Record<string, unknown>) => csvRow(headers.map((h) => row[h])));
     const csv = [csvHeaders, ...csvRows].join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);

@@ -309,20 +309,26 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
   // Selecting a campaign reads its record and its cached plan. Never the
   // generator: that walks a week of killmails, and opening a tab is not a
   // request to do so.
+  // Numbers each selection so only the latest one lands: switching campaigns
+  // quickly could otherwise let the earlier, slower load arrive last and show
+  // the wrong campaign under the new selection.
+  const selectSeqRef = useRef(0);
   const selectCampaign = useCallback(
     async (id: number) => {
+      const seq = ++selectSeqRef.current;
       setLoading(true);
       setError(null);
       setOrders(null);
       setDraft({});
       try {
         const [detail, cached] = await Promise.all([getFWCampaign(id), getFWPlan(id)]);
+        if (seq !== selectSeqRef.current) return;
         setCampaign(detail);
         setPlanResp(cached);
       } catch (e) {
-        fail(e, "Could not load the campaign");
+        if (seq === selectSeqRef.current) fail(e, "Could not load the campaign");
       } finally {
-        setLoading(false);
+        if (seq === selectSeqRef.current) setLoading(false);
       }
     },
     [fail],
@@ -575,6 +581,12 @@ export function FWSupply({ isLoggedIn, onError }: Props) {
         setCampaign(latest);
       } catch (e) {
         fail(e, "Could not record the lot");
+        // Lots before the failure were saved: reload so the table shows them.
+        try {
+          setCampaign(await getFWCampaign(campaign.campaign_id));
+        } catch {
+          // The failure above is already on screen.
+        }
       } finally {
         setBusy(false);
       }

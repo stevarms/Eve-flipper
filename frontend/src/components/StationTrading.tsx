@@ -350,6 +350,22 @@ function stationDailyProfit(row: StationTrade): number {
   );
 }
 
+/** The cache badge's countdown. It owns the one-second clock so only this
+ *  text re-renders each second. */
+function CacheCountdownText({ nextExpiryAt }: { nextExpiryAt?: number }) {
+  const { t } = useI18n();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!nextExpiryAt) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [nextExpiryAt]);
+  if (!nextExpiryAt) return <>Cache n/a</>;
+  const secondsLeft = Math.floor((nextExpiryAt - now) / 1000);
+  if (secondsLeft <= 0) return <>{t("cacheStale")}</>;
+  return <>{t("cacheLabel", { time: formatCountdown(secondsLeft) })}</>;
+}
+
 function formatCountdown(totalSec: number): string {
   const sec = Math.max(0, Math.floor(totalSec));
   const mm = Math.floor(sec / 60)
@@ -671,7 +687,10 @@ export function StationTrading({
     new Set(),
   );
   const [cacheMeta, setCacheMeta] = useState<CacheMetaView | null>(null);
-  const [cacheNowTs, setCacheNowTs] = useState<number>(Date.now());
+  // Flips when the cache expires. The per-second countdown lives in
+  // CacheCountdownText, so the clock re-renders that one span, not this
+  // whole tab every second.
+  const [cacheExpired, setCacheExpired] = useState(false);
   const [cacheRebooting, setCacheRebooting] = useState(false);
 
   // EVE Guru Profit Filters
@@ -839,11 +858,15 @@ export function StationTrading({
   );
 
   useEffect(() => {
-    if (!cacheMeta) return;
-    const timer = window.setInterval(() => {
-      setCacheNowTs(Date.now());
-    }, 1000);
-    return () => window.clearInterval(timer);
+    if (!cacheMeta) {
+      setCacheExpired(false);
+      return;
+    }
+    const ms = cacheMeta.nextExpiryAt - Date.now();
+    setCacheExpired(ms <= 0);
+    if (ms <= 0) return;
+    const timer = window.setTimeout(() => setCacheExpired(true), Math.min(ms + 50, 2_147_000_000));
+    return () => window.clearTimeout(timer);
   }, [cacheMeta]);
 
   useEffect(() => {
@@ -1755,12 +1778,17 @@ export function StationTrading({
       }
 
       if (operatorModeAvailable && operatorMode && isLoggedIn) {
-        const commandRes = await getStationCommand({
-          ...scanParams,
-          target_eta_days: 3,
-          lookback_days: 180,
-          max_results: 1500,
-        });
+        const commandRes = await getStationCommand(
+          {
+            ...scanParams,
+            target_eta_days: 3,
+            lookback_days: 180,
+            max_results: 1500,
+          },
+          controller.signal,
+        );
+        // Stop was pressed while the request was out: drop what came back.
+        if (controller.signal.aborted) return;
         const nextCommandMap: Record<string, StationCommandRow> = {};
         const nextDeskMap: Record<string, OrderDeskOrder[]> = {};
         for (const order of commandRes.order_desk.orders) {
@@ -1780,14 +1808,12 @@ export function StationTrading({
         setCommandSummary(commandRes.command.summary);
         setSelectedBatchKeys(new Set());
         setResults(normalizedTrades);
-        const scanFinishedAt = Date.now();
         const cacheView = mapServerCacheMeta(
           commandRes.cache_meta,
           commandRes.scan_scope || "Station scope",
           Math.max(1, commandRes.region_count || 1),
         );
         setCacheMeta(cacheView);
-        setCacheNowTs(scanFinishedAt);
         await refreshHiddenStates(cacheView.currentRevision, normalizedTrades);
         void trackAchievementEvent("scan_completed", { rowsScanned: Math.max(1, normalizedTrades.length) });
         setProgress(
@@ -1813,7 +1839,6 @@ export function StationTrading({
         setCommandSummary(null);
         setSelectedBatchKeys(new Set());
         setResults(normalizedResults);
-        const scanFinishedAt = Date.now();
         const scopeLabel =
           radius > 0
             ? `${params.system_name} +${radius} jumps`
@@ -1826,7 +1851,6 @@ export function StationTrading({
           1,
         );
         setCacheMeta(cacheView);
-        setCacheNowTs(scanFinishedAt);
         await refreshHiddenStates(cacheView.currentRevision, normalizedResults);
         void trackAchievementEvent("scan_completed", { rowsScanned: Math.max(1, normalizedResults.length) });
       }
@@ -1926,6 +1950,11 @@ export function StationTrading({
     copy.sort((a, b) => {
       const av = a[sortKey];
       const bv = b[sortKey];
+      // Missing values sort last in both directions. Compared as strings,
+      // "undefined" landed among the numbers and scrambled the order.
+      const aMissing = av == null || (typeof av === "number" && !Number.isFinite(av));
+      const bMissing = bv == null || (typeof bv === "number" && !Number.isFinite(bv));
+      if (aMissing || bMissing) return aMissing === bMissing ? 0 : aMissing ? 1 : -1;
       if (typeof av === "number" && typeof bv === "number") {
         return sortDir === "asc" ? av - bv : bv - av;
       }
@@ -1982,16 +2011,6 @@ export function StationTrading({
     return rows;
   }, [sorted, showHiddenRows, hiddenTradeMap, ignoredCategoryIds]);
 
-  const cacheSecondsLeft = useMemo(() => {
-    if (!cacheMeta) return null;
-    return Math.floor((cacheMeta.nextExpiryAt - cacheNowTs) / 1000);
-  }, [cacheMeta, cacheNowTs]);
-
-  const cacheBadgeText = useMemo(() => {
-    if (!cacheMeta || cacheSecondsLeft == null) return "Cache n/a";
-    if (cacheSecondsLeft <= 0) return t("cacheStale");
-    return t("cacheLabel", { time: formatCountdown(cacheSecondsLeft) });
-  }, [cacheMeta, cacheSecondsLeft, t]);
 
   const riskCounters = useMemo(() => {
     let highRisk = 0;
@@ -2019,7 +2038,6 @@ export function StationTrading({
             }
           : prev,
       );
-      setCacheNowTs(now);
       addToast(t("cacheRebooted", { count: res.cleared }), "success", 2400);
       addToast(t("cacheRebootRescanHint"), "info", 2600);
       setProgress(`${t("cacheRebooted", { count: res.cleared })}. ${t("cacheRebootRescanHint")}`);
@@ -2205,6 +2223,11 @@ export function StationTrading({
     [displayRows, commandRowsByKey, batchPreset],
   );
 
+  // Removes a drag's window listeners if the tab unmounts mid-drag, before
+  // the mouseup that normally removes them.
+  const splitDragCleanupRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => splitDragCleanupRef.current?.(), []);
+
   const startOperatorSplitDrag = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (!operatorPanelVisible || !operatorSplitRef.current) return;
@@ -2221,15 +2244,23 @@ export function StationTrading({
         setOperatorPanelWidth(clampOperatorPanelWidth(leftPercent));
       };
 
+      const detach = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        splitDragCleanupRef.current = null;
+      };
       const onUp = () => {
         setOperatorSplitDragging(false);
         document.body.style.userSelect = "";
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
+        detach();
       };
 
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
+      splitDragCleanupRef.current = () => {
+        document.body.style.userSelect = "";
+        detach();
+      };
     },
     [operatorPanelVisible],
   );
@@ -3219,7 +3250,7 @@ export function StationTrading({
                 }}
                 disabled={cacheRebooting}
               className={`px-2 py-0.5 rounded-md text-[11px] transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                cacheSecondsLeft != null && cacheSecondsLeft <= 0
+                cacheExpired
                   ? "text-loss hover:bg-loss/10"
                   : "text-fg-secondary hover:bg-surface-2 hover:text-fg"
               }`}
@@ -3230,7 +3261,7 @@ export function StationTrading({
             <button
               type="button"
               className={`px-2 py-0.5 rounded-md text-[11px] tabular-nums transition-colors ${
-                cacheSecondsLeft != null && cacheSecondsLeft <= 0
+                cacheExpired
                   ? "bg-loss/15 text-loss"
                   : "text-fg-secondary hover:bg-surface-2"
               }`}
@@ -3240,9 +3271,9 @@ export function StationTrading({
                   : "Cache metadata unavailable"
               }
               >
-                {cacheBadgeText}
+                <CacheCountdownText nextExpiryAt={cacheMeta?.nextExpiryAt} />
               </button>
-              {cacheSecondsLeft != null && cacheSecondsLeft <= 0 && (
+              {cacheExpired && (
                 <span className="text-loss text-[11px]">{t("cacheStaleHint")}</span>
               )}
             </div>

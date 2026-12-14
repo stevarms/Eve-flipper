@@ -1,6 +1,7 @@
 package esi
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -311,17 +312,20 @@ func (c *Client) FetchRegionContractsCached(cache *ContractsCache, regionID int3
 	}
 	cache.mu.RUnlock()
 
-	// Fetch fresh
-	contracts, err := c.FetchRegionContracts(regionID)
+	// Fetch fresh: concurrent misses for one region share one fetch.
+	v, err := sharedFetch(context.Background(), nil, fmt.Sprintf("contracts:%p:%d", cache, regionID), func(context.Context) (interface{}, error) {
+		contracts, err := c.FetchRegionContracts(regionID)
+		if err != nil {
+			return nil, err
+		}
+		cache.mu.Lock()
+		cache.contracts[regionID] = contracts
+		cache.times[regionID] = time.Now()
+		cache.mu.Unlock()
+		return contracts, nil
+	})
 	if err != nil {
 		return nil, err
 	}
-
-	// Update cache
-	cache.mu.Lock()
-	cache.contracts[regionID] = contracts
-	cache.times[regionID] = time.Now()
-	cache.mu.Unlock()
-
-	return contracts, nil
+	return v.([]PublicContract), nil
 }

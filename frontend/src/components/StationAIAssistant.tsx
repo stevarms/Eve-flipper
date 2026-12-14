@@ -10,7 +10,7 @@ import type {
   StationCommandRow,
   StationTrade,
 } from "@/lib/types";
-import { getHostedAccess, listStationAIModels, stationAIChatStream } from "@/lib/api";
+import { getHostedAccess, listAIProviderKeys, listStationAIModels, saveAIProviderKey, stationAIChatStream } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useGlobalToast } from "./Toast";
 
@@ -270,8 +270,46 @@ function loadAIConfig(): StationAIConfig {
   }
 }
 
-function saveAIConfig(cfg: StationAIConfig) {
-  if (typeof window === "undefined") return;
+// API keys are stored on the server, not here: localStorage is readable by any
+// script that gets into the page. A key typed in (or one an older version left
+// in localStorage) is sent to the server once; only after the server confirms
+// it is the key dropped from localStorage, so a failed save loses nothing.
+// Requests then send no key and the server fills in the stored one. What stays
+// in localStorage is only which providers have a key, which is not secret.
+const AI_SERVER_KEYS_STORAGE_KEY = "station.ai.server-keys.v1";
+const confirmedServerKeys = new Map<string, string>();
+let keyPushTimer: ReturnType<typeof setTimeout> | undefined;
+
+function storeServerKeyProviders(providers: string[]) {
+  try {
+    window.localStorage.setItem(AI_SERVER_KEYS_STORAGE_KEY, JSON.stringify(providers));
+  } catch {
+    // ignore
+  }
+}
+
+/** Whether the server holds an API key for this provider. */
+export function aiProviderHasServerKey(provider: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.localStorage.getItem(AI_SERVER_KEYS_STORAGE_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) && list.includes(provider);
+  } catch {
+    return false;
+  }
+}
+
+/** Refreshes which providers have a server-side key. */
+export async function syncAIServerKeys(): Promise<void> {
+  try {
+    storeServerKeyProviders(await listAIProviderKeys());
+  } catch {
+    // signed-out or offline: keep what we knew
+  }
+}
+
+function writeAIConfig(cfg: StationAIConfig) {
   try {
     window.localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
   } catch {
@@ -279,9 +317,50 @@ function saveAIConfig(cfg: StationAIConfig) {
   }
 }
 
+function pushAIKeyToServer(provider: string, apiKey: string) {
+  clearTimeout(keyPushTimer);
+  keyPushTimer = setTimeout(() => {
+    saveAIProviderKey(provider, apiKey)
+      .then((providers) => {
+        storeServerKeyProviders(providers);
+        confirmedServerKeys.set(provider, apiKey);
+        // Drop the key from localStorage now that the server has it, unless
+        // it has changed again in the meantime.
+        const stored = loadAIConfig();
+        if (stored.provider === provider && stored.apiKey.trim() === apiKey) {
+          writeAIConfig({ ...stored, apiKey: "" });
+        }
+      })
+      .catch(() => {
+        // keep it in localStorage and try again on the next save
+      });
+  }, 800);
+}
+
+function saveAIConfig(cfg: StationAIConfig) {
+  if (typeof window === "undefined") return;
+  const key = cfg.apiKey.trim();
+  if (key && confirmedServerKeys.get(cfg.provider) === key) {
+    writeAIConfig({ ...cfg, apiKey: "" });
+    return;
+  }
+  writeAIConfig(cfg);
+  if (key) pushAIKeyToServer(cfg.provider, key);
+}
+
+/** localStorage.getItem, but null where storage is blocked (it throws in
+ *  some privacy modes, which would otherwise take the whole panel down). */
+function readStorageItem(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function loadOpenState(): boolean {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(AI_OPEN_STORAGE_KEY) === "1";
+  return readStorageItem(AI_OPEN_STORAGE_KEY) === "1";
 }
 
 function saveOpenState(open: boolean) {
@@ -295,7 +374,7 @@ function saveOpenState(open: boolean) {
 
 function loadSidebarCollapsedState(): boolean {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(AI_SIDEBAR_COLLAPSED_STORAGE_KEY) === "1";
+  return readStorageItem(AI_SIDEBAR_COLLAPSED_STORAGE_KEY) === "1";
 }
 
 function saveSidebarCollapsedState(collapsed: boolean) {
@@ -309,7 +388,7 @@ function saveSidebarCollapsedState(collapsed: boolean) {
 
 function loadProgressCollapsedState(): boolean {
   if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(AI_PROGRESS_COLLAPSED_STORAGE_KEY) === "1";
+  return readStorageItem(AI_PROGRESS_COLLAPSED_STORAGE_KEY) === "1";
 }
 
 function saveProgressCollapsedState(collapsed: boolean) {
@@ -436,7 +515,7 @@ function saveChatSessions(sessions: ChatSession[]) {
 
 function loadActiveSessionID(): string {
   if (typeof window === "undefined") return "";
-  return window.localStorage.getItem(AI_ACTIVE_SESSION_STORAGE_KEY) ?? "";
+  return readStorageItem(AI_ACTIVE_SESSION_STORAGE_KEY) ?? "";
 }
 
 function saveActiveSessionID(id: string) {
@@ -1049,7 +1128,11 @@ export function StationAIAssistant({
     setModelsError(null);
   }, [cfg.provider, providerBaseUrl]);
 
+  // Only the newest refresh applies its result: switching provider while a
+  // slow list request is out must not fill the picker with the old one's models.
+  const modelsSeqRef = useRef(0);
   const refreshModels = useCallback(async () => {
+    const seq = ++modelsSeqRef.current;
     setModelsLoading(true);
     setModelsError(null);
     try {
@@ -1058,6 +1141,7 @@ export function StationAIAssistant({
         base_url: providerBaseUrl || undefined,
         api_key: cfg.apiKey.trim() || undefined,
       });
+      if (seq !== modelsSeqRef.current) return;
       setDiscoveredModels(res.models);
       if (res.models.length === 0) {
         setModelsError(t("aiModelsEmpty"));
@@ -1068,10 +1152,11 @@ export function StationAIAssistant({
         res.models.includes(prev.model) ? prev : { ...prev, model: res.models[0] },
       );
     } catch (err) {
+      if (seq !== modelsSeqRef.current) return;
       setDiscoveredModels([]);
       setModelsError(err instanceof Error ? err.message : t("aiModelsFailed"));
     } finally {
-      setModelsLoading(false);
+      if (seq === modelsSeqRef.current) setModelsLoading(false);
     }
   }, [cfg.apiKey, cfg.provider, providerBaseUrl, t]);
 
@@ -1133,6 +1218,11 @@ export function StationAIAssistant({
   useEffect(() => {
     saveAIConfig(cfg);
   }, [cfg]);
+
+  const [, setServerKeysVersion] = useState(0);
+  useEffect(() => {
+    void syncAIServerKeys().then(() => setServerKeysVersion((v) => v + 1));
+  }, []);
 
   useEffect(() => {
     setNextPromptWiki(cfg.enableWikiContext);
@@ -1502,16 +1592,15 @@ export function StationAIAssistant({
       if (thinking && id === activeSessionID) {
         stopStreaming();
       }
-      setSessions((prev) => {
-        const next = prev.filter((s) => s.id !== id);
-        if (activeSessionID === id) {
-          setActiveSessionID(next[0]?.id ?? "");
-        }
-        return next;
-      });
+      // Updaters stay pure: the next active session is worked out here, not
+      // by calling a setter from inside setSessions' updater.
+      if (activeSessionID === id) {
+        setActiveSessionID(sessions.find((s) => s.id !== id)?.id ?? "");
+      }
+      setSessions((prev) => prev.filter((s) => s.id !== id));
       resetProgress();
     },
-    [activeSessionID, resetProgress, stopStreaming, thinking],
+    [activeSessionID, resetProgress, sessions, stopStreaming, thinking],
   );
 
   const openSession = useCallback(
@@ -1534,26 +1623,16 @@ export function StationAIAssistant({
   }, [createSession, resetProgress, stopStreaming, t, thinking]);
 
   const toggleWikiTool = useCallback(() => {
-    setNextPromptWiki((prev) => {
-      const next = !prev;
-      setCfg((cfgPrev) => ({
-        ...cfgPrev,
-        enableWikiContext: next,
-      }));
-      return next;
-    });
-  }, []);
+    const next = !nextPromptWiki;
+    setNextPromptWiki(next);
+    setCfg((cfgPrev) => ({ ...cfgPrev, enableWikiContext: next }));
+  }, [nextPromptWiki]);
 
   const toggleWebTool = useCallback(() => {
-    setNextPromptWeb((prev) => {
-      const next = !prev;
-      setCfg((cfgPrev) => ({
-        ...cfgPrev,
-        enableWebResearch: next,
-      }));
-      return next;
-    });
-  }, []);
+    const next = !nextPromptWeb;
+    setNextPromptWeb(next);
+    setCfg((cfgPrev) => ({ ...cfgPrev, enableWebResearch: next }));
+  }, [nextPromptWeb]);
 
   const sendMessage = async (text: string) => {
     const content = text.trim();
@@ -1568,7 +1647,7 @@ export function StationAIAssistant({
       return;
     }
     // Local providers accept any key, or none at all — only OpenRouter needs one.
-    if (!providerOption.local && !cfg.apiKey.trim()) {
+    if (!providerOption.local && !cfg.apiKey.trim() && !aiProviderHasServerKey(cfg.provider)) {
       setConfigOpen(true);
       addToast(t("aiErrorNoKey"), "error", 2800);
       return;
@@ -1632,6 +1711,32 @@ export function StationAIAssistant({
     const controller = new AbortController();
     abortRef.current = controller;
 
+    // Streamed text arrives a token at a time. Appending each one as it lands
+    // re-rendered the whole chat per token; instead tokens collect here and
+    // go into the message at most once per frame.
+    let pendingDelta = "";
+    let deltaFrame: number | null = null;
+    const flushDelta = () => {
+      if (deltaFrame !== null) {
+        cancelAnimationFrame(deltaFrame);
+        deltaFrame = null;
+      }
+      if (!pendingDelta) return;
+      const chunk = pendingDelta;
+      pendingDelta = "";
+      updateSessionByID(sessionID, (session) => ({
+        ...session,
+        messages: session.messages.map((m) =>
+          m.id === assistantMessage.id ? { ...m, text: `${m.text}${chunk}` } : m,
+        ),
+      }));
+    };
+    const dropPendingDelta = () => {
+      if (deltaFrame !== null) cancelAnimationFrame(deltaFrame);
+      deltaFrame = null;
+      pendingDelta = "";
+    };
+
     try {
       const res = await stationAIChatStream(
         {
@@ -1684,14 +1789,8 @@ export function StationAIAssistant({
               setTotalTokensEst(msg.total_tokens_est);
             }
             if (msg.delta) {
-              updateSessionByID(sessionID, (session) => ({
-                ...session,
-                messages: session.messages.map((m) =>
-                  m.id === assistantMessage.id
-                    ? { ...m, text: `${m.text}${msg.delta}` }
-                    : m,
-                ),
-              }));
+              pendingDelta += msg.delta;
+              if (deltaFrame === null) deltaFrame = requestAnimationFrame(flushDelta);
             }
           },
           onUsage: (msg) => {
@@ -1707,6 +1806,9 @@ export function StationAIAssistant({
           },
           onResult: (msg) => {
             if (msg.answer) {
+              // The full answer replaces the streamed text; tokens still
+              // waiting for a frame would otherwise be appended after it.
+              dropPendingDelta();
               updateSessionByID(sessionID, (session) => ({
                 ...session,
                 messages: session.messages.map((m) =>
@@ -1739,6 +1841,7 @@ export function StationAIAssistant({
       setProgressPct(100);
       setProgressText(t("aiProgressDone"));
     } catch (err: unknown) {
+      flushDelta();
       if (err instanceof Error && err.name === "AbortError") {
         setProgressText(t("aiProgressCanceled"));
         return;
@@ -1755,6 +1858,7 @@ export function StationAIAssistant({
       }));
       setProgressText(`${t("aiErrorPrefix")} ${msg}`);
     } finally {
+      flushDelta();
       abortRef.current = null;
       stopElapsedTimer();
       setThinking(false);
@@ -2267,7 +2371,11 @@ export function StationAIAssistant({
                   onChange={(e) =>
                     setCfg((prev) => ({ ...prev, apiKey: e.target.value }))
                   }
-                  placeholder={providerOption.local ? t("aiApiKeyLocalPlaceholder") : "sk-or-..."}
+                  placeholder={
+                    aiProviderHasServerKey(cfg.provider)
+                      ? t("aiApiKeySavedPlaceholder")
+                      : providerOption.local ? t("aiApiKeyLocalPlaceholder") : "sk-or-..."
+                  }
                   className="w-full h-8 rounded-md border border-eve-border bg-surface-0 px-2 text-fg"
                 />
               </label>
@@ -2463,6 +2571,7 @@ export function loadSharedAIProviderSettings(): {
   local: boolean;
   baseUrl: string;
   apiKey: string;
+  hasServerKey: boolean;
   model: string;
   temperature: number;
   maxTokens: number;
@@ -2475,6 +2584,7 @@ export function loadSharedAIProviderSettings(): {
     local: option.local,
     baseUrl: (cfg.baseUrls[cfg.provider] ?? option.defaultBaseUrl).trim(),
     apiKey: cfg.apiKey.trim(),
+    hasServerKey: aiProviderHasServerKey(cfg.provider),
     model: ((cfg.useCustomModel ? cfg.customModel.trim() : "") || cfg.model).trim(),
     temperature: cfg.temperature,
     maxTokens: cfg.maxTokens,
