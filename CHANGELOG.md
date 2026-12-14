@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.22.0 - Unreleased
+## v1.22.0 - 2026-12-14
 
 ### Advisor and Claude Code see your whole economy
 
@@ -37,8 +37,48 @@ CCP daily and installs a newer build in the background without a restart.
 A failed download never touches the working copy. The status bar's SDE
 tooltip shows the build and last check; click it to check now.
 
+### Security
+
+- **Creating a Claude Code token now needs an EVE sign-in.** Clicking
+  create opens the EVE login. The token is only made if you sign in with a
+  character already linked to this install; the dialog picks it up when you
+  are done.
+- **Station AI API keys are stored on the server, encrypted,** instead of in
+  the browser. Existing keys move over by themselves the next time the
+  Station AI or Advisor panel opens.
+- A local AI provider (Ollama, LM Studio) whose name resolves to a public
+  address is now refused before any connection is made.
+
+### Industry
+
+- Five decryptors had the wrong item IDs, so Analyze priced and listed the
+  wrong one. Fixed.
+- The Profitable Blueprints scanner prices decryptors from the live market
+  instead of a fixed estimate.
+- BPO cost is left out of batch cost.
+
+### Reliability and speed
+
+- Wallet journals sync for every signed-in character every 6 hours, not
+  only the first install user at startup.
+- Many requests for the same market data share one ESI fetch, and one
+  caller giving up no longer fails it for the others.
+- A crash in one tab shows an error in that tab instead of blanking the
+  app.
+- Station Trading no longer re-renders the whole tab every second, and
+  Stop now cancels an operator-mode scan.
+- Station AI replies stream more smoothly.
+
 ### Fixes
 
+- CSV exports quote every cell properly, and cells that a spreadsheet would
+  run as a formula are made safe.
+- Dragged column order in scan results is remembered, and the stale-cache
+  badge appears when the cache expires.
+- Rows with missing values sort last instead of scrambling the order.
+- Switching FW campaigns quickly no longer shows the wrong campaign; a
+  partly failed "record lots" reloads to show what was saved.
+- When the server says you are signed out, the page notices.
 - Orders and holdings of items newer than the SDE showed a blank name or
   "Type #id". They are now named through ESI, the same way on character
   and corp orders.
