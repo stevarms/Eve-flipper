@@ -632,6 +632,12 @@ func (s *Server) isDesktopFlavor() bool {
 }
 
 func (s *Server) isHostedDeployment() bool {
+	return HostedDeploymentFromEnv()
+}
+
+// HostedDeploymentFromEnv reports whether this is a hosted (one user per
+// person) deployment, for startup code that runs before the Server exists.
+func HostedDeploymentFromEnv() bool {
 	return envFlagEnabled("EVEFLIPPER_HOSTED")
 }
 

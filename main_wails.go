@@ -150,6 +150,14 @@ func startBackend(host string, preferredPort int) (*backendRuntime, error) {
 	sessions := auth.NewSessionStore(database.SqlDB())
 	database.SetPrivacyCodec(sessions.Vault())
 
+	// Move data saved under stray browser user IDs to the user with the
+	// logins, before anything else reads or writes it. See db/user_merge.go.
+	if report, err := database.MergeStrayUsers(db.UserMergeOptions{Hosted: api.HostedDeploymentFromEnv()}); err != nil {
+		logger.Error("DB", fmt.Sprintf("Stray user merge failed, nothing changed: %v", err))
+	} else if report.Applied {
+		logger.Success("DB", "Merged "+report.Summary()+"; backup at "+report.Backup)
+	}
+
 	// startup so large existing databases do not block the desktop UI.
 	database.MigrateFromJSON()
 	database.CleanupStartupCachesAsync(30 * time.Second)

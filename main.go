@@ -136,6 +136,14 @@ func main() {
 	sessions := auth.NewSessionStore(database.SqlDB())
 	database.SetPrivacyCodec(sessions.Vault())
 
+	// Move data saved under stray browser user IDs to the user with the
+	// logins, before anything else reads or writes it. See db/user_merge.go.
+	if report, err := database.MergeStrayUsers(db.UserMergeOptions{Hosted: api.HostedDeploymentFromEnv()}); err != nil {
+		logger.Error("DB", fmt.Sprintf("Stray user merge failed, nothing changed: %v", err))
+	} else if report.Applied {
+		logger.Success("DB", "Merged "+report.Summary()+"; backup at "+report.Backup)
+	}
+
 	// Migrate config.json → SQLite (if exists)
 	database.MigrateFromJSON()
 
