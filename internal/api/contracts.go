@@ -67,10 +67,10 @@ func (s *Server) handleGetContractItems(w http.ResponseWriter, r *http.Request) 
 
 	// Prefer scanner-level contract-items cache to avoid repeated ESI calls.
 	var items []esi.ContractItem
-	if s.scanner != nil && s.scanner.ContractItemsCache != nil {
+	if s.scanner.Load() != nil && s.scanner.Load().ContractItemsCache != nil {
 		batch := s.esi.FetchContractItemsBatch(
 			[]int32{int32(contractID)},
-			s.scanner.ContractItemsCache,
+			s.scanner.Load().ContractItemsCache,
 			func(done, total int) {},
 		)
 		if cached, ok := batch[int32(contractID)]; ok {
@@ -114,15 +114,15 @@ func (s *Server) handleGetContractItems(w http.ResponseWriter, r *http.Request) 
 		isShip := false
 		isRig := false
 		isContraband := false
-		if s.sdeData != nil {
-			if t, ok := s.sdeData.Types[item.TypeID]; ok {
+		if s.sdeData.Load() != nil {
+			if t, ok := s.sdeData.Load().Types[item.TypeID]; ok {
 				typeNameSDE = t.Name
 				groupID = t.GroupID
 				categoryID = t.CategoryID
 				isShip = t.CategoryID == 6
 				isRig = t.IsRig
 				isContraband = t.IsContraband
-				if g, ok := s.sdeData.Groups[t.GroupID]; ok {
+				if g, ok := s.sdeData.Load().Groups[t.GroupID]; ok {
 					groupName = g.Name
 					isRig = g.IsRig
 				}

@@ -44,6 +44,13 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run build
 
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: pnpm run test
+
+      - name: Go vet
+        run: go vet ./...
+
       - name: Go unit tests
         run: go test ./...
 

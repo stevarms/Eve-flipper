@@ -144,6 +144,12 @@ func startBackend(host string, preferredPort int) (*backendRuntime, error) {
 	}
 
 	// Migrate config.json -> SQLite (if exists). Cache cleanup runs after
+	// The privacy codec must be attached before anything reads stored
+	// config: encrypted values (alert tokens, webhooks) read without it
+	// come back as their ciphertext.
+	sessions := auth.NewSessionStore(database.SqlDB())
+	database.SetPrivacyCodec(sessions.Vault())
+
 	// startup so large existing databases do not block the desktop UI.
 	database.MigrateFromJSON()
 	database.CleanupStartupCachesAsync(30 * time.Second)
@@ -189,8 +195,6 @@ func startBackend(host string, preferredPort int) (*backendRuntime, error) {
 	} else {
 		logger.Info("SSO", "EVE SSO not configured (missing ESI_CLIENT_ID / ESI_CLIENT_SECRET)")
 	}
-	sessions := auth.NewSessionStore(database.SqlDB())
-	database.SetPrivacyCodec(sessions.Vault())
 
 	srv := api.NewServer(cfg, esiClient, database, ssoConfig, sessions)
 	srv.SetAppVersion(version)

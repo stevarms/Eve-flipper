@@ -717,34 +717,11 @@ func (s *Scanner) ScanStationTrades(params StationTradeParams, progress func(str
 		progress(fmt.Sprintf("Capped to %d items for enrichment (%d excluded by proxy rank)", MaxUnlimitedResults, excluded))
 	}
 
-	// Initial expected fill prices from execution plan — per-unit signal.
-	// Final daily executable PnL is recalculated after history enrichment using
-	// stationExecutionDesiredQty(dailyShare, ...).
-	for i := range results {
-		r := &results[i]
-		key := stationTypeKey{r.StationID, r.TypeID}
-		if g, ok := orderGroups[key]; ok {
-			qty := stationExecutionDesiredQty(0, r.BuyVolume, r.SellVolume)
-			if qty > 0 {
-				planBuy := ComputeExecutionPlan(g.sellOrders, qty, true)
-				planSell := ComputeExecutionPlan(g.buyOrders, qty, false)
-				r.ExpectedBuyPrice = planBuy.ExpectedPrice
-				r.ExpectedSellPrice = planSell.ExpectedPrice
-				r.SlippageBuyPct = planBuy.SlippagePercent
-				r.SlippageSellPct = planSell.SlippagePercent
-				if r.ExpectedBuyPrice > 0 && r.ExpectedSellPrice > 0 {
-					// Account for configured buy/sell-side fees.
-					effectiveBuy := r.ExpectedBuyPrice * buyCostMult
-					effectiveSell := r.ExpectedSellPrice * sellRevenueMult
-					r.ExpectedProfit = effectiveSell - effectiveBuy // per unit, net of fees
-					if effectiveBuy > 0 {
-						// NowROI is execution-aware current ROI from live depth.
-						r.NowROI = sanitizeFloat((r.ExpectedProfit / effectiveBuy) * 100)
-					}
-				}
-			}
-		}
-	}
+	// No taker execution simulation here. At one station every ask is above
+	// every bid (crossed books are skipped above), so buying from the asks and
+	// selling into the bids always loses: the simulation could never find a
+	// profitable quantity. Station trading is market making; its realizable
+	// profit comes from the maker model in enrichStationWithHistory.
 
 	// Fill station names (prefetch NPC stations and player structures separately)
 	if len(results) > 0 {
@@ -1013,15 +990,6 @@ func (s *Scanner) enrichStationWithHistory(results []StationTrade, regionID int3
 		avgPeriod = 90
 	}
 	ctsWeights := CTSWeightsForProfile(params.CTSProfile)
-	buyCostMult, sellRevenueMult := tradeFeeMultipliers(tradeFeeInputs{
-		SplitTradeFees:       params.SplitTradeFees,
-		BrokerFeePercent:     params.BrokerFee,
-		SalesTaxPercent:      params.SalesTaxPercent,
-		BuyBrokerFeePercent:  params.BuyBrokerFeePercent,
-		SellBrokerFeePercent: params.SellBrokerFeePercent,
-		BuySalesTaxPercent:   params.BuySalesTaxPercent,
-		SellSalesTaxPercent:  params.SellSalesTaxPercent,
-	})
 
 	// Deduplicate history fetches by typeID (all results share the same regionID).
 	// This prevents N+1 / thundering-herd when multiple station+type rows map
@@ -1125,46 +1093,6 @@ func (s *Scanner) enrichStationWithHistory(results []StationTrade, regionID int3
 		results[idx].RealizableDailyProfit = baselineDailyProfit
 		results[idx].DailyProfit = baselineDailyProfit
 		// TotalProfit will be set at the end of the loop as full book spread profit.
-
-		// Recompute execution-aware daily profit with an economically relevant qty.
-		// This fixes fixed-qty distortion from early pre-history enrichment.
-		execKey := stationTypeKey{results[idx].StationID, results[idx].TypeID}
-		if g, ok := orderGroups[execKey]; ok {
-			desiredQty := stationExecutionDesiredQtyFromDailyShare(dailyShare, results[idx].BuyVolume, results[idx].SellVolume)
-			if desiredQty > 0 {
-				safeQty, planBuy, planSell, expectedProfit := findSafeExecutionQuantity(
-					g.sellOrders, // asks we buy from
-					g.buyOrders,  // bids we sell into
-					desiredQty,
-					buyCostMult,
-					sellRevenueMult,
-				)
-				results[idx].CanFill = safeQty >= desiredQty && safeQty > 0
-				if safeQty > 0 {
-					results[idx].FilledQty = safeQty
-					results[idx].ExpectedBuyPrice = planBuy.ExpectedPrice
-					results[idx].ExpectedSellPrice = planSell.ExpectedPrice
-					results[idx].SlippageBuyPct = planBuy.SlippagePercent
-					results[idx].SlippageSellPct = planSell.SlippagePercent
-					realizable := sanitizeFloat(expectedProfit)
-					results[idx].RealProfit = realizable
-					results[idx].ExpectedProfit = sanitizeFloat(expectedProfit / float64(safeQty))
-					effectiveBuyPerUnit := planBuy.ExpectedPrice * buyCostMult
-					if effectiveBuyPerUnit > 0 {
-						results[idx].RealMarginPercent = sanitizeFloat(
-							(results[idx].ExpectedProfit / effectiveBuyPerUnit) * 100,
-						)
-					}
-					if realizable > 0 {
-						results[idx].RealizableDailyProfit = realizable
-						results[idx].HasExecutionEvidence = true
-						if results[idx].RealMarginPercent != 0 {
-							results[idx].NowROI = results[idx].RealMarginPercent
-						}
-					}
-				}
-			}
-		}
 
 		// Calculate VWAP (30 days)
 		results[idx].VWAP = sanitizeFloat(CalcVWAP(hd.entries, stationVWAPWindowDays))

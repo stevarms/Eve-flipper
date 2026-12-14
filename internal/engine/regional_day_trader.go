@@ -485,7 +485,7 @@ func (s *Scanner) BuildRegionalDayTrader(
 		if params.MaxInvestment > 0 {
 			effectiveUnitCost := sourceAvgPrice * buyCostMult
 			if effectiveUnitCost > 0 {
-				maxByCapital := int32(params.MaxInvestment / effectiveUnitCost)
+				maxByCapital := floatToInt32(params.MaxInvestment / effectiveUnitCost)
 				if maxByCapital <= 0 {
 					if !params.RegionalDiagnosticMode {
 						continue

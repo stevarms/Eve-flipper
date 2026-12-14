@@ -96,7 +96,7 @@ func (s *Server) aggregateOwnedBlueprints(
 	stats.CharactersSelected = len(selectedSessions)
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Industry == nil {
 		return nil, nil, stats, fmt.Errorf("industry data not ready")
@@ -1428,7 +1428,7 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		// Look up blueprint names from the SDE so the response rows are
 		// labelled the same as the original scan.
 		s.mu.RLock()
-		preFetchSDE := s.sdeData
+		preFetchSDE := s.sdeData.Load()
 		s.mu.RUnlock()
 		// Dedupe reuse groups by (blueprintTypeID, IsBPO) — a single source
 		// BP can produce multiple output rows (1 T1 mfg + N T2 invention
@@ -1496,7 +1496,7 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 	// when the BPO/BPC filter is "bpc" (unowned BPCs would need invention).
 	if req.IncludeUnowned && !req.SkipBlueprintFetch && bpFilter != "bpc" {
 		s.mu.RLock()
-		unownedSDE := s.sdeData
+		unownedSDE := s.sdeData.Load()
 		s.mu.RUnlock()
 		unownedGroups := synthesizeUnownedGroups(
 			unownedSDE, groups,
@@ -1513,8 +1513,8 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 	// drop ones without a manufacturing activity (e.g. invention-only BPCs)
 	// and report the count cleanly.
 	s.mu.RLock()
-	sdeData := s.sdeData
-	analyzer := s.industryAnalyzer
+	sdeData := s.sdeData.Load()
+	analyzer := s.industryAnalyzer.Load()
 	systemID := int32(0)
 	if req.BuildSystemName != "" {
 		systemID = sdeData.SystemByName[strings.ToLower(req.BuildSystemName)]
@@ -2036,7 +2036,13 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 						// applies to bestAsk-based revenue, via the canonical
 						// additive fees.go formula (audit P1.3) so this and
 						// result.Profit live on identical scale.
-						netUnitRevenue := row.RegionalAvgPrice30d * baseParams.SellRevenueMultiplier()
+						// Selling into buy orders is a taker trade: sales tax
+						// but no broker fee, as the analyzer's own instant path.
+						revenueMult := baseParams.SellRevenueMultiplier()
+						if baseParams.RevenueModel == "sell_to_buy" {
+							revenueMult = baseParams.InstantSellTaxOnlyMultiplier()
+						}
+						netUnitRevenue := row.RegionalAvgPrice30d * revenueMult
 						profitPerUnitRealistic = netUnitRevenue - costPerUnit
 					} else {
 						profitPerUnitRealistic = result.Profit / float64(totalQty)

@@ -864,7 +864,7 @@ func (s *Scanner) calculateResults(
 
 				// MaxInvestment filter
 				if params.MaxInvestment > 0 {
-					maxAfford := int32(params.MaxInvestment / effectiveBuyPrice)
+					maxAfford := floatToInt32(params.MaxInvestment / effectiveBuyPrice)
 					if maxAfford <= 0 {
 						continue
 					}

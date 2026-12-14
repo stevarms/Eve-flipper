@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -23,6 +24,10 @@ type Session struct {
 type SessionStore struct {
 	db    *sql.DB
 	vault *TokenVault
+	// refreshLocks holds one *sync.Mutex per "userID|characterID", so
+	// concurrent requests for an expired character refresh it once and the
+	// rest reuse the result instead of each spending the refresh token.
+	refreshLocks sync.Map
 }
 
 const defaultUserID = "default"
@@ -522,11 +527,30 @@ func (s *SessionStore) ensureValidTokenForSession(userID string, sess *Session, 
 		return "", fmt.Errorf("sso not configured")
 	}
 
-	// Refresh the token
+	lockAny, _ := s.refreshLocks.LoadOrStore(fmt.Sprintf("%s|%d", userID, sess.CharacterID), &sync.Mutex{})
+	lock := lockAny.(*sync.Mutex)
+	lock.Lock()
+	defer lock.Unlock()
+
+	// Another request may have refreshed while this one waited: use the
+	// stored token if it is now fresh, and its refresh token if not.
+	if stored := s.GetByCharacterIDForUser(userID, sess.CharacterID); stored != nil {
+		if time.Now().Before(stored.ExpiresAt.Add(-60 * time.Second)) {
+			*sess = *stored
+			return stored.AccessToken, nil
+		}
+		sess.RefreshToken = stored.RefreshToken
+	}
+
 	log.Printf("[AUTH] Refreshing token for %s", sess.CharacterName)
 	tok, err := sso.RefreshToken(sess.RefreshToken)
 	if err != nil {
-		_ = s.DeleteByCharacterIDForUser(userID, sess.CharacterID)
+		// Only a refresh token EVE SSO says is dead ends the session. A
+		// timeout or a 5xx from login.eveonline.com must not log the
+		// character out; the next request tries again.
+		if isRevokedRefreshError(err) {
+			_ = s.DeleteByCharacterIDForUser(userID, sess.CharacterID)
+		}
 		return "", fmt.Errorf("refresh failed: %w", err)
 	}
 

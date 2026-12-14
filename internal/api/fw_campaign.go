@@ -703,7 +703,7 @@ func (s *Server) fwOwnerName(userID, kind string, ownerID int64) string {
 // is what everything downstream matches on.
 func (s *Server) typeNameForID(typeID int32) string {
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		return ""

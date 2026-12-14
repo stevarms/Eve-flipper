@@ -253,8 +253,8 @@ func (s *Server) computeNetWorth(userID string, excluded []int64) (netWorthDetai
 	}
 
 	cache := esi.NewIndustryCache()
-	if s.industryAnalyzer != nil && s.industryAnalyzer.IndustryCache != nil {
-		cache = s.industryAnalyzer.IndustryCache
+	if s.industryAnalyzer.Load() != nil && s.industryAnalyzer.Load().IndustryCache != nil {
+		cache = s.industryAnalyzer.Load().IndustryCache
 	}
 	average, err := s.esi.GetAllAveragePrices(cache)
 	if err != nil {
@@ -267,7 +267,7 @@ func (s *Server) computeNetWorth(userID string, excluded []int64) (netWorthDetai
 	}
 	typeNames := map[int32]string{}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		for _, in := range inputs {

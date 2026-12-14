@@ -194,6 +194,7 @@ func (s *Server) handleAuthTodayRefresh(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	defer em.Done()
 
 	plan, err := s.buildTodayPlan(r.Context(), userID, characterID, allScope, parseCharacterIDsFilter(r), em.Progress)
 	if err != nil {
@@ -394,15 +395,15 @@ func (s *Server) todayCharacterState(
 	var wallet float64
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	// Adjusted prices value the finished product. Same source the PI
 	// summariser uses, so a built item and an extracted one are priced by
 	// one method.
 	priceByType := map[int32]float64{}
-	if s.esi != nil && s.industryAnalyzer != nil && s.industryAnalyzer.IndustryCache != nil {
-		if prices, err := s.esi.GetAllAdjustedPrices(s.industryAnalyzer.IndustryCache); err == nil {
+	if s.esi != nil && s.industryAnalyzer.Load() != nil && s.industryAnalyzer.Load().IndustryCache != nil {
+		if prices, err := s.esi.GetAllAdjustedPrices(s.industryAnalyzer.Load().IndustryCache); err == nil {
 			priceByType = prices
 		}
 	}

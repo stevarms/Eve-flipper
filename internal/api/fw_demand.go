@@ -112,10 +112,10 @@ func (s *Server) fwMilitiaDemand(
 		}
 	}
 
-	if s.demandAnalyzer == nil {
+	if s.demandAnalyzer.Load() == nil {
 		return nil, fmt.Errorf("no killmail analyzer is configured, so demand could not be measured")
 	}
-	profile, err := s.demandAnalyzer.AnalyzeMilitiaDemand(ctx, factionID, warzone, windowSeconds, sdeData)
+	profile, err := s.demandAnalyzer.Load().AnalyzeMilitiaDemand(ctx, factionID, warzone, windowSeconds, sdeData)
 	if err != nil {
 		return nil, err
 	}

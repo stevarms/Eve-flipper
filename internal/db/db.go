@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -55,13 +56,36 @@ func (d *DB) Close() error {
 	return d.sql.Close()
 }
 
+// migrationExec runs one migration statement batch in a transaction. A
+// multi-statement Exec otherwise commits statement by statement, so a crash
+// or error halfway through a table rebuild leaves it half done. The schema
+// version stamp rides in the same batch, so it commits with the change it
+// records or not at all.
+func (d *DB) migrationExec(query string, args ...any) (sql.Result, error) {
+	tx, err := d.sql.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	return res, tx.Commit()
+}
+
 func (d *DB) migrate() error {
 	version := 0
-	// Try to read current version
-	d.sql.QueryRow("SELECT version FROM schema_version ORDER BY version DESC LIMIT 1").Scan(&version)
+	// A missing table means a new database (version 0). Any other error is
+	// returned: treating a transient read failure as version 0 would re-run
+	// every migration, including the ones that rebuild tables.
+	if err := d.sql.QueryRow("SELECT version FROM schema_version ORDER BY version DESC LIMIT 1").Scan(&version); err != nil &&
+		!errors.Is(err, sql.ErrNoRows) && !strings.Contains(err.Error(), "no such table") {
+		return fmt.Errorf("read schema version: %w", err)
+	}
 
 	if version < 1 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY);
 
 			CREATE TABLE IF NOT EXISTS config (
@@ -156,7 +180,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 2 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS market_history (
 				region_id   INTEGER NOT NULL,
 				type_id     INTEGER NOT NULL,
@@ -185,7 +209,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 3 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS auth_session (
 				id              INTEGER PRIMARY KEY DEFAULT 1,
 				character_id    INTEGER NOT NULL,
@@ -204,7 +228,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 4 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			ALTER TABLE scan_history ADD COLUMN params_json TEXT DEFAULT '{}';
 			ALTER TABLE scan_history ADD COLUMN total_profit REAL DEFAULT 0;
 			ALTER TABLE scan_history ADD COLUMN duration_ms INTEGER DEFAULT 0;
@@ -243,7 +267,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 5 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS demand_region_cache (
 				region_id      INTEGER PRIMARY KEY,
 				region_name    TEXT NOT NULL,
@@ -283,7 +307,7 @@ func (d *DB) migrate() error {
 
 	// v6: ensure station_results exists (v4 may have failed after ALTER TABLE if columns already existed)
 	if version < 6 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS station_results (
 				id           INTEGER PRIMARY KEY AUTOINCREMENT,
 				scan_id      INTEGER NOT NULL REFERENCES scan_history(id),
@@ -317,7 +341,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 7 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS demand_fitting_cache (
 				region_id        INTEGER NOT NULL,
 				type_id          INTEGER NOT NULL,
@@ -344,7 +368,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 8 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS demand_history (
 				region_id      INTEGER NOT NULL,
 				snapshot_at    TEXT NOT NULL,
@@ -365,7 +389,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 10 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS route_results (
 				id               INTEGER PRIMARY KEY AUTOINCREMENT,
 				scan_id          INTEGER NOT NULL REFERENCES scan_history(id),
@@ -419,7 +443,7 @@ func (d *DB) migrate() error {
 				return fmt.Errorf("migration v11 add station_results.%s: %w", c.name, err)
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (11);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (11);`); err != nil {
 			return fmt.Errorf("migration v11: %w", err)
 		}
 		logger.Info("DB", "Applied migration v11 (station_results execution fields)")
@@ -442,7 +466,7 @@ func (d *DB) migrate() error {
 				return fmt.Errorf("migration v12 add contract_results.%s: %w", c.name, err)
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (12);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (12);`); err != nil {
 			return fmt.Errorf("migration v12: %w", err)
 		}
 		logger.Info("DB", "Applied migration v12 (contract_results long-horizon fields)")
@@ -463,7 +487,7 @@ func (d *DB) migrate() error {
 			}
 		}
 		// Backfill legacy threshold into the new alert model.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			UPDATE watchlist
 			   SET alert_enabled = CASE WHEN alert_min_margin > 0 THEN 1 ELSE 0 END,
 			       alert_metric = 'margin_percent',
@@ -472,14 +496,14 @@ func (d *DB) migrate() error {
 		`); err != nil {
 			return fmt.Errorf("migration v13 backfill watchlist alerts: %w", err)
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (13);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (13);`); err != nil {
 			return fmt.Errorf("migration v13: %w", err)
 		}
 		logger.Info("DB", "Applied migration v13 (watchlist alert model)")
 	}
 
 	if version < 14 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS alert_history (
 				id                  INTEGER PRIMARY KEY AUTOINCREMENT,
 				watchlist_type_id   INTEGER NOT NULL,
@@ -507,7 +531,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 15 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS auth_session_new (
 				character_id    INTEGER PRIMARY KEY,
 				character_name  TEXT NOT NULL,
@@ -554,7 +578,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 16 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS config_new (
 				user_id TEXT NOT NULL,
 				key     TEXT NOT NULL,
@@ -716,7 +740,7 @@ func (d *DB) migrate() error {
 			}
 		}
 
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (17);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (17);`); err != nil {
 			return fmt.Errorf("migration v17: %w", err)
 		}
 		logger.Info("DB", "Applied migration v17 (scan history liquidity + execution fields)")
@@ -759,7 +783,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (18);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (18);`); err != nil {
 			return fmt.Errorf("migration v18: %w", err)
 		}
 		logger.Info("DB", "Applied migration v18 (station_results full metric persistence)")
@@ -784,7 +808,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (19);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (19);`); err != nil {
 			return fmt.Errorf("migration v19: %w", err)
 		}
 		logger.Info("DB", "Applied migration v19 (contract system/region persistence)")
@@ -811,7 +835,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (20);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (20);`); err != nil {
 			return fmt.Errorf("migration v20: %w", err)
 		}
 		logger.Info("DB", "Applied migration v20 (flip_results L1 price/qty fields)")
@@ -837,7 +861,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (21);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (21);`); err != nil {
 			return fmt.Errorf("migration v21: %w", err)
 		}
 		logger.Info("DB", "Applied migration v21 (contract liquidation destination persistence)")
@@ -862,7 +886,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (22);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (22);`); err != nil {
 			return fmt.Errorf("migration v22: %w", err)
 		}
 		logger.Info("DB", "Applied migration v22 (station_results system/region persistence)")
@@ -887,14 +911,14 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (23);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (23);`); err != nil {
 			return fmt.Errorf("migration v23: %w", err)
 		}
 		logger.Info("DB", "Applied migration v23 (station_results daily volume/item volume split)")
 	}
 
 	if version < 24 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS user_trade_state (
 				user_id        TEXT NOT NULL,
 				tab            TEXT NOT NULL,
@@ -917,7 +941,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 25 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS industry_projects (
 				id          INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id     TEXT NOT NULL,
@@ -1200,7 +1224,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 27 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS regional_day_results (
 				id       INTEGER PRIMARY KEY AUTOINCREMENT,
 				scan_id  INTEGER NOT NULL REFERENCES scan_history(id) ON DELETE CASCADE,
@@ -1272,14 +1296,14 @@ func (d *DB) migrate() error {
 			}
 		}
 
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (28);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (28);`); err != nil {
 			return fmt.Errorf("migration v28: %w", err)
 		}
 		logger.Info("DB", "Applied migration v28 (liquidity, backtest, hauling risk fields)")
 	}
 
 	if version < 29 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS paper_trades (
 				id                  INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id             TEXT NOT NULL,
@@ -1324,7 +1348,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 30 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS orderbook_snapshots (
 				id                    INTEGER PRIMARY KEY AUTOINCREMENT,
 				source                TEXT NOT NULL DEFAULT 'region',
@@ -1400,7 +1424,7 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (31);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (31);`); err != nil {
 			return fmt.Errorf("migration v31: %w", err)
 		}
 		logger.Info("DB", "Applied migration v31 (route execution timing fields)")
@@ -1430,14 +1454,14 @@ func (d *DB) migrate() error {
 				}
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (32);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (32);`); err != nil {
 			return fmt.Errorf("migration v32: %w", err)
 		}
 		logger.Info("DB", "Applied migration v32 (route courier collateral fields)")
 	}
 
 	if version < 33 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS achievements (
 				user_id        TEXT NOT NULL,
 				achievement_id TEXT NOT NULL,
@@ -1459,7 +1483,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 34 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS wallet_transactions_archive (
 				user_id         TEXT NOT NULL,
 				character_id    INTEGER NOT NULL,
@@ -1534,7 +1558,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 35 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS orderbook_stats_cache (
 				limit_count     INTEGER PRIMARY KEY,
 				snapshot_count  INTEGER NOT NULL DEFAULT 0,
@@ -1552,7 +1576,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 36 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS cockpit_preferences (
 				user_id      TEXT PRIMARY KEY,
 				payload_json TEXT NOT NULL,
@@ -1568,7 +1592,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 37 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS cockpit_loadouts (
 				user_id      TEXT NOT NULL,
 				loadout_id   TEXT NOT NULL,
@@ -1596,7 +1620,7 @@ func (d *DB) migrate() error {
 	}
 
 	if version < 38 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS vault_state (
 				user_id              TEXT PRIMARY KEY,
 				mode                 TEXT NOT NULL,
@@ -1643,14 +1667,14 @@ func (d *DB) migrate() error {
 				return fmt.Errorf("migration v39 add %s.%s: %w", c.table, c.name, err)
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (39);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (39);`); err != nil {
 			return fmt.Errorf("migration v39: %w", err)
 		}
 		logger.Info("DB", "Applied migration v39 (private wallet balance and SP metrics)")
 	}
 
 	if version < 40 {
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS stockpiles (
 				id                    INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id               TEXT NOT NULL,
@@ -1691,7 +1715,7 @@ func (d *DB) migrate() error {
 		// the same FIFO pool at compute time.
 		// Industry jobs archive persists completed jobs (ESI only serves
 		// them for ~60d) so manufacturing P&L stays intact long-term.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS corp_wallet_transactions_archive (
 				user_id         TEXT NOT NULL,
 				corporation_id  INTEGER NOT NULL,
@@ -1779,7 +1803,6 @@ func (d *DB) migrate() error {
 			CREATE INDEX IF NOT EXISTS idx_industry_jobs_archive_activity
 				ON industry_jobs_archive(user_id, activity_id, completed_date DESC);
 
-			INSERT OR IGNORE INTO schema_version (version) VALUES (41);
 		`)
 		if err != nil {
 			return fmt.Errorf("migration v41: %w", err)
@@ -1789,6 +1812,9 @@ func (d *DB) migrate() error {
 		}
 		if err := d.ensureTableColumn("wallet_archive_sync", "industry_live_count", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 			return fmt.Errorf("migration v41 add wallet_archive_sync.industry_live_count: %w", err)
+		}
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (41)`); err != nil {
+			return fmt.Errorf("migration v41 stamp: %w", err)
 		}
 		logger.Info("DB", "Applied migration v41 (trade journal: corp wallet + industry job archive)")
 	}
@@ -1818,7 +1844,7 @@ func (d *DB) migrate() error {
 				return fmt.Errorf("migration v42 add industry_tasks.%s: %w", c.name, err)
 			}
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (42);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (42);`); err != nil {
 			return fmt.Errorf("migration v42: %w", err)
 		}
 		logger.Info("DB", "Applied migration v42 (industry task expected-value tracking)")
@@ -1835,7 +1861,7 @@ func (d *DB) migrate() error {
 		// several invention products, so the product and scan mode have to be
 		// part of the identity: starring Warrior II must not star Hobgoblin II
 		// off the same blueprint.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS industry_blueprint_favorites (
 				user_id           TEXT    NOT NULL,
 				blueprint_type_id INTEGER NOT NULL,
@@ -1866,7 +1892,7 @@ func (d *DB) migrate() error {
 		// These rows fill that gap and are kept separate from the derived
 		// ones: a manual entry never overwrites a real transaction, it just
 		// appears alongside it with source="manual".
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS manual_positions (
 				id           INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id      TEXT    NOT NULL,
@@ -1903,7 +1929,7 @@ func (d *DB) migrate() error {
 		// replaced the projection is gone. Reconciling those projections
 		// against realized journal outcomes is what lets Today be graded on
 		// its own record rather than on its own optimism.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS today_plan (
 				user_id      TEXT PRIMARY KEY,
 				generated_at TEXT NOT NULL,
@@ -1949,7 +1975,7 @@ func (d *DB) migrate() error {
 		// engine recomputing your holdings, and so it applies to derived and
 		// hand-entered rows alike. manual_positions.target_price predates this
 		// and only ever reached manual rows; nothing consumed it.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS holding_rules (
 				user_id           TEXT    NOT NULL,
 				type_id           INTEGER NOT NULL,
@@ -1983,7 +2009,7 @@ func (d *DB) migrate() error {
 		// ~250 bytes against ~32 KB of rows. Refreshed daily, because ESI's own
 		// history expires daily and a percentile does not move meaningfully
 		// inside one.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS price_percentile_cache (
 				region_id   INTEGER NOT NULL,
 				type_id     INTEGER NOT NULL,
@@ -2018,7 +2044,7 @@ func (d *DB) migrate() error {
 		//
 		// The old table is dropped rather than migrated: it is a cache, it was
 		// a day old, and it rebuilds on demand.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			DROP TABLE IF EXISTS price_percentile_cache;
 			CREATE TABLE IF NOT EXISTS market_derived_cache (
 				region_id    INTEGER NOT NULL,
@@ -2043,7 +2069,7 @@ func (d *DB) migrate() error {
 		// friends: nothing queries individual rows, both the tab and Today's
 		// roll-up want the same ranked payload, and a sweep is a single
 		// point-in-time verdict rather than a set of records to join against.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS accumulate_scan (
 				user_id      TEXT    NOT NULL,
 				region_id    INTEGER NOT NULL,
@@ -2078,7 +2104,7 @@ func (d *DB) migrate() error {
 		if err := d.ensureTableColumn("corp_wallet_archive_sync", "industry_live_count", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 			return fmt.Errorf("migration v50 add corp_wallet_archive_sync.industry_live_count: %w", err)
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (50);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (50);`); err != nil {
 			return fmt.Errorf("migration v50: %w", err)
 		}
 		logger.Info("DB", "Applied migration v50 (corp industry jobs + per-kind sync freshness)")
@@ -2098,7 +2124,7 @@ func (d *DB) migrate() error {
 		if err := d.ensureTableColumn("holding_rules", "patient_bid", "INTEGER NOT NULL DEFAULT 0"); err != nil {
 			return fmt.Errorf("migration v51 add holding_rules.patient_bid: %w", err)
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (51);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (51);`); err != nil {
 			return fmt.Errorf("migration v51: %w", err)
 		}
 		logger.Info("DB", "Applied migration v51 (holding rules: bid ceiling + patient bid)")
@@ -2125,7 +2151,7 @@ func (d *DB) migrate() error {
 		// can be scoped by it directly. A campaign_id belonging to another user
 		// then returns no rows, rather than relying on a join nobody forgets to
 		// write.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS fw_campaigns (
 				campaign_id            INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id                TEXT    NOT NULL,
@@ -2183,7 +2209,6 @@ func (d *DB) migrate() error {
 				payload_json TEXT NOT NULL
 			);
 
-			INSERT OR IGNORE INTO schema_version (version) VALUES (52);
 		`); err != nil {
 			return fmt.Errorf("migration v52 fw campaigns: %w", err)
 		}
@@ -2197,7 +2222,7 @@ func (d *DB) migrate() error {
 		// cache with no durable content, so the rebuild drops and recreates
 		// without copying a single row: one refresh repopulates it. Copying
 		// would mean inventing a scope for rows that never had one.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			DROP TABLE IF EXISTS demand_fitting_cache;
 			CREATE TABLE demand_fitting_cache (
 				scope_kind       TEXT    NOT NULL,
@@ -2221,6 +2246,9 @@ func (d *DB) migrate() error {
 				ON demand_fitting_cache(est_daily_demand DESC);
 		`); err != nil {
 			return fmt.Errorf("migration v52 rekey demand_fitting_cache: %w", err)
+		}
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (52)`); err != nil {
+			return fmt.Errorf("migration v52 stamp: %w", err)
 		}
 		logger.Info("DB", "Applied migration v52 (FW campaigns + lots + plan cache; scope-keyed fitting demand cache)")
 	}
@@ -2260,7 +2288,7 @@ func (d *DB) migrate() error {
 		// One row per scope rather than columns on the per-type table: these are
 		// facts about the sample, not about a type, and repeating a warning list
 		// across two thousand rows would store it two thousand times.
-		if _, err := d.sql.Exec(`
+		if _, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS demand_scope_coverage (
 				scope_kind       TEXT    NOT NULL,
 				scope_id         INTEGER NOT NULL,
@@ -2277,7 +2305,7 @@ func (d *DB) migrate() error {
 		`); err != nil {
 			return fmt.Errorf("migration v53 demand scope coverage: %w", err)
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (53);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (53);`); err != nil {
 			return fmt.Errorf("migration v53: %w", err)
 		}
 		logger.Info("DB", "Applied migration v53 (FW campaigns: long demand window + sizing window; demand scope coverage)")
@@ -2297,7 +2325,7 @@ func (d *DB) migrate() error {
 		if err := d.ensureTableColumn("fw_campaigns", "excluded_types_json", "TEXT NOT NULL DEFAULT ''"); err != nil {
 			return fmt.Errorf("migration v54 add fw_campaigns.excluded_types_json: %w", err)
 		}
-		if _, err := d.sql.Exec(`INSERT OR IGNORE INTO schema_version (version) VALUES (54);`); err != nil {
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (54);`); err != nil {
 			return fmt.Errorf("migration v54: %w", err)
 		}
 		logger.Info("DB", "Applied migration v54 (FW campaigns: per-item ship-always / never-ship overrides)")
@@ -2310,7 +2338,7 @@ func (d *DB) migrate() error {
 		// their own active choice today via separate localStorage keys, so
 		// the partial unique index needs tab in it, not just user_id like
 		// cockpit_loadouts'.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS saved_presets (
 				user_id      TEXT NOT NULL,
 				preset_id    TEXT NOT NULL,
@@ -2339,7 +2367,7 @@ func (d *DB) migrate() error {
 		// carried explicitly (sort_order) since a plain table has no order of
 		// its own, and there is exactly one implicit portfolio per user here
 		// -- not several named ones like stockpiles -- so no header table.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS pi_factory_entries (
 				user_id       TEXT NOT NULL,
 				client_id     TEXT NOT NULL,
@@ -2364,7 +2392,7 @@ func (d *DB) migrate() error {
 		// LP Store: the user's own price per run for selling a blueprint copy,
 		// replacing the contract-based estimate for that type. Keyed by type,
 		// not offer: two offers for the same blueprint sell the same copy.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS lp_bpc_price_overrides (
 				user_id       TEXT NOT NULL,
 				type_id       INTEGER NOT NULL,
@@ -2385,7 +2413,7 @@ func (d *DB) migrate() error {
 		// ISK/h sessions: the wallet balance and item counts recorded when a
 		// session starts, so income can be measured against them later. The
 		// baseline and final summary are private (wallet and inventory).
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS income_sessions (
 				id               INTEGER PRIMARY KEY AUTOINCREMENT,
 				user_id          TEXT NOT NULL,
@@ -2412,7 +2440,7 @@ func (d *DB) migrate() error {
 		// of that day wins) for the Home trend line, plus which corporations
 		// the user leaves out of the total. The total is a numeric aggregate
 		// and stays queryable; the per-holder detail is private.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS networth_snapshots (
 				user_id        TEXT NOT NULL,
 				snapshot_date  TEXT NOT NULL,
@@ -2437,7 +2465,7 @@ func (d *DB) migrate() error {
 	if version < 60 {
 		// Character groups: named sets of the user's characters (for example
 		// "Main trio"), stored as one JSON list per user.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS character_groups (
 				user_id     TEXT PRIMARY KEY,
 				groups_json TEXT NOT NULL DEFAULT '[]'
@@ -2455,7 +2483,7 @@ func (d *DB) migrate() error {
 		// Personal access tokens: let a local agent (Claude Code over MCP)
 		// read this user's data without the browser's session cookie. Only
 		// a SHA-256 of the token is stored; the token itself is shown once.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS access_tokens (
 				id           TEXT PRIMARY KEY,
 				user_id      TEXT NOT NULL,
@@ -2480,7 +2508,7 @@ func (d *DB) migrate() error {
 		// endpoint, so the only record of a player corp's LP wallet is what
 		// the user types. One row per (player corp, LP store corporation);
 		// names are kept so the row reads correctly without an ESI lookup.
-		_, err := d.sql.Exec(`
+		_, err := d.migrationExec(`
 			CREATE TABLE IF NOT EXISTS lp_corp_manual (
 				user_id               TEXT    NOT NULL,
 				holder_corporation_id INTEGER NOT NULL,
@@ -2498,6 +2526,34 @@ func (d *DB) migrate() error {
 			return fmt.Errorf("migration v62: %w", err)
 		}
 		logger.Info("DB", "Applied migration v62 (manual corp LP)")
+	}
+
+	if version < 63 {
+		// The retention sweeps delete by date alone, and none of these columns
+		// led an index, so every sweep scanned the whole table while holding
+		// the only connection.
+		// A database that came up through old migrations may lack a table;
+		// index only the ones that are there.
+		for _, ix := range []struct{ table, stmt string }{
+			{"market_history", `CREATE INDEX IF NOT EXISTS idx_market_history_date ON market_history(date)`},
+			{"market_history_meta", `CREATE INDEX IF NOT EXISTS idx_market_history_meta_updated ON market_history_meta(updated_at)`},
+			{"orderbook_snapshots", `CREATE INDEX IF NOT EXISTS idx_orderbook_snapshots_captured ON orderbook_snapshots(captured_at)`},
+		} {
+			var n int
+			if err := d.sql.QueryRow(`SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = ?`, ix.table).Scan(&n); err != nil {
+				return fmt.Errorf("migration v63: %w", err)
+			}
+			if n == 0 {
+				continue
+			}
+			if _, err := d.migrationExec(ix.stmt); err != nil {
+				return fmt.Errorf("migration v63: %w", err)
+			}
+		}
+		if _, err := d.migrationExec(`INSERT OR IGNORE INTO schema_version (version) VALUES (63)`); err != nil {
+			return fmt.Errorf("migration v63: %w", err)
+		}
+		logger.Info("DB", "Applied migration v63 (retention indexes)")
 	}
 
 	// Unnumbered on purpose — see industry_tracking.go.

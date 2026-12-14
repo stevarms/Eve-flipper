@@ -156,15 +156,15 @@ func (s *Server) sessionsForIncomeCharacters(userID string, ids []int64) ([]*aut
 
 func (s *Server) incomePrices() (map[int32]float64, error) {
 	cache := esi.NewIndustryCache()
-	if s.industryAnalyzer != nil && s.industryAnalyzer.IndustryCache != nil {
-		cache = s.industryAnalyzer.IndustryCache
+	if s.industryAnalyzer.Load() != nil && s.industryAnalyzer.Load().IndustryCache != nil {
+		cache = s.industryAnalyzer.Load().IndustryCache
 	}
 	return s.esi.GetAllAveragePrices(cache)
 }
 
 func (s *Server) incomeTypeNames(ids map[int32]int64, more map[int32]int64) map[int32]string {
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	names := map[int32]string{}
 	if sdeData == nil {

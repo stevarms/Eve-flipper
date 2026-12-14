@@ -366,7 +366,7 @@ func (s *Server) buildPositions(
 	prices, pricingFailed := s.fetchHubSellPrices(typeIDs)
 	listed, listedPrice, ordersFailed := s.fetchListedSellQuantities(userID, sessions, seen)
 	s.mu.RLock()
-	sdeForAssets := s.sdeData
+	sdeForAssets := s.sdeData.Load()
 	s.mu.RUnlock()
 	locations, assetsComplete := s.buildPositionLocations(userID, sessions, sdeForAssets, seen)
 
@@ -458,7 +458,7 @@ func (s *Server) buildPositions(
 // carry one already; manual rows only do if the client resolved the name.
 func (s *Server) fillPositionNames(rows []PositionRow) {
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		return
@@ -540,7 +540,7 @@ func (s *Server) handleAuthPositionSave(w http.ResponseWriter, r *http.Request) 
 	}
 	if body.TypeName == "" {
 		s.mu.RLock()
-		sdeData := s.sdeData
+		sdeData := s.sdeData.Load()
 		s.mu.RUnlock()
 		if sdeData != nil {
 			if t, ok := sdeData.Types[body.TypeID]; ok {

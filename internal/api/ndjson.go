@@ -63,6 +63,43 @@ type ndjsonEmitter struct {
 	f   http.Flusher
 	ctx context.Context
 	mu  sync.Mutex
+	// done is set by Done when the handler returns. Scan workers can still
+	// be running then; a write from one after ServeHTTP returns is invalid.
+	done bool
+}
+
+// newNdjsonEmitter wraps a response the handler has already set up for
+// streaming.
+func newNdjsonEmitter(w http.ResponseWriter, f http.Flusher, ctx context.Context) *ndjsonEmitter {
+	return &ndjsonEmitter{w: w, f: f, ctx: ctx}
+}
+
+// Done stops all further writes. Handlers defer it, so a progress callback
+// from a worker that outlives the request is dropped instead of writing to
+// a finished response.
+func (e *ndjsonEmitter) Done() {
+	if e == nil {
+		return
+	}
+	e.mu.Lock()
+	e.done = true
+	e.mu.Unlock()
+}
+
+// WriteLine writes one pre-marshaled NDJSON line under the same lock as
+// Emit. It ignores cancellation (the handler's own final error or result
+// line), but not Done.
+func (e *ndjsonEmitter) WriteLine(line []byte) {
+	if e == nil {
+		return
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.done {
+		return
+	}
+	fmt.Fprintf(e.w, "%s\n", line)
+	e.f.Flush()
 }
 
 // beginNdjson sets up the streaming headers and returns an emitter. When
@@ -104,7 +141,7 @@ func (e *ndjsonEmitter) Emit(payload any) {
 	// Re-check under the lock: a concurrent goroutine that saw the ctx
 	// error first could have already returned; belt-and-braces for the
 	// fan-out case.
-	if e.ctx != nil && e.ctx.Err() != nil {
+	if e.done || (e.ctx != nil && e.ctx.Err() != nil) {
 		return
 	}
 	fmt.Fprintf(e.w, "%s\n", line)

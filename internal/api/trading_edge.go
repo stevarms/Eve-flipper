@@ -578,14 +578,14 @@ func buildTradingEdgeRecommendation(typeID int32, groupName, station string, ite
 }
 
 func (s *Server) tradingEdgeCategoryLabel(trade db.PaperTrade) string {
-	if s.sdeData == nil {
+	if s.sdeData.Load() == nil {
 		return "Unknown category"
 	}
-	item, ok := s.sdeData.Types[trade.TypeID]
+	item, ok := s.sdeData.Load().Types[trade.TypeID]
 	if !ok || item == nil {
 		return "Unknown category"
 	}
-	if group, ok := s.sdeData.Groups[item.GroupID]; ok && group != nil && strings.TrimSpace(group.Name) != "" {
+	if group, ok := s.sdeData.Load().Groups[item.GroupID]; ok && group != nil && strings.TrimSpace(group.Name) != "" {
 		return group.Name
 	}
 	return "Group " + strconv.Itoa(int(item.GroupID))

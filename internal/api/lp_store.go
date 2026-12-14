@@ -268,9 +268,9 @@ func (s *Server) handleLPAnalyze(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
-	analyzer := s.industryAnalyzer
-	scanner := s.scanner
+	sdeData := s.sdeData.Load()
+	analyzer := s.industryAnalyzer.Load()
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || analyzer == nil {
 		writeError(w, http.StatusServiceUnavailable, "SDE not loaded yet")

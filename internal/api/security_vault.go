@@ -58,6 +58,12 @@ func (s *Server) handleSecurityVaultStatus(w http.ResponseWriter, r *http.Reques
 
 func (s *Server) handleSecurityVaultSetup(w http.ResponseWriter, r *http.Request) {
 	userID := userIDFromRequest(r)
+	if s.isHostedDeployment() {
+		// Hosted installs manage the vault; the status route already
+		// reports it unavailable, so its mutations are refused here too.
+		writeError(w, http.StatusForbidden, "security vault is managed by this deployment")
+		return
+	}
 	if s.sessions == nil || s.sessions.Vault() == nil {
 		writeError(w, http.StatusServiceUnavailable, "security vault unavailable")
 		return
@@ -65,6 +71,13 @@ func (s *Server) handleSecurityVaultSetup(w http.ResponseWriter, r *http.Request
 	var req vaultSetupRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid json")
+		return
+	}
+	// Setup replaces the data key, which leaves everything sealed with the old
+	// one unreadable: on a configured vault that is a reset, and reset has
+	// its own route with an explicit confirmation.
+	if status := s.sessions.Vault().StatusForUser(userID); status.Configured {
+		writeError(w, http.StatusConflict, "security vault is already configured; reset it first")
 		return
 	}
 	switch strings.ToLower(strings.TrimSpace(req.Mode)) {
@@ -88,6 +101,12 @@ func (s *Server) handleSecurityVaultSetup(w http.ResponseWriter, r *http.Request
 
 func (s *Server) handleSecurityVaultUnlock(w http.ResponseWriter, r *http.Request) {
 	userID := userIDFromRequest(r)
+	if s.isHostedDeployment() {
+		// Hosted installs manage the vault; the status route already
+		// reports it unavailable, so its mutations are refused here too.
+		writeError(w, http.StatusForbidden, "security vault is managed by this deployment")
+		return
+	}
 	if s.sessions == nil || s.sessions.Vault() == nil {
 		writeError(w, http.StatusServiceUnavailable, "security vault unavailable")
 		return
@@ -107,6 +126,12 @@ func (s *Server) handleSecurityVaultUnlock(w http.ResponseWriter, r *http.Reques
 
 func (s *Server) handleSecurityVaultLock(w http.ResponseWriter, r *http.Request) {
 	userID := userIDFromRequest(r)
+	if s.isHostedDeployment() {
+		// Hosted installs manage the vault; the status route already
+		// reports it unavailable, so its mutations are refused here too.
+		writeError(w, http.StatusForbidden, "security vault is managed by this deployment")
+		return
+	}
 	if s.sessions != nil && s.sessions.Vault() != nil {
 		s.sessions.Vault().LockForUser(userID)
 	}
@@ -116,6 +141,12 @@ func (s *Server) handleSecurityVaultLock(w http.ResponseWriter, r *http.Request)
 
 func (s *Server) handleSecurityVaultReset(w http.ResponseWriter, r *http.Request) {
 	userID := userIDFromRequest(r)
+	if s.isHostedDeployment() {
+		// Hosted installs manage the vault; the status route already
+		// reports it unavailable, so its mutations are refused here too.
+		writeError(w, http.StatusForbidden, "security vault is managed by this deployment")
+		return
+	}
 	if s.sessions == nil || s.sessions.Vault() == nil {
 		writeError(w, http.StatusServiceUnavailable, "security vault unavailable")
 		return

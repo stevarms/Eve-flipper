@@ -29,7 +29,7 @@ func (s *Server) enrichRouteHaulingRisk(
 	minSec float64,
 	progress func(string),
 ) []engine.RouteResult {
-	if len(routes) == 0 || s.ganker == nil {
+	if len(routes) == 0 || s.ganker.Load() == nil {
 		return routes
 	}
 
@@ -118,14 +118,14 @@ func (s *Server) systemIDByName(name string) int32 {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.sdeData == nil {
+	if s.sdeData.Load() == nil {
 		return 0
 	}
-	return s.sdeData.SystemByName[name]
+	return s.sdeData.Load().SystemByName[name]
 }
 
 func (s *Server) routeDangerSystems(from, to int32, minSec float64) []gankcheck.SystemDanger {
-	systems, err := s.ganker.CheckRoute(from, to, minSec)
+	systems, err := s.ganker.Load().CheckRoute(from, to, minSec)
 	if err != nil {
 		return nil
 	}

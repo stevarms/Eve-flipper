@@ -204,7 +204,7 @@ func (s *Server) handleHubAllocate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	// Resolve each requested station to a hub context. Skip unknowns instead of

@@ -257,7 +257,7 @@ func (s *Server) handleAuthIndustryProjectTracking(w http.ResponseWriter, r *htt
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	names := map[int64]string{}
 	for _, sess := range s.sessions.ListForUser(userID) {

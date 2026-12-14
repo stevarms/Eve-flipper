@@ -98,7 +98,7 @@ func (s *Server) handleAuthOrderDisposition(w http.ResponseWriter, r *http.Reque
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		writeError(w, 503, "SDE still loading")

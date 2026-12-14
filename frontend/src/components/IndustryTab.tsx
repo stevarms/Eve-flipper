@@ -2374,7 +2374,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     } finally {
       setAnalyzing(false);
     }
-  }, [analyzing, selectedItem, runs, activityMode, me, te, systemName, selectedStationId, facilityTax, structureBonus, brokerFee, salesTaxPercent, ownBlueprint, blueprintCost, blueprintIsBPO, sharedPrefs.decryptor, sharedPrefs.decryptorCost, sharedPrefs.skipReactions, buildMode, ownedBlueprints, t, onError, trackAchievementEvent]);
+  }, [analyzing, selectedItem, runs, activityMode, me, te, systemName, selectedStationId, facilityTax, structureBonus, brokerFee, salesTaxPercent, ownBlueprint, blueprintCost, blueprintIsBPO, sharedPrefs, buildMode, ownedBlueprints, t, onError, trackAchievementEvent]);
 
   // clearPlanPreview deleted — Plan preview state removed.
 

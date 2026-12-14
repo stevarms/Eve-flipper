@@ -50,6 +50,9 @@ func (d *DB) CleanupStartupCaches() {
 	}
 
 	d.CleanupOldHistory()
+	// Written for this sweep but never called before: without it every type a
+	// market-wide scan ever touched keeps a summary row forever.
+	d.CleanupMarketDerived()
 
 	orderbookDays := retentionDaysFromEnv("EVE_FLIPPER_ORDERBOOK_RETENTION_DAYS", DefaultOrderBookSnapshotRetentionDays)
 	if orderbookDays > 0 {

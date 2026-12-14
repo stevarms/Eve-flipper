@@ -30,12 +30,13 @@ func newRegionalHistoryBackfillServer(database *db.DB) *Server {
 	}
 	scanner := engine.NewScanner(sdeData, nil)
 	scanner.History = database
-	return &Server{
-		db:      database,
-		scanner: scanner,
-		sdeData: sdeData,
-		ready:   true,
+	srv := &Server{
+		db:    database,
+		ready: true,
 	}
+	srv.scanner.Store(scanner)
+	srv.sdeData.Store(sdeData)
+	return srv
 }
 
 func TestRebuildRegionalHistoryRows_FromLegacyRegionDayRecord(t *testing.T) {

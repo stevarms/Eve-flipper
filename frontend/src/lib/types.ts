@@ -1605,6 +1605,8 @@ export interface AppConfig {
    *  side is off, the same convention the client used when this lived in
    *  localStorage. */
   plex_alerts_enabled?: boolean;
+  /** Server refuses /api/auth/esi-token when set (BrowserEsiSetting). */
+  browser_esi_tokens_disabled?: boolean;
   plex_alert_below_price?: number;
   plex_alert_above_price?: number;
   plex_alert_on_ccp_sale?: boolean;

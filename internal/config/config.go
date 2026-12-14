@@ -96,11 +96,15 @@ type Config struct {
 	// PLEX alert thresholds (PlexAlerts.tsx). Below/Above are ISK prices;
 	// 0 means that side is off, the same convention the client already used
 	// when this lived in localStorage.
-	PlexAlertsEnabled       bool    `json:"plex_alerts_enabled"`
-	PlexAlertBelowPrice     float64 `json:"plex_alert_below_price"`
-	PlexAlertAbovePrice     float64 `json:"plex_alert_above_price"`
-	PlexAlertOnCCPSale      bool    `json:"plex_alert_on_ccp_sale"`
-	PlexAlertOnSignalChange bool    `json:"plex_alert_on_signal_change"`
+	PlexAlertsEnabled bool `json:"plex_alerts_enabled"`
+	// BrowserESITokensDisabled makes GET /api/auth/esi-token refuse, so an
+	// access token never reaches the browser; in-game buttons go through
+	// the server instead. Enforced server-side, not just in localStorage.
+	BrowserESITokensDisabled bool    `json:"browser_esi_tokens_disabled"`
+	PlexAlertBelowPrice      float64 `json:"plex_alert_below_price"`
+	PlexAlertAbovePrice      float64 `json:"plex_alert_above_price"`
+	PlexAlertOnCCPSale       bool    `json:"plex_alert_on_ccp_sale"`
+	PlexAlertOnSignalChange  bool    `json:"plex_alert_on_signal_change"`
 
 	// Station Trading's persisted working context (StationTrading.tsx).
 	// StationIgnoredCategories is a set, stored and sent as a plain slice.

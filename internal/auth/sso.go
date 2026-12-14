@@ -2,6 +2,7 @@ package auth
 
 import (
 	"crypto/rand"
+	"errors"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -92,9 +93,9 @@ func (c *SSOConfig) tokenRequest(data url.Values) (*TokenResponse, error) {
 	}
 	defer resp.Body.Close()
 
-	body, _ := io.ReadAll(resp.Body)
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("token request failed (%d): %s", resp.StatusCode, string(body))
+		return nil, &TokenError{StatusCode: resp.StatusCode, Body: string(body)}
 	}
 
 	var tok TokenResponse
@@ -102,6 +103,28 @@ func (c *SSOConfig) tokenRequest(data url.Values) (*TokenResponse, error) {
 		return nil, fmt.Errorf("parse token: %w", err)
 	}
 	return &tok, nil
+}
+
+// TokenError is a non-200 answer from the EVE SSO token endpoint.
+type TokenError struct {
+	StatusCode int
+	Body       string
+}
+
+func (e *TokenError) Error() string {
+	return fmt.Sprintf("token request failed (%d): %s", e.StatusCode, e.Body)
+}
+
+// isRevokedRefreshError reports whether EVE SSO rejected the refresh token
+// itself (400 invalid_grant: revoked, expired or unknown). Every other
+// failure -- network, timeout, 5xx, a misconfigured client -- is
+// temporary or not the session's fault.
+func isRevokedRefreshError(err error) bool {
+	var te *TokenError
+	if !errors.As(err, &te) {
+		return false
+	}
+	return te.StatusCode == http.StatusBadRequest && strings.Contains(te.Body, "invalid_grant")
 }
 
 // VerifyToken verifies an access token and returns character info.

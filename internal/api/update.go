@@ -15,6 +15,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -127,10 +128,28 @@ func (s *Server) handleUpdateSkipForSession(w http.ResponseWriter, r *http.Reque
 	})
 }
 
+// updateApplying is set while one apply runs; a second click is refused
+// rather than downloading and swapping the binary twice.
+var updateApplying atomic.Bool
+
+// maxUpdateDownloadBytes caps the release download. Release binaries are
+// tens of megabytes; the cap only stops a runaway response filling the disk.
+const maxUpdateDownloadBytes = 512 << 20
+
 func (s *Server) handleUpdateApply(w http.ResponseWriter, r *http.Request) {
 	if s.rejectHostedMaintenance(w, "auto-update") {
 		return
 	}
+	if !updateApplying.CompareAndSwap(false, true) {
+		writeError(w, http.StatusConflict, "an update is already being applied")
+		return
+	}
+	restarting := false
+	defer func() {
+		if !restarting {
+			updateApplying.Store(false)
+		}
+	}()
 	userID := userIDFromRequest(r)
 	resolved, err := s.resolveUpdate(r.Context())
 	if err != nil {
@@ -164,7 +183,15 @@ func (s *Server) handleUpdateApply(w http.ResponseWriter, r *http.Request) {
 	if tmpExt == "" && runtime.GOOS == "windows" {
 		tmpExt = ".exe"
 	}
-	tmpPath := filepath.Join(os.TempDir(), fmt.Sprintf("eve-flipper-update-%d%s", time.Now().UnixNano(), tmpExt))
+	// A fresh, exclusively created file: a predictable name in a shared temp
+	// directory could be pre-created (or symlinked) by another local user.
+	tmpFile, err := os.CreateTemp("", "eve-flipper-update-*"+tmpExt)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to create download file: "+err.Error())
+		return
+	}
+	tmpPath := tmpFile.Name()
+	tmpFile.Close()
 
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Minute)
 	defer cancel()
@@ -207,6 +234,7 @@ func (s *Server) handleUpdateApply(w http.ResponseWriter, r *http.Request) {
 		flusher.Flush()
 	}
 
+	restarting = true
 	go func() {
 		time.Sleep(1200 * time.Millisecond)
 		os.Exit(0)
@@ -409,14 +437,18 @@ func downloadFile(ctx context.Context, srcURL, dstPath string) error {
 		return fmt.Errorf("download http %d: %s", res.StatusCode, strings.TrimSpace(string(body)))
 	}
 
-	f, err := os.Create(dstPath)
+	f, err := os.OpenFile(dstPath, os.O_WRONLY|os.O_TRUNC, 0)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	if _, err := io.Copy(f, res.Body); err != nil {
+	n, err := io.Copy(f, io.LimitReader(res.Body, maxUpdateDownloadBytes+1))
+	if err != nil {
 		return err
+	}
+	if n > maxUpdateDownloadBytes {
+		return fmt.Errorf("download larger than %d MB", maxUpdateDownloadBytes>>20)
 	}
 	return nil
 }
@@ -499,28 +531,44 @@ func verifyDownloadedFileChecksum(ctx context.Context, filePath, assetName, chec
 func writeUpdaterScript(goos, srcPath, dstPath string) (string, error) {
 	switch goos {
 	case "windows":
-		path := filepath.Join(os.TempDir(), fmt.Sprintf("eve-flipper-updater-%d.cmd", time.Now().UnixNano()))
 		script := fmt.Sprintf(
 			"@echo off\r\nsetlocal\r\nset \"SRC=%s\"\r\nset \"DST=%s\"\r\nfor /L %%%%i in (1,1,180) do (\r\n  move /Y \"%%SRC%%\" \"%%DST%%\" >nul 2>nul\r\n  if not exist \"%%SRC%%\" goto launch\r\n  timeout /t 1 /nobreak >nul\r\n)\r\nexit /b 1\r\n:launch\r\nstart \"\" \"%%DST%%\"\r\ndel \"%%~f0\" >nul 2>nul\r\nexit /b 0\r\n",
 			escapeCmdValue(srcPath),
 			escapeCmdValue(dstPath),
 		)
-		if err := os.WriteFile(path, []byte(script), 0o600); err != nil {
-			return "", err
-		}
-		return path, nil
+		return writeNewTempFile("eve-flipper-updater-*.cmd", script, 0o600)
 	default:
-		path := filepath.Join(os.TempDir(), fmt.Sprintf("eve-flipper-updater-%d.sh", time.Now().UnixNano()))
 		script := fmt.Sprintf(
 			"#!/bin/sh\nSRC='%s'\nDST='%s'\ni=0\nwhile [ \"$i\" -lt 180 ]; do\n  if mv -f \"$SRC\" \"$DST\" 2>/dev/null; then\n    chmod +x \"$DST\" 2>/dev/null\n    nohup \"$DST\" >/dev/null 2>&1 &\n    rm -f -- \"$0\" >/dev/null 2>&1\n    exit 0\n  fi\n  i=$((i+1))\n  sleep 1\ndone\nexit 1\n",
 			escapeSingleQuotes(srcPath),
 			escapeSingleQuotes(dstPath),
 		)
-		if err := os.WriteFile(path, []byte(script), 0o700); err != nil {
-			return "", err
-		}
-		return path, nil
+		return writeNewTempFile("eve-flipper-updater-*.sh", script, 0o700)
 	}
+}
+
+// writeNewTempFile writes content to a newly created temp file (never an
+// existing path, so never through a planted symlink) and returns its path.
+func writeNewTempFile(pattern, content string, mode os.FileMode) (string, error) {
+	f, err := os.CreateTemp("", pattern)
+	if err != nil {
+		return "", err
+	}
+	path := f.Name()
+	if _, err := f.WriteString(content); err != nil {
+		f.Close()
+		os.Remove(path)
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(path)
+		return "", err
+	}
+	if err := os.Chmod(path, mode); err != nil {
+		os.Remove(path)
+		return "", err
+	}
+	return path, nil
 }
 
 func startUpdaterScript(goos, scriptPath string) error {

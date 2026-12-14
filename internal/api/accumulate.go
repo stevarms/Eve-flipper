@@ -146,6 +146,7 @@ func (s *Server) handleAccumulateScan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer em.Done()
 
 	result, err := s.runAccumulateScan(r, userID, req, em.Progress)
 	if err != nil {
@@ -163,7 +164,7 @@ func (s *Server) runAccumulateScan(
 	progress func(string),
 ) (engine.AccumulateResult, error) {
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	// --- Phase 1: who is on the market at all ---

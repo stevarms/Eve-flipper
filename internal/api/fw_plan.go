@@ -391,7 +391,7 @@ func (s *Server) handleFWCampaignPlanGenerate(w http.ResponseWriter, r *http.Req
 // comes last, because until a destination is chosen there is nothing to fetch.
 func (s *Server) buildFWPlan(ctx context.Context, userID string, campaign *db.FWCampaign) (*fwPlanPayload, error) {
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Universe == nil {
 		return nil, fmt.Errorf("the SDE is still loading; the staging ring is derived from the stargate graph, so this cannot be answered yet")
@@ -435,7 +435,7 @@ func (s *Server) buildFWPlan(ctx context.Context, userID string, campaign *db.FW
 	// short rate.
 	longWindow := fwNormalizeLongWindow(campaign.LongDemandWindowSeconds)
 	var demand, longDemand *zkillboard.MilitiaDemandProfile
-	if len(warzone) > 0 && s.demandAnalyzer != nil {
+	if len(warzone) > 0 && s.demandAnalyzer.Load() != nil {
 		demand, err = s.fwMilitiaDemand(ctx, campaign.MilitiaFactionID, warzone, fwDemandWindowSeconds, sdeData)
 		if err != nil {
 			plan.Warnings = append(plan.Warnings,
@@ -451,7 +451,7 @@ func (s *Server) buildFWPlan(ctx context.Context, userID string, campaign *db.FW
 				longDemand = nil
 			}
 		}
-	} else if s.demandAnalyzer == nil {
+	} else if s.demandAnalyzer.Load() == nil {
 		plan.Warnings = append(plan.Warnings, "no killmail analyzer is configured, so demand could not be measured")
 	}
 

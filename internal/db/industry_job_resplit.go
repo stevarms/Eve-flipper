@@ -196,7 +196,8 @@ func (d *DB) ResplitIndustryProjectJobsForUser(
 	}
 	// Regenerated jobs carry synthesized scheduler notes, which are written
 	// through the privacy codec like any other job note.
-	if err := d.warmPrivateString(userID, "industry_jobs.notes"); err != nil {
+	sealNotes, err := d.privateSealer(userID)
+	if err != nil {
 		return IndustryJobResplitSummary{}, err
 	}
 
@@ -359,7 +360,7 @@ func (d *DB) ResplitIndustryProjectJobsForUser(
 		}
 		defer stmt.Close()
 		for _, j := range seedJobs {
-			storedNotes, err := d.protectPrivateString(userID, "industry_jobs.notes", strings.TrimSpace(j.Notes))
+			storedNotes, err := sealNotes("industry_jobs.notes", strings.TrimSpace(j.Notes))
 			if err != nil {
 				return IndustryJobResplitSummary{}, err
 			}

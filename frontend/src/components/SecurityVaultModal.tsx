@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock, RotateCcw } from "lucide-react";
 import { Modal } from "./Modal";
-import { resetSecurityVault, unlockSecurityVault } from "../lib/api";
+import { resetSecurityVault, unlockSecurityVault, updateConfig } from "../lib/api";
 import { browserEsiUiDisabled, setBrowserEsiUiDisabled } from "../lib/browserEsiUi";
 import type { AuthStatus } from "../lib/types";
 
@@ -109,6 +109,11 @@ export function SecurityVaultModal({ authStatus, onRefresh }: SecurityVaultModal
  *  from the old vault setup dialog). */
 export function BrowserEsiSetting() {
   const [disabled, setDisabled] = useState(browserEsiUiDisabled());
+  // An opt-out saved before the server enforced it lives only in this
+  // browser: hand it to the server once so the token endpoint refuses too.
+  useEffect(() => {
+    if (browserEsiUiDisabled()) void updateConfig({ browser_esi_tokens_disabled: true }).catch(() => {});
+  }, []);
   return (
     <section className="rounded-lg bg-surface-1 p-4">
       <label className="flex items-start gap-3">
@@ -117,8 +122,12 @@ export function BrowserEsiSetting() {
           className="mt-0.5 h-4 w-4 accent-eve-accent"
           checked={disabled}
           onChange={(e) => {
-            setBrowserEsiUiDisabled(e.target.checked);
-            setDisabled(e.target.checked);
+            const off = e.target.checked;
+            setBrowserEsiUiDisabled(off);
+            setDisabled(off);
+            // The server enforces it too: with this on, the token endpoint
+            // refuses even a request the page did not mean to make.
+            void updateConfig({ browser_esi_tokens_disabled: off }).catch(() => {});
           }}
         />
         <span>

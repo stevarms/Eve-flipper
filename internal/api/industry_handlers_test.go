@@ -534,10 +534,8 @@ func TestHandleIndustrySearch_LimitIsClamped(t *testing.T) {
 		}
 	}
 
-	srv := &Server{
-		ready:            true,
-		industryAnalyzer: analyzer,
-	}
+	srv := &Server{ready: true}
+	srv.industryAnalyzer.Store(analyzer)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/industry/search?q=item&limit=9999", nil)
 	rec := httptest.NewRecorder()

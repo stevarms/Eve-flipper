@@ -87,9 +87,13 @@ func (c *Client) FetchRegionContracts(regionID int32) ([]PublicContract, error) 
 		return nil, fmt.Errorf("ESI contracts %d: %s", resp.StatusCode, string(body))
 	}
 
+	// A missing, zero or malformed X-Pages means one page. Trusting it
+	// as parsed made a "0" size a channel at -1 and panic.
 	totalPages := 1
 	if p := resp.Header.Get("X-Pages"); p != "" {
-		totalPages, _ = strconv.Atoi(p)
+		if tp, err := strconv.Atoi(p); err == nil && tp > 1 {
+			totalPages = tp
+		}
 	}
 
 	var page1 []PublicContract
@@ -101,7 +105,7 @@ func (c *Client) FetchRegionContracts(regionID int32) ([]PublicContract, error) 
 	resp.Body.Close()
 	<-c.sem
 
-	if totalPages == 1 {
+	if totalPages <= 1 {
 		return page1, nil
 	}
 

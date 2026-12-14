@@ -175,6 +175,7 @@ func (d *DB) LoadConfigForUser(userID string) *config.Config {
 	cfg.WindowH = parseInt("window_h", cfg.WindowH)
 
 	cfg.PlexAlertsEnabled = parseBool("plex_alerts_enabled", cfg.PlexAlertsEnabled)
+	cfg.BrowserESITokensDisabled = parseBool("browser_esi_tokens_disabled", cfg.BrowserESITokensDisabled)
 	cfg.PlexAlertBelowPrice = parseFloat("plex_alert_below_price", cfg.PlexAlertBelowPrice)
 	cfg.PlexAlertAbovePrice = parseFloat("plex_alert_above_price", cfg.PlexAlertAbovePrice)
 	cfg.PlexAlertOnCCPSale = parseBool("plex_alert_on_ccp_sale", cfg.PlexAlertOnCCPSale)
@@ -287,6 +288,7 @@ func (d *DB) SaveConfigForUser(userID string, cfg *config.Config) error {
 		"window_h":                  strconv.Itoa(cfg.WindowH),
 
 		"plex_alerts_enabled":         strconv.FormatBool(cfg.PlexAlertsEnabled),
+		"browser_esi_tokens_disabled": strconv.FormatBool(cfg.BrowserESITokensDisabled),
 		"plex_alert_below_price":      fmt.Sprintf("%g", cfg.PlexAlertBelowPrice),
 		"plex_alert_above_price":      fmt.Sprintf("%g", cfg.PlexAlertAbovePrice),
 		"plex_alert_on_ccp_sale":      strconv.FormatBool(cfg.PlexAlertOnCCPSale),

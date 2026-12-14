@@ -302,7 +302,7 @@ func (s *Server) corpOrdersForDesk(userID string, sessions []*auth.Session) ([]e
 		})
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	return collectCorpDeskOrders(deskSessions, serverCorpOrderSource{s: s, sdeData: sdeData})
 }

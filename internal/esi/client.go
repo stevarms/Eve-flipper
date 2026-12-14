@@ -1057,17 +1057,24 @@ func (c *Client) getPaginatedInternalContext(ctx context.Context, url, accessTok
 		return nil, fmt.Errorf("ESI paginated %d: %s", resp.StatusCode, string(body))
 	}
 
+	// A missing, zero or malformed X-Pages means one page. Trusting it
+	// as parsed made a "0" size a channel at -1 and panic.
 	totalPages := 1
 	if p := resp.Header.Get("X-Pages"); p != "" {
-		totalPages, _ = strconv.Atoi(p)
+		if tp, err := strconv.Atoi(p); err == nil && tp > 1 {
+			totalPages = tp
+		}
 	}
 
 	var page1 []json.RawMessage
-	json.NewDecoder(resp.Body).Decode(&page1)
+	decErr := json.NewDecoder(resp.Body).Decode(&page1)
 	resp.Body.Close()
 	<-c.sem
+	if decErr != nil {
+		return nil, fmt.Errorf("ESI paginated page 1 decode: %w", decErr)
+	}
 
-	if totalPages == 1 {
+	if totalPages <= 1 {
 		return page1, nil
 	}
 
@@ -1180,7 +1187,9 @@ func (c *Client) getPaginatedDirectWithHeadersContext(ctx context.Context, url s
 
 		totalPages = 1
 		if p := resp.Header.Get("X-Pages"); p != "" {
-			totalPages, _ = strconv.Atoi(p)
+			if tp, err := strconv.Atoi(p); err == nil && tp > 1 {
+				totalPages = tp
+			}
 		}
 		respEtag = resp.Header.Get("Etag")
 		respExpires = parseExpires(resp)

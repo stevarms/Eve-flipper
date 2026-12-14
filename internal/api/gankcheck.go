@@ -29,7 +29,12 @@ func (s *Server) handleGankCheck(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	dangers, err := s.ganker.CheckRoute(int32(fromID), int32(toID), minSec)
+	ganker := s.ganker.Load()
+	if ganker == nil {
+		http.Error(w, `{"error":"SDE not loaded yet"}`, http.StatusServiceUnavailable)
+		return
+	}
+	dangers, err := ganker.CheckRoute(int32(fromID), int32(toID), minSec)
 	if err != nil {
 		http.Error(w, `{"error":"route_check_failed"}`, http.StatusInternalServerError)
 		return
@@ -48,7 +53,12 @@ func (s *Server) handleGankCheckDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	summaries, err := s.ganker.CheckSystemDetail(int32(sysID))
+	ganker := s.ganker.Load()
+	if ganker == nil {
+		http.Error(w, `{"error":"SDE not loaded yet"}`, http.StatusServiceUnavailable)
+		return
+	}
+	summaries, err := ganker.CheckSystemDetail(int32(sysID))
 	if err != nil {
 		http.Error(w, `{"error":"detail_fetch_failed"}`, http.StatusInternalServerError)
 		return
@@ -100,6 +110,11 @@ func (s *Server) handleGankCheckBatch(w http.ResponseWriter, r *http.Request) {
 		TotalISK float64 `json:"totalISK"`
 	}
 
+	ganker := s.ganker.Load()
+	if ganker == nil {
+		http.Error(w, `{"error":"SDE not loaded yet"}`, http.StatusServiceUnavailable)
+		return
+	}
 	results := make([]RouteSummary, len(pairs))
 	var wg sync.WaitGroup
 	for i, p := range pairs {
@@ -107,7 +122,7 @@ func (s *Server) handleGankCheckBatch(w http.ResponseWriter, r *http.Request) {
 		go func(idx int, pr pair) {
 			defer wg.Done()
 			key := fmt.Sprintf("%d:%d", pr.from, pr.to)
-			systems, err := s.ganker.CheckRoute(pr.from, pr.to, minSec)
+			systems, err := ganker.CheckRoute(pr.from, pr.to, minSec)
 			if err != nil || systems == nil {
 				results[idx] = RouteSummary{Key: key, Danger: "green"}
 				return

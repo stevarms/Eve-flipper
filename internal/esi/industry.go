@@ -202,9 +202,18 @@ func (c *Client) GetAllAdjustedPrices(cache *IndustryCache) (map[int32]float64, 
 	}
 	cache.mu.RUnlock()
 
-	// Fetch fresh data
+	// Fetch fresh data. Holding the write lock across the fetch makes it a
+	// single flight; the re-check below lets the callers that queued behind
+	// it use its result instead of fetching again.
 	cache.mu.Lock()
 	defer cache.mu.Unlock()
+	if time.Since(cache.pricesTime) < 30*time.Minute && len(cache.prices) > 0 {
+		result := make(map[int32]float64, len(cache.prices))
+		for id, p := range cache.prices {
+			result[id] = p.AdjustedPrice
+		}
+		return result, nil
+	}
 
 	prices, err := c.FetchMarketPrices()
 	if err != nil {
@@ -293,7 +302,13 @@ func (c *Client) GetCachedMarketPrices(cache *IndustryCache, regionID int32) (ma
 	cache.marketPricesRegionID = regionID
 	cache.marketPricesTime = time.Now()
 
-	return prices, nil
+	// Hand back a copy, as the cache-hit path does: the caller owns its map,
+	// and a write to it must not change the cache other callers read.
+	result := make(map[int32]float64, len(prices))
+	for k, v := range prices {
+		result[k] = v
+	}
+	return result, nil
 }
 
 // GetCachedMarketPricesByLocation returns min sell prices scoped to a specific

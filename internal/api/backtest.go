@@ -89,7 +89,7 @@ func backtestParamsFromRequest(req backtestFlipsRequest) engine.FlipBacktestPara
 }
 
 func (s *Server) rowsWithBacktestRouteRisk(rows []engine.FlipResult, minSec float64) []engine.FlipResult {
-	if len(rows) == 0 || s.ganker == nil {
+	if len(rows) == 0 || s.ganker.Load() == nil {
 		return rows
 	}
 	out := make([]engine.FlipResult, len(rows))
@@ -207,7 +207,7 @@ func (s *Server) handleBacktestFlips(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 	if scanner == nil {
 		writeError(w, http.StatusServiceUnavailable, "scanner not ready")

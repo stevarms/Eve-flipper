@@ -125,6 +125,7 @@ func (s *Server) handleFuzzworkImport(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer em.Done()
 
 	result, err := s.runFuzzworkImport(r, req, interest, em.Progress)
 	if err != nil {

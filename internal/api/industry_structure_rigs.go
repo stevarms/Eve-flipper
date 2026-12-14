@@ -45,7 +45,7 @@ func (s *Server) handleIndustryStructureRigs(w http.ResponseWriter, r *http.Requ
 		return
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || len(sdeData.Rigs) == 0 {
 		w.Header().Set("Content-Type", "application/json")

@@ -3,6 +3,7 @@ package api
 import (
 	"bufio"
 	"bytes"
+	"html"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
@@ -25,6 +26,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -44,10 +46,10 @@ import (
 // Server is the HTTP API server that connects the ESI client, scanner engine, and database.
 type Server struct {
 	cfg              *config.Config
-	sdeData          *sde.Data
-	scanner          *engine.Scanner
-	industryAnalyzer *engine.IndustryAnalyzer
-	demandAnalyzer   *zkillboard.DemandAnalyzer
+	sdeData          atomic.Pointer[sde.Data]
+	scanner          atomic.Pointer[engine.Scanner]
+	industryAnalyzer atomic.Pointer[engine.IndustryAnalyzer]
+	demandAnalyzer   atomic.Pointer[zkillboard.DemandAnalyzer]
 	esi              *esi.Client
 	db               *db.DB
 	sso              *auth.SSOConfig
@@ -76,10 +78,10 @@ type Server struct {
 	plexBuildSem   chan struct{} // global limiter for heavy PLEX refreshes
 
 	// Corporation demo provider (initialized on SDE load).
-	demoCorpProvider *corp.DemoCorpProvider
+	demoCorpProvider atomic.Pointer[corp.DemoCorpProvider]
 
 	// Gank check route danger analyzer (initialized on SDE load).
-	ganker *gankcheck.Checker
+	ganker atomic.Pointer[gankcheck.Checker]
 
 	// fwSystems caches the faction warfare map. One shared cache rather than one
 	// per request: the endpoint is unauthenticated and the same 160 systems answer
@@ -374,7 +376,7 @@ func (s *Server) enrichWalletTransactionTypeNames(txns []esi.WalletTransaction) 
 		return
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		return
@@ -773,20 +775,20 @@ func (s *Server) SetSDE(data *sde.Data) {
 func (s *Server) installSDE(data *sde.Data) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.sdeData = data
+	s.sdeData.Store(data)
 	scanner := engine.NewScanner(data, s.esi)
 	scanner.History = s.db
-	s.scanner = scanner
-	s.industryAnalyzer = engine.NewIndustryAnalyzer(data, s.esi)
+	s.scanner.Store(scanner)
+	s.industryAnalyzer.Store(engine.NewIndustryAnalyzer(data, s.esi))
 
 	// Initialize demand analyzer with region names from SDE
-	s.demandAnalyzer = zkillboard.NewDemandAnalyzer(data.RegionNames())
+	s.demandAnalyzer.Store(zkillboard.NewDemandAnalyzer(data.RegionNames()))
 
 	// Initialize corporation demo provider
-	s.demoCorpProvider = corp.NewDemoCorpProvider()
+	s.demoCorpProvider.Store(corp.NewDemoCorpProvider())
 
 	// Initialize gank check route analyzer
-	s.ganker = gankcheck.NewChecker(zkillboard.NewClient(), s.esi, data, data.Universe)
+	s.ganker.Store(gankcheck.NewChecker(zkillboard.NewClient(), s.esi, data, data.Universe))
 
 	s.ready = true
 }
@@ -1177,6 +1179,11 @@ func corsMiddlewareWithOriginCheck(next http.Handler, isAllowed func(origin, req
 		next.ServeHTTP(w, r)
 	})
 }
+
+// SecurityHeaders applies the API's security headers to any handler. main.go
+// wraps the whole site with it so the embedded SPA cannot be framed by
+// another origin (clickjacking) either.
+func SecurityHeaders(next http.Handler) http.Handler { return securityHeadersMiddleware(next) }
 
 func securityHeadersMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1856,7 +1863,7 @@ func (s *Server) filterContractResultsMarketDisabled(results []engine.ContractRe
 		return results
 	}
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 	if scanner == nil {
 		return results
@@ -2032,9 +2039,9 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	sdeLoaded := s.ready
 	var systemCount, typeCount int
-	if s.sdeData != nil {
-		systemCount = len(s.sdeData.Systems)
-		typeCount = len(s.sdeData.Types)
+	if s.sdeData.Load() != nil {
+		systemCount = len(s.sdeData.Load().Systems)
+		typeCount = len(s.sdeData.Load().Types)
 	}
 	s.mu.RUnlock()
 
@@ -2204,6 +2211,9 @@ func (s *Server) handleSetConfig(w http.ResponseWriter, r *http.Request) {
 	if v, ok := patch["plex_alerts_enabled"]; ok {
 		json.Unmarshal(v, &cfg.PlexAlertsEnabled)
 	}
+	if v, ok := patch["browser_esi_tokens_disabled"]; ok {
+		json.Unmarshal(v, &cfg.BrowserESITokensDisabled)
+	}
 	if v, ok := patch["plex_alert_below_price"]; ok {
 		json.Unmarshal(v, &cfg.PlexAlertBelowPrice)
 	}
@@ -2261,8 +2271,8 @@ func (s *Server) handleSetConfig(w http.ResponseWriter, r *http.Request) {
 	if len(cfg.IgnoredSystemIDs) > 0 {
 		s.mu.RLock()
 		var systems map[int32]*sde.SolarSystem
-		if s.sdeData != nil {
-			systems = s.sdeData.Systems
+		if s.sdeData.Load() != nil {
+			systems = s.sdeData.Load().Systems
 		}
 		s.mu.RUnlock()
 		if len(systems) > 0 {
@@ -2542,8 +2552,18 @@ func (s *Server) sendConfiguredExternalAlerts(cfg *config.Config, message string
 	return out
 }
 
+// telegramBotTokenPattern is the shape of a Telegram bot token: the bot's
+// numeric ID, a colon, and a URL-safe secret.
+var telegramBotTokenPattern = regexp.MustCompile(`^[0-9]+:[A-Za-z0-9_-]+$`)
+
 func sendTelegramAlert(token, chatID, message string) error {
-	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", strings.TrimSpace(token))
+	token = strings.TrimSpace(token)
+	if !telegramBotTokenPattern.MatchString(token) {
+		// The token goes into the URL path; refuse anything that could
+		// steer the request to another path on the API.
+		return fmt.Errorf("telegram bot token is not in the form 123456:ABC-xyz")
+	}
+	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", token)
 	body, _ := json.Marshal(map[string]any{
 		"chat_id":                  strings.TrimSpace(chatID),
 		"text":                     message,
@@ -2649,7 +2669,7 @@ func (s *Server) handleGetSystems(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	systems := s.sdeData.Systems
+	systems := s.sdeData.Load().Systems
 	s.mu.RUnlock()
 
 	rows := make([]systemInfo, 0, len(systems))
@@ -2689,7 +2709,7 @@ func (s *Server) handleAutocomplete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	names := s.sdeData.SystemNames
+	names := s.sdeData.Load().SystemNames
 	s.mu.RUnlock()
 
 	var prefix, contains []string
@@ -2718,8 +2738,8 @@ func (s *Server) handleRegionAutocomplete(w http.ResponseWriter, r *http.Request
 	}
 
 	s.mu.RLock()
-	regions := s.sdeData.Regions
-	systems := s.sdeData.Systems
+	regions := s.sdeData.Load().Regions
+	systems := s.sdeData.Load().Systems
 	s.mu.RUnlock()
 
 	seen := map[string]bool{}
@@ -2869,8 +2889,8 @@ func (s *Server) parseScanParams(req scanRequest) (engine.ScanParams, error) {
 	}
 
 	s.mu.RLock()
-	systemID, ok := s.sdeData.SystemByName[strings.ToLower(req.SystemName)]
-	ignoredSystemIDs := normalizeIgnoredSystemIDs(s.sdeData.Systems, req.IgnoredSystemIDs)
+	systemID, ok := s.sdeData.Load().SystemByName[strings.ToLower(req.SystemName)]
+	ignoredSystemIDs := normalizeIgnoredSystemIDs(s.sdeData.Load().Systems, req.IgnoredSystemIDs)
 
 	// Parse target region if specified.
 	var targetRegionID int32
@@ -2883,7 +2903,7 @@ func (s *Server) parseScanParams(req scanRequest) (engine.ScanParams, error) {
 		if name == "" {
 			continue
 		}
-		rid, regionOK := s.sdeData.RegionByName[strings.ToLower(name)]
+		rid, regionOK := s.sdeData.Load().RegionByName[strings.ToLower(name)]
 		if !regionOK {
 			s.mu.RUnlock()
 			return engine.ScanParams{}, fmt.Errorf("source region not found: %s", sourceRegionName)
@@ -2895,7 +2915,7 @@ func (s *Server) parseScanParams(req scanRequest) (engine.ScanParams, error) {
 	}
 	targetRegionName := strings.TrimSpace(req.TargetRegion)
 	if targetRegionName != "" {
-		rid, regionOK := s.sdeData.RegionByName[strings.ToLower(targetRegionName)]
+		rid, regionOK := s.sdeData.Load().RegionByName[strings.ToLower(targetRegionName)]
 		if regionOK {
 			targetRegionID = rid
 		} else {
@@ -2908,7 +2928,7 @@ func (s *Server) parseScanParams(req scanRequest) (engine.ScanParams, error) {
 		targetMarketLocationID = req.TargetMarketLocationID
 	}
 	if restrictToTargetMarket && strings.TrimSpace(req.TargetMarketSystem) != "" {
-		sid, systemOK := s.sdeData.SystemByName[strings.ToLower(strings.TrimSpace(req.TargetMarketSystem))]
+		sid, systemOK := s.sdeData.Load().SystemByName[strings.ToLower(strings.TrimSpace(req.TargetMarketSystem))]
 		if !systemOK {
 			s.mu.RUnlock()
 			return engine.ScanParams{}, fmt.Errorf("target market system not found: %s", req.TargetMarketSystem)
@@ -2916,7 +2936,7 @@ func (s *Server) parseScanParams(req scanRequest) (engine.ScanParams, error) {
 		targetMarketSystemID = sid
 		// A concrete destination marketplace system implies its region.
 		// Force region scope to that region to avoid conflicting combinations.
-		if sys, okSys := s.sdeData.Systems[targetMarketSystemID]; okSys {
+		if sys, okSys := s.sdeData.Load().Systems[targetMarketSystemID]; okSys {
 			targetRegionID = sys.RegionID
 		}
 	}
@@ -2999,7 +3019,7 @@ func (s *Server) regionsWithinRadius(systemID int32, radius int, minSec float64)
 		return out
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Universe == nil {
 		return out
@@ -3124,10 +3144,11 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer em.Done()
 	sendProgress := em.Progress
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 
 	log.Printf("[API] Scan starting: system=%d, cargo=%.0f, buyR=%d, sellR=%d, margin=%.1f, tax=%.1f",
@@ -3227,14 +3248,14 @@ func (s *Server) handleScanMultiRegion(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "streaming not supported")
 		return
 	}
-	sendProgress := func(msg string) {
-		line, _ := json.Marshal(map[string]string{"type": "progress", "message": msg})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
-	}
+	// One locked writer: scan workers report progress concurrently, and an
+	// unlocked Fprintf+Flush from two goroutines corrupts the response.
+	em := newNdjsonEmitter(w, flusher, r.Context())
+	defer em.Done()
+	sendProgress := em.Progress
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 
 	log.Printf("[API] ScanMultiRegion starting: system=%d, cargo=%.0f, buyR=%d, sellR=%d, include_structures=%t, has_token=%t",
@@ -3253,8 +3274,7 @@ func (s *Server) handleScanMultiRegion(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[API] ScanMultiRegion error: %v", err)
 		s.trackScanFailed(r, "region", err, scanTelemetry)
 		line, _ := json.Marshal(map[string]string{"type": "error", "message": err.Error()})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+		em.WriteLine(line)
 		return
 	}
 
@@ -3313,12 +3333,10 @@ func (s *Server) handleScanMultiRegion(w http.ResponseWriter, r *http.Request) {
 	if marshalErr != nil {
 		log.Printf("[API] ScanMultiRegion JSON marshal error: %v", marshalErr)
 		errLine, _ := json.Marshal(map[string]string{"type": "error", "message": "JSON: " + marshalErr.Error()})
-		fmt.Fprintf(w, "%s\n", errLine)
-		flusher.Flush()
+		em.WriteLine(errLine)
 		return
 	}
-	fmt.Fprintf(w, "%s\n", line)
-	flusher.Flush()
+	em.WriteLine(line)
 }
 
 func (s *Server) handleScanRegionalDay(w http.ResponseWriter, r *http.Request) {
@@ -3356,14 +3374,14 @@ func (s *Server) handleScanRegionalDay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	sendProgress := func(msg string) {
-		line, _ := json.Marshal(map[string]string{"type": "progress", "message": msg})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
-	}
+	// One locked writer: scan workers report progress concurrently, and an
+	// unlocked Fprintf+Flush from two goroutines corrupts the response.
+	em := newNdjsonEmitter(w, flusher, r.Context())
+	defer em.Done()
+	sendProgress := em.Progress
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 
 	log.Printf("[API] ScanRegionalDay starting: system=%d, cargo=%.0f, buyR=%d, targetRegion=%d, period=%d, include_structures=%t, has_token=%t",
@@ -3389,8 +3407,7 @@ func (s *Server) handleScanRegionalDay(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[API] ScanRegionalDay error: %v", err)
 		s.trackScanFailed(r, "regional_day", err, scanTelemetry)
 		line, _ := json.Marshal(map[string]string{"type": "error", "message": err.Error()})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+		em.WriteLine(line)
 		return
 	}
 
@@ -3483,12 +3500,10 @@ func (s *Server) handleScanRegionalDay(w http.ResponseWriter, r *http.Request) {
 	if marshalErr != nil {
 		log.Printf("[API] ScanRegionalDay JSON marshal error: %v", marshalErr)
 		errLine, _ := json.Marshal(map[string]string{"type": "error", "message": "JSON: " + marshalErr.Error()})
-		fmt.Fprintf(w, "%s\n", errLine)
-		flusher.Flush()
+		em.WriteLine(errLine)
 		return
 	}
-	fmt.Fprintf(w, "%s\n", line)
-	flusher.Flush()
+	em.WriteLine(line)
 }
 
 func (s *Server) loadRegionalInventorySnapshot(
@@ -3649,10 +3664,10 @@ func (s *Server) matchesSystemByLocationID(locationID int64, systemID int32) boo
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.sdeData == nil {
+	if s.sdeData.Load() == nil {
 		return false
 	}
-	if st, ok := s.sdeData.Stations[locationID]; ok {
+	if st, ok := s.sdeData.Load().Stations[locationID]; ok {
 		return st.SystemID == systemID
 	}
 	if s.esi != nil {
@@ -3669,18 +3684,18 @@ func (s *Server) matchesRegionByLocationID(locationID int64, regionID int32) boo
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.sdeData == nil {
+	if s.sdeData.Load() == nil {
 		return false
 	}
-	if st, ok := s.sdeData.Stations[locationID]; ok {
-		if sys, okSys := s.sdeData.Systems[st.SystemID]; okSys {
+	if st, ok := s.sdeData.Load().Stations[locationID]; ok {
+		if sys, okSys := s.sdeData.Load().Systems[st.SystemID]; okSys {
 			return sys.RegionID == regionID
 		}
 		return false
 	}
 	if s.esi != nil {
 		if sid, ok := s.esi.StructureSystemID(locationID); ok {
-			if sys, okSys := s.sdeData.Systems[sid]; okSys {
+			if sys, okSys := s.sdeData.Load().Systems[sid]; okSys {
 				return sys.RegionID == regionID
 			}
 		}
@@ -3711,7 +3726,7 @@ func (s *Server) handleScanContracts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 
 	log.Printf("[API] ScanContracts starting: system=%d, buyR=%d, margin=%.1f, tax=%.1f",
@@ -3720,16 +3735,11 @@ func (s *Server) handleScanContracts(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	startTime := time.Now()
 
-	results, err := scanner.ScanContractsWithContext(ctx, params, func(msg string) {
-		if ctx.Err() != nil {
-			return
-		}
-		line, _ := json.Marshal(map[string]string{"type": "progress", "message": msg})
-		if _, writeErr := fmt.Fprintf(w, "%s\n", line); writeErr != nil {
-			return
-		}
-		flusher.Flush()
-	})
+	// One locked writer: contract workers report progress concurrently, and
+	// some outlive the handler when the scan is cancelled.
+	em := newNdjsonEmitter(w, flusher, ctx)
+	defer em.Done()
+	results, err := scanner.ScanContractsWithContext(ctx, params, em.Progress)
 	if err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			log.Printf("[API] ScanContracts canceled: %v", err)
@@ -3738,8 +3748,7 @@ func (s *Server) handleScanContracts(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[API] ScanContracts error: %v", err)
 		s.trackScanFailed(r, "contracts", err, scanTelemetry)
 		line, _ := json.Marshal(map[string]string{"type": "error", "message": err.Error()})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+		em.WriteLine(line)
 		return
 	}
 	if ctx.Err() != nil {
@@ -3779,15 +3788,13 @@ func (s *Server) handleScanContracts(w http.ResponseWriter, r *http.Request) {
 	if marshalErr != nil {
 		log.Printf("[API] ScanContracts JSON marshal error: %v", marshalErr)
 		errLine, _ := json.Marshal(map[string]string{"type": "error", "message": "JSON: " + marshalErr.Error()})
-		fmt.Fprintf(w, "%s\n", errLine)
-		flusher.Flush()
+		em.WriteLine(errLine)
 		return
 	}
 	if ctx.Err() != nil {
 		return
 	}
-	fmt.Fprintf(w, "%s\n", line)
-	flusher.Flush()
+	em.WriteLine(line)
 }
 
 func (s *Server) handleRouteFind(w http.ResponseWriter, r *http.Request) {
@@ -3851,17 +3858,17 @@ func (s *Server) handleRouteFind(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, "streaming not supported")
 		return
 	}
-	sendProgress := func(msg string) {
-		line, _ := json.Marshal(map[string]string{"type": "progress", "message": msg})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
-	}
+	// One locked writer: scan workers report progress concurrently, and an
+	// unlocked Fprintf+Flush from two goroutines corrupts the response.
+	em := newNdjsonEmitter(w, flusher, r.Context())
+	defer em.Done()
+	sendProgress := em.Progress
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	var systems map[int32]*sde.SolarSystem
-	if s.sdeData != nil {
-		systems = s.sdeData.Systems
+	if s.sdeData.Load() != nil {
+		systems = s.sdeData.Load().Systems
 	}
 	ignoredSystemIDs := normalizeIgnoredSystemIDs(systems, req.IgnoredSystemIDs)
 	s.mu.RUnlock()
@@ -3920,8 +3927,7 @@ func (s *Server) handleRouteFind(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[API] RouteFind error: %v", err)
 		s.trackScanFailed(r, "route", err, routeTelemetry)
 		line, _ := json.Marshal(map[string]string{"type": "error", "message": err.Error()})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+		em.WriteLine(line)
 		return
 	}
 
@@ -3946,8 +3952,7 @@ func (s *Server) handleRouteFind(w http.ResponseWriter, r *http.Request) {
 			"type":    "progress",
 			"message": fmt.Sprintf("Filtered routes: %d/%d remain", len(results), rawCount),
 		})
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+		em.WriteLine(line)
 	}
 
 	var topProfit, totalProfit float64
@@ -3969,12 +3974,10 @@ func (s *Server) handleRouteFind(w http.ResponseWriter, r *http.Request) {
 	if marshalErr != nil {
 		log.Printf("[API] RouteFind JSON marshal error: %v", marshalErr)
 		errLine, _ := json.Marshal(map[string]string{"type": "error", "message": "JSON: " + marshalErr.Error()})
-		fmt.Fprintf(w, "%s\n", errLine)
-		flusher.Flush()
+		em.WriteLine(errLine)
 		return
 	}
-	fmt.Fprintf(w, "%s\n", line)
-	flusher.Flush()
+	em.WriteLine(line)
 }
 
 // --- Watchlist ---
@@ -4003,7 +4006,7 @@ func (s *Server) handleAddWatchlist(w http.ResponseWriter, r *http.Request) {
 
 	// Validate type_id against SDE
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		if _, ok := sdeData.Types[item.TypeID]; !ok {
@@ -4245,29 +4248,22 @@ func (s *Server) handleScanStation(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	streamAlive := true
-	progressFn := func(msg string) {
-		if !streamAlive || ctx.Err() != nil {
-			streamAlive = false
-			return
-		}
-		line, _ := json.Marshal(map[string]string{"type": "progress", "message": msg})
-		if _, err := fmt.Fprintf(w, "%s\n", line); err != nil {
-			streamAlive = false
-			cancel()
-			return
-		}
-		flusher.Flush()
-	}
+	// One locked writer: the station scan reports progress from worker
+	// goroutines, and an unlocked Fprintf+Flush from two of them corrupts
+	// the response. A disconnected client cancels r.Context(), and so ctx.
+	em := newNdjsonEmitter(w, flusher, ctx)
+	defer em.Done()
+	const streamAlive = true
+	progressFn := em.Progress
 
 	// Build StationIDs and RegionIDs based on request params
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	stationIDs := make(map[int64]bool)
@@ -4427,8 +4423,7 @@ func (s *Server) handleScanStation(w http.ResponseWriter, r *http.Request) {
 			log.Printf("[API] ScanStation error (region %d): %v", regionID, err)
 			s.trackScanFailed(r, "station", err, scanTelemetry)
 			line, _ := json.Marshal(map[string]string{"type": "error", "message": err.Error()})
-			_, _ = fmt.Fprintf(w, "%s\n", line)
-			flusher.Flush()
+			em.WriteLine(line)
 			return
 		}
 		if ctx.Err() != nil || !streamAlive {
@@ -4495,12 +4490,10 @@ func (s *Server) handleScanStation(w http.ResponseWriter, r *http.Request) {
 	if marshalErr != nil {
 		log.Printf("[API] ScanStation JSON marshal error: %v", marshalErr)
 		errLine, _ := json.Marshal(map[string]string{"type": "error", "message": "JSON: " + marshalErr.Error()})
-		fmt.Fprintf(w, "%s\n", errLine)
-		flusher.Flush()
+		em.WriteLine(errLine)
 		return
 	}
-	fmt.Fprintf(w, "%s\n", line)
-	flusher.Flush()
+	em.WriteLine(line)
 }
 
 func (s *Server) handleGetStations(w http.ResponseWriter, r *http.Request) {
@@ -4524,8 +4517,8 @@ func (s *Server) handleGetStations(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	systemID, ok := s.sdeData.SystemByName[strings.ToLower(systemName)]
-	stations := s.sdeData.Stations
+	systemID, ok := s.sdeData.Load().SystemByName[strings.ToLower(systemName)]
+	stations := s.sdeData.Load().Stations
 	s.mu.RUnlock()
 
 	if !ok {
@@ -4539,7 +4532,7 @@ func (s *Server) handleGetStations(w http.ResponseWriter, r *http.Request) {
 	}
 
 	regionID := int32(0)
-	if sys, ok2 := s.sdeData.Systems[systemID]; ok2 {
+	if sys, ok2 := s.sdeData.Load().Systems[systemID]; ok2 {
 		regionID = sys.RegionID
 	}
 
@@ -4948,10 +4941,10 @@ func (s *Server) packagedVolumeForExecution(typeID int32, fallback float64) floa
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.sdeData == nil || s.sdeData.Types == nil {
+	if s.sdeData.Load() == nil || s.sdeData.Load().Types == nil {
 		return fallback
 	}
-	item, ok := s.sdeData.Types[typeID]
+	item, ok := s.sdeData.Load().Types[typeID]
 	if !ok || item == nil || item.Volume <= 0 {
 		return fallback
 	}
@@ -5251,17 +5244,17 @@ func (s *Server) regionalDayParamsFromHistory(record *db.ScanRecord) (engine.Sca
 
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.sdeData == nil {
+	if s.sdeData.Load() == nil {
 		return params, true
 	}
-	params.IgnoredSystemIDs = normalizeIgnoredSystemIDs(s.sdeData.Systems, req.IgnoredSystemIDs)
+	params.IgnoredSystemIDs = normalizeIgnoredSystemIDs(s.sdeData.Load().Systems, req.IgnoredSystemIDs)
 
-	if rid, ok := s.sdeData.RegionByName[strings.ToLower(strings.TrimSpace(req.TargetRegion))]; ok && rid > 0 {
+	if rid, ok := s.sdeData.Load().RegionByName[strings.ToLower(strings.TrimSpace(req.TargetRegion))]; ok && rid > 0 {
 		params.TargetRegionID = rid
 	}
-	if sid, ok := s.sdeData.SystemByName[strings.ToLower(targetMarketSystem)]; ok && sid > 0 {
+	if sid, ok := s.sdeData.Load().SystemByName[strings.ToLower(targetMarketSystem)]; ok && sid > 0 {
 		params.TargetMarketSystemID = sid
-		if sys, okSys := s.sdeData.Systems[sid]; okSys && sys.RegionID > 0 {
+		if sys, okSys := s.sdeData.Load().Systems[sid]; okSys && sys.RegionID > 0 {
 			params.TargetRegionID = sys.RegionID
 		}
 	}
@@ -5280,7 +5273,7 @@ func (s *Server) rebuildRegionalHistoryRows(record *db.ScanRecord, raw []engine.
 	}
 
 	s.mu.RLock()
-	scanner := s.scanner
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 	if scanner == nil {
 		return nil
@@ -5698,7 +5691,7 @@ p{color:#8b949e;margin-bottom:.25rem}
 <p class="hint">You can close this tab and return to EVE Flipper.</p>
 </div>
 <script>setTimeout(function(){window.close()},4000)</script>
-</body></html>`, info.CharacterID, info.CharacterName)
+</body></html>`, info.CharacterID, html.EscapeString(info.CharacterName))
 }
 
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
@@ -6016,7 +6009,7 @@ func (s *Server) handleAuthCharacter(w http.ResponseWriter, r *http.Request) {
 
 	// Enrich orders with type/location names
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	if sdeData != nil {
@@ -6161,7 +6154,7 @@ func (s *Server) handleAuthLocation(w http.ResponseWriter, r *http.Request) {
 
 	// Resolve system name from SDE
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	result := struct {
@@ -7235,7 +7228,7 @@ func (s *Server) handleAuthRecalcRemainingIndustryProjectMaterials(w http.Respon
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Industry == nil {
 		writeError(w, 503, "SDE not loaded yet")
@@ -7508,7 +7501,7 @@ func (s *Server) handleAuthIndustryCoverage(w http.ResponseWriter, r *http.Reque
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		for i := range req.Materials {
@@ -8420,7 +8413,7 @@ func (s *Server) handleAuthIndustryOwnedBlueprints(w http.ResponseWriter, r *htt
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Industry == nil {
 		writeError(w, 503, "SDE not loaded")
@@ -8793,8 +8786,8 @@ func (s *Server) handleAuthStationCommand(w http.ResponseWriter, r *http.Request
 	}
 
 	s.mu.RLock()
-	scanner := s.scanner
-	sdeData := s.sdeData
+	scanner := s.scanner.Load()
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if scanner == nil || sdeData == nil {
 		writeError(w, 503, "station scanner not ready")
@@ -12130,7 +12123,7 @@ func (s *Server) handleAuthLedger(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		locationIDs := make(map[int64]bool)
@@ -12167,8 +12160,8 @@ func (s *Server) handleAuthLedger(w http.ResponseWriter, r *http.Request) {
 
 	adjustedPrices := map[int32]float64{}
 	var priceCache *esi.IndustryCache
-	if s.industryAnalyzer != nil && s.industryAnalyzer.IndustryCache != nil {
-		priceCache = s.industryAnalyzer.IndustryCache
+	if s.industryAnalyzer.Load() != nil && s.industryAnalyzer.Load().IndustryCache != nil {
+		priceCache = s.industryAnalyzer.Load().IndustryCache
 	} else {
 		priceCache = esi.NewIndustryCache()
 	}
@@ -12419,7 +12412,7 @@ func (s *Server) handleAuthPortfolio(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		for i := range orders {
@@ -12549,7 +12542,7 @@ func (s *Server) handleAuthPortfolioOptimize(w http.ResponseWriter, r *http.Requ
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		for i := range orders {
@@ -12793,10 +12786,10 @@ func (s *Server) handleIndustryAnalyze(w http.ResponseWriter, r *http.Request) {
 	if req.SystemName != "" || req.PricingSystemName != "" {
 		s.mu.RLock()
 		if req.SystemName != "" {
-			systemID = s.sdeData.SystemByName[strings.ToLower(req.SystemName)]
+			systemID = s.sdeData.Load().SystemByName[strings.ToLower(req.SystemName)]
 		}
 		if req.PricingSystemName != "" {
-			pricingSystemID = s.sdeData.SystemByName[strings.ToLower(req.PricingSystemName)]
+			pricingSystemID = s.sdeData.Load().SystemByName[strings.ToLower(req.PricingSystemName)]
 		}
 		s.mu.RUnlock()
 	}
@@ -12930,7 +12923,7 @@ func (s *Server) handleIndustryAnalyze(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	analyzer := s.industryAnalyzer
+	analyzer := s.industryAnalyzer.Load()
 	s.mu.RUnlock()
 
 	log.Printf("[API] IndustryAnalyze: typeID=%d, runs=%d, ME=%d, TE=%d, system=%s",
@@ -12980,7 +12973,7 @@ func (s *Server) handleIndustrySearch(w http.ResponseWriter, r *http.Request) {
 	limit = clampInt(limit, 1, industrySearchMaxLimit)
 
 	s.mu.RLock()
-	analyzer := s.industryAnalyzer
+	analyzer := s.industryAnalyzer.Load()
 	s.mu.RUnlock()
 
 	if analyzer == nil {
@@ -13009,7 +13002,7 @@ func (s *Server) handleIndustrySystems(w http.ResponseWriter, r *http.Request) {
 
 	// Enrich with system names
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	type SystemWithName struct {
@@ -13059,7 +13052,7 @@ func (s *Server) handleIndustryStatus(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	blueprintCount := 0
@@ -13140,7 +13133,7 @@ func (s *Server) handleDemandHotZones(w http.ResponseWriter, r *http.Request) {
 
 	// Cache is stale - fetch fresh data
 	s.mu.RLock()
-	analyzer := s.demandAnalyzer
+	analyzer := s.demandAnalyzer.Load()
 	s.mu.RUnlock()
 
 	if analyzer == nil {
@@ -13207,7 +13200,7 @@ func (s *Server) handleDemandRegion(w http.ResponseWriter, r *http.Request) {
 
 	// Fetch fresh data
 	s.mu.RLock()
-	analyzer := s.demandAnalyzer
+	analyzer := s.demandAnalyzer.Load()
 	s.mu.RUnlock()
 
 	if analyzer == nil {
@@ -13261,9 +13254,9 @@ func (s *Server) handleDemandOpportunities(w http.ResponseWriter, r *http.Reques
 	regionID := int32(regionIDInt)
 
 	s.mu.RLock()
-	analyzer := s.demandAnalyzer
+	analyzer := s.demandAnalyzer.Load()
 	esiClient := s.esi
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	if analyzer == nil {
@@ -13434,7 +13427,7 @@ func (s *Server) handleDemandRefresh(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	analyzer := s.demandAnalyzer
+	analyzer := s.demandAnalyzer.Load()
 	s.mu.RUnlock()
 
 	if analyzer == nil {
@@ -13444,7 +13437,7 @@ func (s *Server) handleDemandRefresh(w http.ResponseWriter, r *http.Request) {
 
 	s.mu.RLock()
 	esiClient := s.esi
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	w.Header().Set("Content-Type", "application/x-ndjson")
@@ -13799,15 +13792,15 @@ func (s *Server) corpProvider(r *http.Request) (corp.CorpDataProvider, error) {
 			return nil, fmt.Errorf("failed to resolve corporation: %w", err)
 		}
 		s.mu.RLock()
-		sdeData := s.sdeData
+		sdeData := s.sdeData.Load()
 		s.mu.RUnlock()
 		return corp.NewESICorpProvider(s.esi, sdeData, token, corpID, sess.CharacterID), nil
 	}
 	// Default: demo mode
-	if s.demoCorpProvider == nil {
+	if s.demoCorpProvider.Load() == nil {
 		return nil, fmt.Errorf("demo data not ready (SDE still loading)")
 	}
-	return s.demoCorpProvider, nil
+	return s.demoCorpProvider.Load(), nil
 }
 
 func (s *Server) handleCorpDashboard(w http.ResponseWriter, r *http.Request) {
@@ -13820,11 +13813,11 @@ func (s *Server) handleCorpDashboard(w http.ResponseWriter, r *http.Request) {
 	// Fetch adjusted prices for ISK estimation (mining ores, industry products).
 	// Non-blocking: if prices fail, dashboard still works with zero ISK estimates.
 	var prices corp.PriceMap
-	if provider.IsDemo() && s.demoCorpProvider != nil {
-		prices = s.demoCorpProvider.DemoPrices()
+	if provider.IsDemo() && s.demoCorpProvider.Load() != nil {
+		prices = s.demoCorpProvider.Load().DemoPrices()
 	} else {
 		s.mu.RLock()
-		ia := s.industryAnalyzer
+		ia := s.industryAnalyzer.Load()
 		s.mu.RUnlock()
 		if ia != nil {
 			if adjusted, err := s.esi.GetAllAdjustedPrices(ia.IndustryCache); err == nil {

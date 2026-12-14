@@ -703,6 +703,11 @@ func downloadFileOnce(client *http.Client, dst, url string) error {
 	return nil
 }
 
+// maxSDEExtractBytes caps what one SDE archive may unpack to. A current SDE
+// is about 560 MB extracted; the cap is several times that, there only so a
+// corrupt or hostile archive cannot fill the disk.
+const maxSDEExtractBytes int64 = 4 << 30
+
 func extractZip(src, dst string) error {
 	r, err := zip.OpenReader(src)
 	if err != nil {
@@ -716,6 +721,7 @@ func extractZip(src, dst string) error {
 		return fmt.Errorf("resolve extract dir: %w", err)
 	}
 
+	remaining := maxSDEExtractBytes
 	for _, f := range r.File {
 		fpath := filepath.Join(dstAbs, f.Name)
 
@@ -738,11 +744,17 @@ func extractZip(src, dst string) error {
 			rc.Close()
 			return err
 		}
-		_, err = io.Copy(out, rc)
+		// Count real bytes, not the header's claimed size: one byte past the
+		// remaining budget is enough to know the archive is over it.
+		n, err := io.Copy(out, io.LimitReader(rc, remaining+1))
 		rc.Close()
 		out.Close()
 		if err != nil {
 			return err
+		}
+		remaining -= n
+		if remaining < 0 {
+			return fmt.Errorf("SDE archive unpacks past %d bytes; refusing it", maxSDEExtractBytes)
 		}
 	}
 	return nil

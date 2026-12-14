@@ -203,7 +203,7 @@ func characterWarning(name string, err error) string {
 func (s *Server) capacityByCharacter(userID string, sessions []*auth.Session) (map[int64]characterCapacity, []string) {
 	data, warnings := s.skillsForSessions(userID, sessions)
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	ids, _ := resolveSkillIDs(sdeData)
 	out := make(map[int64]characterCapacity, len(data))
@@ -350,7 +350,7 @@ func (s *Server) advisorSkillsSummary(scope advisorScope, character string) (any
 	}
 	data, warnings := s.skillsForSessions(scope.userID, sessions)
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	ids, missing := resolveSkillIDs(sdeData)
 	if len(missing) > 0 {

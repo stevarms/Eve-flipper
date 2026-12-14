@@ -300,7 +300,7 @@ func (s *Server) syncCorpWallets(userID string, sessions []*auth.Session, filter
 			continue
 		}
 		s.mu.RLock()
-		sdeData := s.sdeData
+		sdeData := s.sdeData.Load()
 		s.mu.RUnlock()
 		provider := corp.NewESICorpProvider(s.esi, sdeData, token, corpID, sess.CharacterID)
 		wallets, err := provider.GetWallets()
@@ -633,7 +633,7 @@ func (s *Server) characterOrdersForWalletScope(userID string, filter *db.WalletS
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		for i := range orders {
@@ -1182,7 +1182,7 @@ func (s *Server) computeTradeJournalResult(userID string, filter *db.WalletScope
 
 	// SDE lookups for materials + products.
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	materials := map[int32][]sde.BlueprintMaterial{}
 	products := map[int32]sde.BlueprintProduct{}

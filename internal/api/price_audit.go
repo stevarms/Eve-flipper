@@ -72,8 +72,8 @@ func (s *Server) handlePriceAudit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
-	scanner := s.scanner
+	sdeData := s.sdeData.Load()
+	scanner := s.scanner.Load()
 	s.mu.RUnlock()
 	_ = scanner // reserved for future depth-aware pricing
 

@@ -53,7 +53,10 @@ func (s *Server) startOrderBookRetention() {
 			// Deliberately a no-op while archiving is off: an archive you
 			// stopped adding to is one you chose to keep, not one to expire.
 			if s.esi == nil || s.esi.MarketOrderRecordingEnabled() {
-				plan, err := s.db.CleanupOrderBookSnapshots(orderBookRetentionDays, false, false)
+				// Batched with a time budget: the one-transaction delete held the
+				// single SQLite connection for minutes on a busy archive (see
+				// cleanupOrderBookSnapshotsBatch). What is left over goes next sweep.
+				plan, err := s.db.CleanupOrderBookSnapshotsBatches(orderBookRetentionDays, 0, 0)
 				switch {
 				case err != nil:
 					log.Printf("[Orderbook] retention sweep failed: %v", err)

@@ -80,8 +80,17 @@ func (d *DB) SetMarketHistory(regionID int32, typeID int32, entries []esi.Histor
 	}
 	defer tx.Rollback()
 
+	// Any failed statement abandons the whole write (the deferred Rollback):
+	// committing after one would store a partial history and mark it fresh.
+	fail := func(what string, err error) {
+		log.Printf("[DB] SetMarketHistory %d/%d: %s: %v", regionID, typeID, what, err)
+	}
+
 	// Delete old entries for this region+type
-	tx.Exec("DELETE FROM market_history WHERE region_id=? AND type_id=?", regionID, typeID)
+	if _, err := tx.Exec("DELETE FROM market_history WHERE region_id=? AND type_id=?", regionID, typeID); err != nil {
+		fail("delete", err)
+		return
+	}
 
 	stmt, err := tx.Prepare("INSERT INTO market_history (region_id, type_id, date, average, highest, lowest, volume, order_count) VALUES (?,?,?,?,?,?,?,?)")
 	if err != nil {
@@ -89,20 +98,28 @@ func (d *DB) SetMarketHistory(regionID int32, typeID int32, entries []esi.Histor
 	}
 	defer stmt.Close()
 
-	cutoff := time.Now().AddDate(0, 0, -marketHistoryRetentionDays).Format("2006-01-02")
+	cutoff := time.Now().UTC().AddDate(0, 0, -marketHistoryRetentionDays).Format("2006-01-02")
 	for _, e := range entries {
 		if e.Date >= cutoff {
-			stmt.Exec(regionID, typeID, e.Date, e.Average, e.Highest, e.Lowest, e.Volume, e.OrderCount)
+			if _, err := stmt.Exec(regionID, typeID, e.Date, e.Average, e.Highest, e.Lowest, e.Volume, e.OrderCount); err != nil {
+				fail("insert", err)
+				return
+			}
 		}
 	}
 
 	// Update meta
-	tx.Exec(
+	if _, err := tx.Exec(
 		"INSERT OR REPLACE INTO market_history_meta (region_id, type_id, updated_at) VALUES (?,?,?)",
 		regionID, typeID, time.Now().UTC().Format(time.RFC3339),
-	)
+	); err != nil {
+		fail("meta", err)
+		return
+	}
 
-	tx.Commit()
+	if err := tx.Commit(); err != nil {
+		fail("commit", err)
+	}
 }
 
 // CleanupOldHistory removes market history older than the retention window
@@ -110,8 +127,10 @@ func (d *DB) SetMarketHistory(regionID int32, typeID int32, entries []esi.Histor
 // Should be called periodically (e.g. on startup or daily) to prevent
 // unbounded SQLite database growth.
 func (d *DB) CleanupOldHistory() {
-	cutoffDate := time.Now().AddDate(0, 0, -marketHistoryRetentionDays).Format("2006-01-02")
-	cutoffMeta := time.Now().AddDate(0, 0, -30).Format(time.RFC3339)
+	// UTC, like the stored values: updated_at is written with a Z suffix and
+	// compared as text, so a local "-05:00" cutoff shifted the window.
+	cutoffDate := time.Now().UTC().AddDate(0, 0, -marketHistoryRetentionDays).Format("2006-01-02")
+	cutoffMeta := time.Now().UTC().AddDate(0, 0, -30).Format(time.RFC3339)
 
 	// Delete history rows past the retention window
 	res, err := d.sql.Exec("DELETE FROM market_history WHERE date < ?", cutoffDate)

@@ -109,6 +109,7 @@ func (s *Server) handleAuthAdvisorChat(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer em.Done()
 	ctx, cancel := context.WithTimeout(r.Context(), advisorRequestTimeout)
 	defer cancel()
 
@@ -588,7 +589,7 @@ func (s *Server) advisorItemProfile(name string) (any, string, error) {
 		return nil, "", errors.New("item_name is required")
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		return nil, "", errors.New("static data still loading")
@@ -772,7 +773,7 @@ func (s *Server) advisorTradeRecord(scope advisorScope) (any, string, error) {
 func (s *Server) typeNames(items []engine.TodayItemHistory) map[int32]string {
 	out := map[int32]string{}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	for _, h := range items {
 		name := fmt.Sprintf("type %d", h.TypeID)

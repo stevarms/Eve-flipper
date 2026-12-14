@@ -129,7 +129,7 @@ func (s *Server) runSDEUpdate() bool {
 // sdeStatusFields adds the SDE version and update state to /api/status.
 func (s *Server) sdeStatusFields(result map[string]interface{}) {
 	s.mu.RLock()
-	data := s.sdeData
+	data := s.sdeData.Load()
 	u := s.sdeUpdater
 	s.mu.RUnlock()
 	if data != nil && data.Version.Build > 0 {

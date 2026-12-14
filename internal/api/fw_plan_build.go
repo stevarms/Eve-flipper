@@ -527,7 +527,7 @@ func (s *Server) fwCheckSupplyRoute(
 	sourceStationID int64,
 	destSystemID int32,
 ) {
-	if plan.Route == nil || s.ganker == nil || destSystemID == 0 {
+	if plan.Route == nil || s.ganker.Load() == nil || destSystemID == 0 {
 		return
 	}
 	station, ok := sdeData.Stations[sourceStationID]
@@ -540,7 +540,7 @@ func (s *Server) fwCheckSupplyRoute(
 	default:
 	}
 
-	danger, err := s.ganker.CheckRoute(station.SystemID, destSystemID, 0)
+	danger, err := s.ganker.Load().CheckRoute(station.SystemID, destSystemID, 0)
 	if err != nil {
 		plan.Warnings = append(plan.Warnings, "the route could not be checked for recent kills: "+err.Error())
 		return

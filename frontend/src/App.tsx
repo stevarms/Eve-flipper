@@ -200,6 +200,20 @@ function toNumberArray(value: unknown): number[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
+/** The patron feed is fetched from another site and its links land in
+ *  href, so only http(s) gets through: a javascript: URL would run in this
+ *  app's origin, with the session cookie and the local API behind it. */
+function safeExternalURL(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed === "") return "";
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function normalizePatronEntries(value: unknown): PatronEntry[] {
   if (!Array.isArray(value)) return [];
   const out: PatronEntry[] = [];
@@ -222,7 +236,7 @@ function normalizePatronEntries(value: unknown): PatronEntry[] {
     if (since !== "") patron.since = since;
     const note = toText(rec.note, "").trim();
     if (note !== "") patron.note = note;
-    const url = toText(rec.url, "").trim();
+    const url = safeExternalURL(toText(rec.url, ""));
     if (url !== "") patron.url = url;
 
     out.push(patron);

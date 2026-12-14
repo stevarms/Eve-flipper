@@ -1,7 +1,9 @@
 package db
 
 import (
+	"database/sql"
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -98,13 +100,25 @@ func (d *DB) DeleteHistory(id int64) error {
 	if err != nil {
 		return err
 	}
-	tx.Exec("DELETE FROM flip_results WHERE scan_id = ?", id)
-	tx.Exec("DELETE FROM regional_day_results WHERE scan_id = ?", id)
-	tx.Exec("DELETE FROM contract_results WHERE scan_id = ?", id)
-	tx.Exec("DELETE FROM station_results WHERE scan_id = ?", id)
-	tx.Exec("DELETE FROM route_results WHERE scan_id = ?", id)
-	tx.Exec("DELETE FROM scan_history WHERE id = ?", id)
+	defer tx.Rollback()
+	if err := deleteScanResultsTx(tx, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM scan_history WHERE id = ?", id); err != nil {
+		return err
+	}
 	return tx.Commit()
+}
+
+// deleteScanResultsTx removes one scan's result rows. A failed statement
+// fails the caller's transaction rather than committing half a delete.
+func deleteScanResultsTx(tx *sql.Tx, id int64) error {
+	for _, table := range []string{"flip_results", "regional_day_results", "contract_results", "station_results", "route_results"} {
+		if _, err := tx.Exec("DELETE FROM "+table+" WHERE scan_id = ?", id); err != nil {
+			return fmt.Errorf("delete %s for scan %d: %w", table, id, err)
+		}
+	}
+	return nil
 }
 
 // ClearHistory deletes all scan history records older than given days.
@@ -119,8 +133,15 @@ func (d *DB) ClearHistory(olderThanDays int) (int64, error) {
 	var ids []int64
 	for rows.Next() {
 		var id int64
-		rows.Scan(&id)
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return 0, err
+		}
 		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return 0, err
 	}
 	rows.Close()
 
@@ -132,19 +153,19 @@ func (d *DB) ClearHistory(olderThanDays int) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	defer tx.Rollback()
 	for _, id := range ids {
-		tx.Exec("DELETE FROM flip_results WHERE scan_id = ?", id)
-		tx.Exec("DELETE FROM regional_day_results WHERE scan_id = ?", id)
-		tx.Exec("DELETE FROM contract_results WHERE scan_id = ?", id)
-		tx.Exec("DELETE FROM station_results WHERE scan_id = ?", id)
-		tx.Exec("DELETE FROM route_results WHERE scan_id = ?", id)
+		if err := deleteScanResultsTx(tx, id); err != nil {
+			return 0, err
+		}
 	}
 	result, err := tx.Exec("DELETE FROM scan_history WHERE timestamp < ?", cutoff)
 	if err != nil {
-		tx.Rollback()
 		return 0, err
 	}
-	tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
 	count, _ := result.RowsAffected()
 	return count, nil
 }

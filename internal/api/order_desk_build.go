@@ -173,7 +173,7 @@ func (s *Server) buildOrderDesk(
 
 	// Enrich names for UI readability.
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil {
 		locationIDs := make(map[int64]bool, len(orders))

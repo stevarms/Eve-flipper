@@ -103,3 +103,59 @@ func TestIncomeSessionListDoesNotDeadlockOnDecrypt(t *testing.T) {
 		t.Fatalf("sessions not read back: %+v", list)
 	}
 }
+
+// sealingQueryCodec is the real vault on a cold key cache, for writes: every
+// encrypt reads the database, except through the sealer, which reads once
+// when it is created.
+type sealingQueryCodec struct {
+	d *DB
+	fakePrivacyCodec
+}
+
+func (c sealingQueryCodec) ProtectStringForStorage(userID, purpose, value string) (string, error) {
+	var one int
+	if err := c.d.sql.QueryRow(`SELECT 1`).Scan(&one); err != nil {
+		return "", err
+	}
+	return c.fakePrivacyCodec.ProtectStringForStorage(userID, purpose, value)
+}
+
+func (c sealingQueryCodec) SealerForUser(string) (func(purpose, value string) (string, error), error) {
+	var one int
+	if err := c.d.sql.QueryRow(`SELECT 1`).Scan(&one); err != nil {
+		return nil, err
+	}
+	return func(purpose, value string) (string, error) {
+		return c.fakePrivacyCodec.ProtectStringForStorage("", purpose, value)
+	}, nil
+}
+
+func TestPlanApplyWithJobNotesDoesNotDeadlockOnEncrypt(t *testing.T) {
+	d := openTestDB(t)
+	defer d.Close()
+	project, err := d.CreateIndustryProjectForUser("deadlock-plan", IndustryProjectCreateInput{Name: "P"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.SetPrivacyCodec(sealingQueryCodec{d: d})
+	var applyErr error
+	withinDeadline(t, "ApplyIndustryPlanForUser", func() {
+		_, applyErr = d.ApplyIndustryPlanForUser("deadlock-plan", project.ID, IndustryPlanPatch{
+			Replace: true,
+			Jobs: []IndustryJobPlanInput{{
+				Activity: "manufacturing", Runs: 1, DurationSeconds: 60,
+				Status: IndustryJobStatusPlanned, Notes: "private note",
+			}},
+		})
+	})
+	if applyErr != nil {
+		t.Fatalf("apply: %v", applyErr)
+	}
+	var stored string
+	if err := d.sql.QueryRow(`SELECT notes FROM industry_jobs LIMIT 1`).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != "testenc:industry_jobs.notes:private note" {
+		t.Fatalf("stored notes = %q, want them sealed", stored)
+	}
+}

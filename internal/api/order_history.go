@@ -60,7 +60,7 @@ func (s *Server) handleAuthOrderHistory(w http.ResponseWriter, r *http.Request) 
 
 	// Names, so the grid reads like EVE rather than like a database.
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData != nil && len(orders) > 0 {
 		locationIDs := make(map[int64]bool, len(orders))

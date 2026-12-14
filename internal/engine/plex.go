@@ -629,11 +629,14 @@ func ComputePLEXDashboard(
 			sellPlan := ComputeExecutionPlan(scopedRelatedOrders[LargeSkillInjTypeID], 1, false)
 			// Combined slippage: buy side + sell side
 			arb.SlippagePct = buyPlan.SlippagePercent + sellPlan.SlippagePercent
-			adjCost := buyPlan.ExpectedPrice + spTimeCostPerInjector
-			adjRev := sellPlan.ExpectedPrice * salesTaxOnly
-			if adjCost <= 0 {
-				adjCost = arb.CostISK
+			// With no extractor on sale the walk prices it at 0; adding the SP
+			// time cost on top would then pass a > 0 check and treat the
+			// extractor as free. Fall back to the path's quoted cost instead.
+			adjCost := arb.CostISK
+			if buyPlan.ExpectedPrice > 0 {
+				adjCost = buyPlan.ExpectedPrice + spTimeCostPerInjector
 			}
+			adjRev := sellPlan.ExpectedPrice * salesTaxOnly
 			if adjRev <= 0 {
 				adjRev = arb.RevenueISK
 			}
@@ -664,7 +667,13 @@ func ComputePLEXDashboard(
 	arbHistory := computeArbHistory(sortedHist, extractorSell, injectorSell, mptcSell, netMult, nesExtractor, nesMPTC, nesOmega)
 
 	// ---- Market Depth + Fill Times ----
-	marketDepth := computeMarketDepth(plexOrders, scopedRelatedOrders, history, relatedHistory)
+	// Fill-hour estimates read the last 7 entries, so every history must be
+	// oldest first.
+	sortedRelated := make(map[int32][]esi.HistoryEntry, len(relatedHistory))
+	for typeID, h := range relatedHistory {
+		sortedRelated[typeID] = sortHistory(h)
+	}
+	marketDepth := computeMarketDepth(plexOrders, scopedRelatedOrders, sortedHist, sortedRelated)
 
 	// ---- Signal ----
 	signal := computeSignal(indicators, globalPrice)
@@ -768,16 +777,22 @@ func computeGlobalPLEXPrice(orders []esi.MarketOrder, history []esi.HistoryEntry
 		vol24h = history[len(history)-1].Volume
 	}
 
-	// 90-day price percentile: what % of history prices are below current sell price
+	// 90-day price percentile: what % of the last 90 daily averages are below
+	// the current sell price. history is sorted oldest first and ESI serves
+	// about 400 days of it, so take the tail.
 	percentile := 0.0
 	if bestSell > 0 && len(history) > 0 {
+		recent := history
+		if len(recent) > 90 {
+			recent = recent[len(recent)-90:]
+		}
 		below := 0
-		for _, e := range history {
+		for _, e := range recent {
 			if e.Average < bestSell {
 				below++
 			}
 		}
-		percentile = float64(below) / float64(len(history)) * 100
+		percentile = float64(below) / float64(len(recent)) * 100
 	}
 
 	return PLEXGlobalPrice{
@@ -1231,11 +1246,17 @@ func computeArbHistory(
 
 		// SP Chain (NES Extractor → Injector)
 		if injectorSell > 0 {
-			spProfit := injRevenue - extCost
+			// Same cost as the live Path 2: the extractor plus the Omega time
+			// it takes to train the 500k SP it extracts.
+			spCost := extCost
+			if perMonth := BaseSPPerHour * HoursPerMonth / float64(SPPerExtractor); perMonth > 0 {
+				spCost += float64(nesOmega) * plexPrice / perMonth
+			}
+			spProfit := injRevenue - spCost
 			spNES = append(spNES, ArbHistoryPoint{
 				Date:      date,
 				ProfitISK: spProfit,
-				ROI:       safeDiv(spProfit, extCost) * 100,
+				ROI:       safeDiv(spProfit, spCost) * 100,
 			})
 		}
 
@@ -1358,11 +1379,11 @@ func sellDepthSummary(orders []esi.MarketOrder, maxLevels int) DepthSummary {
 	seen := map[float64]bool{}
 	for _, s := range sells {
 		if !seen[s.price] {
-			seen[s.price] = true
-			levels++
-			if levels > maxLevels {
+			if levels >= maxLevels {
 				break
 			}
+			seen[s.price] = true
+			levels++
 			worstPrice = s.price
 		}
 		totalVol += int64(s.vol)

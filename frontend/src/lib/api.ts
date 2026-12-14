@@ -272,6 +272,36 @@ type NdjsonGenericMessage<T> =
   | { type: "error"; message: string };
 
 // Generic NDJSON streaming helper to eliminate code duplication
+/**
+ * Read an NDJSON body line by line. Flushes the decoder and hands over a
+ * final line that has no trailing newline, which a hand-rolled loop that
+ * stops at `done` drops.
+ */
+async function readNdjsonLines(body: ReadableStream<Uint8Array>, onLine: (line: string) => void): Promise<void> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        if (line.trim()) onLine(line);
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) onLine(buffer);
+  } catch (err) {
+    // An error line or a bad line ends the read; cancel so the connection
+    // is not left open with the body half consumed.
+    reader.cancel().catch(() => {});
+    throw err;
+  }
+}
+
 async function streamNdjson<T>(
   url: string,
   body: object,
@@ -875,29 +905,16 @@ export async function importFuzzworkOrderbooks(
   }
   if (!res.body) throw new Error("Response body is null");
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
   let out: FuzzworkImportResult | null = null;
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const msg = JSON.parse(line) as
-        | { type: "progress"; message: string }
-        | { type: "result"; data: FuzzworkImportResult }
-        | { type: "error"; message: string };
-      if (msg.type === "progress") onProgress(msg.message);
-      else if (msg.type === "result") out = msg.data;
-      else if (msg.type === "error") throw new Error(msg.message);
-    }
-  }
+  await readNdjsonLines(res.body, (line) => {
+    const msg = JSON.parse(line) as
+      | { type: "progress"; message: string }
+      | { type: "result"; data: FuzzworkImportResult }
+      | { type: "error"; message: string };
+    if (msg.type === "progress") onProgress(msg.message);
+    else if (msg.type === "result") out = msg.data;
+    else if (msg.type === "error") throw new Error(msg.message);
+  });
 
   if (!out) throw new Error("The import stream ended without a result");
   return out;
@@ -2060,6 +2077,7 @@ export async function stationAIChatStream(
     }
   }
 
+  buffer += decoder.decode();
   if (buffer.trim()) {
     handleLine(buffer);
   }
@@ -2474,8 +2492,12 @@ export async function getOrderDesk(params?: OrderDeskParams): Promise<OrderDeskR
   }
   appendCharacterScope(qp, params?.characterId);
   const qs = qp.toString();
+  // apiFetch narrows an all-characters request to the active group after
+  // this point, so the key has to carry the group too: without it, switching
+  // groups inside the TTL served the previous group's orders.
+  const cacheKey = withActiveGroup(`?${qs}`);
 
-  const cached = orderDeskCache.get(qs);
+  const cached = orderDeskCache.get(cacheKey);
   if (!params?.force && cached && Date.now() - cached.at < ORDER_DESK_CACHE_TTL_MS) {
     return cached.promise;
   }
@@ -2488,9 +2510,9 @@ export async function getOrderDesk(params?: OrderDeskParams): Promise<OrderDeskR
   // Cached before it settles so concurrent callers join this request rather
   // than starting their own. A rejection must not be served to the next
   // caller as though it were a result, so failures evict themselves.
-  orderDeskCache.set(qs, { at: Date.now(), promise });
+  orderDeskCache.set(cacheKey, { at: Date.now(), promise });
   promise.catch(() => {
-    if (orderDeskCache.get(qs)?.promise === promise) orderDeskCache.delete(qs);
+    if (orderDeskCache.get(cacheKey)?.promise === promise) orderDeskCache.delete(cacheKey);
   });
 
   return promise;
@@ -3095,6 +3117,7 @@ export async function analyzeIndustry(
     }
   }
 
+  buffer += decoder.decode();
   // Handle remaining buffer
   if (buffer.trim()) {
     const msg = JSON.parse(buffer) as NdjsonIndustryMessage;
@@ -3174,6 +3197,7 @@ export async function scanProfitableBlueprints(
     buffer = lines.pop() ?? "";
     for (const line of lines) handleLine(line);
   }
+  buffer += decoder.decode();
   if (buffer.trim()) handleLine(buffer);
 
   if (!result) {
@@ -3256,6 +3280,7 @@ export async function refreshDemandData(onProgress?: (msg: string) => void): Pro
     }
   }
 
+  buffer += decoder.decode();
   if (buffer.trim()) {
     const msg = JSON.parse(buffer) as { type: string; message?: string };
     if (msg.type === "error") throw new Error(msg.message || "Refresh failed");
@@ -3874,29 +3899,16 @@ export async function refreshTodayPlan(
   }
   if (!res.body) throw new Error("Response body is null");
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
   let plan: TodayPlan | null = null;
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const msg = JSON.parse(line) as
-        | { type: "progress"; message: string }
-        | { type: "result"; data: TodayPlan }
-        | { type: "error"; message: string };
-      if (msg.type === "progress") onProgress(msg.message);
-      else if (msg.type === "result") plan = msg.data;
-      else if (msg.type === "error") throw new Error(msg.message);
-    }
-  }
+  await readNdjsonLines(res.body, (line) => {
+    const msg = JSON.parse(line) as
+      | { type: "progress"; message: string }
+      | { type: "result"; data: TodayPlan }
+      | { type: "error"; message: string };
+    if (msg.type === "progress") onProgress(msg.message);
+    else if (msg.type === "result") plan = msg.data;
+    else if (msg.type === "error") throw new Error(msg.message);
+  });
 
   if (!plan) throw new Error("The plan stream ended without a plan");
   return plan;
@@ -4038,28 +4050,16 @@ export async function runAccumulateScan(
   }
   if (!res.body) throw new Error("Response body is null");
 
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
   let result: AccumulateResult | null = null;
-
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.trim()) continue;
-      const msg = JSON.parse(line) as
-        | { type: "progress"; message: string }
-        | { type: "result"; data: AccumulateResult }
-        | { type: "error"; message: string };
-      if (msg.type === "progress") onProgress(msg.message);
-      else if (msg.type === "result") result = msg.data;
-      else if (msg.type === "error") throw new Error(msg.message);
-    }
-  }
+  await readNdjsonLines(res.body, (line) => {
+    const msg = JSON.parse(line) as
+      | { type: "progress"; message: string }
+      | { type: "result"; data: AccumulateResult }
+      | { type: "error"; message: string };
+    if (msg.type === "progress") onProgress(msg.message);
+    else if (msg.type === "result") result = msg.data;
+    else if (msg.type === "error") throw new Error(msg.message);
+  });
   if (!result) throw new Error("The sweep ended without a result");
   return result;
 }

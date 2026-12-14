@@ -172,6 +172,9 @@ export function useAuth(): UseAuthReturn {
         const changed = authFingerprint(status) !== baselineFingerprint;
         if (status.logged_in && (!wasLoggedIn || changed)) {
           clearInterval(loginPollRef.current);
+          clearTimeout(loginTimeoutRef.current);
+          // A new character joined the roster: see the order desk note above.
+          invalidateOrderDeskCache();
           setAuthStatus(normalizeAuthStatus(status));
           setLoginPolling(false);
         }

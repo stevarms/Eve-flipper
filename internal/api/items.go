@@ -183,7 +183,7 @@ func (s *Server) handleItemSearch(w http.ResponseWriter, r *http.Request) {
 	typeIDQuery, _ := strconv.ParseInt(query, 10, 32)
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	results := make([]itemSearchResult, 0, limit)
@@ -248,7 +248,7 @@ func (s *Server) handleItemIntelligence(w http.ResponseWriter, r *http.Request) 
 	userID := userIDFromRequest(r)
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	item, ok := sdeData.Types[typeID]
 	regionName := ""
 	if region, okRegion := sdeData.Regions[regionID]; okRegion {

@@ -74,7 +74,7 @@ type IndustryParams struct {
 	MaxDepth            int     // Max recursion depth (default 10)
 	OwnBlueprint        bool    // true = user owns BP (default), false = must buy
 	BlueprintCost       float64 // ISK cost of blueprint (BPO or BPC)
-	BlueprintIsBPO      bool    // true = BPO (amortize over runs), false = BPC (one-time)
+	BlueprintIsBPO      bool    // true = BPO (a capital asset: not charged to the batch), false = BPC (charged once)
 	InventionChance     float64 // Optional invention chance override in percent (0 = SDE probability)
 	// InventionChanceMult multiplies the per-product SDE base probability
 	// (only applied when InventionChance is 0). Lets the frontend send a
@@ -666,7 +666,17 @@ func (a *IndustryAnalyzer) loadMarketBooks(params IndustryParams) (map[int32][]e
 }
 
 // Analyze performs full industry analysis for a given item.
+// Analyze runs one analysis. It works on a shallow copy of the analyzer, so
+// the per-call fields (prices, order books, stock, cost indices) live on that
+// copy and one shared *IndustryAnalyzer is safe to call from many goroutines.
+// Every per-call field is reassigned at the start of analyze, so the copy
+// never writes into maps it shares with the original.
 func (a *IndustryAnalyzer) Analyze(params IndustryParams, progress func(string)) (*IndustryAnalysis, error) {
+	call := *a
+	return call.analyze(params, progress)
+}
+
+func (a *IndustryAnalyzer) analyze(params IndustryParams, progress func(string)) (*IndustryAnalysis, error) {
 	if params.Runs <= 0 {
 		params.Runs = 1
 	}
@@ -800,14 +810,13 @@ func (a *IndustryAnalyzer) Analyze(params IndustryParams, progress func(string))
 		optimalCost = tree.BuyPrice
 	}
 
-	// Blueprint acquisition cost (user doesn't own it)
+	// Blueprint acquisition cost (user doesn't own it). Only a BPC is charged
+	// to the batch: it is used up by the runs. A BPO is a capital asset that
+	// outlives any one batch, and spreading it by this batch's run count (the
+	// old cost/Runs) charged a single run the whole price.
 	var bpCostIncluded float64
-	if !params.OwnBlueprint && params.BlueprintCost > 0 {
-		if params.BlueprintIsBPO {
-			bpCostIncluded = params.BlueprintCost / float64(params.Runs)
-		} else {
-			bpCostIncluded = params.BlueprintCost
-		}
+	if !params.OwnBlueprint && params.BlueprintCost > 0 && !params.BlueprintIsBPO {
+		bpCostIncluded = params.BlueprintCost
 		optimalCost += bpCostIncluded
 	}
 
@@ -920,6 +929,16 @@ func (a *IndustryAnalyzer) Analyze(params IndustryParams, progress func(string))
 	if hasInvention {
 		totalJobCost += inventionJobCost
 		totalMaterialCost += inventionCost - inventionJobCost
+	}
+	// The copy and research steps are in optimalCost too; without them here
+	// material + job + bp fell short of it by their cost.
+	if hasCopy {
+		totalJobCost += copyStep.JobCost
+		totalMaterialCost += copyStep.TotalCost - copyStep.JobCost
+	}
+	for _, rs := range researchSteps {
+		totalJobCost += rs.JobCost
+		totalMaterialCost += rs.TotalCost - rs.JobCost
 	}
 	activityPlan := a.buildActivityPlan(tree)
 	if hasInventionStep {
@@ -1500,15 +1519,12 @@ func calculateActivityMaterials(bp *sde.Blueprint, activity string, runs, me int
 			meMultiplier = 1.0
 		}
 		for _, mat := range materials {
-			qty := int32(math.Ceil(float64(mat.Quantity) * float64(runs) * meMultiplier * structureMultiplier * rigMultiplier))
-			if qty < runs {
-				qty = runs
-			}
+			qty := materialQuantity(mat.Quantity, runs, meMultiplier*structureMultiplier*rigMultiplier)
 			result = append(result, sde.BlueprintMaterial{TypeID: mat.TypeID, Quantity: qty})
 		}
 	default:
 		for _, mat := range materials {
-			result = append(result, sde.BlueprintMaterial{TypeID: mat.TypeID, Quantity: mat.Quantity * runs})
+			result = append(result, sde.BlueprintMaterial{TypeID: mat.TypeID, Quantity: floatToInt32(float64(mat.Quantity) * float64(runs))})
 		}
 	}
 	return result
@@ -2258,16 +2274,38 @@ func (a *IndustryAnalyzer) buildActivityPlan(root *MaterialNode) []IndustryActiv
 		ProductID int32
 	}
 	indexByKey := make(map[stepKey]int)
-	var walk func(*MaterialNode)
-	walk = func(node *MaterialNode) {
-		if node == nil {
+	// scale is the share of a node's quantity actually built: a split node
+	// buys part of its batch, so it and everything under it build only
+	// BuildUnits/Quantity of what the tree holds -- the same scale
+	// collectBaseMaterials applies to the shopping list.
+	var walk func(*MaterialNode, float64)
+	walk = func(node *MaterialNode, scale float64) {
+		if node == nil || scale <= 0 {
 			return
+		}
+		if node.ShouldSplit && !node.IsBase && node.Quantity > 0 {
+			scale *= float64(node.BuildUnits) / float64(node.Quantity)
 		}
 		for _, child := range node.Children {
-			walk(child)
+			walk(child, scale)
 		}
-		if node.IsBase || !node.ShouldBuild || node.Blueprint == nil {
+		if node.IsBase || !node.ShouldBuild || node.Blueprint == nil || scale <= 0 {
 			return
+		}
+		runs := float64(node.Runs)
+		runShare := 1.0
+		if scale < 1 && runs > 0 {
+			scaled := math.Ceil(runs*scale - 1e-9)
+			runShare = scaled / runs
+			runs = scaled
+		}
+		output := node.buildQuantity()
+		if runShare < 1 {
+			output = floatToInt32(math.Ceil(float64(output) * runShare))
+		}
+		timeSeconds := node.Blueprint.Time
+		if runShare < 1 {
+			timeSeconds = floatToInt32(math.Ceil(float64(timeSeconds) * runShare))
 		}
 		key := stepKey{Activity: node.Activity, ProductID: node.TypeID}
 		if idx, seen := indexByKey[key]; seen {
@@ -2275,12 +2313,12 @@ func (a *IndustryAnalyzer) buildActivityPlan(root *MaterialNode) []IndustryActiv
 			// additive; the identity fields (blueprint, names, probability)
 			// are identical by construction for the same product+activity.
 			existing := &out[idx]
-			existing.Runs += float64(node.Runs)
-			existing.OutputQuantity += node.buildQuantity()
-			existing.MaterialCost += node.MaterialCost
-			existing.JobCost += node.JobCost
-			existing.TotalCost += node.BuildCost
-			existing.TimeSeconds += node.Blueprint.Time
+			existing.Runs += runs
+			existing.OutputQuantity += output
+			existing.MaterialCost += node.MaterialCost * scale
+			existing.JobCost += node.JobCost * scale
+			existing.TotalCost += node.BuildCost * scale
+			existing.TimeSeconds += timeSeconds
 			return
 		}
 		isBPC := false
@@ -2294,17 +2332,17 @@ func (a *IndustryAnalyzer) buildActivityPlan(root *MaterialNode) []IndustryActiv
 			BlueprintName:   a.SDE.BlueprintName(node.Blueprint.BlueprintTypeID),
 			ProductTypeID:   node.TypeID,
 			ProductName:     node.TypeName,
-			Runs:            float64(node.Runs),
-			OutputQuantity:  node.buildQuantity(),
-			MaterialCost:    node.MaterialCost,
-			JobCost:         node.JobCost,
-			TotalCost:       node.BuildCost,
-			TimeSeconds:     node.Blueprint.Time,
+			Runs:            runs,
+			OutputQuantity:  output,
+			MaterialCost:    node.MaterialCost * scale,
+			JobCost:         node.JobCost * scale,
+			TotalCost:       node.BuildCost * scale,
+			TimeSeconds:     timeSeconds,
 			Probability:     node.Blueprint.Probability,
 			BlueprintIsBPC:  isBPC,
 		})
 	}
-	walk(root)
+	walk(root, 1)
 	return out
 }
 

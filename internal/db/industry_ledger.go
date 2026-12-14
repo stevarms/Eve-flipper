@@ -2492,10 +2492,13 @@ func (d *DB) ApplyIndustryPlanForUser(userID string, projectID int64, patch Indu
 		}
 		return IndustryPlanSummary{}, err
 	}
+	sealNotes := func(_, value string) (string, error) { return value, nil }
 	if industryPlanWritesJobNotes(patch) {
-		if err := d.warmPrivateString(userID, "industry_jobs.notes"); err != nil {
+		seal, err := d.privateSealer(userID)
+		if err != nil {
 			return IndustryPlanSummary{}, err
 		}
+		sealNotes = seal
 	}
 
 	tx, err := d.sql.Begin()
@@ -2716,7 +2719,7 @@ func (d *DB) ApplyIndustryPlanForUser(userID string, projectID int64, patch Indu
 
 		for _, j := range jobsForInsert {
 			notes := strings.TrimSpace(j.Notes)
-			storedNotes, err := d.protectPrivateString(userID, "industry_jobs.notes", notes)
+			storedNotes, err := sealNotes("industry_jobs.notes", notes)
 			if err != nil {
 				return IndustryPlanSummary{}, err
 			}
@@ -3627,10 +3630,13 @@ func (d *DB) UpdateIndustryJobStatusesForUser(
 		}
 		jobsByID[id] = job
 	}
+	sealNotes := func(_, value string) (string, error) { return value, nil }
 	if needsNoteProtection {
-		if err := d.warmPrivateString(userID, "industry_jobs.notes"); err != nil {
+		seal, err := d.privateSealer(userID)
+		if err != nil {
 			return nil, err
 		}
+		sealNotes = seal
 	}
 
 	tx, err := d.sql.Begin()
@@ -3659,7 +3665,7 @@ func (d *DB) UpdateIndustryJobStatusesForUser(
 		if updateErr != nil {
 			return nil, updateErr
 		}
-		storedNotes, err := d.protectPrivateString(userID, "industry_jobs.notes", nextNotes)
+		storedNotes, err := sealNotes("industry_jobs.notes", nextNotes)
 		if err != nil {
 			return nil, err
 		}

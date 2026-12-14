@@ -247,7 +247,7 @@ func (s *Server) handleGetStockpile(w http.ResponseWriter, r *http.Request) {
 	}
 	sp.StationName = s.resolveStationLabel(sp.StationID, "")
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	enriched := enrichedStockpile{Stockpile: *sp, Items: enrichStockpileItems(sdeData, sp.Items)}
 	writeJSON(w, enriched)
@@ -365,7 +365,7 @@ func (s *Server) handleReplaceStockpileItems(w http.ResponseWriter, r *http.Requ
 func (s *Server) writeEnrichedStockpile(w http.ResponseWriter, sp *config.Stockpile) {
 	sp.StationName = s.resolveStationLabel(sp.StationID, "")
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	enriched := enrichedStockpile{Stockpile: *sp, Items: enrichStockpileItems(sdeData, sp.Items)}
 	writeJSON(w, enriched)
@@ -420,7 +420,7 @@ func (s *Server) handleResolveStockpileNames(w http.ResponseWriter, r *http.Requ
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil {
 		writeError(w, http.StatusServiceUnavailable, "SDE still loading")
@@ -479,7 +479,7 @@ func (s *Server) handleScanStockpile(w http.ResponseWriter, r *http.Request) {
 	rollup, scanToken, warnings := s.gatherStockpileRollup(userID, sp)
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	// Jita 4-4 sell prices in a single pass. If the fetch fails (offline,

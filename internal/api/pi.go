@@ -93,14 +93,14 @@ func (s *Server) buildPIPlanets(userID string, characterID int64, allScope bool,
 	}
 
 	priceByType := map[int32]float64{}
-	if s.esi != nil && s.industryAnalyzer != nil && s.industryAnalyzer.IndustryCache != nil {
-		if prices, priceErr := s.esi.GetAllAdjustedPrices(s.industryAnalyzer.IndustryCache); priceErr == nil {
+	if s.esi != nil && s.industryAnalyzer.Load() != nil && s.industryAnalyzer.Load().IndustryCache != nil {
+		if prices, priceErr := s.esi.GetAllAdjustedPrices(s.industryAnalyzer.Load().IndustryCache); priceErr == nil {
 			priceByType = prices
 		}
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	schematics := map[int32]*sde.PlanetSchematic{}
 	if sdeData != nil && sdeData.Industry != nil {

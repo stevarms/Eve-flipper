@@ -130,6 +130,12 @@ func main() {
 	}
 	defer database.Close()
 
+	// The privacy codec must be attached before anything reads stored
+	// config: encrypted values (alert tokens, webhooks) read without it
+	// come back as their ciphertext.
+	sessions := auth.NewSessionStore(database.SqlDB())
+	database.SetPrivacyCodec(sessions.Vault())
+
 	// Migrate config.json → SQLite (if exists)
 	database.MigrateFromJSON()
 
@@ -162,8 +168,6 @@ func main() {
 	} else {
 		logger.Info("SSO", "EVE SSO not configured (missing ESI_CLIENT_ID / ESI_CLIENT_SECRET)")
 	}
-	sessions := auth.NewSessionStore(database.SqlDB())
-	database.SetPrivacyCodec(sessions.Vault())
 
 	srv := api.NewServer(cfg, esiClient, database, ssoConfig, sessions)
 	srv.SetAppVersion(version)
@@ -223,7 +227,7 @@ func main() {
 
 	httpServer := &http.Server{
 		Addr:              addr,
-		Handler:           handler,
+		Handler:           api.SecurityHeaders(handler),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      15 * time.Minute,

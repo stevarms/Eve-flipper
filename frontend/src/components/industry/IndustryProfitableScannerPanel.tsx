@@ -1508,15 +1508,13 @@ export function IndustryProfitableScannerPanel({
     selectedIDs,
     response,
     manualRunsByRowKey,
-    sharedPrefs.buildSystem,
-    sharedPrefs.buildStationID,
-    sharedPrefs.facilityTax,
-    sharedPrefs.structureBonus,
-    sharedPrefs.brokerFee,
-    sharedPrefs.salesTaxPercent,
-    sharedPrefs.decryptor,
-    sharedPrefs.decryptorCost,
-    sharedPrefs.buildMode,
+    // All of sharedPrefs, not a hand-kept list of fields: the list had fallen
+    // behind (rigs, structure, cost/revenue model, skip reactions), and a
+    // commit then went out with the settings from before the last change.
+    sharedPrefs,
+    params.includeReactions,
+    ownedBlueprints,
+    jobSplit,
     commitMode,
     commitName,
     commitStrategy,

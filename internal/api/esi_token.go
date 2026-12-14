@@ -49,6 +49,12 @@ func (s *Server) handleAuthESIToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := userIDFromRequest(r)
+	if s.db != nil && s.db.LoadConfigForUser(userID).BrowserESITokensDisabled {
+		// The user opted out. Checked here, not only in the browser, so a
+		// script running in the page cannot fetch the token anyway.
+		http.Error(w, `{"error":"browser_tokens_disabled"}`, http.StatusForbidden)
+		return
+	}
 
 	// Optional ?character_id=N narrows to a specific alt. Empty = the
 	// user's active session.

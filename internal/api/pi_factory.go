@@ -200,7 +200,7 @@ func (s *Server) handlePISchematics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	if sdeData == nil || sdeData.Industry == nil {
 		writeError(w, http.StatusInternalServerError, "industry data not loaded")
@@ -268,7 +268,7 @@ func (s *Server) handlePIFactoryPlan(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 
 	station, ok := sdeData.Stations[req.StationID]

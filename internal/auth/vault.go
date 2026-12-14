@@ -399,6 +399,34 @@ func (v *TokenVault) OpenTokenFromStorage(userID string, characterID int64, kind
 	return string(plain), nil
 }
 
+// SealerForUser fetches the user's data key now and returns a function that
+// encrypts with it and never touches the database, for use inside an open
+// SQLite transaction (see db.privateSealer). Values already sealed pass
+// through unchanged, as in ProtectStringForStorage.
+func (v *TokenVault) SealerForUser(userID string) (func(purpose, value string) (string, error), error) {
+	userID = normalizeVaultUserID(userID)
+	passthrough := func(_, value string) (string, error) { return value, nil }
+	if v == nil {
+		return passthrough, nil
+	}
+	dataKey := v.getUnlocked(userID)
+	if len(dataKey) == 0 {
+		if !v.TableReady() {
+			return passthrough, nil
+		}
+		var err error
+		if dataKey, err = v.dataKeyForUser(userID); err != nil {
+			return nil, err
+		}
+	}
+	return func(purpose, value string) (string, error) {
+		if strings.TrimSpace(value) == "" || strings.HasPrefix(value, vaultTokenPrefix) {
+			return value, nil
+		}
+		return sealVaultValue(dataKey, []byte(value), vaultAAD(userID, "field:"+strings.TrimSpace(purpose), 0))
+	}, nil
+}
+
 func (v *TokenVault) ProtectStringForStorage(userID, purpose, value string) (string, error) {
 	if strings.TrimSpace(value) == "" {
 		return value, nil

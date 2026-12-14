@@ -52,7 +52,7 @@ type DiagnosticItem struct {
 type AssetStats struct {
 	TypeID        int32   `json:"type_id"`
 	TypeName      string  `json:"type_name"`
-	AvgDailyPnL   float64 `json:"avg_daily_pnl"`  // mean daily P&L in ISK
+	AvgDailyPnL   float64 `json:"avg_daily_pnl"`  // mean daily return × total deployed capital: this asset as the whole portfolio, on the frontier's axes (TotalPnL is the realised ISK)
 	Volatility    float64 `json:"volatility"`     // daily std dev of P&L
 	SharpeRatio   float64 `json:"sharpe_ratio"`   // annualized
 	CurrentWeight float64 `json:"current_weight"` // fraction of total capital
@@ -1442,6 +1442,11 @@ func portfolioVariance(w []float64, cov [][]float64) float64 {
 		for j := 0; j < n; j++ {
 			v += w[i] * w[j] * cov[i][j]
 		}
+	}
+	// Rounding can leave a true zero a hair below it, and every caller takes
+	// the square root: NaN there fails the whole JSON response.
+	if v < 0 {
+		return 0
 	}
 	return v
 }

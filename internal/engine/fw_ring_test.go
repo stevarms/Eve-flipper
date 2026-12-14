@@ -497,15 +497,18 @@ func TestStagingRing_CaldariShape(t *testing.T) {
 			highsec++
 		}
 	}
-	if len(index) != 82 {
-		t.Errorf("candidate systems = %d, want the measured 82", len(index))
+	// data/sde refreshes itself when CCP publishes a build, and a new station
+	// in reach changes these counts (82 -> 85 with build 3820848). The counts
+	// are bounds around the measurement; the named systems below are exact.
+	within := func(what string, got, measured int) {
+		lo, hi := measured*85/100, measured*120/100
+		if got < lo || got > hi {
+			t.Errorf("%s = %d, want near the measured %d (%d..%d)", what, got, measured, lo, hi)
+		}
 	}
-	if outside != 49 {
-		t.Errorf("systems the ring adds outside occupied space = %d, want the measured 49", outside)
-	}
-	if highsec != 17 {
-		t.Errorf("highsec candidate systems = %d, want the measured 17", highsec)
-	}
+	within("candidate systems", len(index), 82)
+	within("systems the ring adds outside occupied space", outside, 49)
+	within("highsec candidate systems", highsec, 17)
 
 	// The frontline hubs are candidates: they are the thin, dangerous option the
 	// picker has to weigh Onnamon against, so leaving them out would hide the

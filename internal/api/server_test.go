@@ -303,11 +303,11 @@ func TestHandleAuthPortfolio_UsesArchiveWhenLiveTransactionsFail(t *testing.T) {
 	}
 
 	srv := NewServer(config.Default(), &esi.Client{}, database, nil, store)
-	srv.sdeData = &sde.Data{
+	srv.sdeData.Store(&sde.Data{
 		Types: map[int32]*sde.ItemType{
 			34: &sde.ItemType{ID: 34, Name: "Tritanium"},
 		},
-	}
+	})
 	req := httptest.NewRequest(http.MethodGet, "/api/auth/portfolio?character_id=1001", nil)
 	addSignedUserCookie(req, srv, userID)
 	rec := httptest.NewRecorder()

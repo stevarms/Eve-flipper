@@ -1860,6 +1860,7 @@ export function StationTrading({
     minDailyVolume,
     minItemProfit,
     minDailyProfit,
+    minExpectedPnL,
     minDemandPerDay,
     minBfSPerDay,
     avgPricePeriod,

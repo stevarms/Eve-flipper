@@ -22,6 +22,13 @@ const (
 	DefaultMinPricedRatio = 0.8
 	// MinSellOrderVolume is the minimum total sell volume to trust the price.
 	MinSellOrderVolume = 5
+	// thinBookLootFactor and thinBookCostFactor price a type whose sell book
+	// holds fewer than MinSellOrderVolume units. Its cheapest ask says little
+	// about what the item fetches, so loot the buyer receives is valued
+	// lower and items the buyer must supply are costed higher: both err
+	// against calling the contract profitable.
+	thinBookLootFactor = 2.0 / 3.0
+	thinBookCostFactor = 1.5
 	// MaxVWAPDeviation is the maximum % deviation from VWAP to consider contract valid.
 	MaxVWAPDeviation = 30.0
 	// MinDailyVolumeForContract filters out items with no recent trading activity.
@@ -112,12 +119,20 @@ func estimateContractRigValue(pd *itemPriceData, qty int32, requireHistory bool)
 		} else {
 			usePrice = math.Min(pd.VWAP, pd.MinSellPrice)
 		}
-		return usePrice * float64(qty)
+		return usePrice * float64(qty) * thinBookFactor(pd)
 	}
 	if requireHistory {
 		return 0
 	}
-	return pd.MinSellPrice * float64(qty)
+	return pd.MinSellPrice * float64(qty) * thinBookFactor(pd)
+}
+
+// thinBookFactor is the haircut on loot whose sell book is too thin to trust.
+func thinBookFactor(pd *itemPriceData) float64 {
+	if pd != nil && pd.ThinBook {
+		return thinBookLootFactor
+	}
+	return 1
 }
 
 // getShipSizeClass returns the size class of a ship based on groupID: 1=Small, 2=Medium, 3=Large, 0=Unknown.
@@ -463,11 +478,12 @@ func selectInstantLiquidationSystem(
 // itemPriceData holds market data for an item type.
 type itemPriceData struct {
 	MinSellPrice float64 // Cheapest sell order price
-	TotalSellVol int32   // Total volume of sell orders
+	TotalSellVol int64   // Total volume of sell orders
 	SellOrderCnt int     // Number of sell orders
 	VWAP         float64 // Volume-weighted average price from history (0 if no history)
 	DailyVolume  float64 // Average daily trading volume
 	HasHistory   bool    // Whether we have reliable history data
+	ThinBook     bool    // Fewer than MinSellOrderVolume units on sale
 }
 
 // ScanContracts finds profitable public contracts by comparing contract price to market value.
@@ -648,7 +664,7 @@ func (s *Scanner) ScanContractsWithContext(ctx context.Context, params ScanParam
 		if o.Price < pd.MinSellPrice {
 			pd.MinSellPrice = o.Price
 		}
-		pd.TotalSellVol += o.VolumeRemain
+		pd.TotalSellVol += int64(o.VolumeRemain)
 		pd.SellOrderCnt++
 	}
 
@@ -658,10 +674,10 @@ func (s *Scanner) ScanContractsWithContext(ctx context.Context, params ScanParam
 			delete(priceData, typeID)
 			continue
 		}
-		// Require minimum sell volume to trust the price
-		if pd.TotalSellVol < MinSellOrderVolume {
-			pd.MinSellPrice = pd.MinSellPrice * 1.5 // Penalize low-volume items
-		}
+		// Too few units on sale to trust the price: see thinBookLootFactor.
+		// (This used to multiply MinSellPrice by 1.5, which raised the value
+		// of thin-market loot -- the opposite of a penalty.)
+		pd.ThinBook = pd.TotalSellVol < MinSellOrderVolume
 	}
 
 	// Filter contracts: only item_exchange, not expired, price > threshold, reachable location
@@ -896,6 +912,9 @@ func (s *Scanner) ScanContractsWithContext(ctx context.Context, params ScanParam
 				pd, ok := priceData[typeID]
 				if ok && pd.MinSellPrice > 0 && pd.MinSellPrice != math.MaxFloat64 {
 					itemCost = pd.MinSellPrice * float64(qty)
+					if pd.ThinBook {
+						itemCost *= thinBookCostFactor
+					}
 					couldPrice = true
 				}
 			}
@@ -963,7 +982,7 @@ func (s *Scanner) ScanContractsWithContext(ctx context.Context, params ScanParam
 			}
 
 			pricedCount++
-			itemValue := usePrice * float64(qty) * valueFactor
+			itemValue := usePrice * float64(qty) * valueFactor * thinBookFactor(pd)
 			marketValue += itemValue
 			itemCount += qty
 

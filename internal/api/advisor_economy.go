@@ -143,7 +143,7 @@ func (s *Server) advisorNetWorth(scope advisorScope) (any, string, error) {
 		history, _ = s.db.ListNetWorthHistory(scope.userID, time.Now().UTC().AddDate(0, 0, -29))
 	}
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	out := shapeNetWorth(nw, asOf, source, history, warnings, func(id int32) string { return s.typeNameOrPlaceholder(sdeData, id) })
 	return out, fmt.Sprintf("%s total across %d holders (%s)", isk(nw.TotalISK), len(nw.Holders), source), nil
@@ -386,7 +386,7 @@ func (s *Server) advisorIndustryJobs(scope advisorScope, includeCompleted bool) 
 	warnings := append(warningsFromErrors(jobErrs), capWarn...)
 
 	s.mu.RLock()
-	sdeData := s.sdeData
+	sdeData := s.sdeData.Load()
 	s.mu.RUnlock()
 	facilityCache := map[int64]string{}
 	facility := func(facilityID, characterID int64) string {
