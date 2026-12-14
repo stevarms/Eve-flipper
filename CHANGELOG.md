@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.22.1 - 2026-12-14
+
+### Data from other browsers comes back
+
+Each browser used to get its own user ID. Since v1.14.1 a browser that signs
+in joins your existing one, but whatever it saved before that stayed behind,
+invisible from every browser. On first start this version moves it all to
+the user with your logins: industry projects and tasks, holding rules,
+stockpiles, Today plans, wallet history, settings and more. Where both have
+the same item, yours is kept; duplicate wallet history is dropped.
+
+It also repairs private fields (wallet journal descriptions, industry job
+notes, corp journal descriptions) that the September account merge moved
+without re-encrypting, which left them unreadable.
+
+- A backup is written next to the database first
+  (`flipper.db.bak-pre-user-merge-<date>`), and only when something changes.
+- Never runs on hosted installs, or when more than one user has logins.
+- Values that cannot be decrypted are left where they are, untouched.
+
 ## v1.22.0 - 2026-12-14
 
 ### Advisor and Claude Code see your whole economy
