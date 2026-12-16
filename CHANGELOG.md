@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.22.2 - 2026-12-15
+
+### Your own ships are no longer "holdings"
+
+The Advisor, capital review and Positions tab counted an assembled ship in
+your hangar as stock, so they suggested selling the Golem you fly. Assembled
+ships and everything aboard one (fitted modules, cargo, drones) now count as
+in use: left out of holdings, and not reported as missing stock or a loss
+either. Packaged hulls are still stock.
+
 ## v1.22.1 - 2026-12-14
 
 ### Data from other browsers comes back
