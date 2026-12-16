@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"eve-flipper/internal/esi"
+	"eve-flipper/internal/sde"
 )
 
 // ESI models containment by making an item's location_id the *item_id* of
@@ -139,7 +140,7 @@ func TestReconcilePositionRowTrustsTheHangarOverTheLedger(t *testing.T) {
 		Source: "manufacture", Qty: 510, AvgUnitCost: 1000, CostBasis: 510_000,
 		Locations: []PositionLocation{{Qty: 2, LocationName: "A-ZLHX"}},
 	}
-	reconcilePositionRow(&row, true)
+	reconcilePositionRow(&row, true, 0)
 
 	if row.Qty != 2 {
 		t.Errorf("qty = %d, want the 2 actually held", row.Qty)
@@ -168,7 +169,7 @@ func TestReconcilePositionRowCountsStockSittingInSellOrders(t *testing.T) {
 		ListedQty: 98,
 		Locations: []PositionLocation{{Qty: 2, LocationName: "Jita IV - Moon 4"}},
 	}
-	reconcilePositionRow(&row, true)
+	reconcilePositionRow(&row, true, 0)
 
 	if row.Reconciled || row.Qty != 100 {
 		t.Fatalf("qty = %d (reconciled=%v), want all 100 kept: 98 listed + 2 in the hangar",
@@ -181,7 +182,7 @@ func TestReconcilePositionRowCountsStockSittingInSellOrders(t *testing.T) {
 
 func TestReconcilePositionRowMarksAZeroHoldingPhantom(t *testing.T) {
 	row := PositionRow{Source: "manufacture", Qty: 1277, AvgUnitCost: 500, CostBasis: 638_500}
-	reconcilePositionRow(&row, true)
+	reconcilePositionRow(&row, true, 0)
 
 	if !row.Phantom {
 		t.Error("nothing held anywhere: want phantom")
@@ -195,7 +196,7 @@ func TestReconcilePositionRowMarksAZeroHoldingPhantom(t *testing.T) {
 // and guessing there would delete real stock.
 func TestReconcilePositionRowDoesNothingOnAnIncompleteRead(t *testing.T) {
 	row := PositionRow{Source: "manufacture", Qty: 510, AvgUnitCost: 1000, CostBasis: 510_000}
-	reconcilePositionRow(&row, false)
+	reconcilePositionRow(&row, false, 0)
 
 	if row.Qty != 510 || row.Reconciled || row.Phantom {
 		t.Fatalf("row was altered on an incomplete read: %+v", row)
@@ -205,7 +206,7 @@ func TestReconcilePositionRowDoesNothingOnAnIncompleteRead(t *testing.T) {
 // Manual rows were typed by hand and never claimed to be in a hangar.
 func TestReconcilePositionRowLeavesManualRowsAlone(t *testing.T) {
 	row := PositionRow{Source: "manual", Qty: 42, AvgUnitCost: 10, CostBasis: 420}
-	reconcilePositionRow(&row, true)
+	reconcilePositionRow(&row, true, 0)
 
 	if row.Qty != 42 || row.Reconciled || row.Phantom {
 		t.Fatalf("manual row was reconciled: %+v", row)
@@ -220,7 +221,7 @@ func TestReconcilePositionRowNeverCorrectsUpward(t *testing.T) {
 		Source: "trade", Qty: 10, AvgUnitCost: 100, CostBasis: 1000,
 		Locations: []PositionLocation{{Qty: 900, LocationName: "Jita IV - Moon 4"}},
 	}
-	reconcilePositionRow(&row, true)
+	reconcilePositionRow(&row, true, 0)
 
 	if row.Qty != 10 || row.CostBasis != 1000 || row.Reconciled {
 		t.Fatalf("row was inflated to match the hangar: %+v", row)
@@ -306,3 +307,60 @@ func TestResolveContainerNamesSurvivesAFailedRequest(t *testing.T) {
 }
 
 var errNamesUnavailable = fmt.Errorf("names unavailable")
+
+// The Golem case. An assembled hull is the ship you fly, and its fittings are
+// part of it; neither is stock to sell. A packaged hull of the same type is.
+func TestCollectStockSetsAssembledShipsAndTheirFittingsAside(t *testing.T) {
+	const station = int64(60003760)
+	const golem, launcher = int32(28710), int32(2410)
+	sdeData := &sde.Data{Types: map[int32]*sde.ItemType{
+		golem:    {ID: golem, Name: "Golem", CategoryID: sdeShipCategoryID},
+		launcher: {ID: launcher, Name: "Cruise Missile Launcher II", CategoryID: 7},
+	}}
+	flown := esi.CharacterAsset{ItemID: 1, TypeID: golem, LocationID: station, LocationFlag: "Hangar", Quantity: 1, IsSingleton: true}
+	fitted := esi.CharacterAsset{ItemID: 2, TypeID: launcher, LocationID: flown.ItemID, LocationFlag: "HiSlot0", Quantity: 1, IsSingleton: true}
+	packaged := esi.CharacterAsset{ItemID: 3, TypeID: golem, LocationID: station, LocationFlag: "Hangar", Quantity: 1}
+	spare := esi.CharacterAsset{ItemID: 4, TypeID: launcher, LocationID: station, LocationFlag: "Hangar", Quantity: 3}
+
+	idx := newPositionAssetIndex("Test", []esi.CharacterAsset{flown, fitted, packaged, spare})
+	stock, inUse := idx.collectStock(map[int32]bool{golem: true, launcher: true}, sdeData)
+
+	if inUse[golem] != 1 || inUse[launcher] != 1 {
+		t.Errorf("in use = %v, want the assembled Golem and its fitted launcher", inUse)
+	}
+	sum := func(typeID int32) (n int64) {
+		for _, q := range stock[typeID] {
+			n += q
+		}
+		return n
+	}
+	if sum(golem) != 1 {
+		t.Errorf("golem stock = %d, want only the packaged hull", sum(golem))
+	}
+	if sum(launcher) != 3 {
+		t.Errorf("launcher stock = %d, want the 3 loose in the hangar", sum(launcher))
+	}
+}
+
+// A holding that is entirely your own ship is not missing, so it must not be
+// reported as a phantom or a write-off; it just is not for sale.
+func TestReconcilePositionRowTreatsInUseAsNeitherStockNorLoss(t *testing.T) {
+	row := PositionRow{Source: "trade", Qty: 1, AvgUnitCost: 2e9, CostBasis: 2e9}
+	reconcilePositionRow(&row, true, 1)
+
+	if row.Qty != 0 || row.InUseQty != 1 {
+		t.Errorf("qty=%d in_use=%d, want 0 and 1", row.Qty, row.InUseQty)
+	}
+	if row.Phantom || row.Reconciled {
+		t.Errorf("phantom=%v reconciled=%v, want neither: the ship is being flown", row.Phantom, row.Reconciled)
+	}
+
+	// Two bought, one flown, one sold off-ledger: the sold one is still a
+	// correction, the flown one is not.
+	row = PositionRow{Source: "trade", Qty: 3, AvgUnitCost: 100, CostBasis: 300,
+		Locations: []PositionLocation{{Qty: 1}}}
+	reconcilePositionRow(&row, true, 1)
+	if row.Qty != 1 || row.InUseQty != 1 || !row.Reconciled || row.Phantom {
+		t.Errorf("got %+v, want qty 1, in use 1, reconciled", row)
+	}
+}

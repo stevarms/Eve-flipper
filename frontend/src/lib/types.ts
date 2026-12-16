@@ -902,6 +902,8 @@ export interface PositionRow {
   ledger_qty?: number;
   /** Quantity and cost basis were rebuilt from what is actually held. */
   reconciled?: boolean;
+  /** Units that are assembled ships or aboard one: in use, not stock or a loss. */
+  in_use_qty?: number;
   manual_id?: number;
   note?: string;
 

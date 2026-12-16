@@ -60,6 +60,9 @@ type PositionRow struct {
 	// Reconciled marks a row whose quantity and cost basis were rebuilt from
 	// what is actually there. The difference is LedgerQty - Qty.
 	Reconciled bool `json:"reconciled,omitempty"`
+	// InUseQty is the part of LedgerQty - Qty that is not gone but in use: an
+	// assembled ship, or fitted to / carried in one. Not stock, not a write-off.
+	InUseQty int64 `json:"in_use_qty,omitempty"`
 
 	MarketPrice   float64 `json:"market_price"`
 	MarketValue   float64 `json:"market_value"`
@@ -368,7 +371,7 @@ func (s *Server) buildPositions(
 	s.mu.RLock()
 	sdeForAssets := s.sdeData.Load()
 	s.mu.RUnlock()
-	locations, assetsComplete := s.buildPositionLocations(userID, sessions, sdeForAssets, seen)
+	locations, inUse, assetsComplete := s.buildPositionLocations(userID, sessions, sdeForAssets, seen)
 
 	now := time.Now().UTC()
 	resp := PositionsResponse{
@@ -394,7 +397,7 @@ func (s *Server) buildPositions(
 		row.Locations = locations[row.TypeID]
 		row.ListedPrice = listedPrice[row.TypeID]
 
-		reconcilePositionRow(row, assetsComplete)
+		reconcilePositionRow(row, assetsComplete, inUse[row.TypeID])
 		if px, ok := prices[row.TypeID]; ok && px > 0 {
 			row.MarketPrice = px
 			row.MarketValue = px * float64(row.Qty)
@@ -424,7 +427,12 @@ func (s *Server) buildPositions(
 		}
 		if row.Reconciled {
 			resp.ReconciledCount++
-			resp.ReconciledWriteOffISK += row.AvgUnitCost * float64(row.LedgerQty-row.Qty)
+			resp.ReconciledWriteOffISK += row.AvgUnitCost * float64(row.LedgerQty-row.Qty-row.InUseQty)
+		}
+		if row.Qty <= 0 {
+			// Everything left is in use (your own ship, or fitted to it): not
+			// stock, so nothing to total or list.
+			continue
 		}
 		resp.TotalCostBasis += row.CostBasis
 		resp.TotalMarketValue += row.MarketValue
@@ -434,10 +442,13 @@ func (s *Server) buildPositions(
 	// Dropped rather than flagged-and-shown: a list you have to mentally filter
 	// is not a list. The count and cost basis are reported so the omission is
 	// visible, and includePhantom brings them back for anyone reconciling.
-	if !includePhantom {
+	//
+	// Rows wholly in use are dropped either way: they are not missing, they
+	// are being flown.
+	{
 		kept := rows[:0]
 		for _, row := range rows {
-			if !row.Phantom {
+			if row.Qty > 0 || (row.Phantom && includePhantom) {
 				kept = append(kept, row)
 			}
 		}
@@ -649,7 +660,12 @@ func clampPercent(v float64) float64 {
 // Does nothing unless every asset source was read. A partial read cannot
 // distinguish "sold" from "in a hangar we could not see", and guessing in that
 // state would delete real holdings.
-func reconcilePositionRow(row *PositionRow, assetsComplete bool) {
+//
+// inUse is how many units of the type are assembled ships or aboard one. They
+// leave the sellable count like sold stock does, but they are not missing: a
+// row that is entirely in use is dropped quietly rather than called a phantom,
+// and only the unexplained remainder counts as a correction.
+func reconcilePositionRow(row *PositionRow, assetsComplete bool, inUse int64) {
 	// Manual rows were typed in by hand and never claimed to be in a hangar,
 	// so there is nothing to reconcile them against.
 	if !assetsComplete || row.Source == "manual" {
@@ -670,12 +686,14 @@ func reconcilePositionRow(row *PositionRow, assetsComplete bool) {
 	// stock with no cost basis to price it by, and inventing one would corrupt
 	// the number this tab exists to show.
 	if have < row.Qty {
+		shortfall := row.Qty - have
+		row.InUseQty = min(max(inUse, 0), shortfall)
 		row.LedgerQty = row.Qty
-		row.Reconciled = true
+		row.Reconciled = shortfall > row.InUseQty
 		row.Qty = have
 		// Unit cost is per-unit and survives untouched; the basis is rebuilt
 		// from it so the two cannot disagree.
 		row.CostBasis = row.AvgUnitCost * float64(have)
 	}
-	row.Phantom = row.Qty <= 0
+	row.Phantom = row.Qty <= 0 && row.InUseQty == 0
 }

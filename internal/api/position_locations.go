@@ -89,17 +89,18 @@ type positionAssetIndex struct {
 
 // buildPositionLocations resolves where each held type actually is.
 //
-// Returns the per-type breakdown and whether every asset source was read. When
-// ok is false the caller must not treat an absent type as missing stock: some
-// hangar simply could not be seen.
+// Returns the per-type breakdown, the per-type quantity that is in use rather
+// than in stock (assembled ships and anything aboard one), and whether every
+// asset source was read. When ok is false the caller must not treat an absent
+// type as missing stock: some hangar simply could not be seen.
 func (s *Server) buildPositionLocations(
 	userID string,
 	sessions []*auth.Session,
 	sdeData *sde.Data,
 	wanted map[int32]bool,
-) (map[int32][]PositionLocation, bool) {
+) (map[int32][]PositionLocation, map[int32]int64, bool) {
 	if len(sessions) == 0 || len(wanted) == 0 {
-		return nil, false
+		return nil, nil, false
 	}
 	complete := true
 
@@ -165,44 +166,17 @@ func (s *Server) buildPositionLocations(
 		indexes = append(indexes, corpIdx)
 	}
 	if len(indexes) == 0 {
-		return nil, false
-	}
-
-	// Keyed on everything that distinguishes a place, so two stacks in the same
-	// container merge and two in different containers do not.
-	type placeKey struct {
-		locationID int64
-		container  string
-		flag       string
-		character  string
+		return nil, nil, false
 	}
 
 	out := map[int32][]PositionLocation{}
+	inUse := map[int32]int64{}
 	for i := range indexes {
 		idx := &indexes[i]
 		idx.resolveContainerNames(wanted)
-		merged := map[int32]map[placeKey]int64{}
-		for _, a := range idx.assets {
-			if !wanted[a.TypeID] || a.Quantity <= 0 {
-				continue
-			}
-			stationID, container, flag, inShip := idx.resolvePlace(a, sdeData)
-			// Anything aboard a hull is equipment, not stock. A module in a
-			// fitting slot, ammo in a hold, drones in a bay -- none of it is
-			// for sale, and prompting to list it is worse than silence.
-			if inShip {
-				continue
-			}
-			k := placeKey{
-				locationID: stationID,
-				container:  container,
-				flag:       flag,
-				character:  idx.characterName,
-			}
-			if merged[a.TypeID] == nil {
-				merged[a.TypeID] = map[placeKey]int64{}
-			}
-			merged[a.TypeID][k] += a.Quantity
+		merged, used := idx.collectStock(wanted, sdeData)
+		for typeID, qty := range used {
+			inUse[typeID] += qty
 		}
 		for typeID, places := range merged {
 			for k, qty := range places {
@@ -229,7 +203,52 @@ func (s *Server) buildPositionLocations(
 		})
 		out[typeID] = rows
 	}
-	return out, complete
+	return out, inUse, complete
+}
+
+// positionPlaceKey is keyed on everything that distinguishes a place, so two
+// stacks in the same container merge and two in different containers do not.
+type positionPlaceKey struct {
+	locationID int64
+	container  string
+	flag       string
+	character  string
+}
+
+// collectStock sorts one owner's assets of the wanted types into sellable
+// stock, by place, and quantities that are in use.
+//
+// In use means an assembled ship, or anything aboard a ship: a module in a
+// fitting slot, ammo in a hold, drones in a bay, a ship in a carrier's bay.
+// None of it is for sale, and prompting to sell your own Golem is worse than
+// silence. A packaged hull is still stock: it sits in the hangar unassembled.
+func (idx positionAssetIndex) collectStock(
+	wanted map[int32]bool,
+	sdeData *sde.Data,
+) (map[int32]map[positionPlaceKey]int64, map[int32]int64) {
+	merged := map[int32]map[positionPlaceKey]int64{}
+	inUse := map[int32]int64{}
+	for _, a := range idx.assets {
+		if !wanted[a.TypeID] || a.Quantity <= 0 {
+			continue
+		}
+		stationID, container, flag, inShip := idx.resolvePlace(a, sdeData)
+		if inShip || (a.IsSingleton && isShipType(a.TypeID, sdeData)) {
+			inUse[a.TypeID] += a.Quantity
+			continue
+		}
+		k := positionPlaceKey{
+			locationID: stationID,
+			container:  container,
+			flag:       flag,
+			character:  idx.characterName,
+		}
+		if merged[a.TypeID] == nil {
+			merged[a.TypeID] = map[positionPlaceKey]int64{}
+		}
+		merged[a.TypeID][k] += a.Quantity
+	}
+	return merged, inUse
 }
 
 // resolveContainerNames fills in player-assigned names for the containers that
