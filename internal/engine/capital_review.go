@@ -95,6 +95,11 @@ type CapitalHolding struct {
 	// for sale. RuleNote is the pilot's reason, if they gave one.
 	ReservedQty int64
 	RuleNote    string
+	// InUseQty is units (inside Qty) that are assembled ships or aboard one.
+	// Like reserved units they are valued in the total and never advised for
+	// sale, but they are reported apart: nobody chose to keep them, they are
+	// being flown.
+	InUseQty int64
 	// UntrackedQty is units held (in hangars or on sell orders) that the
 	// trade history has no purchase for, so no cost basis. They are valued
 	// and judged like the rest; CostBasis covers only Qty - UntrackedQty.
@@ -134,7 +139,11 @@ type CapitalReviewRow struct {
 	// KeptValueISK is what the kept units are worth after fees: counted in
 	// the total, never in carry or freeable. CostBasis, ValueNowISK and all
 	// that derives from them cover the tradeable units only.
-	KeptValueISK  float64 `json:"kept_value_isk"`
+	KeptValueISK float64 `json:"kept_value_isk"`
+	// InUseQty and InUseValueISK are the units that are your own ships or
+	// fitted to them: in the total, apart from kept, never for sale.
+	InUseQty      int64   `json:"in_use_qty,omitempty"`
+	InUseValueISK float64 `json:"in_use_value_isk,omitempty"`
 	CostBasis     float64 `json:"cost_basis"`
 	DaysHeld      int     `json:"days_held"`
 	MarketPrice   float64 `json:"market_price"`
@@ -186,6 +195,7 @@ type CapitalReviewSummary struct {
 	BuyOrderISK    float64 `json:"buy_order_isk"`
 	HoldingsISK    float64 `json:"holdings_isk"`
 	KeptISK        float64 `json:"kept_isk"`
+	InUseISK       float64 `json:"in_use_isk"`
 	SellOrderISK   float64 `json:"sell_order_isk"`
 	TotalISK       float64 `json:"total_isk"`
 	HurdlePctDay   float64 `json:"hurdle_pct_day"`
@@ -245,6 +255,7 @@ func BuildCapitalReview(in CapitalReviewInput) CapitalReview {
 		s := &out.Summary
 		s.HoldingsISK += row.ValueNowISK
 		s.KeptISK += row.KeptValueISK
+		s.InUseISK += row.InUseValueISK
 		s.CarryISKPerDay += row.CarryISKPerDay
 		s.VerdictCounts[row.Verdict]++
 		if row.Illiquid {
@@ -258,7 +269,7 @@ func BuildCapitalReview(in CapitalReviewInput) CapitalReview {
 	}
 
 	s := &out.Summary
-	s.TotalISK = s.WalletISK + s.BuyOrderISK + s.HoldingsISK + s.KeptISK
+	s.TotalISK = s.WalletISK + s.BuyOrderISK + s.HoldingsISK + s.KeptISK + s.InUseISK
 
 	// Fully kept rows go last: they are there for the record, not for action.
 	sort.SliceStable(out.Rows, func(i, j int) bool {
@@ -272,17 +283,12 @@ func BuildCapitalReview(in CapitalReviewInput) CapitalReview {
 }
 
 func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
-	reserved := h.ReservedQty
-	if reserved < 0 {
-		reserved = 0
-	}
-	if reserved > h.Qty {
-		reserved = h.Qty
-	}
+	inUse := min(max(h.InUseQty, 0), h.Qty)
+	reserved := min(max(h.ReservedQty, 0), h.Qty-inUse)
 	tradeable := h.TradeableQty
 	switch {
-	case reserved > 0:
-		tradeable = h.Qty - reserved
+	case reserved > 0 || inUse > 0:
+		tradeable = h.Qty - reserved - inUse
 	case tradeable <= 0 || tradeable > h.Qty:
 		// Rows from before reserves existed carry tradeable 0 with no reserve.
 		tradeable = h.Qty
@@ -296,9 +302,11 @@ func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
 		Qty:           h.Qty,
 		TradeableQty:  tradeable,
 		ListedQty:     h.ListedQty,
-		KeptQty:       h.Qty - tradeable,
+		KeptQty:       h.Qty - tradeable - inUse,
 		KeptNote:      h.RuleNote,
-		KeptValueISK:  fullValue * (1 - share),
+		KeptValueISK:  fullValue * float64(h.Qty-tradeable-inUse) / float64(h.Qty),
+		InUseQty:      inUse,
+		InUseValueISK: fullValue * float64(inUse) / float64(h.Qty),
 		CostBasis:     h.CostBasis * share,
 		DaysHeld:      h.DaysHeld,
 		MarketPrice:   h.MarketPrice,
@@ -312,8 +320,15 @@ func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
 	}
 	if tradeable == 0 {
 		row.Verdict = CapitalVerdictKept
-		row.Reason = fmt.Sprintf("You are keeping all %d.", h.Qty)
-		if h.RuleNote != "" {
+		switch {
+		case inUse == h.Qty:
+			row.Reason = fmt.Sprintf("All %d in use: assembled ships, or fitted to or carried in one. Counted in your total, not for sale.", h.Qty)
+		case inUse > 0:
+			row.Reason = fmt.Sprintf("%d in use (assembled or fitted) and %d kept by you. Counted in your total, not for sale.", inUse, row.KeptQty)
+		default:
+			row.Reason = fmt.Sprintf("You are keeping all %d.", h.Qty)
+		}
+		if h.RuleNote != "" && row.KeptQty > 0 {
 			row.Reason += " " + h.RuleNote
 		}
 		return row

@@ -158,17 +158,12 @@ func (s *Server) buildCapitalReview(
 	if pos.PricingFailed {
 		warn("Hub prices could not be fetched; holdings show no value.")
 	}
-	holdings := make([]engine.CapitalHolding, len(pos.Rows))
-	for i, p := range pos.Rows {
-		holdings[i] = engine.CapitalHolding{
-			TypeID: p.TypeID, TypeName: p.TypeName,
-			Qty: p.Qty, TradeableQty: p.TradeableQty,
-			CostBasis: p.CostBasis, DaysHeld: p.DaysHeld,
-			MarketPrice: p.MarketPrice, MarketValue: p.MarketValue, NetProceeds: p.NetProceeds,
-			ListedQty: p.ListedQty, TargetPrice: p.TargetPrice,
-			ReservedQty: p.ReservedQty, RuleNote: p.RuleNote,
-			Locations: capitalLocations(p.Locations),
-		}
+	holdings := make([]engine.CapitalHolding, 0, len(pos.Rows)+len(pos.InUseRows))
+	for _, p := range pos.Rows {
+		holdings = append(holdings, capitalHoldingFromPosition(p))
+	}
+	for _, p := range pos.InUseRows {
+		holdings = append(holdings, capitalHoldingFromPosition(p))
 	}
 	wg.Wait()
 	holdings = addUntrackedStock(holdings, sellOrders)
@@ -181,6 +176,23 @@ func (s *Server) buildCapitalReview(
 		Warnings:      warnings,
 		GeneratedAt:   time.Now().UTC().Format(time.RFC3339),
 	}, nil
+}
+
+// capitalHoldingFromPosition folds a position's in-use units (your own ships
+// and their fittings) back into the holding, marked as such: they count toward
+// what you are worth, never toward what to sell.
+func capitalHoldingFromPosition(p PositionRow) engine.CapitalHolding {
+	return engine.CapitalHolding{
+		TypeID: p.TypeID, TypeName: p.TypeName,
+		Qty: p.Qty + p.InUseQty, TradeableQty: p.TradeableQty, InUseQty: p.InUseQty,
+		CostBasis: p.CostBasis + p.AvgUnitCost*float64(p.InUseQty), DaysHeld: p.DaysHeld,
+		MarketPrice: p.MarketPrice,
+		MarketValue: p.MarketValue + p.MarketPrice*float64(p.InUseQty),
+		NetProceeds: p.NetProceeds + p.InUseNetProceeds,
+		ListedQty:   p.ListedQty, TargetPrice: p.TargetPrice,
+		ReservedQty: p.ReservedQty, RuleNote: p.RuleNote,
+		Locations: capitalLocations(p.Locations),
+	}
 }
 
 // fillCapitalDerived looks up each distinct type's history reductions at the

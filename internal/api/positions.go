@@ -63,6 +63,9 @@ type PositionRow struct {
 	// InUseQty is the part of LedgerQty - Qty that is not gone but in use: an
 	// assembled ship, or fitted to / carried in one. Not stock, not a write-off.
 	InUseQty int64 `json:"in_use_qty,omitempty"`
+	// InUseNetProceeds is what the in-use units would fetch at the hub after
+	// fees, so a liquidation total can still count them.
+	InUseNetProceeds float64 `json:"in_use_net_proceeds,omitempty"`
 
 	MarketPrice   float64 `json:"market_price"`
 	MarketValue   float64 `json:"market_value"`
@@ -132,6 +135,10 @@ type PositionsResponse struct {
 	// no locations proves nothing. Without this flag a missing scope and
 	// genuinely missing stock look identical.
 	AssetsFailed bool `json:"assets_failed"`
+	// InUseRows are holdings left out of Rows because every unit is in use
+	// (your own ship, or fitted to it). Not stock, but still worth something,
+	// so the capital review counts them apart from what is for sale.
+	InUseRows []PositionRow `json:"in_use_rows,omitempty"`
 	SalesTaxPercent  float64       `json:"sales_tax_percent"`
 	BrokerFeePercent float64       `json:"broker_fee_percent"`
 	TotalCostBasis   float64       `json:"total_cost_basis"`
@@ -405,6 +412,7 @@ func (s *Server) buildPositions(
 			// broker fee and sales tax, so unrealized is stated net.
 			row.NetProceeds = row.MarketValue * keepRate
 			row.UnrealizedISK = row.NetProceeds - row.CostBasis
+			row.InUseNetProceeds = px * float64(row.InUseQty) * keepRate
 			if row.CostBasis > 0 {
 				row.UnrealizedPct = row.UnrealizedISK / row.CostBasis * 100
 			}
@@ -448,8 +456,11 @@ func (s *Server) buildPositions(
 	{
 		kept := rows[:0]
 		for _, row := range rows {
-			if row.Qty > 0 || (row.Phantom && includePhantom) {
+			switch {
+			case row.Qty > 0 || (row.Phantom && includePhantom):
 				kept = append(kept, row)
+			case row.InUseQty > 0:
+				resp.InUseRows = append(resp.InUseRows, row)
 			}
 		}
 		rows = kept

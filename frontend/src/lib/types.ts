@@ -4889,6 +4889,9 @@ export interface CapitalReviewRow {
   untracked_qty?: number;
   kept_note?: string;
   kept_value_isk: number;
+  /** Units that are your own assembled ships or fitted to/carried in one. */
+  in_use_qty?: number;
+  in_use_value_isk?: number;
   locations?: CapitalLocation[];
   cost_basis: number;
   days_held: number;
@@ -4927,6 +4930,7 @@ export interface CapitalReviewSummary {
   buy_order_isk: number;
   holdings_isk: number;
   kept_isk: number;
+  in_use_isk?: number;
   sell_order_isk: number;
   total_isk: number;
   hurdle_pct_day: number;

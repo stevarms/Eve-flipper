@@ -234,3 +234,43 @@ func TestCapitalReviewUntrackedUnitsHaveNoGain(t *testing.T) {
 		t.Fatalf("unrealized %v want %v", row.UnrealizedISK, 5*95.0-400)
 	}
 }
+
+// Your own ships count toward what you are worth, apart from stock for sale:
+// no carry, no verdict asking you to sell them, and not mixed into "kept".
+func TestCapitalReviewCountsShipsInUseApartFromStock(t *testing.T) {
+	in := CapitalReviewInput{
+		WalletISK: 1e9,
+		Holdings: []CapitalHolding{
+			// One Golem, flown: all in use.
+			{TypeID: 1, TypeName: "Golem", Qty: 1, InUseQty: 1, CostBasis: 2e9,
+				MarketPrice: 2e9, MarketValue: 2e9, NetProceeds: 1.8e9},
+			// Four launchers: one fitted, one kept by rule, two for sale.
+			{TypeID: 2, TypeName: "Launcher", Qty: 4, InUseQty: 1, ReservedQty: 1, TradeableQty: 2,
+				CostBasis: 400, MarketPrice: 100, MarketValue: 400, NetProceeds: 400},
+		},
+	}
+	rev := BuildCapitalReview(in)
+	s := rev.Summary
+
+	if math.Abs(s.InUseISK-(1.8e9+100)) > 1e-6 {
+		t.Errorf("in use = %v, want the Golem plus one launcher", s.InUseISK)
+	}
+	if math.Abs(s.KeptISK-100) > 1e-6 || math.Abs(s.HoldingsISK-200) > 1e-6 {
+		t.Errorf("kept=%v holdings=%v, want 100 and 200", s.KeptISK, s.HoldingsISK)
+	}
+	if math.Abs(s.TotalISK-(1e9+1.8e9+400)) > 1e-6 {
+		t.Errorf("total = %v, want wallet plus everything held", s.TotalISK)
+	}
+	for _, r := range rev.Rows {
+		switch r.TypeName {
+		case "Golem":
+			if r.Verdict != CapitalVerdictKept || r.CarryISKPerDay != 0 || r.InUseQty != 1 || r.KeptQty != 0 {
+				t.Errorf("golem row = %+v, want kept, no carry, 1 in use", r)
+			}
+		case "Launcher":
+			if r.TradeableQty != 2 || r.KeptQty != 1 || r.InUseQty != 1 {
+				t.Errorf("launcher tradeable=%d kept=%d in use=%d, want 2/1/1", r.TradeableQty, r.KeptQty, r.InUseQty)
+			}
+		}
+	}
+}

@@ -211,13 +211,13 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
   const rows = useMemo(() => {
     const all = data?.rows ?? [];
     if (filter === "act") return all.filter((r) => ACT_VERDICTS.has(r.verdict));
-    if (filter === "kept") return all.filter((r) => r.kept_qty > 0);
+    if (filter === "kept") return all.filter((r) => r.kept_qty > 0 || (r.in_use_qty ?? 0) > 0);
     return all;
   }, [data, filter]);
 
   const s = data?.summary;
   const actCount = (data?.rows ?? []).filter((r) => ACT_VERDICTS.has(r.verdict)).length;
-  const keptCount = (data?.rows ?? []).filter((r) => r.kept_qty > 0).length;
+  const keptCount = (data?.rows ?? []).filter((r) => r.kept_qty > 0 || (r.in_use_qty ?? 0) > 0).length;
   const hurdleBasisLabel =
     s?.hurdle_basis === "measured"
       ? t("advisorHurdleMeasured")
@@ -273,6 +273,7 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
                     <div>{t("advisorEscrow")}: {formatIsk(s.buy_order_isk)}</div>
                     <div>{t("advisorHoldings")}: {formatIsk(s.holdings_isk)}</div>
                     {s.kept_isk > 0 && <div>{t("advisorKeptTotal")}: {formatIsk(s.kept_isk)}</div>}
+                    {(s.in_use_isk ?? 0) > 0 && <div>{t("advisorInUseTotal")}: {formatIsk(s.in_use_isk ?? 0)}</div>}
                     <div className="text-fg-tertiary">{t("advisorSellOrdersNote", { v: formatIsk(s.sell_order_isk) })}</div>
                   </div>
                 }
@@ -393,6 +394,9 @@ function HoldingRow({
             {row.kept_qty > 0 && row.kept_qty < row.qty && (
               <span className="text-eve-accent"> · {t("advisorKeepingN", { n: row.kept_qty })}</span>
             )}
+            {(row.in_use_qty ?? 0) > 0 && (
+              <span className="text-eve-accent"> · {t("advisorInUseN", { n: row.in_use_qty ?? 0 })}</span>
+            )}
             {row.listed_qty > 0 && <span className="text-info"> · {t("advisorOnMarketN", { n: row.listed_qty })}</span>}
           </div>
           {row.locations && row.locations.length > 0 && (
@@ -465,6 +469,9 @@ function HoldingRow({
                 )}
               </div>
             )}
+            {(row.in_use_qty ?? 0) > 0 && (
+              <div className="mt-2 text-xs text-eve-accent">{t("advisorInUseLine", { n: row.in_use_qty ?? 0 })}</div>
+            )}
             <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs text-fg-secondary sm:grid-cols-4">
               <Fact label={t("advisorFactCost")} value={formatIsk(row.cost_basis)} />
               <Fact label={t("advisorFactPrice")} value={formatIsk(row.market_price)} />
@@ -518,8 +525,11 @@ function KeepEditor({ row, onSaved }: { row: CapitalReviewRow; onSaved: () => vo
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // The reserve is a holding rule over stock; units in use are already off
+  // the market and are not the user's to keep or release here.
+  const keepable = row.qty - (row.in_use_qty ?? 0);
   const save = async (keep: number) => {
-    const n = Math.max(0, Math.min(row.qty, Math.floor(keep)));
+    const n = Math.max(0, Math.min(keepable, Math.floor(keep)));
     setSaving(true);
     setError(null);
     try {
@@ -532,16 +542,17 @@ function KeepEditor({ row, onSaved }: { row: CapitalReviewRow; onSaved: () => vo
     }
   };
   const parsed = Number.parseInt(qty, 10);
-  const valid = Number.isFinite(parsed) && parsed >= 0 && parsed <= row.qty;
+  const valid = Number.isFinite(parsed) && parsed >= 0 && parsed <= keepable;
+  if (keepable <= 0) return null;
 
   return (
     <div className="flex flex-wrap items-end gap-2 text-xs" onClick={(e) => e.stopPropagation()}>
       <label className="flex flex-col gap-1 text-fg-secondary">
-        {t("advisorKeepLabel", { n: row.qty })}
+        {t("advisorKeepLabel", { n: keepable })}
         <input
           type="number"
           min={0}
-          max={row.qty}
+          max={keepable}
           value={qty}
           onChange={(e) => setQty(e.target.value)}
           className="h-7 w-20 rounded-md border border-eve-border bg-surface-2 px-2 text-sm text-fg tabular-nums"
@@ -559,8 +570,8 @@ function KeepEditor({ row, onSaved }: { row: CapitalReviewRow; onSaved: () => vo
       <Button size="sm" variant="secondary" disabled={saving || !valid} onClick={() => void save(parsed)}>
         {t("advisorKeepSave")}
       </Button>
-      {row.kept_qty < row.qty && (
-        <Button size="sm" variant="ghost" disabled={saving} onClick={() => void save(row.qty)}>
+      {row.kept_qty < keepable && (
+        <Button size="sm" variant="ghost" disabled={saving} onClick={() => void save(keepable)}>
           {t("advisorKeepAll")}
         </Button>
       )}

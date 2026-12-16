@@ -430,6 +430,7 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		Qty            int64    `json:"qty"`
 		KeptQty        int64    `json:"kept_by_pilot,omitempty"`
 		KeptNote       string   `json:"kept_note,omitempty"`
+		InUseQty       int64    `json:"in_use_own_ships_or_fitted,omitempty"`
 		Untracked      int64    `json:"units_without_purchase_record,omitempty"`
 		ListedQty      int64    `json:"on_sell_orders,omitempty"`
 		Where          []string `json:"where,omitempty"`
@@ -456,7 +457,7 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		}
 		out := row{
 			Item: r.TypeName, Qty: r.Qty,
-			KeptQty: r.KeptQty, KeptNote: r.KeptNote, Untracked: r.UntrackedQty, ListedQty: r.ListedQty,
+			KeptQty: r.KeptQty, KeptNote: r.KeptNote, InUseQty: r.InUseQty, Untracked: r.UntrackedQty, ListedQty: r.ListedQty,
 			Where:    advisorWhere(r.Locations),
 			ValueNow: isk(r.ValueNowISK), CostBasis: isk(r.CostBasis), Unrealized: isk(r.UnrealizedISK),
 			DaysHeld: r.DaysHeld, DaysToExit: round1(r.DaysToExit),
@@ -475,6 +476,8 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		"buy_order_escrow":       isk(sum.BuyOrderISK),
 		"holdings_value":         isk(sum.HoldingsISK),
 		"kept_by_pilot_value":    isk(sum.KeptISK),
+		"in_use_value":           isk(sum.InUseISK),
+		"in_use_note":            "Assembled ships and what is fitted to or carried in them. Part of the total; never recommend selling them.",
 		"sell_orders_listed":     isk(sum.SellOrderISK),
 		"total":                  isk(sum.TotalISK),
 		"return_rate_pct_day":    round2(sum.HurdlePctDay),
