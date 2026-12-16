@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.22.3 - 2026-12-15
+
+### Ships in use count toward your total again
+
+v1.22.2 stopped advising you to sell the ships you fly, but it also dropped
+them from the Advisor's total. They are back, on their own line: **Ships in
+use** sits beside Holdings and Kept back in the total breakdown. Assembled
+ships and what is fitted to or carried in them are valued at hub price after
+fees, with no carry cost and no sell verdict. Partly fitted stacks are split,
+so 30 drones with 15 in a bay show "15 in use" and only the other 15 are
+judged.
+
 ## v1.22.2 - 2026-12-15
 
 ### Your own ships are no longer "holdings"
