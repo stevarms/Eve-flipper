@@ -66,3 +66,14 @@ describe("handleResponse on a malformed success body", () => {
     await expect(getStatus()).rejects.toThrow("invalid json");
   });
 });
+
+describe("API requests", () => {
+  it("bypass the browser cache, so a stale proxy page cannot answer for the server", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respondWith("{}", "http://box:13370/api/status"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await getStatus();
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ cache: "no-store" });
+  });
+});

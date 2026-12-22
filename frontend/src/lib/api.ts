@@ -180,7 +180,10 @@ function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Respons
   if (isDesktopRuntime()) {
     headers.set(USER_ID_HEADER_NAME, getClientUserID());
   }
-  return window.fetch(input, { credentials: "include", ...init, headers }).then((res) => {
+  // Never answer from the browser cache. A reverse proxy once served its own
+  // default page for /api/status; the browser kept it and reported the server
+  // unreachable for weeks. Server headers cannot evict a copy like that.
+  return window.fetch(input, { credentials: "include", cache: "no-store", ...init, headers }).then((res) => {
     if (res.status === 401) window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
     return res;
   });
