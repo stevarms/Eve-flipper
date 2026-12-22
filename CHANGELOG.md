@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.22.4 - 2026-12-22
+
+### No more false "App server: unreachable"
+
+If a reverse proxy once answered for the app with a page of its own, the
+browser could keep that page and go on showing "App server: unreachable" and
+"SDE: loading..." while everything was working. The app no longer reads its
+API replies from the browser cache, and the server marks them as not to be
+stored. Reload the page after updating; there is no need to clear the cache.
+
 ## v1.22.3 - 2026-12-15
 
 ### Ships in use count toward your total again
