@@ -1,5 +1,6 @@
 import { type TranslationKey } from "../../lib/i18n";
 import type { CharacterInfo, CharacterOrder, CharacterRoles, SecurityVaultStatus } from "../../lib/types";
+import { netWorthTotal, useNetWorth } from "../../lib/useNetWorth";
 import { StatCard } from "./shared";
 import { LoadingBlock } from "@/components/ui/LoadingBlock";
 
@@ -73,10 +74,8 @@ export function OverviewTab({
   corpRolesLoading,
   t,
 }: OverviewTabProps) {
-  // Net worth = wallet + sell orders value.
-  // Wallet balance already accounts for ISK locked in buy order escrow,
-  // so adding buy value again would double-count.
-  const netWorth = data.wallet + totalSellValue;
+  // The shared figure (assets included), so this agrees with Home.
+  const netWorth = netWorthTotal(useNetWorth(), isAllScope ? undefined : characterId);
   const tradingProfit = totalSold - totalBought;
   const encryptionChip = vaultChip(securityVault);
 
@@ -114,7 +113,7 @@ export function OverviewTab({
         <StatCard label={t("charWallet")} value={`${formatIsk(data.wallet)} ISK`} color="text-profit" />
         <StatCard label={t("charEscrow")} value={`${formatIsk(totalBuyValue)} ISK`} color="text-warn" />
         <StatCard label={t("charSellOrdersValue")} value={`${formatIsk(totalSellValue)} ISK`} color="text-eve-accent" />
-        <StatCard label={t("charNetWorth")} value={`${formatIsk(netWorth)} ISK`} color="text-profit" large />
+        <StatCard label={t("charNetWorth")} value={netWorth == null ? "—" : `${formatIsk(netWorth)} ISK`} subvalue={t(isAllScope ? "netWorthAllNote" : "netWorthCharacterNote")} color="text-profit" large />
       </div>
 
       {/* Orders Summary */}

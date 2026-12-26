@@ -20,6 +20,7 @@ import type {
 } from "../lib/types";
 import { useI18n, type TranslationKey } from "../lib/i18n";
 import { formatIsk as formatIskLib } from "../lib/format";
+import { netWorthTotal, useNetWorth } from "../lib/useNetWorth";
 import { useCharacterScope } from "./character/CharacterScopeProvider";
 import {
   aiProviderHasServerKey,
@@ -168,6 +169,8 @@ export function AdvisorTab() {
 function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
   const { t } = useI18n();
   const { scope } = useCharacterScope();
+  // Always the whole-account figure Home shows; the review below may cover one character.
+  const netWorth = netWorthTotal(useNetWorth());
   const [data, setData] = useState<CapitalReviewResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -264,9 +267,10 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Card>
               <Stat
-                label={t("advisorTotal")}
-                value={`${formatIsk(s.total_isk)} ISK`}
+                label={t("fhNetWorth")}
+                value={netWorth == null ? "—" : `${formatIsk(netWorth)} ISK`}
                 size="lg"
+                sub={t("advisorTotalSub", { v: formatIsk(s.total_isk) })}
                 breakdown={
                   <div className="space-y-1 text-xs">
                     <div>{t("advisorWallet")}: {formatIsk(s.wallet_isk)}</div>

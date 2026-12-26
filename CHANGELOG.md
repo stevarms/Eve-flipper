@@ -67,6 +67,13 @@ These are guesses from the wording. It is a list to watch, not buy advice.
 The Advisor and Claude Code get the same list, and can read a post, with
 `get_eve_news`. The app fetches these feeds from www.eveonline.com.
 
+### One net worth, wherever you see it
+
+The character window worked out its own net worth from the wallet and sell
+orders, and left out everything in your hangars. It now shows the same figure
+as Home, or that character's part of it. The Advisor shows it too, with the
+capital it reviews stated underneath.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"
