@@ -1129,6 +1129,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/auth/station/ai/chat/stream", s.handleAuthStationAIChatStream)
 	mux.HandleFunc("POST /api/auth/station/ai/models", s.handleAuthStationAIModels)
 	mux.HandleFunc("POST /api/auth/advisor/chat", s.handleAuthAdvisorChat)
+	mux.HandleFunc("GET /api/auth/advisor/builds", s.handleBuildSuggestions)
+	mux.HandleFunc("POST /api/auth/advisor/builds", s.handleBuildSuggestionsRun)
 	mux.HandleFunc("GET /api/auth/ledger", s.handleAuthLedger)
 	mux.HandleFunc("GET /api/auth/networth", s.handleAuthNetWorth)
 	mux.HandleFunc("PUT /api/auth/networth/settings", s.handleAuthNetWorthSettings)

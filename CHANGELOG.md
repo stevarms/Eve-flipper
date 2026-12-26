@@ -21,6 +21,27 @@ never got there count as a full 90-day wait.
 - The in-app Advisor and Claude Code get the same figures, and
   `get_item_market_profile` takes an optional target price to check.
 
+### Batches worth building, from what you already own
+
+**Industry > Find blueprints > Suggested for you** proposes whole batches
+instead of ranking blueprints one run at a time.
+
+- Each batch is sized to what sells in two weeks at a tenth of the market,
+  minus what you already have in stock, listed or in production. Runs can be
+  changed before you create the batch.
+- Materials in your hangars, character and corp, are used first. They are
+  charged at market value, so owning them lowers the cash needed but never
+  makes a batch look more profitable. Units kept back by a holding rule,
+  aboard ships, or needed by an open batch are left alone, and no unit is
+  promised to two suggestions.
+- Missing materials are priced both near the build system and at the hub with
+  hauling included. Each line says where to buy it, and each batch says what
+  the hub trip saves.
+- Ranked by profit per day the ISK is tied up. Prices are the lowest of the
+  30-day average, the 7-day average and today's.
+- The Advisor and Claude Code can read the last run with
+  `get_build_suggestions`.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

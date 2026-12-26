@@ -5020,3 +5020,85 @@ export interface AccessToken {
   created_at: string;
   last_used_at: string;
 }
+
+/** Stored result of a suggestion sweep (builds, routes, news). */
+export interface AdvisorRunEnvelope<T> {
+  result: T | null;
+  generated_at?: string;
+  age_seconds: number;
+  stale: boolean;
+}
+
+/** One material of a suggested batch and where to get it. */
+export interface BuildSourcing {
+  type_id: number;
+  type_name: string;
+  qty: number;
+  from_stock: number;
+  /** Part of from_stock that is not near the build system. */
+  stock_far: number;
+  to_buy: number;
+  source: "stock" | "near" | "hub";
+  buy_cost: number;
+  /** 0 when the nearby market cannot supply it. */
+  near_cost: number;
+  /** Delivered, hauling included. 0 when the hub cannot supply it. */
+  hub_cost: number;
+  volume_m3: number;
+  stock_value: number;
+}
+
+export interface BuildSuggestion {
+  key: string;
+  product_type_id: number;
+  product_name: string;
+  runs: number;
+  units: number;
+  revenue: number;
+  /** Cash plus owned materials at market value. */
+  total_cost: number;
+  cash_needed: number;
+  stock_value: number;
+  other_cost: number;
+  haul_cost: number;
+  profit: number;
+  return_pct: number;
+  owned_pct: number;
+  ready_now: boolean;
+  profit_all_near: number;
+  all_near_possible: boolean;
+  profit_all_hub: number;
+  all_hub_possible: boolean;
+  hub_trip_saves: number;
+  hub_trip_m3: number;
+  stock_fetch_m3: number;
+  product_m3: number;
+  build_days: number;
+  sell_days: number;
+  on_hand: number;
+  profit_per_day: number;
+  materials: BuildSourcing[];
+  /** The scanner row behind it, which is what creating a batch needs. */
+  scan: ProfitableScanRow;
+}
+
+export interface BuildSuggestResult {
+  generated_at: string;
+  build_system: string;
+  hub_system: string;
+  hub_jumps: number;
+  near_jumps: number;
+  near_compared: boolean;
+  haul_isk_per_m3_jump: number;
+  considered: number;
+  rows: BuildSuggestion[];
+  warnings: string[];
+}
+
+export interface BuildSuggestRequest {
+  scan: ProfitableScanRequest;
+  near_jumps?: number;
+  max_capital?: number;
+  sell_days?: number;
+  haul_isk_per_m3_jump?: number;
+}

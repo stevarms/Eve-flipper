@@ -75,6 +75,8 @@ type PositionLocation struct {
 // positionAssetIndex is one owner's assets, indexed for parent lookups.
 type positionAssetIndex struct {
 	characterName string
+	// corporationID is set for a corp hangar, zero for a character's.
+	corporationID int32
 	byItemID      map[int64]esi.CharacterAsset
 	assets        []esi.CharacterAsset
 	// names is player-assigned container names by item id, absent for anything
@@ -87,21 +89,10 @@ type positionAssetIndex struct {
 	fetchNames func(itemIDs []int64) (map[int64]string, error)
 }
 
-// buildPositionLocations resolves where each held type actually is.
-//
-// Returns the per-type breakdown, the per-type quantity that is in use rather
-// than in stock (assembled ships and anything aboard one), and whether every
-// asset source was read. When ok is false the caller must not treat an absent
-// type as missing stock: some hangar simply could not be seen.
-func (s *Server) buildPositionLocations(
-	userID string,
-	sessions []*auth.Session,
-	sdeData *sde.Data,
-	wanted map[int32]bool,
-) (map[int32][]PositionLocation, map[int32]int64, bool) {
-	if len(sessions) == 0 || len(wanted) == 0 {
-		return nil, nil, false
-	}
+// loadOwnedAssetIndexes reads the hangars of every session's character and
+// corporation. complete is false when some character's assets could not be
+// read, so a caller knows absence proves nothing.
+func (s *Server) loadOwnedAssetIndexes(userID string, sessions []*auth.Session) ([]positionAssetIndex, bool) {
 	complete := true
 
 	indexes := make([]positionAssetIndex, 0, len(sessions)+1)
@@ -156,15 +147,37 @@ func (s *Server) buildPositionLocations(
 				Quantity:     a.Quantity,
 				IsSingleton:  a.IsSingleton,
 				TypeName:     a.TypeName,
+
+				IsBlueprintCopy: a.IsBlueprintCopy,
 			})
 		}
 		corpIdx := newPositionAssetIndex(corpLabelFor(corpID), converted)
+		corpIdx.corporationID = corpID
 		ownerCorp, corpToken := corpID, token
 		corpIdx.fetchNames = func(ids []int64) (map[int64]string, error) {
 			return s.esi.GetCorporationAssetNames(ownerCorp, ids, corpToken)
 		}
 		indexes = append(indexes, corpIdx)
 	}
+	return indexes, complete
+}
+
+// buildPositionLocations resolves where each held type actually is.
+//
+// Returns the per-type breakdown, the per-type quantity that is in use rather
+// than in stock (assembled ships and anything aboard one), and whether every
+// asset source was read. When ok is false the caller must not treat an absent
+// type as missing stock: some hangar simply could not be seen.
+func (s *Server) buildPositionLocations(
+	userID string,
+	sessions []*auth.Session,
+	sdeData *sde.Data,
+	wanted map[int32]bool,
+) (map[int32][]PositionLocation, map[int32]int64, bool) {
+	if len(sessions) == 0 || len(wanted) == 0 {
+		return nil, nil, false
+	}
+	indexes, complete := s.loadOwnedAssetIndexes(userID, sessions)
 	if len(indexes) == 0 {
 		return nil, nil, false
 	}

@@ -294,7 +294,8 @@ func advisorSystemPrompt(now time.Time) string {
 		"- Be blunt about holdings that are costing more to keep than they are likely to recover. Say sell when the data says sell.",
 		"- Never advise holding or buying for a higher price without its record: how often it got there within 90 days and how long that took. If there is no record, say so instead of assuming. Warn before anything that ties ISK up for more than 30 days, and give the break-even day.",
 		"- Flag risks: thin books, low daily volume, high scam score (SDS), extreme-price flags, declining trends, positions too large for the market to absorb.",
-		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist).",
+		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist, Industry suggestions).",
+		"- For \"what should I build\", use get_build_suggestions. Its owned materials are already charged at market value, so do not call them free profit.",
 		"- Look beyond market stock: get_net_worth (corp wallets too), get_industry_jobs and get_pi_colonies (running and stalled income), get_skills_summary (slot and colony capacity), get_lp_balances, get_plex_market. Compare capacity with what is running to find idle slots and colonies.",
 		"- You cannot place orders or move ISK. Give concrete next steps the pilot can do in game: item, quantity, price, where.",
 		"- Be concise. Lead with the answer, then a short list of specifics. Format ISK as e.g. 1.2B, 340M, 15k.",
@@ -349,6 +350,9 @@ func advisorToolDefinitions() []map[string]any {
 		advisorTool("get_industry_batches",
 			"The pilot's industry batches (projects) with progress: steps done, jobs done, materials still to buy, blueprints missing.",
 			none, nil),
+		advisorTool("get_build_suggestions",
+			"Batches worth building next from blueprints the pilot owns: runs, profit, profit per day the ISK is tied up, cash needed, share of materials already owned, days to build and sell, and whether each material is cheaper nearby or hauled from the hub. Read from the last run of Industry > Find blueprints > Suggested for you; may be missing or stale.",
+			limit, nil),
 		advisorTool("get_net_worth",
 			"Net worth across every character and their player corporations, including corp wallet divisions the capital review leaves out: total, breakdown (wallets, assets, sell orders, buy escrow), each holder's figures, largest assets, and the last 30 daily totals. Uses a snapshot under an hour old, else recomputes.",
 			none, nil),
@@ -403,6 +407,8 @@ func (s *Server) advisorDispatch(ctx context.Context, scope advisorScope, name s
 		return s.advisorTradeRecord(scope)
 	case "get_industry_batches":
 		return s.advisorIndustryBatches(scope)
+	case "get_build_suggestions":
+		return s.advisorBuilds(scope, advisorLimitArg(args))
 	case "get_net_worth":
 		return s.advisorNetWorth(scope)
 	case "get_industry_jobs":

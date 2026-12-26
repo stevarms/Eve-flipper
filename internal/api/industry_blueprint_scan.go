@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -1327,15 +1328,39 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		}
 	}
 
+	if err := prepareProfitableScanRequest(&req); err != nil {
+		writeError(w, 400, err.Error())
+		return
+	}
+
+	// Stream progress and the final result over NDJSON, matching the
+	// existing analyzeIndustry contract. The worker pool reports progress from
+	// several goroutines; the emitter serializes the writes and drops them once
+	// the client is gone.
+	em, streaming := beginNdjson(w, r)
+	if !streaming {
+		return
+	}
+	defer em.Done()
+
+	run, err := s.runProfitableScan(r.Context(), userID, req, parseCharacterIDsFilter(r), em.Progress)
+	if err != nil {
+		em.Error(err.Error())
+		return
+	}
+	em.Result(run.Response)
+}
+
+// prepareProfitableScanRequest clamps and validates a scan request in place.
+func prepareProfitableScanRequest(req *profitableScanRequest) error {
 	scope := strings.ToLower(strings.TrimSpace(req.Scope))
 	if scope == "" {
 		scope = "single"
 	}
 	if scope != "single" && scope != "all" {
-		writeError(w, 400, "scope must be single or all")
-		return
+		return errors.New("scope must be single or all")
 	}
-	allScope := scope == "all"
+	req.Scope = scope
 
 	req.RunsPerJob = clampInt32(req.RunsPerJob, 1, industryAnalyzeMaxRuns)
 	if req.MaxDepth <= 0 {
@@ -1368,55 +1393,77 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 	switch req.RevenueModel {
 	case "", "sell_to_sell", "sell_to_buy":
 	default:
-		writeError(w, 400, "invalid revenue_model")
-		return
+		return errors.New("invalid revenue_model")
 	}
 	req.CostModel = strings.TrimSpace(strings.ToLower(req.CostModel))
 	switch req.CostModel {
 	case "", "buy_to_sell", "buy_to_buy":
 	default:
-		writeError(w, 400, "invalid cost_model")
-		return
+		return errors.New("invalid cost_model")
 	}
 	req.BuildSystemName = strings.TrimSpace(req.BuildSystemName)
+	return nil
+}
 
-	// Stream progress and the final result over NDJSON, matching the
-	// existing analyzeIndustry contract.
-	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Cache-Control", "no-cache")
-	flusher, flushOK := w.(http.Flusher)
-	if !flushOK {
-		writeError(w, 500, "streaming not supported")
-		return
-	}
+// profitableScanRun is one finished scan, plus what a caller needs to price
+// one of its rows again at another size against the same order books.
+type profitableScanRun struct {
+	Response        profitableScanResponse
+	Analyzer        engine.IndustryAnalyzer
+	SystemID        int32
+	PricingSystemID int32
+	OwnedBlueprints map[int32]engine.OwnedBlueprint
+}
 
-	// http.ResponseWriter is not safe for concurrent use. The worker pool below
-	// emits progress lines from multiple goroutines, so every write goes through
-	// this mutex. Also short-circuit on cancelled context so a goroutine that
-	// outlives the handler doesn't touch a closed writer.
-	var writeMu sync.Mutex
-	ctx := r.Context()
-	writeLine := func(payload interface{}) {
-		line, err := json.Marshal(payload)
-		if err != nil {
-			return
-		}
-		writeMu.Lock()
-		defer writeMu.Unlock()
-		select {
-		case <-ctx.Done():
-			return
-		default:
-		}
-		fmt.Fprintf(w, "%s\n", line)
-		flusher.Flush()
+// profitableScanParams is the analyzer input every row of a scan starts from.
+func profitableScanParams(
+	req profitableScanRequest,
+	systemID, pricingSystemID int32,
+	owned map[int32]engine.OwnedBlueprint,
+) engine.IndustryParams {
+	return engine.IndustryParams{
+		SystemID:           systemID,
+		PricingSystemID:    pricingSystemID,
+		StationID:          req.PricingStationID,
+		FacilityTax:        req.FacilityTax,
+		StructureBonus:     req.StructureBonus,
+		BrokerFee:          req.BrokerFee,
+		SalesTaxPercent:    req.SalesTaxPercent,
+		SplitTradeFees:       req.SplitTradeFees,
+		BuyBrokerFeePercent:  req.BuyBrokerFeePercent,
+		SellBrokerFeePercent: req.SellBrokerFeePercent,
+		BuySalesTaxPercent:   req.BuySalesTaxPercent,
+		SellSalesTaxPercent:  req.SellSalesTaxPercent,
+		MaxDepth:           req.MaxDepth,
+		OwnBlueprint:       true,
+		SkipReactions:      req.SkipReactions,
+		StructureJobCostReduction: req.StructureJobCostReduction,
+		StructureRigs: engine.StructureRigConfig{
+			RigTypeIDs:      req.StructureRigTypeIDs,
+			StructureTypeID: req.StructureTypeID,
+		},
+		RevenueModel: req.RevenueModel,
+		CostModel:    req.CostModel,
+		// Per-node ME/TE for sub-tree recursion. Root always uses the
+		// top-level MaterialEfficiency/TimeEfficiency set above; this
+		// map is only consulted for depth > 0. Nil = legacy cascade
+		// behavior, so a scan that finds no owned BPs behaves exactly
+		// as before.
+		OwnedBlueprints: owned,
 	}
-	emitProgress := func(msg string) {
-		writeLine(map[string]string{"type": "progress", "message": msg})
-	}
-	emitError := func(msg string) {
-		writeLine(map[string]string{"type": "error", "message": msg})
-	}
+}
+
+// runProfitableScan scores every blueprint the request selects. The request
+// must have been through prepareProfitableScanRequest.
+func (s *Server) runProfitableScan(
+	ctx context.Context,
+	userID string,
+	req profitableScanRequest,
+	charFilter map[int64]bool,
+	emitProgress func(string),
+) (profitableScanRun, error) {
+	allScope := req.Scope == "all"
+	var out profitableScanRun
 
 	var groups []blueprintGroup
 	// Initialize to empty slice (not nil) so the response always marshals
@@ -1464,10 +1511,9 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		}
 	} else {
 		emitProgress("Fetching owned blueprints...")
-		pool, warnings, _, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, parseCharacterIDsFilter(r), req.LocationIDs, req.DefaultBPCRuns, req.IncludeCorpBlueprints)
+		pool, warnings, _, err := s.aggregateOwnedBlueprints(userID, req.CharacterID, allScope, charFilter, req.LocationIDs, req.DefaultBPCRuns, req.IncludeCorpBlueprints)
 		if err != nil {
-			emitError(err.Error())
-			return
+			return out, err
 		}
 		aggWarnings = warnings
 		groups = groupBlueprintsByType(pool)
@@ -1651,7 +1697,7 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 	for _, w := range work {
 		// If the client disconnected, stop dispatching new work but let
 		// already-launched goroutines drain (they early-exit on ctx, and all
-		// writes are gated by writeLine's ctx check anyway).
+		// progress writes are gated by the emitter's ctx check anyway).
 		if ctx.Err() != nil {
 			break
 		}
@@ -1672,41 +1718,12 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 			if item.scanMode == "reaction" {
 				rootActivity = "reaction"
 			}
-			baseParams := engine.IndustryParams{
-				TypeID:             item.productTypeID,
-				Runs:               req.RunsPerJob,
-				ActivityMode:       rootActivity,
-				MaterialEfficiency: item.group.ME,
-				TimeEfficiency:     item.group.TE,
-				SystemID:           systemID,
-				PricingSystemID:    pricingSystemID,
-				StationID:          req.PricingStationID,
-				FacilityTax:        req.FacilityTax,
-				StructureBonus:     req.StructureBonus,
-				BrokerFee:          req.BrokerFee,
-				SalesTaxPercent:    req.SalesTaxPercent,
-				SplitTradeFees:       req.SplitTradeFees,
-				BuyBrokerFeePercent:  req.BuyBrokerFeePercent,
-				SellBrokerFeePercent: req.SellBrokerFeePercent,
-				BuySalesTaxPercent:   req.BuySalesTaxPercent,
-				SellSalesTaxPercent:  req.SellSalesTaxPercent,
-				MaxDepth:           req.MaxDepth,
-				OwnBlueprint:       true,
-				SkipReactions:      req.SkipReactions,
-				StructureJobCostReduction: req.StructureJobCostReduction,
-				StructureRigs: engine.StructureRigConfig{
-					RigTypeIDs:      req.StructureRigTypeIDs,
-					StructureTypeID: req.StructureTypeID,
-				},
-				RevenueModel: req.RevenueModel,
-				CostModel:    req.CostModel,
-				// Per-node ME/TE for sub-tree recursion. Root always uses the
-				// top-level MaterialEfficiency/TimeEfficiency set above; this
-				// map is only consulted for depth > 0. Nil = legacy cascade
-				// behavior, so a scan that finds no owned BPs behaves exactly
-				// as before.
-				OwnedBlueprints: ownedBlueprintIndex,
-			}
+			baseParams := profitableScanParams(req, systemID, pricingSystemID, ownedBlueprintIndex)
+			baseParams.TypeID = item.productTypeID
+			baseParams.Runs = req.RunsPerJob
+			baseParams.ActivityMode = rootActivity
+			baseParams.MaterialEfficiency = item.group.ME
+			baseParams.TimeEfficiency = item.group.TE
 
 			// IndustryAnalyzer stores per-call mutable state on the receiver
 			// (adjustedPrices, marketPrices, marketSellOrders, marketBuyOrders,
@@ -2114,5 +2131,10 @@ func (s *Server) handleAuthIndustryProfitableScan(w http.ResponseWriter, r *http
 		}
 	}
 
-	writeLine(map[string]interface{}{"type": "result", "data": resp})
+	out.Response = resp
+	out.Analyzer = scanAnalyzer
+	out.SystemID = systemID
+	out.PricingSystemID = pricingSystemID
+	out.OwnedBlueprints = ownedBlueprintIndex
+	return out, nil
 }

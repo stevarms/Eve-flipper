@@ -105,6 +105,10 @@ const IndustryAnalysisResultsPanel = lazy(async () => {
   return { default: mod.IndustryAnalysisResultsPanel };
 });
 
+const BuildSuggestionsPanel = lazy(async () => {
+  const mod = await import("./industry/BuildSuggestionsPanel");
+  return { default: mod.BuildSuggestionsPanel };
+});
 const IndustryProfitableScannerPanel = lazy(async () => {
   const mod = await import("./industry/IndustryProfitableScannerPanel");
   return { default: mod.IndustryProfitableScannerPanel };
@@ -145,7 +149,7 @@ interface Props {
 // used for weeks), with Find blueprints and the list of all batches as
 // places you visit from it.
 type IndustryTab = "batch" | "find" | "batches";
-type DiscoverSource = "search" | "scan";
+type DiscoverSource = "search" | "scan" | "suggest";
 const INDUSTRY_TAB_LS_KEY = "eve-settings:industry-tab";
 const DISCOVER_SOURCE_LS_KEY = "eve-settings:industry-discover-source";
 type PlanBuilderSection = "tasks" | "jobs" | "materials" | "blueprints";
@@ -475,7 +479,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   const [discoverSource, setDiscoverSourceRaw] = useState<DiscoverSource>(() => {
     try {
       const raw = localStorage.getItem(DISCOVER_SOURCE_LS_KEY);
-      if (raw === "search" || raw === "scan") return raw;
+      if (raw === "search" || raw === "scan" || raw === "suggest") return raw;
     } catch { /* ignore */ }
     return "scan";
   });
@@ -2584,6 +2588,25 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   void taskStatusDonePct; void jobStatusDonePct; void materialCoverageTotals;
   void operationsBoardsProps; void operationsJobsProps;
 
+  const openCreatedBatch = (projectID: number) => {
+    setSelectedLedgerProjectId(projectID);
+    setIndustryTab("batch");
+    void refreshLedgerProjects(projectID);
+    void (async () => {
+      try {
+        const snapshot = await getAuthIndustryProjectSnapshot(projectID);
+        setLedgerSnapshot(snapshot);
+        seedVisualPlanBuilderFromSnapshot(snapshot);
+        setUseVisualPlanBuilder(true);
+        setLastLedgerPlanPreview(null);
+        setLastLedgerPlanPreviewPatch(null);
+      } catch (e) {
+        console.error("Industry scanner snapshot seed error:", e);
+        void refreshLedger(projectID);
+      }
+    })();
+  };
+
   return (
     // Two-layer flex: the top sub-tab nav (Projects / Discover / Operations /
     // Stockpiles) stays pinned outside the scroll container, so it's always
@@ -2629,10 +2652,11 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
               </span>
             </div>
             {industryTab === "find" && (
-              <Segmented<"scan" | "search">
+              <Segmented<DiscoverSource>
                 ariaLabel={t("industryBatchFind")}
                 value={discoverSource}
                 options={[
+                  { value: "suggest", label: t("industryDiscoverSourceSuggest") },
                   { value: "scan", label: t("industryDiscoverSourceScan") },
                   { value: "search", label: t("industryDiscoverSourceSearch") },
                 ]}
@@ -2646,6 +2670,18 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
 
       {/* The Discover source picker (Scan owned BPs / Search one item) now
           lives in the nav band above, so it no longer costs a row here. */}
+
+      {industryTab === "find" && discoverSource === "suggest" && (
+        <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">{t("loading")}</div>}>
+          <BuildSuggestionsPanel
+            isLoggedIn={isLoggedIn}
+            ownedBlueprints={ownedBlueprints}
+            jobSplit={jobSplitLimits}
+            onChangeSettings={() => setDiscoverSource("scan")}
+            onProjectCreated={openCreatedBatch}
+          />
+        </Suspense>
+      )}
 
       {industryTab === "find" && discoverSource === "scan" && (
         <Suspense fallback={<div className="m-2 text-xs text-fg-tertiary">Loading scanner...</div>}>
@@ -2699,24 +2735,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
                 setPendingAutoAnalyze(true);
               }
             }}
-            onProjectCreated={(projectID: number) => {
-              setSelectedLedgerProjectId(projectID);
-              setIndustryTab("batch");
-              void refreshLedgerProjects(projectID);
-              void (async () => {
-                try {
-                  const snapshot = await getAuthIndustryProjectSnapshot(projectID);
-                  setLedgerSnapshot(snapshot);
-                  seedVisualPlanBuilderFromSnapshot(snapshot);
-                  setUseVisualPlanBuilder(true);
-                  setLastLedgerPlanPreview(null);
-                  setLastLedgerPlanPreviewPatch(null);
-                } catch (e) {
-                  console.error("Industry scanner snapshot seed error:", e);
-                  void refreshLedger(projectID);
-                }
-              })();
-            }}
+            onProjectCreated={openCreatedBatch}
           />
         </Suspense>
       )}
