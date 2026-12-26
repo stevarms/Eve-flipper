@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 
+	"golang.org/x/sync/errgroup"
+
 	"eve-flipper/internal/auth"
 	"eve-flipper/internal/esi"
 	"eve-flipper/internal/sde"
@@ -75,6 +77,8 @@ type PositionLocation struct {
 // positionAssetIndex is one owner's assets, indexed for parent lookups.
 type positionAssetIndex struct {
 	characterName string
+	// characterID is set for a character's hangar, zero for a corp's.
+	characterID int64
 	// corporationID is set for a corp hangar, zero for a character's.
 	corporationID int32
 	byItemID      map[int64]esi.CharacterAsset
@@ -89,51 +93,98 @@ type positionAssetIndex struct {
 	fetchNames func(itemIDs []int64) (map[int64]string, error)
 }
 
-// loadOwnedAssetIndexes reads the hangars of every session's character and
-// corporation. complete is false when some character's assets could not be
-// read, so a caller knows absence proves nothing.
-func (s *Server) loadOwnedAssetIndexes(userID string, sessions []*auth.Session) ([]positionAssetIndex, bool) {
-	complete := true
+// ownedAssetFetchLimit bounds how many owners' hangars are read at once. Each
+// read pages in parallel itself, so a handful is enough to hide the latency.
+const ownedAssetFetchLimit = 6
 
+// loadOwnedAssetIndexes reads the hangars of every session's character and
+// corporation, several at a time. complete is false when some character's assets
+// could not be read, so a caller knows absence proves nothing.
+//
+// Corp hangars are included because positions are built from an IncludeAll wallet
+// scope: corp-bought stock is already in the rows, and without this it would be
+// a holding with a cost basis and nowhere to be, which reads as a phantom.
+func (s *Server) loadOwnedAssetIndexes(userID string, sessions []*auth.Session) ([]positionAssetIndex, bool) {
+	type characterRead struct {
+		token  string
+		corpID int32
+		index  *positionAssetIndex
+	}
+	reads := make([]characterRead, len(sessions))
+	var g errgroup.Group
+	g.SetLimit(ownedAssetFetchLimit)
+	for i, sess := range sessions {
+		g.Go(func() error {
+			token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
+			if err != nil {
+				log.Printf("[POSITIONS] assets: token for %s: %v", sess.CharacterName, err)
+				return nil
+			}
+			reads[i].token = token
+			if corpID, err := s.esi.GetCharacterCorporationID(sess.CharacterID); err == nil {
+				reads[i].corpID = corpID
+			}
+			assets, err := s.esi.GetCharacterAssets(sess.CharacterID, token)
+			if err != nil {
+				log.Printf("[POSITIONS] assets: %s: %v", sess.CharacterName, err)
+				return nil
+			}
+			idx := newPositionAssetIndex(sess.CharacterName, assets)
+			idx.characterID = sess.CharacterID
+			idx.fetchNames = func(ids []int64) (map[int64]string, error) {
+				return s.esi.GetCharacterAssetNames(sess.CharacterID, ids, token)
+			}
+			reads[i].index = &idx
+			return nil
+		})
+	}
+	_ = g.Wait()
+
+	complete := true
 	indexes := make([]positionAssetIndex, 0, len(sessions)+1)
-	seenCorp := map[int32]bool{}
-	for _, sess := range sessions {
-		token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
-		if err != nil {
-			log.Printf("[POSITIONS] assets: token for %s: %v", sess.CharacterName, err)
-			complete = false
-			continue
-		}
-		assets, err := s.esi.GetCharacterAssets(sess.CharacterID, token)
-		if err != nil {
+	tokensByCorp := map[int32][]string{}
+	var corpOrder []int32
+	for _, read := range reads {
+		if read.index != nil {
+			indexes = append(indexes, *read.index)
+		} else {
 			// One character's assets failing must not blank the others', but
 			// it does mean absence no longer proves anything.
-			log.Printf("[POSITIONS] assets: %s: %v", sess.CharacterName, err)
 			complete = false
-		} else {
-			idx := newPositionAssetIndex(sess.CharacterName, assets)
-			charID, charToken := sess.CharacterID, token
-			idx.fetchNames = func(ids []int64) (map[int64]string, error) {
-				return s.esi.GetCharacterAssetNames(charID, ids, charToken)
-			}
-			indexes = append(indexes, idx)
 		}
-
-		// Corp hangars. Positions are built from an IncludeAll wallet scope, so
-		// corp-bought stock is already in the rows; without this it would be a
-		// holding with a cost basis and nowhere to be, which reads as a phantom.
-		corpID, corpErr := s.esi.GetCharacterCorporationID(sess.CharacterID)
-		if corpErr != nil || corpID <= 0 || seenCorp[corpID] {
+		if read.corpID <= 0 || read.token == "" {
 			continue
 		}
-		seenCorp[corpID] = true
-		corpAssets, corpAssetErr := s.esi.GetCorporationAssets(corpID, token)
-		if corpAssetErr != nil {
-			// Usually a 403: this character lacks the role. Another character
-			// in the same corp may have it, but we have already marked the
-			// corp seen, so retry through the next session instead.
-			log.Printf("[POSITIONS] corp assets: corp %d via %s: %v", corpID, sess.CharacterName, corpAssetErr)
-			delete(seenCorp, corpID)
+		if _, seen := tokensByCorp[read.corpID]; !seen {
+			corpOrder = append(corpOrder, read.corpID)
+		}
+		tokensByCorp[read.corpID] = append(tokensByCorp[read.corpID], read.token)
+	}
+
+	corps := make([]*positionAssetIndex, len(corpOrder))
+	for i, corpID := range corpOrder {
+		g.Go(func() error {
+			corps[i] = s.loadCorporationAssetIndex(corpID, tokensByCorp[corpID])
+			return nil
+		})
+	}
+	_ = g.Wait()
+	for _, idx := range corps {
+		if idx != nil {
+			indexes = append(indexes, *idx)
+		}
+	}
+	return indexes, complete
+}
+
+// loadCorporationAssetIndex reads one corporation's hangars with the first
+// member token that has the role for it, or returns nil when none does.
+func (s *Server) loadCorporationAssetIndex(corpID int32, tokens []string) *positionAssetIndex {
+	for _, token := range tokens {
+		corpAssets, err := s.esi.GetCorporationAssets(corpID, token)
+		if err != nil {
+			// Usually a 403: this character lacks the role; another may have it.
+			log.Printf("[POSITIONS] corp assets: corp %d: %v", corpID, err)
 			continue
 		}
 		converted := make([]esi.CharacterAsset, 0, len(corpAssets))
@@ -151,15 +202,14 @@ func (s *Server) loadOwnedAssetIndexes(userID string, sessions []*auth.Session) 
 				IsBlueprintCopy: a.IsBlueprintCopy,
 			})
 		}
-		corpIdx := newPositionAssetIndex(corpLabelFor(corpID), converted)
-		corpIdx.corporationID = corpID
-		ownerCorp, corpToken := corpID, token
-		corpIdx.fetchNames = func(ids []int64) (map[int64]string, error) {
-			return s.esi.GetCorporationAssetNames(ownerCorp, ids, corpToken)
+		idx := newPositionAssetIndex(corpLabelFor(corpID), converted)
+		idx.corporationID = corpID
+		idx.fetchNames = func(ids []int64) (map[int64]string, error) {
+			return s.esi.GetCorporationAssetNames(corpID, ids, token)
 		}
-		indexes = append(indexes, corpIdx)
+		return &idx
 	}
-	return indexes, complete
+	return nil
 }
 
 // buildPositionLocations resolves where each held type actually is.
@@ -169,24 +219,28 @@ func (s *Server) loadOwnedAssetIndexes(userID string, sessions []*auth.Session) 
 // asset source was read. When ok is false the caller must not treat an absent
 // type as missing stock: some hangar simply could not be seen.
 func (s *Server) buildPositionLocations(
-	userID string,
-	sessions []*auth.Session,
+	indexes []positionAssetIndex,
+	complete bool,
 	sdeData *sde.Data,
 	wanted map[int32]bool,
 ) (map[int32][]PositionLocation, map[int32]int64, bool) {
-	if len(sessions) == 0 || len(wanted) == 0 {
-		return nil, nil, false
-	}
-	indexes, complete := s.loadOwnedAssetIndexes(userID, sessions)
-	if len(indexes) == 0 {
+	if len(indexes) == 0 || len(wanted) == 0 {
 		return nil, nil, false
 	}
 
 	out := map[int32][]PositionLocation{}
 	inUse := map[int32]int64{}
+	var g errgroup.Group
+	g.SetLimit(ownedAssetFetchLimit)
+	for i := range indexes {
+		g.Go(func() error {
+			indexes[i].resolveContainerNames(wanted)
+			return nil
+		})
+	}
+	_ = g.Wait()
 	for i := range indexes {
 		idx := &indexes[i]
-		idx.resolveContainerNames(wanted)
 		merged, used := idx.collectStock(wanted, sdeData)
 		for typeID, qty := range used {
 			inUse[typeID] += qty

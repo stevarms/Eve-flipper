@@ -3761,6 +3761,13 @@ export async function getPositions(scope: number | "all"): Promise<PositionsResp
   return handleResponse<PositionsResponse>(res);
 }
 
+/** The last answer for this scope, at once and without ESI; null when there is none. */
+export async function getStoredPositions(scope: number | "all"): Promise<PositionsResponse | null> {
+  const q = scope === "all" ? "scope=all" : `character_id=${scope}`;
+  const res = await apiFetch(`${BASE}/api/auth/positions?${q}&stored=1`);
+  return handleResponse<PositionsResponse | null>(res);
+}
+
 export async function saveManualPosition(payload: ManualPositionInput): Promise<ManualPositionInput> {
   const res = await apiFetch(`${BASE}/api/auth/positions`, {
     method: "POST",

@@ -1030,8 +1030,20 @@ export interface HoldingRulePercentilesResponse {
   choices: HoldingRuleChoice[];
 }
 
+/** One stockpile minimum against what is at its station now. */
+export interface PositionStockLevel {
+  stockpile_id: number;
+  stockpile_name: string;
+  type_id: number;
+  type_name: string;
+  minimum: number;
+  current: number;
+  short: number;
+}
+
 export interface PositionsResponse {
   rows: PositionRow[];
+  stock_levels?: PositionStockLevel[];
   pricing_failed: boolean;
   orders_failed: boolean;
   /**

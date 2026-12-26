@@ -1,12 +1,16 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
+
+	"golang.org/x/sync/errgroup"
 
 	"eve-flipper/internal/config"
 	"eve-flipper/internal/db"
@@ -578,6 +582,9 @@ func (s *Server) fetchHubSellPrices(typeIDs []int32) (map[int32]float64, bool) {
 	if len(typeIDs) == 0 || s.esi == nil {
 		return map[int32]float64{}, false
 	}
+	if prices, ok := s.fetchHubSellPricesByType(typeIDs); ok {
+		return prices, false
+	}
 	orders, err := s.esi.FetchRegionOrders(stockpilePriceRegionID, "sell")
 	if err != nil {
 		log.Printf("[HUBPRICE] Jita price fetch: %v", err)
@@ -602,6 +609,51 @@ func (s *Server) fetchHubSellPrices(typeIDs []int32) (map[int32]float64, bool) {
 		}
 	}
 	return minSell, false
+}
+
+// hubPriceByTypeLimit is the most types worth pricing one request at a time.
+// The Forge's whole sell book is a few hundred pages; past this many types the
+// single download is the better deal.
+const hubPriceByTypeLimit = 150
+
+// fetchHubSellPricesByType prices a short list without downloading the whole
+// Forge book. ok is false when the list is long, the book is already in memory
+// (then it is free), or any request failed; the caller then uses the book.
+func (s *Server) fetchHubSellPricesByType(typeIDs []int32) (map[int32]float64, bool) {
+	if len(typeIDs) > hubPriceByTypeLimit || s.esi.HasFreshRegionOrders(stockpilePriceRegionID, "sell") {
+		return nil, false
+	}
+	minSell := make(map[int32]float64, len(typeIDs))
+	var mu sync.Mutex
+	g, ctx := errgroup.WithContext(context.Background())
+	g.SetLimit(20)
+	for _, typeID := range typeIDs {
+		if typeID <= 0 {
+			continue
+		}
+		g.Go(func() error {
+			orders, err := s.esi.FetchRegionOrdersByTypeContext(ctx, stockpilePriceRegionID, typeID)
+			if err != nil {
+				return err
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			for _, o := range orders {
+				if o.IsBuyOrder || o.LocationID != stockpilePriceStationID || o.Price <= 0 {
+					continue
+				}
+				if cur, ok := minSell[typeID]; !ok || o.Price < cur {
+					minSell[typeID] = o.Price
+				}
+			}
+			return nil
+		})
+	}
+	if err := g.Wait(); err != nil {
+		log.Printf("[HUBPRICE] by type, using the full book instead: %v", err)
+		return nil, false
+	}
+	return minSell, true
 }
 
 // gatherStockpileRollup pulls the right asset endpoint for the stockpile,

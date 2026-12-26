@@ -21,6 +21,7 @@ import { useGlobalToast } from "./Toast";
 import { SystemAutocomplete } from "./SystemAutocomplete";
 import { STATION_TRADING_HUBS } from "@/lib/tradeHubs";
 import { parseEveClipboard } from "@/lib/parseEveClipboard";
+import { loadPriceAuditItems, savePriceAuditItems } from "@/lib/positionTools";
 
 // formatISK abbreviates and truncates decimals for values under 1000
 // (7.62 → "7.6"). Prices in this tab often live in that range, and losing
@@ -242,7 +243,8 @@ export function PriceAudit({ isLoggedIn: _isLoggedIn }: Props) {
   const [systemName, setSystemName] = useState(DEFAULT_HUB.systemName);
   const [stationId, setStationId] = useState<number>(DEFAULT_HUB.stationID);
   const [stations, setStations] = useState<StationInfo[]>([]);
-  const [pasteText, setPasteText] = useState("");
+  const [pasteText, setPasteText] = useState(loadPriceAuditItems);
+  useEffect(() => savePriceAuditItems(pasteText), [pasteText]);
   const [singleResults, setSingleResults] = useState<PriceAuditRow[]>([]);
   const [allocateResults, setAllocateResults] = useState<HubAllocateResult[]>(
     [],

@@ -74,6 +74,21 @@ orders, and left out everything in your hangars. It now shows the same figure
 as Home, or that character's part of it. The Advisor shows it too, with the
 capital it reviews stated underneath.
 
+### Positions opens at once, with stockpiles and hub pricing on the page
+
+Positions waited for hangars, orders and the whole Jita sell book, one after
+another, before showing anything.
+
+- It opens with the last figures and swaps in fresh ones when they arrive.
+- Characters' hangars and orders are read at the same time, and a list of up
+  to 150 items is priced item by item instead of downloading all of The Forge.
+- A line at the top says which stockpile items are below their minimum, opens
+  into the list, and copies the shortfall for Multibuy.
+- **Price at hubs** sends everything you hold but haven't listed to Price
+  Audit, or just one item from its details. Price Audit now keeps its item
+  list when you switch pages.
+- Stockpiles and Price Audit keep their own pages for the rest.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

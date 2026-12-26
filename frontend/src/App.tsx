@@ -2585,7 +2585,7 @@ function App() {
             <AdvisorTab />
           </TabPanel>
           <TabPanel active={tab === "positions"}>
-            <PositionsTab />
+            <PositionsTab onNavigate={setTab} />
           </TabPanel>
           <TabPanel active={tab === "stockpiles"}>
             <Suspense fallback={<div className="m-4 text-xs text-fg-tertiary">Loading stockpiles...</div>}>
