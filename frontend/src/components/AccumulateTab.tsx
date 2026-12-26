@@ -456,6 +456,17 @@ function AccumRow({ row }: { row: AccumulateRow }) {
           n: String(row.recovery_episodes),
           days: row.recovery_days.toFixed(0),
         })}
+        {row.climb_basis === "history" && (
+          <span
+            className={cn("mt-0.5 block text-t-caption", row.long_hold ? "text-warn-dim" : "text-fg-tertiary")}
+            title={t("accumClimbHint")}
+          >
+            {t("accumClimb", {
+              chance: Math.round(row.climb_chance_pct ?? 0),
+              days: Math.round(row.expected_wait_days ?? 0),
+            })}
+          </span>
+        )}
       </td>
 
       <td className="px-2 py-1.5 text-right font-num tnum text-t-caption text-fg-tertiary">

@@ -7,7 +7,8 @@ import { getHoldingRulePercentiles, setHoldingRule } from "@/lib/api";
 import { formatISK, formatIsk } from "@/lib/format";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { HoldingRuleChoice, PositionRow, PricePercentiles } from "@/lib/types";
+import { TargetOutlook } from "@/components/positions/TargetOutlook";
+import type { HoldingRuleChoice, PositionRow, PricePercentiles, ClimbProfile } from "@/lib/types";
 
 /**
  * The two reasons a holding is not for sale today.
@@ -56,6 +57,7 @@ export function HoldingRuleEditor({
   const [percentile, setPercentile] = useState(row.target_percentile ?? 0);
   const [choices, setChoices] = useState<HoldingRuleChoice[] | null>(null);
   const [stats, setStats] = useState<PricePercentiles | null>(null);
+  const [climb, setClimb] = useState<ClimbProfile | null>(null);
   const [loadingChoices, setLoadingChoices] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -65,6 +67,7 @@ export function HoldingRuleEditor({
     try {
       const res = await getHoldingRulePercentiles(row.type_id);
       setStats(res.percentiles);
+      setClimb(res.climb ?? null);
       // No basis means too little traded history. Offer nothing rather than
       // numbers built from a handful of days.
       setChoices(res.percentiles.basis === "history" ? res.choices : []);
@@ -159,6 +162,8 @@ export function HoldingRuleEditor({
         )}
       </div>
       <p className="mb-2 font-ui text-t-caption text-fg-tertiary">{t("holdingRuleTargetHint")}</p>
+
+      {climb && <TargetOutlook climb={climb} currentPrice={row.market_price} target={Number(target) || 0} />}
 
       {choices?.length === 0 && (
         <p className="mb-2 font-ui text-t-caption text-warn-dim">{t("holdingRuleNoHistory")}</p>

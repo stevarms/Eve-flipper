@@ -304,6 +304,13 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
                 size="lg"
                 tone={s.freeable_isk > 0 ? "profit" : "default"}
                 sub={t("advisorFreeableSub", { v: formatIsk(s.freeable_carry_isk_per_day) })}
+                breakdown={
+                  (s.long_hold_isk ?? 0) > 0 ? (
+                    <div className="text-xs text-warn">
+                      {t("advisorLongHoldNote", { v: formatIsk(s.long_hold_isk ?? 0) })}
+                    </div>
+                  ) : undefined
+                }
               />
             </Card>
           </div>
@@ -447,6 +454,11 @@ function HoldingRow({
         </td>
         <td className="py-2">
           <Badge tone={meta.tone}>{t(meta.key)}</Badge>
+          {row.long_hold && (
+            <div className="mt-0.5 text-xs text-warn">
+              {t("advisorLongHold")} · {t("advisorDays", { n: Math.round(row.wait_days) })}
+            </div>
+          )}
         </td>
       </tr>
       {open && (
@@ -493,7 +505,24 @@ function HoldingRow({
               {row.expected_basis !== "none" && (
                 <>
                   <Fact label={t("advisorFactUpside")} value={formatIsk(row.upside_isk)} />
-                  <Fact label={t("advisorFactHoldValue")} value={formatIsk(row.hold_value_isk)} />
+                  {row.climb_basis === "history" && (
+                    <Fact
+                      label={t("advisorFactChance")}
+                      value={t("advisorFactChanceValue", { pct: Math.round(row.climb_chance_pct) })}
+                    />
+                  )}
+                  {row.wait_days > 0 && (
+                    <>
+                      <Fact label={t("advisorFactWait")} value={t("advisorDays", { n: Math.round(row.wait_days) })} />
+                      <Fact label={t("advisorFactHoldValue")} value={formatIsk(row.hold_value_isk)} />
+                    </>
+                  )}
+                  {row.break_even_days > 0 && (
+                    <Fact
+                      label={t("advisorFactBreakEven")}
+                      value={t("advisorDays", { n: Math.round(row.break_even_days) })}
+                    />
+                  )}
                 </>
               )}
             </div>

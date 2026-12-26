@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Hold-or-sell advice from what the price really did
+
+The Advisor used to assume a target price would arrive in about 30 days when
+an item had no recovery record, and said "hold" on the strength of it. It now
+replays the item's own history: after past days priced like today, how often
+did it rise that much within 90 days, and how long did that take? Days it
+never got there count as a full 90-day wait.
+
+- Holdings show the chance of reaching the target, the expected wait, and the
+  day after which waiting stops paying. Holds expected to take over 30 days
+  carry a **Long hold** warning.
+- With too little history the verdict is "review", with the break-even day.
+- Setting a target on Positions or Orders shows the same record before you
+  save it.
+- Accumulate shows how often each target was really reached, and ranks
+  targets that were rarely met lower.
+- The in-app Advisor and Claude Code get the same figures, and
+  `get_item_market_profile` takes an optional target price to check.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

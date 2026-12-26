@@ -353,6 +353,9 @@ type MarketDerived struct {
 	// different cheapness test is what made the accumulate sweep return one
 	// row out of fifteen hundred. See mean_reversion.go.
 	Reversion MeanReversionProfile `json:"reversion"`
+	// Climb answers "from a price like today's, how often does it rise X%, and
+	// how fast". What a price target is judged against. See price_climb.go.
+	Climb ClimbProfile `json:"climb"`
 }
 
 // DerivedWindowDays are the shorter spans MarketDerived carries beside the
@@ -384,5 +387,6 @@ func CalcMarketDerived(history []esi.HistoryEntry, now time.Time) MarketDerived 
 		// A year, matching the percentiles, so both halves of an accumulate
 		// verdict describe the same span.
 		Reversion: CalcMeanReversion(history, 0),
+		Climb:     CalcClimbProfile(history),
 	}
 }

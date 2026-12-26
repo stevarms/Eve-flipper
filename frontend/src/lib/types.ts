@@ -1002,10 +1002,31 @@ export interface PricePercentiles {
   avg_daily_isk: number;
 }
 
+/** How often a rise of `rise_pct` followed days priced like today. */
+export interface ClimbRung {
+  rise_pct: number;
+  /** 0-1 */
+  hit_rate: number;
+  median_days: number;
+  mean_days: number;
+  miss_return_pct: number;
+}
+
+/** Mirrors engine.ClimbProfile. */
+export interface ClimbProfile {
+  basis: "history" | "none" | string;
+  reason?: string;
+  horizon_days: number;
+  starts: number;
+  stretches: number;
+  rungs?: ClimbRung[];
+}
+
 export interface HoldingRulePercentilesResponse {
   type_id: number;
   region_id: number;
   percentiles: PricePercentiles;
+  climb?: ClimbProfile;
   choices: HoldingRuleChoice[];
 }
 
@@ -4634,6 +4655,12 @@ export interface AccumulateRow {
   recovery_reason?: string;
   recovery_days: number;
   recovery_episodes: number;
+  /** Chance of reaching target_price within 90 days and the average days tied
+   *  up, from past days priced like today. Absent in sweeps stored earlier. */
+  climb_basis?: "history" | "none";
+  climb_chance_pct?: number;
+  expected_wait_days?: number;
+  long_hold?: boolean;
   trend_pct_day: number;
 
   avg_daily_volume: number;
@@ -4917,7 +4944,14 @@ export interface CapitalReviewRow {
   expected_price: number;
   expected_basis: "target" | "median" | "none";
   wait_days: number;
-  wait_assumed: boolean;
+  /** "none": no record to say how likely or how long; wait_days is then 0. */
+  climb_basis: "history" | "none";
+  climb_chance_pct: number;
+  climb_median_days: number;
+  /** Days of waiting after which carry has eaten the whole upside. */
+  break_even_days: number;
+  /** A hold expected to tie the ISK up for more than 30 days. */
+  long_hold: boolean;
   upside_isk: number;
   hold_value_isk: number;
   target_price?: number;
@@ -4939,6 +4973,7 @@ export interface CapitalReviewSummary {
   freeable_isk: number;
   freeable_carry_isk_per_day: number;
   illiquid_isk: number;
+  long_hold_isk?: number;
   verdict_counts: Partial<Record<CapitalVerdict, number>>;
 }
 

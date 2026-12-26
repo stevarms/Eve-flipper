@@ -105,15 +105,16 @@ func TestCapitalReviewTargetMet(t *testing.T) {
 	}
 }
 
-func TestCapitalReviewTargetWithoutHistoryAssumesWait(t *testing.T) {
+func TestCapitalReviewTargetWithoutHistoryAssumesNothing(t *testing.T) {
 	h := holding(100, 10)
 	h.TargetPrice = 200
 	row := BuildCapitalReview(CapitalReviewInput{Holdings: []CapitalHolding{h}}).Rows[0]
-	if !row.WaitAssumed || row.WaitDays != capitalReviewNoEvidenceWaitDays {
-		t.Fatalf("wait %v assumed %v", row.WaitDays, row.WaitAssumed)
+	if row.Verdict != CapitalVerdictReview || row.WaitDays != 0 || row.ClimbBasis != RecoveryBasisNone {
+		t.Fatalf("verdict %s wait %v basis %s", row.Verdict, row.WaitDays, row.ClimbBasis)
 	}
-	if row.Verdict != CapitalVerdictHold {
-		t.Fatalf("100%% upside over 30 days should hold, got %s", row.Verdict)
+	// 100% upside at 0.25%/day.
+	if !near(row.BreakEvenDays, 400) {
+		t.Fatalf("break-even %v, want 400", row.BreakEvenDays)
 	}
 }
 
