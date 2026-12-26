@@ -32,7 +32,7 @@ const DEFAULTS = {
   reactions: false,
   nearJumps: 8,
   maxCapitalM: 3000,
-  sellDays: 14,
+  sellDays: 30,
   haul: 1,
 };
 type Settings = typeof DEFAULTS;

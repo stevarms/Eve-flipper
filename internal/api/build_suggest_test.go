@@ -40,7 +40,7 @@ func TestPickBuildRows(t *testing.T) {
 		mod(&r)
 		return pickBuildRows([]profitableScanRow{r}, 1, buildSuggestRequest{}, none)
 	}
-	if got := pick(func(*profitableScanRow) {}); len(got) != 1 || got[0].runs != 140 {
+	if got := pick(func(*profitableScanRow) {}); len(got) != 1 || got[0].runs != 300 {
 		t.Fatalf("plain BPO: %+v", got)
 	}
 	if got := pick(func(r *profitableScanRow) { r.IsBPO = false; r.AvailableRuns = 7 }); len(got) != 1 || got[0].runs != 7 {

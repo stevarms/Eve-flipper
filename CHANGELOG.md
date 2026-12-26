@@ -26,7 +26,7 @@ never got there count as a full 90-day wait.
 **Industry > Find blueprints > Suggested for you** proposes whole batches
 instead of ranking blueprints one run at a time.
 
-- Each batch is sized to what sells in two weeks at a tenth of the market,
+- Each batch is sized to what sells in 30 days at a tenth of the market,
   minus what you already have in stock, listed or in production. Runs can be
   changed before you create the batch.
 - Materials in your hangars, character and corp, are used first. They are

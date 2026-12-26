@@ -37,14 +37,14 @@ func TestSizeBuildRuns(t *testing.T) {
 		mod  func(*BuildSizeInput)
 		want int64
 	}{
-		{"two weeks at a tenth of demand", func(*BuildSizeInput) {}, 140},
+		{"a month at a tenth of demand", func(*BuildSizeInput) {}, 300},
 		{"capital cap", func(in *BuildSizeInput) { in.MaxCapital = 500 }, 50},
 		{"job time cap", func(in *BuildSizeInput) { in.SecondsPerRun = 86400; in.MaxJobDays = 7 }, 7},
 		{"copies on hand", func(in *BuildSizeInput) { in.MaxRuns = 12 }, 12},
-		{"whole invented copies", func(in *BuildSizeInput) { in.RunStep = 100 }, 100},
+		{"whole invented copies", func(in *BuildSizeInput) { in.RunStep = 80 }, 240},
 		{"one slow unit is still allowed", func(in *BuildSizeInput) { in.DailyVolume = 0.5 }, 1},
 		{"a unit that takes months is not", func(in *BuildSizeInput) { in.DailyVolume = 0.1 }, 0},
-		{"unsold units use up the window", func(in *BuildSizeInput) { in.OnHand = 100 }, 40},
+		{"unsold units use up the window", func(in *BuildSizeInput) { in.OnHand = 100 }, 200},
 		{"already a month of stock", func(in *BuildSizeInput) { in.OnHand = 300 }, 0},
 		{"no demand", func(in *BuildSizeInput) { in.DailyVolume = 0 }, 0},
 		{"one unit over the capital cap", func(in *BuildSizeInput) { in.MaxCapital = 5 }, 0},

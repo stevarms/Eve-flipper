@@ -591,7 +591,7 @@ func (s *Server) advisorBuilds(scope advisorScope, limit int) (any, string, erro
 		"generated_at": env.GeneratedAt, "stale": env.Stale,
 		"build_system": res.BuildSystem, "hub": res.HubSystem, "hub_jumps": res.HubJumps,
 		"batches": rows,
-		"notes":   "Each batch is sized to about two weeks of sales at a tenth of the market. Owned materials are charged at market value, not free, and are never counted for two batches. Ranked by profit per day the ISK is tied up.",
+		"notes":   "Each batch is sized to about a month of sales by default at a tenth of the market. Owned materials are charged at market value, not free, and are never counted for two batches. Ranked by profit per day the ISK is tied up.",
 	}
 	if len(res.Warnings) > 0 {
 		out["warnings"] = res.Warnings

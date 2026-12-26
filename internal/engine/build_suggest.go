@@ -24,7 +24,7 @@ const (
 	// expect to take without cutting the price.
 	BuildSuggestMarketShare = 0.10
 	// BuildSuggestSellDays is how much demand a suggested batch is sized to.
-	BuildSuggestSellDays = 14.0
+	BuildSuggestSellDays = 30.0
 	// BuildSuggestMaxSellDays rejects a product whose smallest possible batch
 	// still takes longer than this to sell.
 	BuildSuggestMaxSellDays = 30.0
