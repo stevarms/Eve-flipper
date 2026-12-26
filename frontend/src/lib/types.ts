@@ -5161,3 +5161,34 @@ export interface HaulSuggestRequest {
   min_isk_per_hour: number;
   allow_low_sec: boolean;
 }
+
+export type NewsEffect = "stronger" | "weaker" | "changed" | "supply" | "new";
+
+/** One item named in a patch note, dev blog or news post. */
+export interface NewsWatchRow {
+  /** 0 when the item is not in the local item data yet. */
+  type_id: number;
+  name: string;
+  effect: NewsEffect;
+  quotes: string[];
+  date: string;
+  upcoming: boolean;
+  kind: string;
+  title: string;
+  link: string;
+  guess: string;
+  price_before: number;
+  price_now: number;
+  moved_pct: number;
+  units_per_day: number;
+  priced: boolean;
+  buildable: boolean;
+}
+
+export interface NewsWatchResult {
+  generated_at: string;
+  days: number;
+  rows: NewsWatchRow[];
+  posts: { title: string; link: string; kind: string; published: string }[];
+  warnings: string[];
+}

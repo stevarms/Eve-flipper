@@ -58,6 +58,15 @@ Dodixie, Rens and Hek and ranks the trips by ISK per hour of flying.
 - The Advisor and Claude Code can read the last run with
   `get_hauling_routes`.
 
+### Items in the news
+
+**Intel > News** reads EVE's official patch notes, dev blogs and news and
+lists the items they name: what was said, whether it reads as stronger,
+weaker, new or a supply change, and how far the Jita price has moved since.
+These are guesses from the wording. It is a list to watch, not buy advice.
+The Advisor and Claude Code get the same list, and can read a post, with
+`get_eve_news`. The app fetches these feeds from www.eveonline.com.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

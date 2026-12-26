@@ -297,6 +297,7 @@ func advisorSystemPrompt(now time.Time) string {
 		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist, Industry suggestions, Hauling).",
 		"- For \"what should I build\", use get_build_suggestions. Its owned materials are already charged at market value, so do not call them free profit.",
 		"- Look beyond market stock: get_net_worth (corp wallets too), get_industry_jobs and get_pi_colonies (running and stalled income), get_skills_summary (slot and colony capacity), get_lp_balances, get_plex_market. Compare capacity with what is running to find idle slots and colonies.",
+		"- get_eve_news lists items named in patch notes and dev blogs. What a change does to prices is a guess: say so, and never present it as a buy recommendation.",
 		"- You cannot place orders or move ISK. Give concrete next steps the pilot can do in game: item, quantity, price, where.",
 		"- Be concise. Lead with the answer, then a short list of specifics. Format ISK as e.g. 1.2B, 340M, 15k.",
 	}, "\n")
@@ -356,6 +357,12 @@ func advisorToolDefinitions() []map[string]any {
 		advisorTool("get_hauling_routes",
 			"Trips between trade hubs ranked by ISK per hour of flying: what to buy, how many, the most to pay, what to sell for and how, profit paid on arrival versus listed, the load for the way back, and systems with recent kills. Read from the last run of Find trades > Hauling; may be missing or stale.",
 			limit, nil),
+		advisorTool("get_eve_news",
+			"Items touched by EVE's recent patch notes, dev blogs and news: what was said, which way it points, and how the Jita price moved since. A watchlist of guesses, not buy advice. Give article to read one post's text instead.",
+			map[string]any{
+				"article": map[string]any{"type": "string", "description": "Optional title of an article to read."},
+				"limit":   map[string]any{"type": "integer", "description": "Max rows, default 15."},
+			}, nil),
 		advisorTool("get_net_worth",
 			"Net worth across every character and their player corporations, including corp wallet divisions the capital review leaves out: total, breakdown (wallets, assets, sell orders, buy escrow), each holder's figures, largest assets, and the last 30 daily totals. Uses a snapshot under an hour old, else recomputes.",
 			none, nil),
@@ -414,6 +421,8 @@ func (s *Server) advisorDispatch(ctx context.Context, scope advisorScope, name s
 		return s.advisorBuilds(scope, advisorLimitArg(args))
 	case "get_hauling_routes":
 		return s.advisorRoutes(scope, advisorLimitArg(args))
+	case "get_eve_news":
+		return s.advisorNews(ctx, scope, advisorStrArg(args, "article"), advisorLimitArg(args))
 	case "get_net_worth":
 		return s.advisorNetWorth(scope)
 	case "get_industry_jobs":

@@ -116,6 +116,7 @@ import { HomeWorkspace } from "./components/home/HomeWorkspace";
 import { FinanceHome } from "./components/home/FinanceHome";
 import { AccumulateTab } from "./components/AccumulateTab";
 import { HaulingTab } from "./components/HaulingTab";
+import { NewsTab } from "./components/NewsTab";
 import type {
   ContractResult,
   FlipResult,
@@ -2548,6 +2549,9 @@ function App() {
           </TabPanel>
           <TabPanel active={tab === "accumulate"}>
             <AccumulateTab />
+          </TabPanel>
+          <TabPanel active={tab === "news"}>
+            <NewsTab />
           </TabPanel>
           <TabPanel active={tab === "hauling"}>
             <HaulingTab defaultCargoM3={params.cargo_capacity} />

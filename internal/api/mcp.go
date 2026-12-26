@@ -62,6 +62,7 @@ func mcpInstructions() string {
 		"- Some tools read the pilot's last run of a tab (Station Trade, Accumulate, Checklist, Industry suggestions, Hauling); if a result says missing or stale, name the tab to run.",
 		"- get_build_suggestions answers \"what should I build?\": sized batches from owned blueprints and materials.",
 		"- get_hauling_routes ranks trips between hubs by ISK per hour, with a shopping list for each.",
+		"- get_eve_news lists items named in recent patch notes and dev blogs. Its effects are guesses; present them as a watchlist, not buy advice.",
 		"- get_net_worth for totals by character and corp, including corp wallets the capital review leaves out.",
 		"- get_industry_jobs and get_pi_colonies show running and stalled income; call them before advising where to put ISK.",
 		"- get_skills_summary gives slot and colony capacity per character; compare it with jobs and colonies to find idle capacity.",

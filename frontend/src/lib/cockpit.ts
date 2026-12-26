@@ -14,6 +14,7 @@ export const MAIN_TAB_IDS = [
   "station",
   "accumulate",
   "hauling",
+  "news",
   "orders",
   "price_audit",
   "plex",
@@ -208,6 +209,7 @@ export const MAIN_TAB_META: Record<
   station: { labelKey: "tabStation", fallback: "Station Trade", group: "tools", modeLabelKey: "modeStation" },
   accumulate: { labelKey: "tabAccumulate", fallback: "Accumulate", group: "scan" },
   hauling: { labelKey: "tabHauling", fallback: "Hauling", group: "scan" },
+  news: { labelKey: "tabNews", fallback: "News", group: "tools" },
   orders: { labelKey: "tabOrders", fallback: "Orders", group: "tools" },
   price_audit: { labelKey: "tabPriceAudit", fallback: "Price Audit", group: "tools" },
   plex: { labelKey: "tabPlex", fallback: "PLEX", group: "tools" },
@@ -332,7 +334,7 @@ export const WORKSPACE_META: Record<WorkspaceId, WorkspaceMeta> = {
   },
   industry: { labelKey: "tabIndustry", fallback: "Industry", icon: "Factory", section: "industry", tabs: ["industry", "jobs"] },
   planets: { labelKey: "navPlanets", fallback: "Planets", icon: "Globe", section: "industry", tabs: ["pi_planets", "pi_factory"] },
-  intel: { labelKey: "wsIntel", fallback: "Intel", icon: "Radar", section: "intel", tabs: ["route", "demand"] },
+  intel: { labelKey: "wsIntel", fallback: "Intel", icon: "Radar", section: "intel", tabs: ["route", "demand", "news"] },
   advisor: { labelKey: "tabAdvisor", fallback: "Advisor", icon: "Sparkles", section: "money", tabs: ["advisor"] },
 };
 
