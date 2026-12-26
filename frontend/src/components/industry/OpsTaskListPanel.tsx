@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { useI18n } from "@/lib/i18n";
+import { planBuyInstead } from "@/lib/industryBuildInstead";
 import type { IndustryTrackingState } from "@/lib/useIndustryTracking";
 import { StepTrackingLine, StepTrackingSection } from "./IndustryTrackingParts";
 import type {
@@ -68,9 +69,13 @@ interface OpsTaskListPanelProps {
   show?: "open" | "done";
   /** Text shown instead of the table when the filter leaves nothing. */
   emptyMessage?: string;
-  /** Product type IDs the user owns a blueprint for. A step short on one of
-   *  these says so — the user can build it instead of buying it. */
-  ownedProductTypeIDs?: Set<number>;
+  /** Missing components the user has a usable blueprint for, by type. A step
+   *  short on one offers to build it instead of buying it. */
+  buildableTypeIDs?: ReadonlyMap<number, unknown>;
+  /** The switch in progress ("build:<type>" / "buy:<step>"), or "". */
+  switchingComponent?: string;
+  onBuildInstead?: (typeID: number) => void;
+  onBuyInstead?: (taskID: number) => void;
   /** EVE job tracking for this batch; omitted = no tracking UI. */
   tracking?: IndustryTrackingState;
 }
@@ -145,7 +150,10 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
     updatingLedgerJobsBulk,
     show,
     emptyMessage,
-    ownedProductTypeIDs,
+    buildableTypeIDs,
+    switchingComponent = "",
+    onBuildInstead,
+    onBuyInstead,
     tracking,
   } = props;
 
@@ -274,7 +282,6 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
     const short = (materialsByTaskID.get(task.id) ?? [])
       .filter((m) => (m.required_qty ?? 0) > (m.available_qty ?? 0) && (m.build_qty ?? 0) <= 0)
       .sort((a, b) => (a.available_qty ?? 0) / (a.required_qty || 1) - (b.available_qty ?? 0) / (b.required_qty || 1));
-    let ownedHint = "";
     if (short.length > 0) {
       const named = short.slice(0, 2).map(
         (m) => `${m.type_name || `Type ${m.type_id}`} (${t("industryStepHaveOf", { have: compactQty(Math.max(0, m.available_qty ?? 0)), need: compactQty(m.required_qty ?? 0) })})`,
@@ -283,10 +290,6 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
       parts.push(
         t("industryStepShort", { items: named.join(", ") }) + (more > 0 ? " " + t("industryStepMoreCount", { n: more }) : ""),
       );
-      const buildable = short.find((m) => ownedProductTypeIDs?.has(m.type_id));
-      if (buildable) {
-        ownedHint = t("industryStepOwnedBlueprintHint", { name: buildable.type_name || `Type ${buildable.type_id}` });
-      }
     }
     const waiting = block?.parentBlocking ?? [];
     if (waiting.length > 0) {
@@ -297,8 +300,23 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
       );
     }
     if (parts.length === 0 && block && block.level !== "ready") parts.push(block.reason);
-    return { text: parts.join(" · "), ownedHint };
+    return { text: parts.join(" · "), buildable: short.filter((m) => buildableTypeIDs?.has(m.type_id)) };
   };
+
+  const buildButton = (typeID: number, name: string) => (
+    <button
+      key={`build-${typeID}`}
+      type="button"
+      onClick={() => onBuildInstead?.(typeID)}
+      disabled={switchingComponent !== ""}
+      title={t("industryBuildInsteadHint")}
+      className="text-eve-accent hover:underline disabled:opacity-50"
+    >
+      {switchingComponent === `build:${typeID}`
+        ? t("industryBuildInsteadBusy")
+        : t("industryBuildInstead", { name: name || `Type ${typeID}` })}
+    </button>
+  );
 
   // Lifecycle state is folded into the status pill now.
   void industryTaskStatusClass;
@@ -383,7 +401,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
               const busy = updatingLedgerTaskId === task.id || updatingLedgerTasksBulk;
               const isDone = DONE_TASK_STATUSES.has(task.status);
               const { base, decryptor } = splitTaskDecryptorSuffix(task.name || "", task.activity);
-              const why = isDone ? { text: "", ownedHint: "" } : whyStuck(task, block);
+              const why = isDone ? { text: "", buildable: [] } : whyStuck(task, block);
               const showStage = show !== "done" && depth !== lastDepth;
               lastDepth = depth;
 
@@ -481,7 +499,14 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                           {why.text}
                         </div>
                       )}
-                      {why.ownedHint && <div className="mt-0.5 text-[11px] text-eve-accent leading-snug">{why.ownedHint}</div>}
+                      {onBuildInstead && why.buildable.length > 0 && (
+                        <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] leading-snug">
+                          {why.buildable.slice(0, 2).map((m) => buildButton(m.type_id, m.type_name))}
+                          {why.buildable.length > 2 && (
+                            <span className="text-fg-tertiary">{t("industryStepMoreCount", { n: why.buildable.length - 2 })}</span>
+                          )}
+                        </div>
+                      )}
                       <StepTrackingLine task={task} tracked={tracked} />
                     </td>
                     <td className="px-2 py-2 text-right whitespace-nowrap">
@@ -521,6 +546,7 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                               !isDone && task.status !== "paused" && { label: t("industryLedgerTaskBoardFreeze"), run: () => handleSetLedgerTaskStatus(task.id, "paused") },
                               isDone && { label: t("industryStepReopen"), run: () => handleSetLedgerTaskStatus(task.id, "ready") },
                               tracking && tracked?.tracking === "manual" && { label: t("industryTrackResume"), run: () => tracking.setMode(task.id, "auto") },
+                              onBuyInstead && planBuyInstead(ledgerSnapshot, task.id) && { label: t("industryBuyInstead"), run: async () => onBuyInstead(task.id) },
                               { label: t("industryStepPriorityUp"), run: () => handleSetLedgerTaskPriority(task.id, (task.priority || 0) + 10) },
                               { label: t("industryStepPriorityDown"), run: () => handleSetLedgerTaskPriority(task.id, (task.priority || 0) - 10) },
                               !isDone && { label: t("industryStepCancel"), run: () => handleSetLedgerTaskStatus(task.id, "cancelled"), danger: true },
@@ -660,7 +686,10 @@ export function OpsTaskListPanel(props: OpsTaskListPanelProps) {
                                       <td className={`px-1.5 py-0.5 text-[10px] ${statusClass}`}>
                                         {status}
                                       </td>
-                                      <td />
+                                      <td className="px-1.5 py-0.5">
+                                        {!isDone && onBuildInstead && missing > 0 && buildableTypeIDs?.has(m.type_id) &&
+                                          buildButton(m.type_id, m.type_name)}
+                                      </td>
                                     </tr>
                                   );
                                 })}

@@ -10,7 +10,7 @@ import { SuggestField, SuggestHeader, loadSuggestSettings, saveSuggestSettings }
 import { useAdvisorRun } from "@/components/suggest/useAdvisorRun";
 import { formatISK, formatNumber } from "@/lib/format";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
-import { commitBatchToProject, type ScannerAnalysisContext } from "@/lib/industryBatchCommit";
+import { analysisContextFromPrefs, commitBatchToProject, type ScannerAnalysisContext } from "@/lib/industryBatchCommit";
 import type { JobSplitLimits } from "@/lib/industryPlanPatch";
 import { loadScannerPricingLocation } from "@/lib/industryScannerSettings";
 import type { BuildSuggestion, BuildSuggestResult, BuildSuggestRequest, BuildSourcing, ProfitableScanRow } from "@/lib/types";
@@ -138,26 +138,7 @@ export function BuildSuggestionsPanel({ isLoggedIn, ownedBlueprints, jobSplit, o
         runsByKey: new Map(picked.map((r) => [r.key, runs.get(r.key) ?? r.runs])),
         rowKeyFor: (row) => keyOf.get(row) ?? `${row.blueprint_type_id}-${row.product_type_id}`,
         defaultRunsPerJob: 1,
-        context: {
-          systemName: prefs.buildSystem,
-          stationID: prefs.buildStationID,
-          facilityTax: prefs.facilityTax,
-          structureBonus: prefs.structureBonus,
-          brokerFee: prefs.brokerFee,
-          salesTaxPercent: prefs.salesTaxPercent,
-          decryptorKey: prefs.decryptor,
-          decryptorCost: prefs.decryptorCost,
-          buildMode: prefs.buildMode,
-          maxDepth: 10,
-          skipReactions: prefs.skipReactions || !settings.reactions,
-          structureRigTypeIDs: prefs.structureRigTypeIDs,
-          structureTypeID: prefs.structureTypeID,
-          structureJobCostReduction: prefs.structureJobCostReduction,
-          revenueModel: prefs.revenueModel,
-          costModel: prefs.costModel,
-          ownedBlueprints,
-          jobSplit,
-        },
+        context: analysisContextFromPrefs(prefs, { ownedBlueprints, jobSplit, skipReactions: !settings.reactions }),
         mode: "new",
         projectName: batchName.trim() || `${picked[0].product_name}${picked.length > 1 ? ` +${picked.length - 1}` : ""}`,
         strategy: "balanced",

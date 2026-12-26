@@ -17,6 +17,7 @@ import {
   getAuthIndustryLedger,
   getAuthIndustryOwnedBlueprints,
   updateAuthIndustryTaskStatus,
+  planAuthIndustryProject,
   updateAuthIndustryTaskStatusBulk,
   updateAuthIndustryTaskPriority,
   updateAuthIndustryTaskPriorityBulk,
@@ -69,6 +70,7 @@ import { ExecutionPlannerPopup } from "./ExecutionPlannerPopup";
 import {
   formatUtcShort,
   inferTaskPrerequisites,
+  taskStages,
   industryJobStatusClass,
   industryTaskStatusClass,
   taskConstraintRecord,
@@ -97,6 +99,8 @@ import { OpsSellFloorPanel } from "./industry/OpsSellFloorPanel";
 import { OpsSettingsDrawer } from "./industry/OpsSettingsDrawer";
 import { IndustryTrackingPanel } from "./industry/IndustryTrackingParts";
 import { useIndustryTracking } from "@/lib/useIndustryTracking";
+import { analysisContextFromPrefs } from "@/lib/industryBatchCommit";
+import { buildableComponents, planBuildInstead, planBuyInstead } from "@/lib/industryBuildInstead";
 import { OpsTaskListPanel } from "./industry/OpsTaskListPanel";
 import { materialDiffToAcquireQty, materialDiffToCoverageRows } from "./industry/industryHelpers";
 
@@ -837,6 +841,7 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
   // build whose sub-components the user owns well-researched BPOs for.
   // Cached in state; a single failure is non-fatal (analysis falls back
   // to the legacy cascade — same behavior as an anonymous caller).
+  const [switchingComponent, setSwitchingComponent] = useState("");
   const [ownedBlueprints, setOwnedBlueprints] = useState<
     Array<{
       product_type_id: number;
@@ -1865,7 +1870,9 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
       orphans: orphanTaskIDs.size,
       cycles: cycleCount,
       self_links: selfLinkCount,
-      depth_by_task: Object.fromEntries(depthByID.entries()) as Record<number, number>,
+      // Stages follow every prerequisite, so a step waiting on a component that
+      // was added later doesn't sit under "can start now".
+      depth_by_task: taskStages(tasks.map((task) => task.id), prereqsByTaskID),
       parent_by_task: parentByTaskID,
       prereqs_by_task: prereqsByTaskID,
       parent_missing_by_task: parentMissingByTaskID,
@@ -2515,11 +2522,59 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
             : p,
         )
       : ledgerProjects;
-  // Shared by the Steps and Done task lists on the batch page.
-  const ownedProductTypeIDs = useMemo(
-    () => new Set(ownedBlueprints.map((b) => b.product_type_id)),
-    [ownedBlueprints],
+  // Missing components a step can get from the user's own blueprints.
+  const buildable = useMemo(
+    () => buildableComponents(ledgerSnapshot, ownedBlueprints),
+    [ledgerSnapshot, ownedBlueprints],
   );
+
+  const handleBuildInstead = async (typeID: number) => {
+    const blueprint = buildable.get(typeID);
+    const projectID = selectedLedgerProjectId;
+    if (!ledgerSnapshot || !blueprint || projectID <= 0 || switchingComponent) return;
+    setSwitchingComponent(`build:${typeID}`);
+    try {
+      const plan = await planBuildInstead({
+        snapshot: ledgerSnapshot,
+        typeID,
+        blueprint,
+        context: analysisContextFromPrefs(sharedPrefs, { ownedBlueprints, jobSplit: jobSplitLimits }),
+      });
+      await planAuthIndustryProject(projectID, plan.patch);
+      const name = ledgerSnapshot.materials.find((m) => m.type_id === typeID)?.type_name ?? `Type ${typeID}`;
+      const cost = plan.buildCost > 0 && plan.buyCost > 0
+        ? " " + t("industryBuildInsteadCost", { build: formatISK(plan.buildCost), buy: formatISK(plan.buyCost) })
+        : "";
+      const rest = plan.units < plan.short
+        ? " " + t("industryBuildInsteadPartial", { n: (plan.short - plan.units).toLocaleString() })
+        : "";
+      addToast(t("industryBuildInsteadDone", { name, runs: plan.runs.toLocaleString() }) + cost + rest, "success", 8000);
+      await reloadLedgerQuietly(projectID);
+    } catch (e: unknown) {
+      addToast(e instanceof Error ? e.message : String(e), "error", 5000);
+    } finally {
+      setSwitchingComponent("");
+    }
+  };
+
+  const handleBuyInstead = async (taskID: number) => {
+    const plan = planBuyInstead(ledgerSnapshot, taskID);
+    const projectID = selectedLedgerProjectId;
+    if (!plan || projectID <= 0 || switchingComponent) return;
+    setSwitchingComponent(`buy:${taskID}`);
+    try {
+      await planAuthIndustryProject(projectID, plan.patch);
+      await updateAuthIndustryTaskStatusBulk({ task_ids: plan.cancelTaskIDs, status: "cancelled" });
+      addToast(t("industryBuyInsteadDone"), "success", 4000);
+    } catch (e: unknown) {
+      addToast(e instanceof Error ? e.message : String(e), "error", 5000);
+    } finally {
+      await reloadLedgerQuietly(projectID);
+      setSwitchingComponent("");
+    }
+  };
+
+  // Shared by the Steps and Done task lists on the batch page.
   const batchTaskListProps = {
     ledgerSnapshot,
     ledgerData,
@@ -2545,7 +2600,10 @@ export function IndustryTab({ onError, isLoggedIn = false }: Props) {
     handleSetLedgerJobStatus,
     updatingLedgerJobId,
     updatingLedgerJobsBulk,
-    ownedProductTypeIDs,
+    buildableTypeIDs: buildable,
+    switchingComponent,
+    onBuildInstead: (typeID: number) => void handleBuildInstead(typeID),
+    onBuyInstead: (taskID: number) => void handleBuyInstead(taskID),
     tracking: industryTracking,
   };
 

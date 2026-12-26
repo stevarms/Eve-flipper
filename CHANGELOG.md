@@ -89,6 +89,21 @@ another, before showing anything.
   list when you switch pages.
 - Stockpiles and Price Audit keep their own pages for the rest.
 
+### Build it instead, in one click
+
+A batch step short of something you own the blueprint for used to only say so.
+
+- **Build … instead** on the step (or on the material inside it) adds a build
+  step for exactly what's missing, puts its materials on the shopping list,
+  and tells you what building and buying would each cost.
+- It uses that blueprint's own ME/TE, builds where the step that needs it is
+  built, and uses parts already in your hangars. If your copies run out of
+  runs, the rest stays on the buy list.
+- To undo it, choose **Buy it instead** from the new step's ⋯ menu.
+- Steps that wait for a component now sit in a later stage instead of under
+  "can start now".
+- Cancelled steps no longer add their materials to the shopping list.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

@@ -33,6 +33,7 @@ import {
   type DecryptorKey,
 } from "@/lib/industryDecryptors";
 import { formatISK } from "@/lib/format";
+import type { IndustrySharedPrefs } from "@/lib/useIndustrySharedPrefs";
 
 export interface ScannerAnalysisContext {
   systemName: string;
@@ -77,6 +78,33 @@ export interface ScannerAnalysisContext {
   /** Split committed jobs so no single install exceeds these limits. Omit
    *  (or set both to 0) to emit one job per task regardless of length. */
   jobSplit?: JobSplitLimits;
+}
+
+/** The analysis settings every batch flow shares, from the Industry settings. */
+export function analysisContextFromPrefs(
+  prefs: IndustrySharedPrefs,
+  extra: Pick<ScannerAnalysisContext, "ownedBlueprints" | "jobSplit"> & { skipReactions?: boolean },
+): ScannerAnalysisContext {
+  return {
+    systemName: prefs.buildSystem,
+    stationID: prefs.buildStationID,
+    facilityTax: prefs.facilityTax,
+    structureBonus: prefs.structureBonus,
+    brokerFee: prefs.brokerFee,
+    salesTaxPercent: prefs.salesTaxPercent,
+    decryptorKey: prefs.decryptor,
+    decryptorCost: prefs.decryptorCost,
+    buildMode: prefs.buildMode,
+    maxDepth: 10,
+    skipReactions: prefs.skipReactions || !!extra.skipReactions,
+    structureRigTypeIDs: prefs.structureRigTypeIDs,
+    structureTypeID: prefs.structureTypeID,
+    structureJobCostReduction: prefs.structureJobCostReduction,
+    revenueModel: prefs.revenueModel,
+    costModel: prefs.costModel,
+    ownedBlueprints: extra.ownedBlueprints,
+    jobSplit: extra.jobSplit,
+  };
 }
 
 export type RowCommitState = "pending" | "analyzing" | "done" | "error";
@@ -698,6 +726,35 @@ export async function previewBatch(args: PreviewBatchArgs): Promise<BatchPreview
   };
 }
 
+/** Merge a preview's analyses into one plan patch, with stock and job sizes applied. */
+export function planPatchFromPreview(
+  { analyses, coverage }: Pick<BatchPreview, "analyses" | "coverage">,
+  context: ScannerAnalysisContext,
+): IndustryPlanPatch {
+  const patches: IndustryPlanPatch[] = analyses.map(({ row, analysis, runs }) => {
+    const isT2 = row.scan_mode === "t2_invention";
+    const inv = effectiveInventionParams(context.decryptorKey, row.output_bpc_runs);
+    return buildIndustryPlanPatch({
+      result: analysis,
+      productTypeID: row.product_type_id,
+      productName: row.product_name,
+      runs,
+      me: isT2 ? inv.meBase : row.me,
+      te: isT2 ? inv.teBase : row.te,
+      systemName: context.systemName,
+      stationID: context.stationID || 0,
+      ownBlueprint: true,
+      replace: false,
+    });
+  });
+  const mergedWithCoverage = applyCoverageToIndustryPlanPatch(mergeIndustryPlanPatches(patches), coverage);
+  // Split last: merging first means two rows sharing a component produce one
+  // combined job, which is then cut into install-sized batches once.
+  return context.jobSplit
+    ? applyJobSplitToIndustryPlanPatch(mergedWithCoverage, context.jobSplit)
+    : mergedWithCoverage;
+}
+
 /**
  * Analyze every selected row → dedupe by output product → build per-row plan
  * patches → merge them → optionally attach coverage → create or select the
@@ -749,32 +806,11 @@ export async function commitBatchToProject(args: CommitBatchArgs): Promise<Commi
     throw new Error("All rows failed to analyze; nothing was committed.");
   }
 
-  const { analyses, coverage, dedupedCount, coverageWarnings } = preview;
+  const { analyses, dedupedCount, coverageWarnings } = preview;
 
   // Phase 3: per-row patch build then merge, coverage overlay once.
   onProgress?.("Merging plans…");
-  const patches: IndustryPlanPatch[] = analyses.map(({ row, analysis, runs }) => {
-    const isT2 = row.scan_mode === "t2_invention";
-    const inv = effectiveInventionParams(context.decryptorKey, row.output_bpc_runs);
-    return buildIndustryPlanPatch({
-      result: analysis,
-      productTypeID: row.product_type_id,
-      productName: row.product_name,
-      runs,
-      me: isT2 ? inv.meBase : row.me,
-      te: isT2 ? inv.teBase : row.te,
-      systemName: context.systemName,
-      stationID: context.stationID || 0,
-      ownBlueprint: true,
-      replace: false,
-    });
-  });
-  const mergedWithCoverage = applyCoverageToIndustryPlanPatch(mergeIndustryPlanPatches(patches), coverage);
-  // Split last: merging first means two rows sharing a component produce one
-  // combined job, which is then cut into install-sized batches once.
-  const merged = context.jobSplit
-    ? applyJobSplitToIndustryPlanPatch(mergedWithCoverage, context.jobSplit)
-    : mergedWithCoverage;
+  const merged = planPatchFromPreview(preview, context);
 
   // Phase 4: create or select project, apply patch.
   onProgress?.("Committing plan…");
