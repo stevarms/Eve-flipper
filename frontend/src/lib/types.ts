@@ -5102,3 +5102,62 @@ export interface BuildSuggestRequest {
   sell_days?: number;
   haul_isk_per_m3_jump?: number;
 }
+
+/** One item to buy for a trip and how to sell it at the other end. */
+export interface HaulLine {
+  type_id: number;
+  type_name: string;
+  qty: number;
+  sell: "instant" | "list";
+  buy_cost: number;
+  max_buy_price: number;
+  min_sell_price: number;
+  profit: number;
+  return_pct: number;
+  m3: number;
+  sell_days: number;
+  buyers: number;
+}
+
+export interface HaulTrip {
+  from: string;
+  to: string;
+  lines: HaulLine[];
+  jumps: number;
+  minutes: number;
+  buy_cost: number;
+  profit: number;
+  instant_profit: number;
+  m3: number;
+  isk_per_hour: number;
+  sell_days: number;
+  bait_skipped: number;
+  back_profit: number;
+  round_isk_per_hour: number;
+  worth_it: boolean;
+  dangerous_systems: string[];
+  danger_checked: boolean;
+  passes_low_sec: boolean;
+  share_paid_on_arrival: number;
+}
+
+export interface HaulSuggestResult {
+  generated_at: string;
+  cargo_m3: number;
+  max_capital: number;
+  minutes_per_jump: number;
+  sell_days: number;
+  min_isk_per_hour: number;
+  rows: HaulTrip[];
+  warnings: string[];
+}
+
+export interface HaulSuggestRequest {
+  hubs: string[];
+  cargo_m3: number;
+  max_capital: number;
+  minutes_per_jump: number;
+  sell_days: number;
+  min_isk_per_hour: number;
+  allow_low_sec: boolean;
+}

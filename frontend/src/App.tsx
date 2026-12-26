@@ -115,6 +115,7 @@ import { setKnownCharacterGroups } from "./lib/characterGroups";
 import { HomeWorkspace } from "./components/home/HomeWorkspace";
 import { FinanceHome } from "./components/home/FinanceHome";
 import { AccumulateTab } from "./components/AccumulateTab";
+import { HaulingTab } from "./components/HaulingTab";
 import type {
   ContractResult,
   FlipResult,
@@ -2547,6 +2548,9 @@ function App() {
           </TabPanel>
           <TabPanel active={tab === "accumulate"}>
             <AccumulateTab />
+          </TabPanel>
+          <TabPanel active={tab === "hauling"}>
+            <HaulingTab defaultCargoM3={params.cargo_capacity} />
           </TabPanel>
           <TabPanel active={tab === "orders"}>
             <Orders

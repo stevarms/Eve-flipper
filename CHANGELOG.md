@@ -42,6 +42,22 @@ instead of ranking blueprints one run at a time.
 - The Advisor and Claude Code can read the last run with
   `get_build_suggestions`.
 
+### Hauling routes worth flying
+
+**Find trades > Hauling** loads one ship between every pair of Jita, Amarr,
+Dodixie, Rens and Hek and ranks the trips by ISK per hour of flying.
+
+- Each trip lists what to buy, how many, the most to pay, and whether to sell
+  to buy orders on arrival or list. The list copies into EVE's multibuy.
+- You set your cargo, budget, minutes per jump and what an hour of your time
+  is worth. Trips below that are greyed out.
+- Listed units are priced at what the item has really traded for and limited
+  to a tenth of demand. Buy orders far above the going rate, or with a
+  minimum volume, are ignored as likely scams.
+- Shows the load for the way back and systems with recent kills.
+- The Advisor and Claude Code can read the last run with
+  `get_hauling_routes`.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"
