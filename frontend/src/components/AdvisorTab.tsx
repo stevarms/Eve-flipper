@@ -31,6 +31,7 @@ import {
   SHARED_AI_PROVIDERS,
   syncAIServerKeys,
 } from "./StationAIAssistant";
+import { PIAlphaAlert } from "./home/PIReminderCard";
 import { Modal } from "./Modal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -259,6 +260,7 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
         </div>
       </div>
 
+      <PIAlphaAlert />
       {error && <Card className="text-sm text-loss">{error}</Card>}
       {loading && !data && <LoadingBlock label={t("advisorCapitalLoading")} />}
 

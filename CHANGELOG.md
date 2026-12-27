@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.24.0 - 2026-12-27
+
+### PI extractor reminders
+
+- Home shows when each logged-in character's extractors stop, read from ESI:
+  the time left, or how many planets have already stopped.
+- Alpha accounts that are not logged in share one timer on Home: time since
+  their extractors were last restarted, with **Reset** and an undo.
+- The Advisor page warns when that timer passes 7 days, and the advisor chat
+  can see it.
+
 ## v1.23.1 - 2026-12-26
 
 ### The Ledger finds the buy price of things you held for a while

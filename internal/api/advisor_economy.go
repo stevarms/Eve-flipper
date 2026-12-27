@@ -587,6 +587,9 @@ func (s *Server) advisorPIColonies(scope advisorScope) (any, string, error) {
 	capacity, capWarn := s.capacityByCharacter(scope.userID, sessions)
 	warnings := append(warningsFromErrors(resp.Warnings), capWarn...)
 	out := shapePIColonies(resp.Planets, order, names, capacity, warnings, time.Now().UTC())
+	if timer := s.advisorPIAlphaTimer(scope.userID, time.Now().UTC()); timer != nil {
+		out["alpha_accounts_manual_timer"] = timer
+	}
 	sum := out["summary"].(map[string]any)
 	return out, fmt.Sprintf("%d colonies, %d stalled", sum["colonies"], sum["stalled"]), nil
 }

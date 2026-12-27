@@ -370,7 +370,7 @@ func advisorToolDefinitions() []map[string]any {
 			"Industry jobs actually running in EVE for every character (and corp jobs they installed): status (active, ready to deliver, paused), product, runs, facility, time left, and per character the manufacturing/science/reaction slots used versus the maximum their skills allow. Finds idle slots and jobs waiting to be delivered.",
 			map[string]any{"include_completed": map[string]any{"type": "boolean", "description": "Also list delivered and cancelled jobs. Default false."}}, nil),
 		advisorTool("get_pi_colonies",
-			"Planetary Interaction colonies on every character: stalled colonies (expired extractor programs, idle factories), programs expiring within 24h, ISK per day, ISK per day lost to stalled extractors, and colonies used versus the maximum each character's skills allow.",
+			"Planetary Interaction colonies on every character: stalled colonies (expired extractor programs, idle factories), programs expiring within 24h, ISK per day, ISK per day lost to stalled extractors, and colonies used versus the maximum each character's skills allow. alpha_accounts_manual_timer is the pilot's hand-reset timer for alpha accounts that are not logged in here: days since their extractors were restarted, and whether that is overdue.",
 			none, nil),
 		advisorTool("get_lp_balances",
 			"Loyalty points held by every character, summed per corporation with who holds them, plus player-corporation LP the user typed in the LP Store tab (ESI cannot read corp LP; those entries carry the date they were entered). Not valued in ISK; the LP Store tab does that.",
