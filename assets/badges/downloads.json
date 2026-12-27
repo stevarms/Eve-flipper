@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "repo": "stevarms/Eve-flipper",
-  "generated_at": "2026-12-27T22:24:19.330Z",
-  "latest_release": "v1.23.1",
+  "generated_at": "2026-12-27T22:58:18.286Z",
+  "latest_release": "v1.24.0",
   "total_downloads": 2000,
   "current_github_total": 134,
-  "active_asset_count": 87,
+  "active_asset_count": 90,
   "archived_asset_count": 404,
   "clone_stats": {
     "window": "14d",
@@ -5001,6 +5001,48 @@
       "updated_at": "2026-02-04T19:20:21Z",
       "first_seen_at": "2026-06-10T12:45:36.421Z",
       "last_seen_at": "2026-06-10T12:45:36.421Z"
+    },
+    {
+      "id": "954900356",
+      "name": "eve-flipper-desktop-windows-amd64.exe",
+      "tag_name": "v1.24.0",
+      "release_id": "500097490",
+      "state": "active",
+      "download_count": 0,
+      "github_download_count": 0,
+      "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.24.0/eve-flipper-desktop-windows-amd64.exe",
+      "created_at": "2026-12-27T22:57:55Z",
+      "updated_at": "2026-12-27T22:58:07Z",
+      "first_seen_at": "2026-12-27T22:58:18.286Z",
+      "last_seen_at": "2026-12-27T22:58:18.286Z"
+    },
+    {
+      "id": "954900358",
+      "name": "eve-flipper-web-windows-amd64.exe",
+      "tag_name": "v1.24.0",
+      "release_id": "500097490",
+      "state": "active",
+      "download_count": 0,
+      "github_download_count": 0,
+      "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.24.0/eve-flipper-web-windows-amd64.exe",
+      "created_at": "2026-12-27T22:57:55Z",
+      "updated_at": "2026-12-27T22:57:56Z",
+      "first_seen_at": "2026-12-27T22:58:18.286Z",
+      "last_seen_at": "2026-12-27T22:58:18.286Z"
+    },
+    {
+      "id": "954900357",
+      "name": "SHA256SUMS.txt",
+      "tag_name": "v1.24.0",
+      "release_id": "500097490",
+      "state": "active",
+      "download_count": 0,
+      "github_download_count": 0,
+      "browser_download_url": "https://github.com/stevarms/Eve-flipper/releases/download/v1.24.0/SHA256SUMS.txt",
+      "created_at": "2026-12-27T22:57:55Z",
+      "updated_at": "2026-12-27T22:57:55Z",
+      "first_seen_at": "2026-12-27T22:58:18.286Z",
+      "last_seen_at": "2026-12-27T22:58:18.286Z"
     },
     {
       "id": "953296487",
