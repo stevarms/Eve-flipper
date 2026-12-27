@@ -1805,6 +1805,13 @@ export interface CharacterInfo {
   risk?: CharacterRiskSummary | null;
 }
 
+/** The hand-reset extractor timer for alpha accounts ESI can't see. */
+export interface PIAlphaTimer {
+  /** Empty until the timer is first started. */
+  reset_at: string;
+  cycle_days: number;
+}
+
 export interface PIPlanetRow {
   character_id: number;
   character_name: string;

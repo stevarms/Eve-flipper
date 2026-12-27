@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import type { MainTabId } from "@/lib/cockpit";
 import type { IncomeRate, NetWorth, NetWorthResponse, TodayPlan } from "@/lib/types";
 import { Breakdown, Card, Segmented, Stat } from "@/components/ui/stat";
+import { PIReminderCard } from "./PIReminderCard";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -74,6 +75,7 @@ export function FinanceHome({ isLoggedIn, onNavigate }: FinanceHomeProps) {
 
   const [nw, setNw] = useState<NetWorthResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [piRefreshKey, setPiRefreshKey] = useState(0);
   const [nwError, setNwError] = useState("");
   const [journal, setJournal] = useState<JournalSummaryResponse | null>(null);
   const [byType, setByType] = useState<JournalByTypeRow[] | null>(null);
@@ -174,7 +176,10 @@ export function FinanceHome({ isLoggedIn, onNavigate }: FinanceHomeProps) {
             />
             <button
               type="button"
-              onClick={() => void refresh()}
+              onClick={() => {
+                setPiRefreshKey((k) => k + 1);
+                void refresh();
+              }}
               disabled={refreshing}
               className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-fg-secondary hover:bg-surface-1 hover:text-fg disabled:opacity-60"
               title={t("fhRefreshHint")}
@@ -243,6 +248,8 @@ export function FinanceHome({ isLoggedIn, onNavigate }: FinanceHomeProps) {
             }
           />
         </div>
+
+        <PIReminderCard refreshKey={piRefreshKey} onOpenPlanets={() => onNavigate("pi_planets")} />
 
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

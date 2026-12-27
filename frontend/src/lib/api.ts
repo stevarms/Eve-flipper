@@ -63,6 +63,7 @@ import type {
   PaperTradeCreatePayload,
   PaperTradePatch,
   PaperTradeReconcileResponse,
+  PIAlphaTimer,
   PIPlanetsResponse,
   PLEXDashboard,
   JournalLeaderboardRow,
@@ -2414,6 +2415,22 @@ export async function getCharacterLocation(characterId?: number): Promise<Charac
   const query = params.toString();
   const res = await apiFetch(`${BASE}/api/auth/location${query ? `?${query}` : ""}`);
   return handleResponse<CharacterLocation>(res);
+}
+
+export async function getPIAlphaTimer(): Promise<PIAlphaTimer> {
+  return handleResponse<PIAlphaTimer>(await apiFetch(`${BASE}/api/auth/pi/alpha-timer`));
+}
+
+/** Restart the alpha extractor timer now, or put back an earlier reset time ("" = never started). */
+export async function setPIAlphaTimer(resetAt?: string): Promise<PIAlphaTimer> {
+  const url = `${BASE}/api/auth/pi/alpha-timer`;
+  if (resetAt === "") return handleResponse<PIAlphaTimer>(await apiFetch(url, { method: "DELETE" }));
+  const res = await apiFetch(url, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(resetAt ? { reset_at: resetAt } : {}),
+  });
+  return handleResponse<PIAlphaTimer>(res);
 }
 
 export async function getPIPlanets(characterId?: CharacterScope, signal?: AbortSignal): Promise<PIPlanetsResponse> {

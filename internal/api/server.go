@@ -1011,6 +1011,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/owners", s.handleAuthOwners)
 	mux.HandleFunc("GET /api/auth/location", s.handleAuthLocation)
 	mux.HandleFunc("GET /api/auth/pi/planets", s.handleAuthPIPlanets)
+	mux.HandleFunc("GET /api/auth/pi/alpha-timer", s.handleAuthPIAlphaTimer)
+	mux.HandleFunc("PUT /api/auth/pi/alpha-timer", s.handleAuthPIAlphaTimerSet)
+	mux.HandleFunc("DELETE /api/auth/pi/alpha-timer", s.handleAuthPIAlphaTimerClear)
 	mux.HandleFunc("GET /api/auth/undercuts", s.handleAuthUndercuts)
 	mux.HandleFunc("GET /api/auth/orders/desk", s.handleAuthOrderDesk)
 	// Today, the ranked work order. See internal/api/today.go.

@@ -2621,6 +2621,20 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v66 (sale buy prices + sync errors)")
 	}
 
+	if version < 67 {
+		// The hand-reset extractor timer for characters not logged in here.
+		if _, err := d.migrationExec(`
+			CREATE TABLE IF NOT EXISTS pi_alpha_timer (
+				user_id  TEXT PRIMARY KEY,
+				reset_at TEXT NOT NULL
+			);
+			INSERT OR IGNORE INTO schema_version (version) VALUES (67);
+		`); err != nil {
+			return fmt.Errorf("migration v67: %w", err)
+		}
+		logger.Info("DB", "Applied migration v67 (PI alpha timer)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err
