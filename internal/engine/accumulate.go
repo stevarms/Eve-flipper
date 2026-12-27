@@ -151,7 +151,14 @@ type AccumulateRow struct {
 	RecoveryReason  string  `json:"recovery_reason,omitempty"`
 	RecoveryDays    float64 `json:"recovery_days"`
 	RecoveryEpisode int     `json:"recovery_episodes"`
-	TrendPctDay     float64 `json:"trend_pct_day"`
+	// ClimbChancePct is how often the item reached TargetPrice within the
+	// climb horizon from days priced like today, and ExpectedWaitDays how long
+	// the ISK is committed on average, misses included. See price_climb.go.
+	ClimbBasis       string  `json:"climb_basis,omitempty"`
+	ClimbChancePct   float64 `json:"climb_chance_pct,omitempty"`
+	ExpectedWaitDays float64 `json:"expected_wait_days,omitempty"`
+	LongHold         bool    `json:"long_hold,omitempty"`
+	TrendPctDay      float64 `json:"trend_pct_day"`
 
 	// --- can you get out ---
 	AvgDailyVolume float64 `json:"avg_daily_volume"`
@@ -544,6 +551,18 @@ func judgeAccumulate(c AccumulateCandidate, opts AccumulateOpts, keepRate float6
 	row.Score = clampRange(row.DiscountPct, 0, 60)/60*50 +
 		clampRange(float64(rev.Episodes), 0, 8)/8*30 +
 		clampRange(math.Log10(math.Max(pct.AvgDailyISK, 1))-7, 0, 3)/3*20
+	// Dips that recovered are not the same as this target being reached. Where
+	// that is measured, a target rarely met drops down the list, to half the
+	// score when it never was.
+	row.ClimbBasis = RecoveryBasisNone
+	if climb, ok := c.Derived.Climb.For((row.TargetPrice/c.BestSell - 1) * 100); ok {
+		row.ClimbBasis = RecoveryBasisHistory
+		row.ClimbChancePct = climb.HitRate * 100
+		row.ExpectedWaitDays = climb.ExpectedWaitDays(c.Derived.Climb.HorizonDays)
+		row.LongHold = row.ExpectedWaitDays > CapitalReviewLongHoldDays
+		row.Score *= 0.5 + 0.5*climb.HitRate
+		row.Why += " · " + climb.Record(c.Derived.Climb.HorizonDays)
+	}
 	return row, accumulateAccept
 }
 

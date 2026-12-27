@@ -29,7 +29,7 @@ describe("sanitizeCockpitPreferences tab order", () => {
 
   it("orders a page's modes by the page, not by a stored tab order", () => {
     const prefs = sanitizeCockpitPreferences({ mainTabOrder: LEGACY_ORDER });
-    expect(visibleTabsForWorkspace(prefs, "find_trades")).toEqual(["radius", "region", "station", "contracts", "accumulate"]);
+    expect(visibleTabsForWorkspace(prefs, "find_trades")).toEqual(["radius", "region", "station", "contracts", "accumulate", "hauling"]);
     expect(visibleTabsForWorkspace(prefs, "ledger")).toEqual(["trade_journal", "transactions", "wallet"]);
   });
 

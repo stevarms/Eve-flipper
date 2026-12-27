@@ -325,6 +325,17 @@ func (c *Client) FetchRegionOrdersCached(regionID int32, orderType string) ([]Ma
 	return result.([]MarketOrder), nil
 }
 
+// HasFreshRegionOrders reports whether a region's book is in memory and not
+// expired, so a caller can tell a free lookup from a few hundred pages.
+func (c *Client) HasFreshRegionOrders(regionID int32, orderType string) bool {
+	cache := c.ensureOrderCache()
+	if cache == nil {
+		return false
+	}
+	_, _, hit := cache.Get(regionID, orderType)
+	return hit
+}
+
 // fetchRegionOrdersWithCache is the actual implementation behind singleflight.
 func (c *Client) fetchRegionOrdersWithCache(regionID int32, orderType string) ([]MarketOrder, error) {
 	// 1. Check cache

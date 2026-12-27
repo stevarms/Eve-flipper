@@ -292,9 +292,12 @@ func advisorSystemPrompt(now time.Time) string {
 		"- Units the pilot has kept back (kept_by_pilot, verdict \"kept\") are not for sale. Never advise selling them or count them as idle capital. Value, carry and verdict on each holding already cover only the rest.",
 		"- When you recommend acting on a holding, say where it is (the \"where\" field: station, container, ship cargo, corp hangar, character) and whether some is already on sell orders, so the pilot knows the errand.",
 		"- Be blunt about holdings that are costing more to keep than they are likely to recover. Say sell when the data says sell.",
+		"- Never advise holding or buying for a higher price without its record: how often it got there within 90 days and how long that took. If there is no record, say so instead of assuming. Warn before anything that ties ISK up for more than 30 days, and give the break-even day.",
 		"- Flag risks: thin books, low daily volume, high scam score (SDS), extreme-price flags, declining trends, positions too large for the market to absorb.",
-		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist).",
+		"- Some data is only as fresh as the pilot's last run of a tab. If a tool says a scan is missing or stale, tell them which tab to run (Station Trade, Accumulate, Checklist, Industry suggestions, Hauling).",
+		"- For \"what should I build\", use get_build_suggestions. Its owned materials are already charged at market value, so do not call them free profit.",
 		"- Look beyond market stock: get_net_worth (corp wallets too), get_industry_jobs and get_pi_colonies (running and stalled income), get_skills_summary (slot and colony capacity), get_lp_balances, get_plex_market. Compare capacity with what is running to find idle slots and colonies.",
+		"- get_eve_news lists items named in patch notes and dev blogs. What a change does to prices is a guess: say so, and never present it as a buy recommendation.",
 		"- You cannot place orders or move ISK. Give concrete next steps the pilot can do in game: item, quantity, price, where.",
 		"- Be concise. Lead with the answer, then a short list of specifics. Format ISK as e.g. 1.2B, 340M, 15k.",
 	}, "\n")
@@ -331,8 +334,11 @@ func advisorToolDefinitions() []map[string]any {
 			"The pilot's last generated Checklist (daily work order): realized return per day, where to put idle ISK ranked by return, today's actions, and stock waiting on target prices. Read from the last run; may be stale.",
 			none, nil),
 		advisorTool("get_item_market_profile",
-			"One item's year of Jita price history: current price percentile (0 = cheapest all year), median, low, high, daily volume, trend %/day and whether it is a significant decline, and how often and how fast past dips recovered.",
-			map[string]any{"item_name": map[string]any{"type": "string", "description": "Exact EVE item name, e.g. 'Praxis'."}}, []string{"item_name"}),
+			"One item's year of Jita price history: current price percentile (0 = cheapest all year), median, low, high, daily volume, trend %/day and whether it is a significant decline, how often and how fast past dips recovered, and how often a price like today's rose by a given % within 90 days. Give target_price to judge a specific hold or a buy meant to be sold higher.",
+			map[string]any{
+				"item_name":    map[string]any{"type": "string", "description": "Exact EVE item name, e.g. 'Praxis'."},
+				"target_price": map[string]any{"type": "number", "description": "Optional sell price in ISK to check against history."},
+			}, []string{"item_name"}),
 		advisorTool("get_buy_the_dip_candidates",
 			"Items near the bottom of their own price year that have a record of recovering, from the pilot's last Accumulate sweep: discount, target exit, upside, recovery days, daily volume, suggested quantity and capital. Read from the last run; may be missing or stale.",
 			limit, nil),
@@ -345,6 +351,18 @@ func advisorToolDefinitions() []map[string]any {
 		advisorTool("get_industry_batches",
 			"The pilot's industry batches (projects) with progress: steps done, jobs done, materials still to buy, blueprints missing.",
 			none, nil),
+		advisorTool("get_build_suggestions",
+			"Batches worth building next from blueprints the pilot owns: runs, profit, profit per day the ISK is tied up, cash needed, share of materials already owned, days to build and sell, and whether each material is cheaper nearby or hauled from the hub. Read from the last run of Industry > Find blueprints > Suggested for you; may be missing or stale.",
+			limit, nil),
+		advisorTool("get_hauling_routes",
+			"Trips between trade hubs ranked by ISK per hour of flying: what to buy, how many, the most to pay, what to sell for and how, profit paid on arrival versus listed, the load for the way back, and systems with recent kills. Read from the last run of Find trades > Hauling; may be missing or stale.",
+			limit, nil),
+		advisorTool("get_eve_news",
+			"Items touched by EVE's recent patch notes, dev blogs and news: what was said, which way it points, and how the Jita price moved since. A watchlist of guesses, not buy advice. Give article to read one post's text instead.",
+			map[string]any{
+				"article": map[string]any{"type": "string", "description": "Optional title of an article to read."},
+				"limit":   map[string]any{"type": "integer", "description": "Max rows, default 15."},
+			}, nil),
 		advisorTool("get_net_worth",
 			"Net worth across every character and their player corporations, including corp wallet divisions the capital review leaves out: total, breakdown (wallets, assets, sell orders, buy escrow), each holder's figures, largest assets, and the last 30 daily totals. Uses a snapshot under an hour old, else recomputes.",
 			none, nil),
@@ -390,7 +408,7 @@ func (s *Server) advisorDispatch(ctx context.Context, scope advisorScope, name s
 	case "get_today_plan":
 		return s.advisorTodayPlan(scope)
 	case "get_item_market_profile":
-		return s.advisorItemProfile(advisorStrArg(args, "item_name"))
+		return s.advisorItemProfile(advisorStrArg(args, "item_name"), advisorNumArg(args, "target_price"))
 	case "get_buy_the_dip_candidates":
 		return s.advisorDipCandidates(scope, advisorLimitArg(args))
 	case "get_station_trading_candidates":
@@ -399,6 +417,12 @@ func (s *Server) advisorDispatch(ctx context.Context, scope advisorScope, name s
 		return s.advisorTradeRecord(scope)
 	case "get_industry_batches":
 		return s.advisorIndustryBatches(scope)
+	case "get_build_suggestions":
+		return s.advisorBuilds(scope, advisorLimitArg(args))
+	case "get_hauling_routes":
+		return s.advisorRoutes(scope, advisorLimitArg(args))
+	case "get_eve_news":
+		return s.advisorNews(ctx, scope, advisorStrArg(args, "article"), advisorLimitArg(args))
 	case "get_net_worth":
 		return s.advisorNetWorth(scope)
 	case "get_industry_jobs":
@@ -447,6 +471,10 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		Reverts        bool     `json:"has_recovery_record,omitempty"`
 		RecoveryDays   float64  `json:"median_recovery_days,omitempty"`
 		Target         string   `json:"target_price,omitempty"`
+		ChancePct      *float64 `json:"chance_to_reach_expected_price_in_90d_pct,omitempty"`
+		WaitDays       float64  `json:"expected_wait_days,omitempty"`
+		BreakEvenDays  float64  `json:"wait_stops_paying_after_days,omitempty"`
+		LongHold       bool     `json:"ties_up_isk_over_30_days,omitempty"`
 		Verdict        string   `json:"verdict"`
 		Reason         string   `json:"reason"`
 	}
@@ -469,6 +497,11 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		if r.TargetPrice > 0 {
 			out.Target = isk(r.TargetPrice)
 		}
+		out.WaitDays, out.BreakEvenDays, out.LongHold = round1(r.WaitDays), round1(r.BreakEvenDays), r.LongHold
+		if r.ClimbBasis == engine.RecoveryBasisHistory {
+			chance := round1(r.ClimbChancePct)
+			out.ChancePct = &chance
+		}
 		rows = append(rows, out)
 	}
 	result := map[string]any{
@@ -486,6 +519,7 @@ func (s *Server) advisorCapitalReview(ctx context.Context, scope advisorScope, h
 		"freeable_by_selling":    isk(sum.FreeableISK),
 		"freeable_carry_per_day": isk(sum.FreeableCarryISKPerDay),
 		"hard_to_sell_value":     isk(sum.IlliquidISK),
+		"long_holds_value":       isk(sum.LongHoldISK),
 		"verdict_counts":         sum.VerdictCounts,
 		"holdings_total_count":   len(review.Rows),
 		"holdings":               rows,
@@ -587,7 +621,7 @@ func (s *Server) advisorTodayPlan(scope advisorScope) (any, string, error) {
 	}, "Checklist from " + age + " ago", nil
 }
 
-func (s *Server) advisorItemProfile(name string) (any, string, error) {
+func (s *Server) advisorItemProfile(name string, target float64) (any, string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
 		return nil, "", errors.New("item_name is required")
@@ -608,6 +642,7 @@ func (s *Server) advisorItemProfile(name string) (any, string, error) {
 		return map[string]any{"item": name, "history": "insufficient", "reason": p.Reason}, name + ": not enough history", nil
 	}
 	return map[string]any{
+		"climb_record":         advisorClimb(d, target),
 		"item":                 name,
 		"region":               "The Forge (Jita)",
 		"latest_daily_avg":     isk(p.Current),
@@ -627,6 +662,35 @@ func (s *Server) advisorItemProfile(name string) (any, string, error) {
 	}, fmt.Sprintf("%s at %.0fth percentile of the year", name, p.CurrentPercentile), nil
 }
 
+// advisorClimb is the item's record of rising from prices like today's: a few
+// typical sizes, or the one the caller asked about.
+func advisorClimb(d engine.MarketDerived, target float64) any {
+	c := d.Climb
+	if c.Basis != engine.RecoveryBasisHistory {
+		return "none: " + c.Reason
+	}
+	line := func(rise float64) string {
+		r, ok := c.For(rise)
+		if !ok {
+			return ""
+		}
+		out := r.Record(c.HorizonDays)
+		if wait := r.ExpectedWaitDays(c.HorizonDays); wait > engine.CapitalReviewLongHoldDays {
+			out += fmt.Sprintf("; expect the ISK to be tied up about %.0f days", wait)
+		}
+		return out
+	}
+	cur := d.Percentiles.Current
+	if target > 0 && cur > 0 {
+		if target <= cur {
+			return "the target is at or below the latest daily average"
+		}
+		rise := (target/cur - 1) * 100
+		return fmt.Sprintf("target is %.1f%% above the latest daily average; %s", rise, line(rise))
+	}
+	return []string{line(5), line(12), line(20)}
+}
+
 func (s *Server) advisorDipCandidates(scope advisorScope, limit int) (any, string, error) {
 	if s.db == nil {
 		return nil, "", errors.New("database unavailable")
@@ -644,22 +708,24 @@ func (s *Server) advisorDipCandidates(scope advisorScope, limit int) (any, strin
 		age = fmt.Sprintf("%.0f hours", time.Since(built).Hours())
 	}
 	type row struct {
-		Item         string  `json:"item"`
-		BestSell     string  `json:"best_sell"`
-		BestBuy      string  `json:"best_buy"`
-		Percentile   float64 `json:"year_percentile"`
-		DiscountPct  float64 `json:"discount_pct"`
-		Target       string  `json:"target_exit"`
-		UpsidePct    float64 `json:"upside_pct_after_fees"`
-		RecoveryDays float64 `json:"recovery_days"`
-		TrendPctDay  float64 `json:"trend_pct_day"`
-		DailyVolume  float64 `json:"avg_daily_volume"`
-		DaysUnwind   float64 `json:"days_to_unwind"`
-		SuggestedQty int64   `json:"suggested_qty"`
-		Capital      string  `json:"capital"`
-		Expected     string  `json:"expected_profit"`
-		Grade        string  `json:"grade"`
-		Why          string  `json:"why"`
+		Item         string   `json:"item"`
+		BestSell     string   `json:"best_sell"`
+		BestBuy      string   `json:"best_buy"`
+		Percentile   float64  `json:"year_percentile"`
+		DiscountPct  float64  `json:"discount_pct"`
+		Target       string   `json:"target_exit"`
+		UpsidePct    float64  `json:"upside_pct_after_fees"`
+		RecoveryDays float64  `json:"recovery_days"`
+		ChancePct    *float64 `json:"chance_to_hit_target_in_90d_pct,omitempty"`
+		WaitDays     float64  `json:"expected_days_tied_up,omitempty"`
+		TrendPctDay  float64  `json:"trend_pct_day"`
+		DailyVolume  float64  `json:"avg_daily_volume"`
+		DaysUnwind   float64  `json:"days_to_unwind"`
+		SuggestedQty int64    `json:"suggested_qty"`
+		Capital      string   `json:"capital"`
+		Expected     string   `json:"expected_profit"`
+		Grade        string   `json:"grade"`
+		Why          string   `json:"why"`
 	}
 	rows := []row{}
 	for i, r := range res.Rows {
@@ -673,7 +739,13 @@ func (s *Server) advisorDipCandidates(scope advisorScope, limit int) (any, strin
 			TrendPctDay: round2(r.TrendPctDay), DailyVolume: round1(r.AvgDailyVolume), DaysUnwind: round1(r.DaysToUnwind),
 			SuggestedQty: r.SuggestedQty, Capital: isk(r.CapitalISK), Expected: isk(r.ExpectedISK),
 			Grade: string(r.Grade), Why: r.Why,
+			WaitDays: round1(r.ExpectedWaitDays),
 		})
+		// Absent, not zero, in a sweep stored before this was measured.
+		if r.ClimbBasis == engine.RecoveryBasisHistory {
+			chance := round1(r.ClimbChancePct)
+			rows[len(rows)-1].ChancePct = &chance
+		}
 	}
 	return map[string]any{"age": age, "candidates_total": len(res.Rows), "candidates": rows},
 		fmt.Sprintf("%d candidates from a sweep %s old", len(res.Rows), age), nil

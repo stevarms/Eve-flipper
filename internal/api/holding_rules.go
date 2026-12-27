@@ -145,12 +145,15 @@ func (s *Server) handleAuthHoldingRulePercentiles(w http.ResponseWriter, r *http
 		}
 	}
 
-	pct := s.marketDerivedFor(regionID, typeID).Percentiles
+	derived := s.marketDerivedFor(regionID, typeID)
+	pct := derived.Percentiles
 
 	writeJSON(w, map[string]any{
 		"type_id":     typeID,
 		"region_id":   regionID,
 		"percentiles": pct,
+		// How often, and how fast, it has climbed to a price like the target.
+		"climb": derived.Climb,
 		// The choices the editor renders, in the order it renders them.
 		"choices": []map[string]any{
 			{"percentile": 25, "price": pct.P25, "label": "cheap"},
@@ -240,7 +243,7 @@ func sortHoldingRules(rules []db.HoldingRule) {
 //
 // Extend this whenever a member is added to engine.MarketDerived.
 func marketDerivedComplete(d engine.MarketDerived) bool {
-	if d.Percentiles.Basis == "" || d.Recovery.Basis == "" || d.Reversion.Basis == "" {
+	if d.Percentiles.Basis == "" || d.Recovery.Basis == "" || d.Reversion.Basis == "" || d.Climb.Basis == "" {
 		return false
 	}
 	// Windows arrived with the multi-window accumulate sweep. A row written

@@ -1002,15 +1002,48 @@ export interface PricePercentiles {
   avg_daily_isk: number;
 }
 
+/** How often a rise of `rise_pct` followed days priced like today. */
+export interface ClimbRung {
+  rise_pct: number;
+  /** 0-1 */
+  hit_rate: number;
+  median_days: number;
+  mean_days: number;
+  miss_return_pct: number;
+}
+
+/** Mirrors engine.ClimbProfile. */
+export interface ClimbProfile {
+  basis: "history" | "none" | string;
+  reason?: string;
+  horizon_days: number;
+  starts: number;
+  stretches: number;
+  rungs?: ClimbRung[];
+}
+
 export interface HoldingRulePercentilesResponse {
   type_id: number;
   region_id: number;
   percentiles: PricePercentiles;
+  climb?: ClimbProfile;
   choices: HoldingRuleChoice[];
+}
+
+/** One stockpile minimum against what is at its station now. */
+export interface PositionStockLevel {
+  stockpile_id: number;
+  stockpile_name: string;
+  type_id: number;
+  type_name: string;
+  minimum: number;
+  current: number;
+  short: number;
 }
 
 export interface PositionsResponse {
   rows: PositionRow[];
+  stock_levels?: PositionStockLevel[];
   pricing_failed: boolean;
   orders_failed: boolean;
   /**
@@ -4634,6 +4667,12 @@ export interface AccumulateRow {
   recovery_reason?: string;
   recovery_days: number;
   recovery_episodes: number;
+  /** Chance of reaching target_price within 90 days and the average days tied
+   *  up, from past days priced like today. Absent in sweeps stored earlier. */
+  climb_basis?: "history" | "none";
+  climb_chance_pct?: number;
+  expected_wait_days?: number;
+  long_hold?: boolean;
   trend_pct_day: number;
 
   avg_daily_volume: number;
@@ -4917,7 +4956,14 @@ export interface CapitalReviewRow {
   expected_price: number;
   expected_basis: "target" | "median" | "none";
   wait_days: number;
-  wait_assumed: boolean;
+  /** "none": no record to say how likely or how long; wait_days is then 0. */
+  climb_basis: "history" | "none";
+  climb_chance_pct: number;
+  climb_median_days: number;
+  /** Days of waiting after which carry has eaten the whole upside. */
+  break_even_days: number;
+  /** A hold expected to tie the ISK up for more than 30 days. */
+  long_hold: boolean;
   upside_isk: number;
   hold_value_isk: number;
   target_price?: number;
@@ -4939,6 +4985,7 @@ export interface CapitalReviewSummary {
   freeable_isk: number;
   freeable_carry_isk_per_day: number;
   illiquid_isk: number;
+  long_hold_isk?: number;
   verdict_counts: Partial<Record<CapitalVerdict, number>>;
 }
 
@@ -4984,4 +5031,176 @@ export interface AccessToken {
   prefix: string;
   created_at: string;
   last_used_at: string;
+}
+
+/** Stored result of a suggestion sweep (builds, routes, news). */
+export interface AdvisorRunEnvelope<T> {
+  result: T | null;
+  generated_at?: string;
+  age_seconds: number;
+  stale: boolean;
+}
+
+/** One material of a suggested batch and where to get it. */
+export interface BuildSourcing {
+  type_id: number;
+  type_name: string;
+  qty: number;
+  from_stock: number;
+  /** Part of from_stock that is not near the build system. */
+  stock_far: number;
+  to_buy: number;
+  source: "stock" | "near" | "hub";
+  buy_cost: number;
+  /** 0 when the nearby market cannot supply it. */
+  near_cost: number;
+  /** Delivered, hauling included. 0 when the hub cannot supply it. */
+  hub_cost: number;
+  volume_m3: number;
+  stock_value: number;
+}
+
+export interface BuildSuggestion {
+  key: string;
+  product_type_id: number;
+  product_name: string;
+  runs: number;
+  units: number;
+  revenue: number;
+  /** Cash plus owned materials at market value. */
+  total_cost: number;
+  cash_needed: number;
+  stock_value: number;
+  other_cost: number;
+  haul_cost: number;
+  profit: number;
+  return_pct: number;
+  owned_pct: number;
+  ready_now: boolean;
+  profit_all_near: number;
+  all_near_possible: boolean;
+  profit_all_hub: number;
+  all_hub_possible: boolean;
+  hub_trip_saves: number;
+  hub_trip_m3: number;
+  stock_fetch_m3: number;
+  product_m3: number;
+  build_days: number;
+  sell_days: number;
+  on_hand: number;
+  profit_per_day: number;
+  materials: BuildSourcing[];
+  /** The scanner row behind it, which is what creating a batch needs. */
+  scan: ProfitableScanRow;
+}
+
+export interface BuildSuggestResult {
+  generated_at: string;
+  build_system: string;
+  hub_system: string;
+  hub_jumps: number;
+  near_jumps: number;
+  near_compared: boolean;
+  haul_isk_per_m3_jump: number;
+  considered: number;
+  rows: BuildSuggestion[];
+  warnings: string[];
+}
+
+export interface BuildSuggestRequest {
+  scan: ProfitableScanRequest;
+  near_jumps?: number;
+  max_capital?: number;
+  sell_days?: number;
+  haul_isk_per_m3_jump?: number;
+}
+
+/** One item to buy for a trip and how to sell it at the other end. */
+export interface HaulLine {
+  type_id: number;
+  type_name: string;
+  qty: number;
+  sell: "instant" | "list";
+  buy_cost: number;
+  max_buy_price: number;
+  min_sell_price: number;
+  profit: number;
+  return_pct: number;
+  m3: number;
+  sell_days: number;
+  buyers: number;
+}
+
+export interface HaulTrip {
+  from: string;
+  to: string;
+  lines: HaulLine[];
+  jumps: number;
+  minutes: number;
+  buy_cost: number;
+  profit: number;
+  instant_profit: number;
+  m3: number;
+  isk_per_hour: number;
+  sell_days: number;
+  bait_skipped: number;
+  back_profit: number;
+  round_isk_per_hour: number;
+  worth_it: boolean;
+  dangerous_systems: string[];
+  danger_checked: boolean;
+  passes_low_sec: boolean;
+  share_paid_on_arrival: number;
+}
+
+export interface HaulSuggestResult {
+  generated_at: string;
+  cargo_m3: number;
+  max_capital: number;
+  minutes_per_jump: number;
+  sell_days: number;
+  min_isk_per_hour: number;
+  rows: HaulTrip[];
+  warnings: string[];
+}
+
+export interface HaulSuggestRequest {
+  hubs: string[];
+  cargo_m3: number;
+  max_capital: number;
+  minutes_per_jump: number;
+  sell_days: number;
+  min_isk_per_hour: number;
+  allow_low_sec: boolean;
+}
+
+export type NewsEffect = "stronger" | "weaker" | "changed" | "supply" | "new";
+
+/** One item named in a patch note, dev blog or news post. */
+export interface NewsWatchRow {
+  /** 0 when the item is not in the local item data yet. */
+  type_id: number;
+  name: string;
+  effect: NewsEffect;
+  quotes: string[];
+  date: string;
+  upcoming: boolean;
+  kind: string;
+  title: string;
+  link: string;
+  guess: string;
+  price_before: number;
+  price_now: number;
+  moved_pct: number;
+  units_per_day: number;
+  priced: boolean;
+  buildable: boolean;
+}
+
+export interface NewsWatchResult {
+  generated_at: string;
+  days: number;
+  rows: NewsWatchRow[];
+  posts: { title: string; link: string; kind: string; published: string }[];
+  warnings: string[];
 }

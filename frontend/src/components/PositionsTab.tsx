@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Plus } from "lucide-react";
-import { deleteManualPosition, getPositions } from "../lib/api";
+import { deleteManualPosition, getPositions, getStoredPositions } from "../lib/api";
 import type { PositionLocation, PositionRow, PositionsResponse } from "../lib/types";
 import { useI18n } from "../lib/i18n";
+import type { MainTabId } from "../lib/cockpit";
 import { formatIsk as formatIskLib, formatNumber } from "../lib/format";
 import { useGlobalToast } from "./Toast";
 import { useCharacterScope } from "./character/CharacterScopeProvider";
 import { AddHoldingSheet } from "./positions/AddHoldingSheet";
 import { PositionRowDrawer } from "./positions/PositionRowDrawer";
+import { StockLevelsCard } from "./positions/StockLevelsCard";
+import { savePriceAuditItems, unlistedItemLines, unlistedQty } from "../lib/positionTools";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, Stat, Why } from "@/components/ui/stat";
@@ -69,14 +72,10 @@ type SortKey = "unrealized" | "value" | "age" | "item";
  * internal/engine/today.go applies for the same reason.
  */
 function isFullyListed(row: PositionRow): boolean {
-  const reserved = row.reserved_qty ?? 0;
-  let tradeable = row.tradeable_qty;
-  if (tradeable === 0 && reserved === 0) tradeable = row.qty;
-  if (tradeable <= 0) return true; // nothing sellable at all
-  return row.listed_qty >= tradeable;
+  return unlistedQty(row) <= 0;
 }
 
-export function PositionsTab() {
+export function PositionsTab({ onNavigate }: { onNavigate: (tab: MainTabId) => void }) {
   const { t, locale } = useI18n();
   const { scope } = useCharacterScope();
   const { addToast } = useGlobalToast();
@@ -89,21 +88,51 @@ export function PositionsTab() {
   const [sortKey, setSortKey] = useState<SortKey>("unrealized");
   const [hideFullyListed, setHideFullyListed] = useState(false);
 
+  // Only the newest request may write: switching character or editing twice
+  // must not let a slower, older answer land last.
+  const requestRef = useRef(0);
   const load = useCallback(async () => {
+    const request = ++requestRef.current;
     setLoading(true);
     setError(null);
     try {
-      setData(await getPositions(scope));
+      const fresh = await getPositions(scope);
+      if (requestRef.current === request) setData(fresh);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (requestRef.current === request) setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setLoading(false);
+      if (requestRef.current === request) setLoading(false);
     }
   }, [scope]);
 
+  // Last time's rows paint at once; the fresh fetch replaces them.
   useEffect(() => {
+    let settled = false;
+    setData(null);
+    getStoredPositions(scope)
+      .then((stored) => {
+        if (!settled && stored) setData((current) => current ?? stored);
+      })
+      .catch(() => {});
     void load();
-  }, [load]);
+    return () => {
+      settled = true;
+      requestRef.current++;
+    };
+  }, [load, scope]);
+
+  const priceAtHubs = useCallback(
+    (list: PositionRow[]) => {
+      const lines = unlistedItemLines(list);
+      if (!lines) {
+        addToast(t("positionsNothingUnlisted"), "info", 3000);
+        return;
+      }
+      savePriceAuditItems(lines);
+      onNavigate("price_audit");
+    },
+    [addToast, onNavigate, t],
+  );
 
   const rows = useMemo(() => {
     let list = [...(data?.rows ?? [])];
@@ -177,11 +206,26 @@ export function PositionsTab() {
               <span className="tabular-nums text-xs text-fg-tertiary">({hiddenFullyListed})</span>
             )}
           </label>
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => priceAtHubs(rows)}
+            disabled={rows.length === 0}
+            title={t("positionsPriceAtHubsHint")}
+          >
+            {t("positionsPriceAtHubs")}
+          </Button>
           <Button variant="primary" size="md" onClick={() => setAdding(true)}>
             <Plus className="mr-1 h-3.5 w-3.5" />
             {t("positionsAdd")}
           </Button>
-          <Button variant="outline" size="md" onClick={() => void load()} disabled={loading}>
+          <Button
+            variant="outline"
+            size="md"
+            onClick={() => void load()}
+            disabled={loading}
+            title={data?.generated_at ? t("positionsAsOf", { time: new Date(data.generated_at).toLocaleString(locale) }) : undefined}
+          >
             {loading ? t("positionsRefreshing") : t("positionsRefresh")}
           </Button>
         </div>
@@ -219,6 +263,8 @@ export function PositionsTab() {
           </Card>
         </div>
       )}
+
+      <StockLevelsCard levels={data?.stock_levels ?? []} onOpen={() => onNavigate("stockpiles")} t={t} />
 
       {/* Withheld and corrected stock, stated in one line each. Dropping rows
           silently would be the same mistake as showing them: the ledger and the
@@ -296,6 +342,8 @@ export function PositionsTab() {
         onClose={() => setInspected(null)}
         onDelete={(id) => void removeManual(id)}
         onRuleSaved={() => void load()}
+        stockLevels={data?.stock_levels ?? []}
+        onPriceAtHubs={(row) => priceAtHubs((data?.rows ?? []).filter((r) => r.type_id === row.type_id))}
         t={t}
         locale={locale}
       />

@@ -20,6 +20,7 @@ import type {
 } from "../lib/types";
 import { useI18n, type TranslationKey } from "../lib/i18n";
 import { formatIsk as formatIskLib } from "../lib/format";
+import { netWorthTotal, useNetWorth } from "../lib/useNetWorth";
 import { useCharacterScope } from "./character/CharacterScopeProvider";
 import {
   aiProviderHasServerKey,
@@ -168,6 +169,8 @@ export function AdvisorTab() {
 function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
   const { t } = useI18n();
   const { scope } = useCharacterScope();
+  // Always the whole-account figure Home shows; the review below may cover one character.
+  const netWorth = netWorthTotal(useNetWorth());
   const [data, setData] = useState<CapitalReviewResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -264,9 +267,10 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Card>
               <Stat
-                label={t("advisorTotal")}
-                value={`${formatIsk(s.total_isk)} ISK`}
+                label={t("fhNetWorth")}
+                value={netWorth == null ? "—" : `${formatIsk(netWorth)} ISK`}
                 size="lg"
+                sub={t("advisorTotalSub", { v: formatIsk(s.total_isk) })}
                 breakdown={
                   <div className="space-y-1 text-xs">
                     <div>{t("advisorWallet")}: {formatIsk(s.wallet_isk)}</div>
@@ -304,6 +308,13 @@ function CapitalReviewPanel({ onAsk }: { onAsk: (question: string) => void }) {
                 size="lg"
                 tone={s.freeable_isk > 0 ? "profit" : "default"}
                 sub={t("advisorFreeableSub", { v: formatIsk(s.freeable_carry_isk_per_day) })}
+                breakdown={
+                  (s.long_hold_isk ?? 0) > 0 ? (
+                    <div className="text-xs text-warn">
+                      {t("advisorLongHoldNote", { v: formatIsk(s.long_hold_isk ?? 0) })}
+                    </div>
+                  ) : undefined
+                }
               />
             </Card>
           </div>
@@ -447,6 +458,11 @@ function HoldingRow({
         </td>
         <td className="py-2">
           <Badge tone={meta.tone}>{t(meta.key)}</Badge>
+          {row.long_hold && (
+            <div className="mt-0.5 text-xs text-warn">
+              {t("advisorLongHold")} · {t("advisorDays", { n: Math.round(row.wait_days) })}
+            </div>
+          )}
         </td>
       </tr>
       {open && (
@@ -493,7 +509,24 @@ function HoldingRow({
               {row.expected_basis !== "none" && (
                 <>
                   <Fact label={t("advisorFactUpside")} value={formatIsk(row.upside_isk)} />
-                  <Fact label={t("advisorFactHoldValue")} value={formatIsk(row.hold_value_isk)} />
+                  {row.climb_basis === "history" && (
+                    <Fact
+                      label={t("advisorFactChance")}
+                      value={t("advisorFactChanceValue", { pct: Math.round(row.climb_chance_pct) })}
+                    />
+                  )}
+                  {row.wait_days > 0 && (
+                    <>
+                      <Fact label={t("advisorFactWait")} value={t("advisorDays", { n: Math.round(row.wait_days) })} />
+                      <Fact label={t("advisorFactHoldValue")} value={formatIsk(row.hold_value_isk)} />
+                    </>
+                  )}
+                  {row.break_even_days > 0 && (
+                    <Fact
+                      label={t("advisorFactBreakEven")}
+                      value={t("advisorDays", { n: Math.round(row.break_even_days) })}
+                    />
+                  )}
                 </>
               )}
             </div>

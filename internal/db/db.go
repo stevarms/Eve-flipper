@@ -2575,6 +2575,24 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v64 (AI provider keys)")
 	}
 
+	if version < 65 {
+		// Last run of each "what should I do?" sweep (build batches, hauling
+		// routes, news), so a screen and the advisor read the same result.
+		if _, err := d.migrationExec(`
+			CREATE TABLE IF NOT EXISTS advisor_runs (
+				user_id      TEXT NOT NULL,
+				kind         TEXT NOT NULL,
+				generated_at TEXT NOT NULL,
+				payload_json TEXT NOT NULL,
+				PRIMARY KEY (user_id, kind)
+			);
+			INSERT OR IGNORE INTO schema_version (version) VALUES (65);
+		`); err != nil {
+			return fmt.Errorf("migration v65: %w", err)
+		}
+		logger.Info("DB", "Applied migration v65 (advisor runs)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err

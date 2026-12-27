@@ -184,9 +184,10 @@ export function industryPlannerWarningSourceClass(source: IndustryPlannerWarning
  * Cancelled tasks are never prerequisites: cancelling the invention step is
  * exactly how the user says "I already have that blueprint".
  *
- * Component → parent edges can't be recovered this way — a parent's material
- * rows are flattened to base materials and never mention the intermediate —
- * so those come from `parent_task_id`, written at plan time.
+ * Component → parent edges come from the parent's material rows: a row with
+ * build_qty is made by another step of this batch. That also covers a build
+ * step added later, which `parent_task_id` (one slot, written at plan time)
+ * can't. Older projects with flattened material rows still rely on that column.
  */
 export function inferTaskPrerequisites(
   snapshot: IndustryProjectSnapshot | null,
@@ -230,7 +231,34 @@ export function inferTaskPrerequisites(
     }
   }
 
+  const live = new Set(snapshot.tasks.filter((t) => (t.status || "") !== "cancelled").map((t) => t.id));
+  for (const m of snapshot.materials) {
+    if ((m.build_qty ?? 0) <= 0 || !live.has(m.task_id)) continue;
+    for (const id of [...producersOf("manufacturing", m.type_id), ...producersOf("reaction", m.type_id)]) add(m.task_id, id);
+  }
+
   return edges;
+}
+
+/** Stage of each step: 1 can start now, n+1 waits on a step in stage n. */
+export function taskStages(taskIDs: number[], prereqsByTask: Record<number, number[]>): Record<number, number> {
+  const stages: Record<number, number> = {};
+  const visiting = new Set<number>();
+  const known = new Set(taskIDs);
+  const stageOf = (id: number): number => {
+    if (stages[id]) return stages[id];
+    visiting.add(id);
+    let stage = 1;
+    for (const parent of prereqsByTask[id] ?? []) {
+      // A loop in the data must not hang the page; that edge is ignored.
+      if (known.has(parent) && !visiting.has(parent)) stage = Math.max(stage, stageOf(parent) + 1);
+    }
+    visiting.delete(id);
+    stages[id] = stage;
+    return stage;
+  };
+  for (const id of taskIDs) stageOf(id);
+  return stages;
 }
 
 /**

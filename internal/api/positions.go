@@ -9,11 +9,15 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
+
+	"golang.org/x/sync/errgroup"
 
 	"eve-flipper/internal/auth"
 	"eve-flipper/internal/db"
 	"eve-flipper/internal/engine"
+	"eve-flipper/internal/esi"
 )
 
 // Positions answers one question per row: should I sell this today?
@@ -119,6 +123,9 @@ type PositionsResponse struct {
 	Rows             []PositionRow `json:"rows"`
 	PricingFailed    bool          `json:"pricing_failed"`
 	OrdersFailed     bool          `json:"orders_failed"`
+	// StockLevels is every stockpile minimum against what is there now, so the
+	// page can say what is running low without opening Stockpiles.
+	StockLevels []PositionStockLevel `json:"stock_levels,omitempty"`
 	// PhantomCount is how many rows were withheld as stock the ledger still
 	// believes in but no hangar holds. Reported so the omission is visible.
 	PhantomCount int `json:"phantom_count"`
@@ -275,12 +282,47 @@ func (s *Server) handleAuthPositions(w http.ResponseWriter, r *http.Request) {
 	// ?include_phantom=1 brings back stock the ledger believes in but no
 	// hangar holds -- for reconciling the ledger, not for trading from.
 	includePhantom := r.URL.Query().Get("include_phantom") == "1"
-	resp, err := s.buildPositions(userID, characterID, allScope, parseCharacterIDsFilter(r), positionFeeOverrideFromQuery(r), includePhantom)
+	group := parseCharacterIDsFilter(r)
+	override := positionFeeOverrideFromQuery(r)
+
+	// The last answer is kept for the plain scopes, so the page can show it at
+	// once (?stored=1) while a fresh one is fetched behind it.
+	storeKind := ""
+	if group == nil && !includePhantom && override == (positionFeeOverride{}) {
+		storeKind = positionsStoreKind(characterID, allScope)
+	}
+	if r.URL.Query().Get("stored") == "1" {
+		if storeKind != "" && s.db != nil {
+			if payload, _, ok := s.db.GetAdvisorRun(userID, storeKind); ok && json.Valid([]byte(payload)) {
+				writeJSON(w, json.RawMessage(payload))
+				return
+			}
+		}
+		writeJSON(w, nil)
+		return
+	}
+
+	resp, err := s.buildPositions(userID, characterID, allScope, group, override, includePhantom)
 	if err != nil {
 		writeStatusError(w, err)
 		return
 	}
+	// A page with no prices would be a worse first paint than an older one.
+	if storeKind != "" && !resp.PricingFailed {
+		s.saveAdvisorRun(userID, storeKind, resp.GeneratedAt, resp)
+	}
 	writeJSON(w, resp)
+}
+
+func positionsStoreKind(characterID int64, all bool) string {
+	switch {
+	case all:
+		return "positions:all"
+	case characterID > 0:
+		return fmt.Sprintf("positions:%d", characterID)
+	default:
+		return "" // "whoever is active", which can change between two reads
+	}
 }
 
 // buildPositions is the positions payload without the HTTP wrapper, so the
@@ -305,6 +347,15 @@ func (s *Server) buildPositions(
 	var derived []engine.JournalOpenPosition
 	var sessionCharID int64
 	sessions, sessErr := s.authSessionsForScope(group, userID, characterID, allScope, true)
+	// Hangars and orders do not depend on what is held, so both start now and
+	// run behind the ledger work instead of after it.
+	var assets ownedAssetRead
+	var orders sellOrderRead
+	var reads sync.WaitGroup
+	if sessErr == nil && len(sessions) > 0 && s.esi != nil && s.sessions != nil {
+		reads.Go(func() { assets.indexes, assets.complete = s.loadOwnedAssetIndexes(userID, sessions) })
+		reads.Go(func() { orders = s.fetchListedSellQuantities(userID, sessions) })
+	}
 	if sessErr == nil && len(sessions) > 0 {
 		sessionCharID = sessions[0].CharacterID
 		filter := positionScopeFilter(characterID, allScope, sessionCharID)
@@ -355,8 +406,12 @@ func (s *Server) buildPositions(
 	}
 
 	if len(rows) == 0 {
+		reads.Wait()
 		return PositionsResponse{
 			Rows:             []PositionRow{},
+			StockLevels:      s.positionStockLevels(userID, assets.indexes),
+			AssetsFailed:     len(sessions) > 0 && !assets.complete,
+			OrdersFailed:     orders.failed,
 			SalesTaxPercent:  salesTax,
 			BrokerFeePercent: brokerFee,
 			GeneratedAt:      time.Now().UTC().Format(time.RFC3339),
@@ -374,16 +429,17 @@ func (s *Server) buildPositions(
 		}
 	}
 	prices, pricingFailed := s.fetchHubSellPrices(typeIDs)
-	listed, listedPrice, ordersFailed := s.fetchListedSellQuantities(userID, sessions, seen)
+	reads.Wait()
 	s.mu.RLock()
 	sdeForAssets := s.sdeData.Load()
 	s.mu.RUnlock()
-	locations, inUse, assetsComplete := s.buildPositionLocations(userID, sessions, sdeForAssets, seen)
+	locations, inUse, assetsComplete := s.buildPositionLocations(assets.indexes, assets.complete, sdeForAssets, seen)
 
 	now := time.Now().UTC()
 	resp := PositionsResponse{
 		PricingFailed:    pricingFailed,
-		OrdersFailed:     ordersFailed,
+		OrdersFailed:     orders.failed,
+		StockLevels:      s.positionStockLevels(userID, assets.indexes),
 		// No sessions at all is not an asset failure -- manual-only rows are a
 		// supported state, and flagging it would put a warning on a page that
 		// is working exactly as intended.
@@ -400,9 +456,9 @@ func (s *Server) buildPositions(
 	for i := range rows {
 		row := &rows[i]
 		row.DaysHeld = daysSince(row.OldestDate, now)
-		row.ListedQty = listed[row.TypeID]
+		row.ListedQty = orders.qty[row.TypeID]
 		row.Locations = locations[row.TypeID]
-		row.ListedPrice = listedPrice[row.TypeID]
+		row.ListedPrice = orders.price[row.TypeID]
 
 		reconcilePositionRow(row, assetsComplete, inUse[row.TypeID])
 		if px, ok := prices[row.TypeID]; ok && px > 0 {
@@ -495,39 +551,55 @@ func (s *Server) fillPositionNames(rows []PositionRow) {
 	}
 }
 
+// ownedAssetRead is what loadOwnedAssetIndexes returned, kept for later.
+type ownedAssetRead struct {
+	indexes  []positionAssetIndex
+	complete bool
+}
+
+// sellOrderRead is the user's open sell orders per type: units still listed, the
+// cheapest price among them, and whether some character could not be read.
+type sellOrderRead struct {
+	qty    map[int32]int64
+	price  map[int32]float64
+	failed bool
+}
+
 // fetchListedSellQuantities sums the user's open sell orders per type so a row
-// can say "already listed ×N" instead of prompting a duplicate listing.
-// Returns (qty, best listed price, failed) and never errors the request —
-// a missing orders fetch degrades the column, not the page.
-func (s *Server) fetchListedSellQuantities(userID string, sessions []*auth.Session, wanted map[int32]bool) (map[int32]int64, map[int32]float64, bool) {
-	qty := map[int32]int64{}
-	px := map[int32]float64{}
-	if len(sessions) == 0 || s.esi == nil || s.sessions == nil {
-		return qty, px, false
-	}
-	failed := false
+// can say "already listed ×N" instead of prompting a duplicate listing. It never
+// errors the request: a missing orders fetch degrades the column, not the page.
+func (s *Server) fetchListedSellQuantities(userID string, sessions []*auth.Session) sellOrderRead {
+	out := sellOrderRead{qty: map[int32]int64{}, price: map[int32]float64{}}
+	var mu sync.Mutex
+	var g errgroup.Group
+	g.SetLimit(ownedAssetFetchLimit)
 	for _, sess := range sessions {
-		token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
-		if err != nil {
-			failed = true
-			continue
-		}
-		orders, err := s.esi.GetCharacterOrders(sess.CharacterID, token)
-		if err != nil {
-			failed = true
-			continue
-		}
-		for _, o := range orders {
-			if o.IsBuyOrder || !wanted[o.TypeID] {
-				continue
+		g.Go(func() error {
+			token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
+			var orders []esi.CharacterOrder
+			if err == nil {
+				orders, err = s.esi.GetCharacterOrders(sess.CharacterID, token)
 			}
-			qty[o.TypeID] += int64(o.VolumeRemain)
-			if cur, ok := px[o.TypeID]; !ok || o.Price < cur {
-				px[o.TypeID] = o.Price
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				out.failed = true
+				return nil
 			}
-		}
+			for _, o := range orders {
+				if o.IsBuyOrder {
+					continue
+				}
+				out.qty[o.TypeID] += int64(o.VolumeRemain)
+				if cur, ok := out.price[o.TypeID]; !ok || o.Price < cur {
+					out.price[o.TypeID] = o.Price
+				}
+			}
+			return nil
+		})
 	}
-	return qty, px, failed
+	_ = g.Wait()
+	return out
 }
 
 // daysSince parses the loosely-typed date strings both sources produce

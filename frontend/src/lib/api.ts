@@ -1,5 +1,6 @@
 import { withActiveGroup, type CharacterGroup } from "./characterGroups";
 import type {
+  AdvisorRunEnvelope,
   AccessToken,
   AlertHistoryEntry,
   AppConfig,
@@ -3760,6 +3761,13 @@ export async function getPositions(scope: number | "all"): Promise<PositionsResp
   return handleResponse<PositionsResponse>(res);
 }
 
+/** The last answer for this scope, at once and without ESI; null when there is none. */
+export async function getStoredPositions(scope: number | "all"): Promise<PositionsResponse | null> {
+  const q = scope === "all" ? "scope=all" : `character_id=${scope}`;
+  const res = await apiFetch(`${BASE}/api/auth/positions?${q}&stored=1`);
+  return handleResponse<PositionsResponse | null>(res);
+}
+
 export async function saveManualPosition(payload: ManualPositionInput): Promise<ManualPositionInput> {
   const res = await apiFetch(`${BASE}/api/auth/positions`, {
     method: "POST",
@@ -4073,6 +4081,45 @@ export async function runAccumulateScan(
   });
   if (!result) throw new Error("The sweep ended without a result");
   return result;
+}
+
+// --- Suggestion sweeps (builds, routes, news) ---
+
+export type AdvisorRunKind = "builds" | "routes" | "news";
+
+/** The last stored sweep of one kind; result is null when none has run. */
+export async function getAdvisorRun<T>(kind: AdvisorRunKind): Promise<AdvisorRunEnvelope<T>> {
+  const res = await apiFetch(`${BASE}/api/auth/advisor/${kind}`);
+  return handleResponse<AdvisorRunEnvelope<T>>(res);
+}
+
+/** Runs a sweep, streaming progress, and returns its result. */
+export async function runAdvisorSweep<T>(
+  kind: AdvisorRunKind,
+  params: object,
+  onProgress: (msg: string) => void,
+  signal?: AbortSignal,
+): Promise<T> {
+  const res = await apiFetch(`${BASE}/api/auth/advisor/${kind}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+    signal,
+  });
+  if (!res.ok) await handleResponse<never>(res);
+  if (!res.body) throw new Error("Response body is null");
+  const out: { result?: T } = {};
+  await readNdjsonLines(res.body, (line) => {
+    const msg = JSON.parse(line) as
+      | { type: "progress"; message: string }
+      | { type: "result"; data: T }
+      | { type: "error"; message: string };
+    if (msg.type === "progress") onProgress(msg.message);
+    else if (msg.type === "result") out.result = msg.data;
+    else throw new Error(msg.message);
+  });
+  if (out.result === undefined) throw new Error("The run ended without a result");
+  return out.result;
 }
 
 // --- FW Supply (faction warfare campaigns) ---

@@ -24,6 +24,10 @@ import (
 // one — the honest yardstick, because it is what the ISK actually does when
 // it is not parked — and a stated default otherwise.
 //
+// How long we expect to wait, and how often waiting works at all, is read from
+// the item's own history (price_climb.go): what happened after past days priced
+// like today. With no such record the review says so; it never assumes a wait.
+//
 // The expected price is deliberately conservative: a target the user set, or
 // the year's median when the history shows the item has a record of coming
 // back from dips, and otherwise today's price. We never project a peak.
@@ -38,10 +42,9 @@ const CapitalReviewDefaultHurdlePctDay = 0.25
 // the volume figure is both sides of the book across every station.
 const capitalReviewExitShare = 0.2
 
-// capitalReviewNoEvidenceWaitDays is the wait assumed when there is no
-// recovery record to read one from. Only used to price the carry on a target
-// the user set; the row says the figure is assumed.
-const capitalReviewNoEvidenceWaitDays = 30
+// CapitalReviewLongHoldDays is the expected wait beyond which a hold is flagged
+// as tying ISK up, even when the arithmetic favours it.
+const CapitalReviewLongHoldDays = 30.0
 
 // capitalReviewIlliquidDays is the days-to-exit beyond which a holding is
 // flagged as hard to get out of, whatever its verdict.
@@ -178,10 +181,20 @@ type CapitalReviewRow struct {
 	ExpectedPrice float64 `json:"expected_price"`
 	ExpectedBasis string  `json:"expected_basis"` // target | median | none
 	WaitDays      float64 `json:"wait_days"`
-	WaitAssumed   bool    `json:"wait_assumed"`
-	UpsideISK     float64 `json:"upside_isk"`
-	HoldValueISK  float64 `json:"hold_value_isk"`
-	TargetPrice   float64 `json:"target_price,omitempty"`
+	// ClimbBasis is "history" when the chance and the wait below come from the
+	// item's own record, "none" when there is none and WaitDays is not known.
+	ClimbBasis      string  `json:"climb_basis"`
+	ClimbChancePct  float64 `json:"climb_chance_pct"`
+	ClimbMedianDays float64 `json:"climb_median_days"`
+	// BreakEvenDays is how long the wait may take before carry eats the whole
+	// upside. Needs no history, so it is there even when the rest is not.
+	BreakEvenDays float64 `json:"break_even_days"`
+	// LongHold marks a hold expected to tie the ISK up past
+	// CapitalReviewLongHoldDays.
+	LongHold     bool    `json:"long_hold"`
+	UpsideISK    float64 `json:"upside_isk"`
+	HoldValueISK float64 `json:"hold_value_isk"`
+	TargetPrice  float64 `json:"target_price,omitempty"`
 
 	Locations []CapitalLocation `json:"locations,omitempty"`
 
@@ -203,10 +216,12 @@ type CapitalReviewSummary struct {
 	CarryISKPerDay float64 `json:"carry_isk_per_day"`
 	// FreeableISK is what the sell-side verdicts would return to the wallet,
 	// and FreeableCarryISKPerDay what that stops costing.
-	FreeableISK            float64        `json:"freeable_isk"`
-	FreeableCarryISKPerDay float64        `json:"freeable_carry_isk_per_day"`
-	IlliquidISK            float64        `json:"illiquid_isk"`
-	VerdictCounts          map[string]int `json:"verdict_counts"`
+	FreeableISK            float64 `json:"freeable_isk"`
+	FreeableCarryISKPerDay float64 `json:"freeable_carry_isk_per_day"`
+	IlliquidISK            float64 `json:"illiquid_isk"`
+	// LongHoldISK is the value of holds flagged LongHold.
+	LongHoldISK   float64        `json:"long_hold_isk"`
+	VerdictCounts map[string]int `json:"verdict_counts"`
 }
 
 // CapitalReview is the whole answer.
@@ -260,6 +275,9 @@ func BuildCapitalReview(in CapitalReviewInput) CapitalReview {
 		s.VerdictCounts[row.Verdict]++
 		if row.Illiquid {
 			s.IlliquidISK += row.ValueNowISK
+		}
+		if row.LongHold {
+			s.LongHoldISK += row.ValueNowISK
 		}
 		switch row.Verdict {
 		case CapitalVerdictTargetMet, CapitalVerdictDecline, CapitalVerdictSell:
@@ -315,6 +333,7 @@ func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
 		DaysToExit:    -1,
 		HistoryBasis:  RecoveryBasisNone,
 		ExpectedBasis: "none",
+		ClimbBasis:    RecoveryBasisNone,
 		Locations:     h.Locations,
 		UntrackedQty:  h.UntrackedQty,
 	}
@@ -401,20 +420,32 @@ func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
 	}
 	row.UpsideISK = row.ValueNowISK * (ratio - 1)
 
+	if row.CarryISKPerDay > 0 && row.UpsideISK > 0 {
+		row.BreakEvenDays = row.UpsideISK / row.CarryISKPerDay
+	}
+
+	climb, hasClimb := h.Derived.Climb.For((ratio - 1) * 100)
+	horizon := h.Derived.Climb.HorizonDays
 	switch {
-	case row.Reverts && row.RecoveryMedianDay > 0:
+	case hasClimb:
+		row.ClimbBasis = RecoveryBasisHistory
+		row.ClimbChancePct = climb.HitRate * 100
+		row.ClimbMedianDays = climb.MedianDays
+		row.WaitDays = climb.ExpectedWaitDays(horizon)
+		// Misses are priced where they actually ended up, so a downtrend is
+		// already in here and must not be charged a second time.
+		row.HoldValueISK = row.ValueNowISK*climb.ExpectedReturnPct((ratio-1)*100)/100 -
+			row.CarryISKPerDay*row.WaitDays
+	case row.ExpectedBasis == "median":
 		row.WaitDays = row.RecoveryMedianDay
-	case h.TargetPrice > 0:
-		row.WaitDays = capitalReviewNoEvidenceWaitDays
-		row.WaitAssumed = true
+		// A shallow downtrend is not a verdict on its own (see the floor
+		// above), but it is a cost of waiting all the same.
+		drift := 0.0
+		if row.TrendPctDay < 0 {
+			drift = row.ValueNowISK * (-row.TrendPctDay / 100) * row.WaitDays
+		}
+		row.HoldValueISK = row.UpsideISK - row.CarryISKPerDay*row.WaitDays - drift
 	}
-	// A shallow downtrend is not a verdict on its own (see the floor above),
-	// but it is a cost of waiting all the same.
-	drift := 0.0
-	if row.TrendPctDay < 0 {
-		drift = row.ValueNowISK * (-row.TrendPctDay / 100) * row.WaitDays
-	}
-	row.HoldValueISK = row.UpsideISK - row.CarryISKPerDay*row.WaitDays - drift
 	steepDecline := row.Declining && row.TrendPctDay <= -capitalReviewDeclineFloorPctDay
 
 	switch {
@@ -434,21 +465,36 @@ func reviewHolding(h CapitalHolding, rate float64) CapitalReviewRow {
 		row.Verdict = CapitalVerdictSell
 		row.Reason = fmt.Sprintf("Below its usual price (%.0fth percentile of the year), but it has no record of recovering from dips, so waiting is a bet rather than a plan. Holding costs about %s/day.",
 			row.PricePercentile, todayISK(row.CarryISKPerDay))
+	case hasClimb && row.HoldValueISK > 0:
+		row.Verdict = CapitalVerdictHold
+		row.Reason = fmt.Sprintf("Waiting for %s (%s) has paid off: %s. After the misses and %s/day of carry, holding is worth about %s more than selling now.",
+			todayISK(row.ExpectedPrice), basisLabel(row.ExpectedBasis), climb.Record(horizon),
+			todayISK(row.CarryISKPerDay), todayISK(row.HoldValueISK))
+	case hasClimb:
+		row.Verdict = CapitalVerdictSell
+		row.Reason = fmt.Sprintf("Waiting for %s (%s) is not worth it: %s. Carry of %s/day uses up the whole gain after about %.0f days.",
+			todayISK(row.ExpectedPrice), basisLabel(row.ExpectedBasis), climb.Record(horizon),
+			todayISK(row.CarryISKPerDay), row.BreakEvenDays)
+	case row.ExpectedBasis == "target":
+		// Nothing to say how likely or how soon. The old answer was to assume
+		// 30 days and call it a hold.
+		row.Verdict = CapitalVerdictReview
+		row.Reason = fmt.Sprintf("Your target of %s is %.0f%% above today's price, and there is not enough history to say whether or when it gets there. Waiting only pays if it happens within about %.0f days.",
+			todayISK(h.TargetPrice), (ratio-1)*100, row.BreakEvenDays)
 	case row.HoldValueISK > 0:
 		row.Verdict = CapitalVerdictHold
-		row.Reason = fmt.Sprintf("Expected %s upside to %s over ~%.0f days%s outweighs %s of carry.",
-			todayISK(row.UpsideISK), basisLabel(row.ExpectedBasis), row.WaitDays,
-			assumedNote(row.WaitAssumed), todayISK(row.CarryISKPerDay*row.WaitDays))
+		row.Reason = fmt.Sprintf("Expected %s upside to %s outweighs %s of carry. Its past dips took a median %.0f days to recover.",
+			todayISK(row.UpsideISK), basisLabel(row.ExpectedBasis),
+			todayISK(row.CarryISKPerDay*row.WaitDays), row.WaitDays)
 	default:
 		row.Verdict = CapitalVerdictSell
-		if row.WaitDays > 0 {
-			row.Reason = fmt.Sprintf("The %s upside to %s does not cover ~%.0f days%s of carry (%s). The ISK earns more working.",
-				todayISK(row.UpsideISK), basisLabel(row.ExpectedBasis), row.WaitDays,
-				assumedNote(row.WaitAssumed), todayISK(row.CarryISKPerDay*row.WaitDays))
-		} else {
-			row.Reason = fmt.Sprintf("No recovery record to time a %s upside against; holding costs about %s/day.",
-				todayISK(row.UpsideISK), todayISK(row.CarryISKPerDay))
-		}
+		row.Reason = fmt.Sprintf("The %s upside to %s does not cover ~%.0f days of carry (%s). The ISK earns more working.",
+			todayISK(row.UpsideISK), basisLabel(row.ExpectedBasis), row.WaitDays,
+			todayISK(row.CarryISKPerDay*row.WaitDays))
+	}
+	if row.Verdict == CapitalVerdictHold && row.WaitDays > CapitalReviewLongHoldDays {
+		row.LongHold = true
+		row.Reason += fmt.Sprintf(" Expect %s to be tied up for about %.0f days.", todayISK(row.ValueNowISK), row.WaitDays)
 	}
 	return row
 }
@@ -458,11 +504,4 @@ func basisLabel(b string) string {
 		return "your target"
 	}
 	return "the year's median"
-}
-
-func assumedNote(assumed bool) string {
-	if assumed {
-		return " (assumed — no recovery record)"
-	}
-	return ""
 }

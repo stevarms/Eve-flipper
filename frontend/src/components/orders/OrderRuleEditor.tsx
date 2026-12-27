@@ -7,7 +7,8 @@ import { getHoldingRulePercentiles, setHoldingRule } from "@/lib/api";
 import { formatISK, formatIsk } from "@/lib/format";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import type { HoldingRuleChoice, OrderDeskOrder, PricePercentiles } from "@/lib/types";
+import { TargetOutlook } from "@/components/positions/TargetOutlook";
+import type { HoldingRuleChoice, OrderDeskOrder, PricePercentiles, ClimbProfile } from "@/lib/types";
 
 /**
  * The prices you have decided by hand, edited from the order that provoked the
@@ -55,6 +56,7 @@ export function OrderRuleEditor({
   const [patient, setPatient] = useState(!!row.patient_bid);
   const [choices, setChoices] = useState<HoldingRuleChoice[] | null>(null);
   const [stats, setStats] = useState<PricePercentiles | null>(null);
+  const [climb, setClimb] = useState<ClimbProfile | null>(null);
   const [loadingChoices, setLoadingChoices] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -68,6 +70,7 @@ export function OrderRuleEditor({
       // target you can hit in Jita is not one you can hit where the order is.
       const res = await getHoldingRulePercentiles(row.type_id, row.region_id);
       setStats(res.percentiles);
+      setClimb(res.climb ?? null);
       setChoices(res.percentiles.basis === "history" ? res.choices : []);
     } catch {
       setChoices([]);
@@ -197,6 +200,8 @@ export function OrderRuleEditor({
           <p className="mb-2 font-ui text-t-caption text-fg-tertiary">
             {t("ordersRuleTargetHint")}
           </p>
+
+          {climb && <TargetOutlook climb={climb} currentPrice={stats?.current ?? 0} target={Number(target) || 0} />}
 
           {choices?.length === 0 && (
             <p className="mb-2 font-ui text-t-caption text-warn-dim">{t("holdingRuleNoHistory")}</p>

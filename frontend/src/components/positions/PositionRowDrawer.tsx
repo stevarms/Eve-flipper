@@ -5,7 +5,8 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { ItemRef } from "@/components/ui/ItemRef";
 import { formatISK, formatIsk, formatNumber } from "@/lib/format";
 import type { TranslationKey } from "@/lib/i18n";
-import type { PositionRow } from "@/lib/types";
+import { unlistedQty } from "@/lib/positionTools";
+import type { PositionRow, PositionStockLevel } from "@/lib/types";
 import { HoldingRuleEditor } from "./HoldingRuleEditor";
 
 /**
@@ -47,6 +48,8 @@ export function PositionRowDrawer({
   onClose,
   onDelete,
   onRuleSaved,
+  stockLevels,
+  onPriceAtHubs,
   t,
   locale,
 }: {
@@ -57,11 +60,15 @@ export function PositionRowDrawer({
   onDelete: (manualID: number) => void;
   /** A holding rule was stored or cleared; the tab refetches. */
   onRuleSaved: (typeId: number) => void;
+  /** Every stockpile minimum; the drawer shows this item's. */
+  stockLevels: PositionStockLevel[];
+  onPriceAtHubs: (row: PositionRow) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   locale: string;
 }) {
   if (!row) return null;
 
+  const stockpiled = stockLevels.filter((l) => l.type_id === row.type_id);
   const gross = row.market_value;
   const brokerISK = (gross * brokerFeePercent) / 100;
   const taxISK = (gross * salesTaxPercent) / 100;
@@ -84,10 +91,19 @@ export function PositionRowDrawer({
         }
         description={`${formatNumber(row.qty)} × ${t(sourceKey)}`}
         footer={
-          row.manual_id ? (
-            <Button variant="danger" size="sm" onClick={() => onDelete(row.manual_id!)}>
-              {t("positionsDrawerDelete")}
-            </Button>
+          row.manual_id || unlistedQty(row) > 0 ? (
+            <>
+              {unlistedQty(row) > 0 && (
+                <Button variant="outline" size="sm" onClick={() => onPriceAtHubs(row)}>
+                  {t("positionsPriceAtHubs")}
+                </Button>
+              )}
+              {row.manual_id ? (
+                <Button variant="danger" size="sm" onClick={() => onDelete(row.manual_id!)}>
+                  {t("positionsDrawerDelete")}
+                </Button>
+              ) : null}
+            </>
           ) : undefined
         }
       >
@@ -115,6 +131,19 @@ export function PositionRowDrawer({
           <DetailRow label={t("positionsDrawerOldest")} value={stamp(row.oldest_date, locale)} />
           <DetailRow label={t("positionsColAge")} value={t("positionsAgeDays", { n: row.days_held })} />
         </DetailGroup>
+
+        {stockpiled.length > 0 && (
+          <DetailGroup title={t("tabStockpiles")}>
+            {stockpiled.map((l) => (
+              <DetailRow
+                key={l.stockpile_id}
+                label={l.stockpile_name}
+                value={t("positionsStockLevel", { have: formatNumber(l.current), min: formatNumber(l.minimum) })}
+                tone={l.short > 0 ? "warn" : undefined}
+              />
+            ))}
+          </DetailGroup>
+        )}
 
         {/* The grid can only show the biggest pile. This is the whole spread,
             which is what tells you whether selling is one trip or four. */}

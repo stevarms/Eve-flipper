@@ -9,6 +9,7 @@ import {
   sortOperationsTasks,
   splitTaskDecryptorSuffix,
   summarizeJobRuns,
+  taskStages,
 } from "./industryHelpers";
 
 // Fixtures are partial-by-design: deriveProjectValuation only reads the
@@ -239,6 +240,25 @@ describe("inferTaskPrerequisites", () => {
       }),
     );
     expect(edges[31]).toBeUndefined();
+  });
+});
+
+describe("component steps", () => {
+  it("makes a step wait on the step that builds its component", () => {
+    const snap = snapshot({
+      tasks: [
+        task({ id: 1, status: "planned", activity: "manufacturing", product_type_id: 50 }),
+        task({ id: 2, status: "planned", activity: "manufacturing", product_type_id: 60 }),
+      ],
+      materials: [mat({ task_id: 1, type_id: 60, required_qty: 5, build_qty: 5 }), mat({ task_id: 1, type_id: 34, required_qty: 5, buy_qty: 5 })],
+    });
+    const edges = inferTaskPrerequisites(snap);
+    expect(edges).toEqual({ 1: [2] });
+    expect(taskStages([1, 2], edges)).toEqual({ 1: 2, 2: 1 });
+  });
+
+  it("survives a loop in the data", () => {
+    expect(taskStages([1, 2], { 1: [2], 2: [1] })).toEqual({ 1: 2, 2: 1 });
   });
 });
 

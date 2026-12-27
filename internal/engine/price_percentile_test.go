@@ -306,9 +306,10 @@ func TestMarketDerivedSurvivesJSONRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal: %v", err)
 	}
-	// A few hundred bytes is the premise -- if this ever balloons, the
-	// series has leaked into the payload.
-	if len(payload) > 2000 {
+	// A small summary is the premise -- a leaked series would be tens of
+	// kilobytes. Raised from 2000 when the climb record (nine rungs, about
+	// 700 bytes) joined it.
+	if len(payload) > 2500 {
 		t.Errorf("payload is %d bytes; the point is to store a summary, not a series", len(payload))
 	}
 

@@ -1,5 +1,109 @@
 # Changelog
 
+## Unreleased
+
+### Hold-or-sell advice from what the price really did
+
+The Advisor used to assume a target price would arrive in about 30 days when
+an item had no recovery record, and said "hold" on the strength of it. It now
+replays the item's own history: after past days priced like today, how often
+did it rise that much within 90 days, and how long did that take? Days it
+never got there count as a full 90-day wait.
+
+- Holdings show the chance of reaching the target, the expected wait, and the
+  day after which waiting stops paying. Holds expected to take over 30 days
+  carry a **Long hold** warning.
+- With too little history the verdict is "review", with the break-even day.
+- Setting a target on Positions or Orders shows the same record before you
+  save it.
+- Accumulate shows how often each target was really reached, and ranks
+  targets that were rarely met lower.
+- The in-app Advisor and Claude Code get the same figures, and
+  `get_item_market_profile` takes an optional target price to check.
+
+### Batches worth building, from what you already own
+
+**Industry > Find blueprints > Suggested for you** proposes whole batches
+instead of ranking blueprints one run at a time.
+
+- Each batch is sized to what sells in 30 days at a tenth of the market,
+  minus what you already have in stock, listed or in production. Runs can be
+  changed before you create the batch.
+- Materials in your hangars, character and corp, are used first. They are
+  charged at market value, so owning them lowers the cash needed but never
+  makes a batch look more profitable. Units kept back by a holding rule,
+  aboard ships, or needed by an open batch are left alone, and no unit is
+  promised to two suggestions.
+- Missing materials are priced both near the build system and at the hub with
+  hauling included. Each line says where to buy it, and each batch says what
+  the hub trip saves.
+- Ranked by profit per day the ISK is tied up. Prices are the lowest of the
+  30-day average, the 7-day average and today's.
+- The Advisor and Claude Code can read the last run with
+  `get_build_suggestions`.
+
+### Hauling routes worth flying
+
+**Find trades > Hauling** loads one ship between every pair of Jita, Amarr,
+Dodixie, Rens and Hek and ranks the trips by ISK per hour of flying.
+
+- Each trip lists what to buy, how many, the most to pay, and whether to sell
+  to buy orders on arrival or list. The list copies into EVE's multibuy.
+- You set your cargo, budget, minutes per jump and what an hour of your time
+  is worth. Trips below that are greyed out.
+- Listed units are priced at what the item has really traded for and limited
+  to a tenth of demand. Buy orders far above the going rate, or with a
+  minimum volume, are ignored as likely scams.
+- Shows the load for the way back and systems with recent kills.
+- The Advisor and Claude Code can read the last run with
+  `get_hauling_routes`.
+
+### Items in the news
+
+**Intel > News** reads EVE's official patch notes, dev blogs and news and
+lists the items they name: what was said, whether it reads as stronger,
+weaker, new or a supply change, and how far the Jita price has moved since.
+These are guesses from the wording. It is a list to watch, not buy advice.
+The Advisor and Claude Code get the same list, and can read a post, with
+`get_eve_news`. The app fetches these feeds from www.eveonline.com.
+
+### One net worth, wherever you see it
+
+The character window worked out its own net worth from the wallet and sell
+orders, and left out everything in your hangars. It now shows the same figure
+as Home, or that character's part of it. The Advisor shows it too, with the
+capital it reviews stated underneath.
+
+### Positions opens at once, with stockpiles and hub pricing on the page
+
+Positions waited for hangars, orders and the whole Jita sell book, one after
+another, before showing anything.
+
+- It opens with the last figures and swaps in fresh ones when they arrive.
+- Characters' hangars and orders are read at the same time, and a list of up
+  to 150 items is priced item by item instead of downloading all of The Forge.
+- A line at the top says which stockpile items are below their minimum, opens
+  into the list, and copies the shortfall for Multibuy.
+- **Price at hubs** sends everything you hold but haven't listed to Price
+  Audit, or just one item from its details. Price Audit now keeps its item
+  list when you switch pages.
+- Stockpiles and Price Audit keep their own pages for the rest.
+
+### Build it instead, in one click
+
+A batch step short of something you own the blueprint for used to only say so.
+
+- **Build … instead** on the step (or on the material inside it) adds a build
+  step for exactly what's missing, puts its materials on the shopping list,
+  and tells you what building and buying would each cost.
+- It uses that blueprint's own ME/TE, builds where the step that needs it is
+  built, and uses parts already in your hangars. If your copies run out of
+  runs, the rest stays on the buy list.
+- To undo it, choose **Buy it instead** from the new step's ⋯ menu.
+- Steps that wait for a component now sit in a later stage instead of under
+  "can start now".
+- Cancelled steps no longer add their materials to the shopping list.
+
 ## v1.22.4 - 2026-12-22
 
 ### No more false "App server: unreachable"

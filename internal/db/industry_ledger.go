@@ -3986,6 +3986,14 @@ func (d *DB) GetIndustryProjectSnapshotForUser(userID string, projectID int64) (
 		diff IndustryMaterialDiff
 	}
 	agg := map[int32]*materialAgg{}
+	// A cancelled step consumes nothing, so its materials stay on record but
+	// out of what the batch still needs.
+	cancelled := map[int64]bool{}
+	for _, task := range snapshot.Tasks {
+		if task.Status == "cancelled" {
+			cancelled[task.ID] = true
+		}
+	}
 
 	for materialRows.Next() {
 		var row IndustryMaterialPlan
@@ -4007,6 +4015,9 @@ func (d *DB) GetIndustryProjectSnapshotForUser(userID string, projectID int64) (
 			return IndustryProjectSnapshot{}, err
 		}
 		snapshot.Materials = append(snapshot.Materials, row)
+		if cancelled[row.TaskID] {
+			continue
+		}
 
 		item := agg[row.TypeID]
 		if item == nil {

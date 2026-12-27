@@ -115,6 +115,8 @@ import { setKnownCharacterGroups } from "./lib/characterGroups";
 import { HomeWorkspace } from "./components/home/HomeWorkspace";
 import { FinanceHome } from "./components/home/FinanceHome";
 import { AccumulateTab } from "./components/AccumulateTab";
+import { HaulingTab } from "./components/HaulingTab";
+import { NewsTab } from "./components/NewsTab";
 import type {
   ContractResult,
   FlipResult,
@@ -2548,6 +2550,12 @@ function App() {
           <TabPanel active={tab === "accumulate"}>
             <AccumulateTab />
           </TabPanel>
+          <TabPanel active={tab === "news"}>
+            <NewsTab />
+          </TabPanel>
+          <TabPanel active={tab === "hauling"}>
+            <HaulingTab defaultCargoM3={params.cargo_capacity} />
+          </TabPanel>
           <TabPanel active={tab === "orders"}>
             <Orders
               isLoggedIn={authStatus.logged_in}
@@ -2577,7 +2585,7 @@ function App() {
             <AdvisorTab />
           </TabPanel>
           <TabPanel active={tab === "positions"}>
-            <PositionsTab />
+            <PositionsTab onNavigate={setTab} />
           </TabPanel>
           <TabPanel active={tab === "stockpiles"}>
             <Suspense fallback={<div className="m-4 text-xs text-fg-tertiary">Loading stockpiles...</div>}>

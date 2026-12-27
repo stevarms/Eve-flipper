@@ -360,8 +360,8 @@ func TestCharacterWarningNamesTheFix(t *testing.T) {
 
 func TestMCPListsAllToolsReadOnly(t *testing.T) {
 	tools := mcpTools()
-	if len(tools) != 14 {
-		t.Fatalf("tools = %d, want 14", len(tools))
+	if want := len(advisorToolDefinitions()); len(tools) != want || want == 0 {
+		t.Fatalf("tools = %d, want %d", len(tools), want)
 	}
 	for _, tool := range tools {
 		ann, _ := tool["annotations"].(map[string]any)
