@@ -2338,6 +2338,28 @@ export const ru = {
       "{count} кошелёк(ов) без sync {days}+ дней. ESI хранит только 30 дней — sync или потеряете историю.",
     journalNeverSyncedWarning:
       "{count} кошелёк(ов) ещё ни разу не синхронизированы — нет данных о производстве и корпоративных сделках. Sync начнёт архив.",
+    journalJobsNotSynced:
+      "Build jobs couldn't be read for {names}. Wallets and trades are up to date; only the cost of items built there may be missing.",
+    journalSyncCorp: "Corp {corp}",
+    journalSyncAnyCorp: "Corporation wallets",
+    journalSyncReasonLogin: "sign in again with this character.",
+    journalSyncReasonJobsRole:
+      "none of your characters may read its jobs. EVE needs the Factory Manager or Director role for that.",
+    journalSyncReasonWalletRole:
+      "none of your characters may read its wallet. EVE needs the Accountant, Junior Accountant or Director role for that.",
+    journalSyncReasonOther: "EVE returned an error. It will be tried again within a few hours.",
+    saleCostSet: "Set buy price",
+    saleCostTitle: "Buy price for {item}",
+    saleCostDesc:
+      "These sales have no purchase on record in any wallet. The price you enter is used for their profit.",
+    saleCostPrice: "What each one cost you, fees included",
+    saleCostInvalid: "Enter one price, like 202.5m or 202,500,000.",
+    saleCostPreview: "{units} units, {cost} ISK in total. Profit after fees: {profit} ISK.",
+    saleCostCurrent: "entered: {price}",
+    saleCostRemove: "Remove entered price",
+    saleCostNone:
+      "Every sale of this item has a purchase on record once all wallets are counted. If the Ledger still shows one without, include all wallets.",
+    saleCostManualHint: "You entered this buy price. Click to change or remove it.",
     journalKpiTradingPL: "Trading P&L",
     journalKpiManufacturingPL: "Manufacturing P&L",
     journalKpiCombinedPL: "Combined P&L",

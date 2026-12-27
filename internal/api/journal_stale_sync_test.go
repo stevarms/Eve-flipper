@@ -36,8 +36,8 @@ func TestWalletMetaFlagsNeverSyncedWallets(t *testing.T) {
 	if len(stale) != 1 {
 		t.Fatalf("got %d stale entries, want 1 — a wallet with no industry sync is stale: %+v", len(stale), stale)
 	}
-	if stale[0]["kind"] != "never" {
-		t.Errorf("kind = %v, want \"never\" (there is no industry timestamp to age)", stale[0]["kind"])
+	if stale[0]["kind"] != "industry" {
+		t.Errorf("kind = %v, want \"industry\" (the wallet itself is current)", stale[0]["kind"])
 	}
 	if stale[0]["wallet_key"] != "char:5001" {
 		t.Errorf("wallet_key = %v, want char:5001", stale[0]["wallet_key"])

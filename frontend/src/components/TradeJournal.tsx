@@ -26,6 +26,8 @@ import { PnLLineChart, SortableTH, type PnLLineSeries } from "./journal/PnLPrimi
 import { JournalAnalyticsView } from "./journal/JournalAnalyticsView";
 import { JournalTransactionsView } from "./journal/JournalTransactionsView";
 import { JournalFeeStrip } from "./journal/JournalFeeStrip";
+import { SaleCostSheet } from "./journal/SaleCostSheet";
+import { SyncStatusBanner } from "./journal/SyncStatusBanner";
 import { Segmented } from "@/components/ui/stat";
 
 // TradeJournal.tsx — main-tab realization of the Eve-Tycoon-style profit
@@ -222,6 +224,9 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
   const [lastSyncResp, setLastSyncResp] = useState<JournalSyncResponse | null>(null);
   const [analyticsToken, setAnalyticsToken] = useState(0);
 
+  // Item whose past sales are being given a buy price.
+  const [costItem, setCostItem] = useState<{ typeID: number; typeName: string } | null>(null);
+
   // Drawer state
   const [drawerTypeID, setDrawerTypeID] = useState<number | null>(null);
   const [drawerTypeName, setDrawerTypeName] = useState<string>("");
@@ -296,7 +301,9 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
   const autoSyncedScopeRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isLoggedIn || !summary || syncing) return;
-    if ((summary.stale_syncs ?? []).length === 0) return;
+    // One that just failed needs a role or a login, not another attempt; the
+    // server retries it on its own schedule.
+    if (!(summary.stale_syncs ?? []).some((s) => !s.recently_failed)) return;
     const key = JSON.stringify(scope);
     if (autoSyncedScopeRef.current === key) return;
     autoSyncedScopeRef.current = key;
@@ -482,6 +489,11 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
     return { trading, mfg, combined };
   }, [summary]);
 
+  const characterNames = useMemo(
+    () => Object.fromEntries(authCharacters.map((c) => [String(c.character_id), c.character_name])),
+    [authCharacters],
+  );
+
   if (!isLoggedIn) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-fg-tertiary text-sm space-y-2">
@@ -616,20 +628,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
         </div>
       </div>
 
-      {/* Stale sync warning. A never-synced wallet has days_ago = 0, so the
-          "haven't synced in 0+ days" phrasing would be nonsense — it gets its
-          own line. Aged wallets win when both are present, since losing
-          history is the more urgent of the two. */}
-      {staleSyncs.length > 0 && (
-        <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
-          {staleSyncs.some((s) => s.days_ago > 0)
-            ? t("journalStaleSyncWarning", {
-                count: staleSyncs.filter((s) => s.days_ago > 0).length,
-                days: Math.max(...staleSyncs.map((s) => s.days_ago)),
-              })
-            : t("journalNeverSyncedWarning", { count: staleSyncs.length })}
-        </div>
-      )}
+      <SyncStatusBanner stale={staleSyncs} characterNames={characterNames} />
 
       {error && (
         <div className="rounded-[10px] bg-loss/10 px-3 py-2 text-xs text-loss">
@@ -649,6 +648,7 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           reloadToken={analyticsToken}
           formatIsk={formatIsk}
           formatIskSigned={formatIskSigned}
+          onSetCost={(typeID, typeName) => setCostItem({ typeID, typeName })}
         />
       )}
 
@@ -991,8 +991,22 @@ export function TradeJournal({ isLoggedIn, visitToken, onOpenPositions }: Props)
           loading={drawerLoading}
           onClose={closeDrawer}
           onLinked={() => void loadAll()}
+          onSetCost={() => {
+            setCostItem({ typeID: drawerTypeID, typeName: drawerTypeName });
+            closeDrawer();
+          }}
         />
       )}
+
+      <SaleCostSheet
+        item={costItem}
+        fifoMode={fifoMode}
+        onClose={() => setCostItem(null)}
+        onSaved={() => {
+          setAnalyticsToken((n) => n + 1);
+          void loadAll();
+        }}
+      />
 
       {/* Debug: recent sync stats */}
       {import.meta.env?.DEV && lastSyncResp && (
@@ -1181,6 +1195,7 @@ function LotsDrawer({
   loading,
   onClose,
   onLinked,
+  onSetCost,
 }: {
   typeID: number;
   typeName: string;
@@ -1189,6 +1204,7 @@ function LotsDrawer({
   loading: boolean;
   onClose: () => void;
   onLinked: () => void;
+  onSetCost: () => void;
 }) {
   const { t } = useI18n();
   const [linkingLot, setLinkingLot] = useState<number | null>(null);
@@ -1246,8 +1262,19 @@ function LotsDrawer({
           ) : (
             <>
               <div>
-                <div className="text-[11px] text-fg-tertiary mb-1">
-                  {t("journalDrawerLotsSection")} ({lots.length})
+                <div className="mb-1 flex items-center justify-between text-[11px] text-fg-tertiary">
+                  <span>
+                    {t("journalDrawerLotsSection")} ({lots.length})
+                  </span>
+                  {lots.some((l) => l.source === "orphan" || l.manual_cost) && (
+                    <button
+                      type="button"
+                      onClick={onSetCost}
+                      className="rounded-md px-2 py-0.5 text-eve-accent hover:bg-surface-1"
+                    >
+                      {t("saleCostSet")}
+                    </button>
+                  )}
                 </div>
                 <table className="w-full text-[11px]">
                   <thead className="text-fg-tertiary">

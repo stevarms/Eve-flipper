@@ -4,6 +4,7 @@ import (
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -197,9 +198,13 @@ func (s *Server) syncOneCharacter(userID string, sess *auth.Session) journalSync
 		CharacterID: sess.CharacterID,
 		SyncedAt:    time.Now().UTC().Format(time.RFC3339),
 	}
+	walletKey := fmt.Sprintf("char:%d", sess.CharacterID)
 	token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
 	if err != nil {
-		stat.Error = fmt.Sprintf("token: %v", err)
+		err = fmt.Errorf("token: %w", err)
+		stat.Error = err.Error()
+		s.recordSyncResult(userID, walletKey, syncKindWallet, err)
+		s.recordSyncResult(userID, walletKey, syncKindIndustry, err)
 		return stat
 	}
 
@@ -207,9 +212,14 @@ func (s *Server) syncOneCharacter(userID string, sess *auth.Session) journalSync
 	// that fails is exactly as invisible to the user as a fetch that fails,
 	// and both used to be logged and dropped — which is how an empty
 	// industry archive looked identical to a character with no jobs.
+	var kindErr error
 	fail := func(format string, args ...any) {
+		err := fmt.Errorf(format, args...)
 		if stat.Error == "" {
-			stat.Error = fmt.Sprintf(format, args...)
+			stat.Error = err.Error()
+		}
+		if kindErr == nil {
+			kindErr = err
 		}
 	}
 
@@ -242,6 +252,9 @@ func (s *Server) syncOneCharacter(userID string, sess *auth.Session) journalSync
 		fail("journal: %v", err)
 	}
 
+	s.recordSyncResult(userID, walletKey, syncKindWallet, kindErr)
+	kindErr = nil
+
 	// Industry jobs (include completed for the archive)
 	if jobs, err := s.esi.GetCharacterIndustryJobs(sess.CharacterID, token, true); err == nil {
 		// Only persist jobs that have actually finished (status = "delivered"
@@ -261,6 +274,7 @@ func (s *Server) syncOneCharacter(userID string, sess *auth.Session) journalSync
 	} else {
 		fail("industry: %v", err)
 	}
+	s.recordSyncResult(userID, walletKey, syncKindIndustry, kindErr)
 
 	return stat
 }
@@ -281,37 +295,54 @@ func (s *Server) syncCorpWallets(userID string, sessions []*auth.Session, filter
 	// from alts that legitimately lack the role.
 	skipped := []string{}
 	syncedCorps := map[int32]bool{}
+	// Everyone who could read a corporation, and the last reason its wallets
+	// were refused. Industry jobs need a different role than wallets do, so
+	// they are tried with every member rather than only the one whose wallet
+	// read happened to succeed first.
+	members := map[int32][]corp.CorpDataProvider{}
+	walletErrs := map[int32]error{}
+	corpOrder := []int32{}
+	// Corporations the characters are in today. The lookup is public, so an
+	// expired login doesn't hide a membership; a failed lookup does, and then
+	// nothing can be said about which corporations were left.
+	current := map[int32]bool{}
+	membershipKnown := true
 	for _, sess := range sessions {
+		corpID, err := s.esi.GetCharacterCorporationID(sess.CharacterID)
+		if err != nil {
+			membershipKnown = false
+			skipped = append(skipped, fmt.Sprintf("%s: corporation lookup: %v", sess.CharacterName, err))
+			continue
+		}
+		current[corpID] = true
 		token, err := s.sessions.EnsureValidTokenForUserCharacter(s.sso, userID, sess.CharacterID)
 		if err != nil {
 			skipped = append(skipped, fmt.Sprintf("%s: token: %v", sess.CharacterName, err))
-			continue
-		}
-		corpID, err := s.esi.GetCharacterCorporationID(sess.CharacterID)
-		if err != nil {
-			skipped = append(skipped, fmt.Sprintf("%s: corporation lookup: %v", sess.CharacterName, err))
 			continue
 		}
 		if corpID <= 0 {
 			skipped = append(skipped, fmt.Sprintf("%s: no corporation", sess.CharacterName))
 			continue
 		}
-		if syncedCorps[corpID] {
-			continue
-		}
 		s.mu.RLock()
 		sdeData := s.sdeData.Load()
 		s.mu.RUnlock()
 		provider := corp.NewESICorpProvider(s.esi, sdeData, token, corpID, sess.CharacterID)
+		members[corpID] = append(members[corpID], provider)
+		if syncedCorps[corpID] {
+			continue
+		}
 		wallets, err := provider.GetWallets()
 		if err != nil {
 			// Usually a 403: this character lacks Accountant /
 			// Junior Accountant. Another character in the same corp may
 			// still have it, so keep going.
 			skipped = append(skipped, fmt.Sprintf("%s: corp %d wallets: %v", sess.CharacterName, corpID, err))
+			walletErrs[corpID] = err
 			continue
 		}
 		syncedCorps[corpID] = true
+		corpOrder = append(corpOrder, corpID)
 		for _, wallet := range wallets {
 			if !filterAllowsCorpDiv(filter, int64(corpID), wallet.Division) {
 				continue
@@ -351,18 +382,40 @@ func (s *Server) syncCorpWallets(userID string, sessions []*auth.Session, filter
 			} else {
 				fail("corp journal: %v", err)
 			}
+			var walletErr error
+			if stat.Error != "" {
+				walletErr = errors.New(stat.Error)
+			}
+			s.recordSyncResult(userID, fmt.Sprintf("corp:%d:%d", corpID, wallet.Division), syncKindWallet, walletErr)
 			out = append(out, stat)
 		}
+	}
+	if membershipKnown {
+		s.markFormerCorps(userID, current)
+	}
+	for corpID := range members {
+		// A corporation nobody can read any more fails for every division.
+		// NPC corporations always refuse, so there is nothing to record.
+		if corpID < playerCorpIDStart {
+			continue
+		}
+		var err error
+		if !syncedCorps[corpID] {
+			err = walletErrs[corpID]
+		}
+		s.recordSyncResult(userID, corpKey(corpID), syncKindWallet, err)
+	}
 
-		// Corp industry is corp-wide rather than per-division, so it runs
-		// once per corporation, after the wallet rows exist for the sidecar
-		// stamp to land on.
+	// Corp industry is corp-wide rather than per-division, so it runs once per
+	// corporation, after the wallet rows exist for the sidecar stamp to land
+	// on.
+	for _, corpID := range corpOrder {
 		industryStat := journalSyncWalletStat{
 			WalletKind:    "corporation",
 			CorporationID: int64(corpID),
 			SyncedAt:      time.Now().UTC().Format(time.RFC3339),
 		}
-		if jobs, err := provider.GetIndustryJobs(); err == nil {
+		if jobs, err := corpIndustryJobsFromAny(members[corpID]); err == nil {
 			finished := make([]corp.CorpIndustryJob, 0, len(jobs))
 			for _, j := range jobs {
 				if j.Status == "delivered" || j.Status == "cancelled" {
@@ -375,8 +428,13 @@ func (s *Server) syncCorpWallets(userID string, sessions []*auth.Session, filter
 			}
 			industryStat.LiveIndustryRows = len(finished)
 		} else {
-			industryStat.Error = fmt.Sprintf("corp industry: %v", err)
+			industryStat.Error = err.Error()
 		}
+		var industryErr error
+		if industryStat.Error != "" {
+			industryErr = errors.New(industryStat.Error)
+		}
+		s.recordSyncResult(userID, corpKey(corpID), syncKindIndustry, industryErr)
 		out = append(out, industryStat)
 	}
 
@@ -392,6 +450,108 @@ func (s *Server) syncCorpWallets(userID string, sessions []*auth.Session, filter
 		})
 	}
 	return out
+}
+
+// The two halves of a wallet sync that can fail on their own.
+const (
+	syncKindWallet   = "wallet"
+	syncKindIndustry = "industry"
+	// syncKindFormer marks a corporation none of the characters belong to any
+	// more. Stored beside the failures because it answers the same question:
+	// why this wallet has stopped updating.
+	syncKindFormer = "former"
+)
+
+// markFormerCorps records which archived corporations the characters have
+// left. Their trades stay in the Ledger, since they can hold the purchase
+// behind a later sale, but nothing can sync them again, so they must stop
+// being reported as behind. Rejoining clears the mark.
+func (s *Server) markFormerCorps(userID string, current map[int32]bool) {
+	meta, err := s.db.ListWalletArchiveMetaForUser(userID, db.WalletScopeFilter{IncludeAll: true})
+	if err != nil {
+		log.Printf("[TradeJournal] former corporations: %v", err)
+		return
+	}
+	seen := map[string]bool{}
+	for _, m := range meta {
+		owner := walletOwnerKey(m.WalletKey)
+		if !strings.HasPrefix(owner, "corp:") || seen[owner] {
+			continue
+		}
+		seen[owner] = true
+		id, err := strconv.ParseInt(strings.TrimPrefix(owner, "corp:"), 10, 32)
+		if err != nil {
+			continue
+		}
+		var mark error
+		if !current[int32(id)] {
+			mark = errors.New("no signed-in character is a member")
+		}
+		if err := s.db.RecordWalletSyncResult(userID, owner, syncKindFormer, mark); err != nil {
+			log.Printf("[TradeJournal] former corporation %s: %v", owner, err)
+		}
+	}
+}
+
+// walletOwnerKey turns "corp:1:3" into "corp:1"; characters own themselves.
+func walletOwnerKey(walletKey string) string {
+	if strings.HasPrefix(walletKey, "corp:") {
+		return walletKey[:strings.LastIndex(walletKey, ":")]
+	}
+	return walletKey
+}
+
+// syncRetryAfter is how long the Ledger waits before opening the tab retries
+// a wallet that just failed. The background loop runs on the same interval.
+const syncRetryAfter = journalSyncInterval
+
+// playerCorpIDStart is above every NPC corporation id.
+const playerCorpIDStart = 2_000_000
+
+func corpKey(corpID int32) string { return fmt.Sprintf("corp:%d", corpID) }
+
+// recordSyncResult remembers why a sync failed, or that it no longer does.
+// Failures are logged too: a background sync has nobody watching its response.
+func (s *Server) recordSyncResult(userID, walletKey, kind string, syncErr error) {
+	if syncErr != nil {
+		log.Printf("[TradeJournal] sync %s %s: %v", walletKey, kind, syncErr)
+	}
+	if err := s.db.RecordWalletSyncResult(userID, walletKey, kind, syncErr); err != nil {
+		log.Printf("[TradeJournal] record sync result %s %s: %v", walletKey, kind, err)
+	}
+}
+
+// corpIndustryJobsFromAny returns the corporation's jobs from the first member
+// allowed to read them. Reading jobs needs Factory Manager, which is not the
+// role that reads wallets, so the member who opened the wallets may be refused
+// while another is not. The first refusal is reported when all of them are.
+func corpIndustryJobsFromAny(members []corp.CorpDataProvider) ([]corp.CorpIndustryJob, error) {
+	firstErr := errors.New("corp industry: no character to read with")
+	for i, m := range members {
+		jobs, err := m.GetIndustryJobs()
+		if err == nil {
+			return jobs, nil
+		}
+		if i == 0 {
+			firstErr = err
+		}
+	}
+	return nil, firstErr
+}
+
+// syncFailureReason sorts a sync failure into what the user can do about it:
+// "role" (a corporation role is missing in game), "login" (sign the character
+// in again) or "other".
+func syncFailureReason(msg string) string {
+	m := strings.ToLower(msg)
+	switch {
+	case strings.Contains(m, "token:"), strings.Contains(m, "scope"):
+		return "login"
+	case strings.Contains(m, "esi 403"):
+		return "role"
+	default:
+		return "other"
+	}
 }
 
 // reconcileIndustryJobLinks matches unlinked ESI jobs (industry_jobs_archive
@@ -919,6 +1079,43 @@ func parseLotFilterSourceParam(v string) (engine.LotSource, error) {
 	}
 }
 
+// saleCostMaxSales bounds one buy-price edit.
+const saleCostMaxSales = 5000
+
+// handleTradeJournalSaleCosts stores what the user paid for units they have
+// already sold, for sales with no purchase on record (contract buys, loot,
+// anything bought before tracking began). A null unit_cost removes it.
+func (s *Server) handleTradeJournalSaleCosts(w http.ResponseWriter, r *http.Request) {
+	userID := userIDFromRequest(r)
+	if userID == "" || s.db == nil {
+		writeError(w, 401, "not logged in")
+		return
+	}
+	var req struct {
+		TypeID     int32    `json:"type_id"`
+		SellTxnIDs []int64  `json:"sell_txn_ids"`
+		UnitCost   *float64 `json:"unit_cost"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, 400, "invalid json")
+		return
+	}
+	if req.TypeID <= 0 || len(req.SellTxnIDs) == 0 || len(req.SellTxnIDs) > saleCostMaxSales {
+		writeError(w, 400, "type_id and sell_txn_ids are required")
+		return
+	}
+	if req.UnitCost != nil && *req.UnitCost < 0 {
+		writeError(w, 400, "unit_cost cannot be negative")
+		return
+	}
+	if err := s.db.SetSaleCostsForUser(userID, req.TypeID, req.SellTxnIDs, req.UnitCost); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	journalRuntime.invalidateUser(userID)
+	writeJSON(w, map[string]any{"ok": true})
+}
+
 // handleTradeJournalLinkJob is the manual-link endpoint powering the
 // "Link to planner job..." button in the per-lot drawer.
 func (s *Server) handleTradeJournalLinkJob(w http.ResponseWriter, r *http.Request) {
@@ -1137,6 +1334,10 @@ func (s *Server) computeTradeJournalResult(userID string, filter *db.WalletScope
 		return nil, err
 	}
 	actual := actualFeesFromJournal(journalEntries)
+	saleCosts, err := s.db.SaleCostsForUser(userID)
+	if err != nil {
+		return nil, err
+	}
 	// Scope-aware, not character-aware. Passing filter.IncludeCharacters here
 	// meant a corp-only scope sent an empty slice, which the DB layer reads
 	// as "every character" — so selecting one corp wallet silently mixed in
@@ -1252,6 +1453,7 @@ func (s *Server) computeTradeJournalResult(userID string, filter *db.WalletScope
 		// Modelled rates above are the fallback; a sale the journal can prove
 		// is charged what it was charged.
 		ActualSellTaxRateByTxnID: actual.SellTaxRateByTxnID,
+		SaleUnitCostByTxnID:      saleCosts,
 		Materials:                materials,
 		Products:                 products,
 		MEByJob:                  meResolver,
@@ -1406,6 +1608,46 @@ func (s *Server) walletMetaForFilter(userID string, filter *db.WalletScopeFilter
 	now := time.Now().UTC()
 	staleAt := 20 * 24 * time.Hour
 
+	syncErrors, err := s.db.WalletSyncErrorsForUser(userID)
+	if err != nil {
+		log.Printf("[TradeJournal] read sync errors: %v", err)
+	}
+	var signedIn map[string]bool
+	if s.sessions != nil {
+		signedIn = map[string]bool{}
+		for _, sess := range s.sessions.ListForUser(userID) {
+			signedIn[fmt.Sprintf("char:%d", sess.CharacterID)] = true
+		}
+	}
+	// report adds one stale entry, with the reason the last attempt failed.
+	// errKeys are tried in order: a division falls back to its corporation.
+	report := func(walletKey, kind, lastSync string, days int, errKeys ...string) {
+		entry := map[string]any{
+			"wallet_key":   walletKey,
+			"kind":         kind,
+			"last_sync_at": lastSync,
+			"days_ago":     days,
+		}
+		if signedIn != nil && strings.HasPrefix(walletKey, "char:") && !signedIn[walletKey] {
+			entry["reason"] = "login"
+			entry["recently_failed"] = true
+		}
+		for _, k := range errKeys {
+			e, ok := syncErrors[k]
+			if !ok {
+				continue
+			}
+			entry["reason"] = syncFailureReason(e.Error)
+			entry["error"] = e.Error
+			if at, perr := time.Parse(time.RFC3339, e.AttemptedAt); perr == nil && now.Sub(at) < syncRetryAfter {
+				entry["recently_failed"] = true
+			}
+			break
+		}
+		staleSyncs = append(staleSyncs, entry)
+	}
+	corpJobsReported := map[string]bool{}
+
 	// stale reports whether a sidecar timestamp needs a resync, and how old
 	// it is. Unparseable is treated the same as blank: we can't prove it's
 	// current, so sync.
@@ -1439,26 +1681,33 @@ func (s *Server) walletMetaForFilter(userID string, filter *db.WalletScopeFilter
 			sawAnySync = true
 		}
 		// One entry per wallet, naming the kind that drove it — the wallet
-		// kind wins when both are stale, since it's the one the banner has
-		// always talked about.
+		// kind wins when both are stale, since that one loses trade history.
 		walletStale, walletDays := stale(m.LastSyncAt)
 		industryStale, industryDays := stale(m.IndustrySyncAt)
 		if !walletStale && !industryStale {
 			continue
 		}
-		kind, lastSync, days := "industry", m.IndustrySyncAt, industryDays
+		owner := walletOwnerKey(m.WalletKey)
+		if _, former := syncErrors[owner+"|"+syncKindFormer]; former {
+			continue
+		}
 		if walletStale {
-			kind, lastSync, days = "wallet", m.LastSyncAt, walletDays
+			kind := syncKindWallet
+			if strings.TrimSpace(m.LastSyncAt) == "" {
+				kind = "never"
+			}
+			report(m.WalletKey, kind, m.LastSyncAt, walletDays,
+				m.WalletKey+"|"+syncKindWallet, owner+"|"+syncKindWallet)
+			continue
 		}
-		if strings.TrimSpace(lastSync) == "" {
-			kind = "never"
+		// Only the jobs are behind; the wallet itself is current, so this must
+		// not read as an unsynced wallet. Corp jobs are one read for the whole
+		// corporation: seven divisions are one problem, not seven.
+		if corpJobsReported[owner] {
+			continue
 		}
-		staleSyncs = append(staleSyncs, map[string]any{
-			"wallet_key":   m.WalletKey,
-			"kind":         kind,
-			"last_sync_at": lastSync,
-			"days_ago":     days,
-		})
+		corpJobsReported[owner] = true
+		report(owner, syncKindIndustry, m.IndustrySyncAt, industryDays, owner+"|"+syncKindIndustry)
 	}
 
 	// A corp division that has never been synced has no sidecar row, so it
@@ -1475,12 +1724,7 @@ func (s *Server) walletMetaForFilter(userID string, filter *db.WalletScopeFilter
 	// A completed sync is proof corp was attempted; if no corp row came back,
 	// there is nothing there to warn about.
 	if !sawCorp && !sawAnySync && (filter.IncludeAll || len(filter.IncludeCorpDivisions) > 0) {
-		staleSyncs = append(staleSyncs, map[string]any{
-			"wallet_key":   "corp:*",
-			"kind":         "never",
-			"last_sync_at": "",
-			"days_ago":     0,
-		})
+		report("corp:*", "never", "", 0)
 	}
 	return trackingSince, staleSyncs
 }

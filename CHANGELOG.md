@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.23.1 - 2026-12-26
+
+### The Ledger finds the buy price of things you held for a while
+
+With a 7, 30 or 90 day period selected, the Ledger ignored purchases older
+than that period, so selling something you had held for longer showed no buy
+price and no profit. The period now only decides which sales are listed.
+Purchases are looked up in your whole history. Materials bought before the
+period now also count at their real price in build costs.
+
+### Enter a buy price after the sale
+
+For sales with no purchase on record (contracts, loot, anything bought before
+tracking began), **Set buy price** in the Ledger's Transactions view, or in an
+item's details, takes one price for all of that item's unmatched sales, or
+just the ones you tick. It accepts amounts like `202.5m`. A recorded purchase
+is always used first, and an entered price can be changed or removed.
+
+### Sync warnings that say what is wrong
+
+- A corporation your characters have left is no longer reported as unsynced.
+  Its past trades stay in the Ledger.
+- Build jobs that can't be read are reported once per corporation, apart from
+  unsynced wallets, with the role EVE requires.
+- Failed syncs say whether a role or a new sign-in would fix them.
+- Corporation jobs are tried with every character in the corporation, not only
+  the first one that could read its wallets.
+- The background sync also picks up wallets whose build jobs had never been
+  read.
+
 ## v1.23.0 - 2026-12-26
 
 ### Hold-or-sell advice from what the price really did

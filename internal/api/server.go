@@ -859,12 +859,11 @@ func (s *Server) syncStaleJournalsForUser(userID string) {
 	}
 	staleWallets := map[string]bool{}
 	for _, m := range meta {
-		if m.LastSyncAt == "" {
-			staleWallets[m.WalletKey] = true
-			continue
-		}
-		if t, err := time.Parse(time.RFC3339, m.LastSyncAt); err == nil {
-			if now.Sub(t) > staleAt {
+		// Both halves count: other screens refresh the wallet timestamp
+		// without reading jobs, which used to keep jobs from ever syncing.
+		for _, ts := range []string{m.LastSyncAt, m.IndustrySyncAt} {
+			t, err := time.Parse(time.RFC3339, ts)
+			if err != nil || now.Sub(t) > staleAt {
 				staleWallets[m.WalletKey] = true
 			}
 		}
@@ -1114,6 +1113,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/journal/by-type", s.handleTradeJournalByType)
 	mux.HandleFunc("GET /api/auth/journal/lots", s.handleTradeJournalLots)
 	mux.HandleFunc("GET /api/auth/journal/analytics", s.handleTradeJournalAnalytics)
+	mux.HandleFunc("PUT /api/auth/journal/sale-costs", s.handleTradeJournalSaleCosts)
 	mux.HandleFunc("POST /api/auth/journal/link-job", s.handleTradeJournalLinkJob)
 	mux.HandleFunc("GET /api/auth/journal/link-candidates", s.handleTradeJournalLinkCandidates)
 	mux.HandleFunc("GET /api/auth/character/market-fees", s.handleAuthCharacterMarketFees)

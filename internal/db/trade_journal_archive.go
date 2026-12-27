@@ -524,18 +524,24 @@ func (d *DB) SetIndustryJobExternalLink(userID string, ledgerJobID int64, esiJob
 // ListArchivedWalletActivityForUser returns transactions + journal entries
 // from every wallet in the scope, ordered by (date ASC, transaction_id ASC)
 // for txns and (date ASC, entry_id ASC) for journal. FIFO ingest happy path.
-func (d *DB) ListArchivedWalletActivityForUser(userID string, filter WalletScopeFilter, since time.Time) ([]ArchivedTxn, []ArchivedJournalEntry, error) {
+//
+// journalSince bounds only the journal entries, which feed period fee totals.
+// Transactions always come back in full: a sale inside the window is matched
+// against a buy that can be months older, and windowing the buys away turned
+// every long-held item into a sale with no cost. The engine applies the
+// period itself, after matching.
+func (d *DB) ListArchivedWalletActivityForUser(userID string, filter WalletScopeFilter, journalSince time.Time) ([]ArchivedTxn, []ArchivedJournalEntry, error) {
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
 		return nil, nil, fmt.Errorf("empty userID")
 	}
 
 	sinceStr := ""
-	if !since.IsZero() {
-		sinceStr = since.UTC().Format(time.RFC3339)
+	if !journalSince.IsZero() {
+		sinceStr = journalSince.UTC().Format(time.RFC3339)
 	}
 
-	txns, err := d.queryArchivedTxns(userID, filter, sinceStr)
+	txns, err := d.queryArchivedTxns(userID, filter)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -546,7 +552,7 @@ func (d *DB) ListArchivedWalletActivityForUser(userID string, filter WalletScope
 	return txns, journal, nil
 }
 
-func (d *DB) queryArchivedTxns(userID string, filter WalletScopeFilter, sinceStr string) ([]ArchivedTxn, error) {
+func (d *DB) queryArchivedTxns(userID string, filter WalletScopeFilter) ([]ArchivedTxn, error) {
 	charScope, charArgs, corpScope, corpArgs, hasAny := buildWalletScopeSQL(filter)
 	if !hasAny {
 		return nil, nil
@@ -561,10 +567,6 @@ func (d *DB) queryArchivedTxns(userID string, filter WalletScopeFilter, sinceStr
 		FROM wallet_transactions_archive
 		WHERE user_id = ? AND ` + charScope
 		args := append([]any{userID}, charArgs...)
-		if sinceStr != "" {
-			q += ` AND date >= ?`
-			args = append(args, sinceStr)
-		}
 		rows, err := d.sql.Query(q, args...)
 		if err != nil {
 			return nil, err
@@ -579,10 +581,6 @@ func (d *DB) queryArchivedTxns(userID string, filter WalletScopeFilter, sinceStr
 		FROM corp_wallet_transactions_archive
 		WHERE user_id = ? AND ` + corpScope
 		args := append([]any{userID}, corpArgs...)
-		if sinceStr != "" {
-			q += ` AND date >= ?`
-			args = append(args, sinceStr)
-		}
 		rows, err := d.sql.Query(q, args...)
 		if err != nil {
 			return nil, err
