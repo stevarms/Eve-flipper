@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.23.0 - 2026-12-26
 
 ### Hold-or-sell advice from what the price really did
 
