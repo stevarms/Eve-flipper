@@ -48,17 +48,26 @@ func TestListArchivedWalletActivityScopedToCharacters(t *testing.T) {
 		t.Errorf("scoped row = %+v, want character %d", scoped[0], mine)
 	}
 
-	// A since filter adds a second placeholder after the scope's — the exact
-	// ordering the old code got wrong.
+	// The window is for the journal only. Buys older than it must still come
+	// back, or a sale of long-held stock loses its cost.
+	if _, err := d.UpsertWalletJournalForUser(userID, mine, []esi.WalletJournalEntry{
+		{ID: 1, Date: "2026-05-01T10:00:00Z", RefType: "brokers_fee", Amount: -1},
+		{ID: 2, Date: "2026-05-02T10:00:00Z", RefType: "brokers_fee", Amount: -2},
+	}); err != nil {
+		t.Fatalf("upsert journal: %v", err)
+	}
 	since := time.Date(2026, 5, 2, 0, 0, 0, 0, time.UTC)
-	windowed, _, err := d.ListArchivedWalletActivityForUser(userID, WalletScopeFilter{
+	txns, journal, err := d.ListArchivedWalletActivityForUser(userID, WalletScopeFilter{
 		IncludeCharacters: []int64{mine, theirs},
 	}, since)
 	if err != nil {
 		t.Fatalf("scoped read with since: %v", err)
 	}
-	if len(windowed) != 1 || windowed[0].TransactionID != 2 {
-		t.Fatalf("since-filtered read = %+v, want only transaction 2", windowed)
+	if len(txns) != 2 {
+		t.Errorf("got %d transactions, want both regardless of the window", len(txns))
+	}
+	if len(journal) != 1 || journal[0].EntryID != 2 {
+		t.Errorf("journal = %+v, want only entry 2", journal)
 	}
 
 	all, _, err := d.ListArchivedWalletActivityForUser(userID, WalletScopeFilter{IncludeAll: true}, time.Time{})

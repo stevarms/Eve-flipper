@@ -2593,6 +2593,34 @@ func (d *DB) migrate() error {
 		logger.Info("DB", "Applied migration v65 (advisor runs)")
 	}
 
+	if version < 66 {
+		// Buy prices typed in for past sales that have no purchase on record,
+		// and the last failure of each wallet sync, so the Ledger can say why
+		// a wallet is behind instead of only that it is.
+		if _, err := d.migrationExec(`
+			CREATE TABLE IF NOT EXISTS journal_sale_costs (
+				user_id     TEXT NOT NULL,
+				sell_txn_id INTEGER NOT NULL,
+				type_id     INTEGER NOT NULL,
+				unit_cost   REAL NOT NULL,
+				updated_at  TEXT NOT NULL,
+				PRIMARY KEY (user_id, sell_txn_id)
+			);
+			CREATE TABLE IF NOT EXISTS wallet_sync_errors (
+				user_id      TEXT NOT NULL,
+				wallet_key   TEXT NOT NULL,
+				kind         TEXT NOT NULL,
+				error        TEXT NOT NULL,
+				attempted_at TEXT NOT NULL,
+				PRIMARY KEY (user_id, wallet_key, kind)
+			);
+			INSERT OR IGNORE INTO schema_version (version) VALUES (66);
+		`); err != nil {
+			return fmt.Errorf("migration v66: %w", err)
+		}
+		logger.Info("DB", "Applied migration v66 (sale buy prices + sync errors)")
+	}
+
 	// Unnumbered on purpose — see industry_tracking.go.
 	if err := d.ensureIndustryTrackingSchema(); err != nil {
 		return err

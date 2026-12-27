@@ -166,6 +166,9 @@ type TradeJournalLot struct {
 	BuyWallet    string  `json:"buy_wallet_key,omitempty"`
 	BuyUnitPrice float64 `json:"buy_unit_price,omitempty"`
 	BuyFees      float64 `json:"buy_fees,omitempty"`
+	// ManualCost marks a trade row whose BuyUnitPrice the user typed in
+	// because no purchase was on record. It has no buy date or buy fees.
+	ManualCost bool `json:"manual_cost,omitempty"`
 
 	// Manufacture-side (Source == "manufacture")
 	ManufactureJobID   int64  `json:"manufacture_job_id,omitempty"`
@@ -247,8 +250,12 @@ type TradeJournalOptions struct {
 	// apportions across that split by construction. Nil or a miss means fall
 	// back to the modelled rate.
 	ActualSellTaxRateByTxnID map[int64]float64
-	Materials                map[int32][]sde.BlueprintMaterial
-	Products                 map[int32]sde.BlueprintProduct
+	// SaleUnitCostByTxnID is what the user says each unit of a sale cost them,
+	// all-in, keyed by sell transaction id. It prices only the units no lot
+	// could be found for: a recorded purchase or build always wins.
+	SaleUnitCostByTxnID map[int64]float64
+	Materials           map[int32][]sde.BlueprintMaterial
+	Products            map[int32]sde.BlueprintProduct
 	// MEByJob is the resolved ME lookup chain — planner link → owned BP →
 	// tech-level default → 0 fallback. See internal/api/trade_journal.go's
 	// resolveME for the concrete chain.
@@ -615,10 +622,42 @@ func ComputeTradeJournal(
 				pick := pickNextLot(opts.FIFOMode, tradePool, mfgPool, tx.TypeID)
 				if pick.kind == lotKindNone {
 					// Orphan — no cost basis available. Record the sell
-					// revenue as unattributed and stop matching.
+					// revenue as unattributed and stop matching, unless the
+					// user has told us what these units cost.
 					if inWindow {
 						orphanRev := sellGrossPerUnit * float64(sellQty)
 						orphanBroker, orphanTax := feesOn(orphanRev)
+						if unitCost, ok := opts.SaleUnitCostByTxnID[tx.TransactionID]; ok {
+							fees := orphanBroker + orphanTax
+							net := orphanRev - fees - unitCost*float64(sellQty)
+							result.Lots = append(result.Lots, TradeJournalLot{
+								Source:           LotSourceTrade,
+								SellDate:         tx.Date,
+								SellTxnID:        tx.TransactionID,
+								SellWallet:       tx.WalletKey,
+								SellLocationID:   tx.LocationID,
+								SellLocationName: tx.LocationName,
+								TypeID:           tx.TypeID,
+								TypeName:         firstNonEmpty(tx.TypeName, opts.TypeNameFor(tx.TypeID)),
+								MatchedQty:       int64(sellQty),
+								SellUnitPrice:    sellGrossPerUnit,
+								SellGross:        orphanRev,
+								SellFees:         fees,
+								SellBrokerFee:    orphanBroker,
+								SellTax:          orphanTax,
+								SellTaxActual:    taxActual,
+								NetProfit:        net,
+								BuyUnitPrice:     unitCost,
+								ManualCost:       true,
+							})
+							result.Totals.TradingPnL += net
+							result.Totals.FeesISK += fees
+							d := getDay(ev.when)
+							d.TradingPnL += net
+							d.FeesISK += fees
+							sellQty = 0
+							continue
+						}
 						result.Totals.UnattributedISK += orphanRev
 						result.Lots = append(result.Lots, TradeJournalLot{
 							Source:           LotSourceOrphan,

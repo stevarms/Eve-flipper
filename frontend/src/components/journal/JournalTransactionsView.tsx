@@ -58,6 +58,8 @@ interface Props {
   reloadToken?: number;
   formatIsk: (v: number) => string;
   formatIskSigned: (v: number) => string;
+  /** Opens buy-price entry for an item with sales that have no purchase. */
+  onSetCost: (typeID: number, typeName: string) => void;
 }
 
 export function JournalTransactionsView({
@@ -69,6 +71,7 @@ export function JournalTransactionsView({
   reloadToken,
   formatIsk,
   formatIskSigned,
+  onSetCost,
 }: Props) {
   const { t } = useI18n();
   const [lots, setLots] = useState<JournalLot[]>([]);
@@ -383,6 +386,7 @@ export function JournalTransactionsView({
                   row={r}
                   formatIsk={formatIsk}
                   formatIskSigned={formatIskSigned}
+                  onSetCost={onSetCost}
                   t={t}
                 />
               ))}
@@ -425,16 +429,19 @@ function TxnRow({
   row,
   formatIsk,
   formatIskSigned,
+  onSetCost,
   t,
 }: {
   row: TransactionRow;
   formatIsk: (v: number) => string;
   formatIskSigned: (v: number) => string;
+  onSetCost: (typeID: number, typeName: string) => void;
   t: (key: TranslationKey) => string;
 }) {
   // An unmatched sell is not a break-even trade, it is a trade we cannot price.
   // Its cost, margin and profit cells say "—" rather than a confident zero.
-  const priced = row.source !== "orphan" && row.cost > 0;
+  const priced = row.source !== "orphan" && (row.cost > 0 || !!row.manual_cost);
+  const editCost = () => onSetCost(row.type_id, row.type_name || `Type #${row.type_id}`);
   const tint = !priced
     ? ""
     : row.net_profit >= 0
@@ -459,7 +466,16 @@ function TxnRow({
         <SourceBadge source={row.source} t={t} />
       </td>
       <td className="px-2 py-1 text-right text-fg-tertiary tabular-nums">
-        {priced ? (
+        {row.source === "orphan" || row.manual_cost ? (
+          <button
+            type="button"
+            onClick={editCost}
+            title={t(row.manual_cost ? "saleCostManualHint" : "journalTxnNoCostBasis")}
+            className="text-eve-accent underline decoration-dotted underline-offset-2 hover:text-fg"
+          >
+            {row.manual_cost ? formatIsk(row.buy_unit_price ?? 0) : t("saleCostSet")}
+          </button>
+        ) : priced ? (
           <span className="inline-flex items-center justify-end gap-1">
             {formatIsk(row.buy_unit_price ?? 0)}
             <CopyPrice

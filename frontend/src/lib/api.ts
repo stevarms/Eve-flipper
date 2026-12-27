@@ -2793,9 +2793,17 @@ export interface JournalStaleSync {
   /**
    * Which kind of data drove the warning. "never" means the wallet has no
    * sync timestamp at all, so days_ago is 0 and meaningless — the banner
-   * has to say something different for it.
+   * has to say something different for it. "industry" means the wallet is
+   * current and only build jobs are behind; for a corporation it is one entry
+   * ("corp:123") covering every division.
    */
   kind?: "wallet" | "industry" | "never";
+  /** What would fix the last failed attempt, when there was one. */
+  reason?: "role" | "login" | "other";
+  /** EVE's own error text for that attempt. */
+  error?: string;
+  /** It failed within the last few hours, so opening the tab won't retry it. */
+  recently_failed?: boolean;
 }
 
 export interface JournalSummaryResponse {
@@ -2858,6 +2866,8 @@ export interface JournalLot {
   // cost-basis expression covers both. Absent on orphan sells.
   buy_unit_price?: number;
   buy_fees?: number;
+  // The buy price was typed in by the user because no purchase was on record.
+  manual_cost?: boolean;
   // Manufacture-side
   manufacture_job_id?: number;
   manufacture_me?: number;
@@ -3047,6 +3057,21 @@ export async function getJournalAnalytics(
   if (params?.ledgerLimit != null) qp.set("ledger_limit", String(params.ledgerLimit));
   const res = await apiFetch(`${BASE}/api/auth/journal/analytics?${qp.toString()}`);
   return handleResponse<JournalAnalyticsResponse>(res);
+}
+
+/** Sets what each unit of these sales cost, or clears it with null. Only used
+ *  for units with no purchase or build on record. */
+export async function setJournalSaleCosts(
+  typeID: number,
+  sellTxnIDs: number[],
+  unitCost: number | null,
+): Promise<void> {
+  const res = await apiFetch(`${BASE}/api/auth/journal/sale-costs`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type_id: typeID, sell_txn_ids: sellTxnIDs, unit_cost: unitCost }),
+  });
+  await handleResponse<{ ok: boolean }>(res);
 }
 
 export async function linkJournalJob(esiJobID: number, ledgerJobID: number): Promise<void> {
