@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.23.1 - 2026-12-26
 
 ### The Ledger finds the buy price of things you held for a while
 
